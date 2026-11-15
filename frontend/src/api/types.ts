@@ -171,3 +171,14 @@ export interface StompMessageEvent {
   senderType: SenderType;
   content: string;
 }
+
+// ─── WebSocket status event (giả định — chưa chốt với backend) ──────────────
+// ASSUMPTION: Backend gửi event này khi conversation status thay đổi.
+// Shape và type string chưa được xác nhận; đặt ở đây để dễ đổi khi có hợp đồng thực.
+export interface StompStatusEvent {
+  type: 'CONVERSATION_STATUS_CHANGED';
+  conversationId: string;
+  status: ConversationStatus;
+}
+
+export type StompEvent = StompMessageEvent | StompStatusEvent;

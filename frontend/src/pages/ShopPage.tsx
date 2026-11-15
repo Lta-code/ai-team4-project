@@ -1,7 +1,9 @@
 /**
  * Trang bán hàng demo — sẽ hoàn thiện ở Bước 4.
- * Hiện tại chỉ là placeholder để project build được.
+ * Hiện tại chỉ là placeholder với chat widget.
  */
+import ChatWidget from '../components/chat/ChatWidget';
+
 export default function ShopPage() {
   return (
     <div className="min-h-screen bg-gray-50">
@@ -13,6 +15,9 @@ export default function ShopPage() {
       <main className="max-w-7xl mx-auto px-4 py-8">
         <p className="text-gray-600">Trang bán hàng sẽ được xây dựng ở Bước 4.</p>
       </main>
+
+      {/* Chat widget — có sẵn trên mọi trang */}
+      <ChatWidget />
     </div>
   );
 }
