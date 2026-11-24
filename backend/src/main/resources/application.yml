@@ -1,6 +1,25 @@
 spring:
   application:
     name: chatbot-backend
+  # BE-07: connection only; BE-08/09 must review migration and ORM activation.
+  flyway:
+    enabled: false
+  jpa:
+    hibernate:
+      ddl-auto: none
+  sql:
+    init:
+      mode: never
+  datasource:
+    hikari:
+      maximum-pool-size: 3
+      minimum-idle: 0
+      connection-timeout: 5000
+      validation-timeout: 3000
+      initialization-fail-timeout: 5000
+      data-source-properties:
+        connectTimeout: 3
+        socketTimeout: 5
 
 server:
   port: ${SERVER_PORT:8080}

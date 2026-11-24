@@ -1,16 +1,17 @@
-# BE-06 foundation only. BE-07/08 must replace the persistence exclusions.
+# BE-07: real DataSource; ORM mapping remains deferred until BE-09.
 spring:
   autoconfigure:
     exclude:
-      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
       - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
-      - org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration
-  jpa:
-    hibernate:
-      ddl-auto: none
-  sql:
-    init:
-      mode: never
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  data:
+    jpa:
+      repositories:
+        enabled: false
 
 server:
   address: 127.0.0.1

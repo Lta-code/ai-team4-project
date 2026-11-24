@@ -16,7 +16,7 @@ import io.github.ltacode.aichatbot.health.HealthController;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
-@ActiveProfiles("test")
+@ActiveProfiles("foundation")
 class ApplicationContextTest {
 
     @Autowired
@@ -32,8 +32,8 @@ class ApplicationContextTest {
     }
 
     @Test
-    void usesTestProfileWithoutLocalProfile() {
-        assertThat(environment.getActiveProfiles()).containsExactly("test");
+    void usesFoundationProfileWithoutDatabaseEnabledProfiles() {
+        assertThat(environment.getActiveProfiles()).containsExactly("foundation");
         assertThat(environment.getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("none");
         assertThat(environment.getProperty("spring.sql.init.mode")).isEqualTo("never");
     }

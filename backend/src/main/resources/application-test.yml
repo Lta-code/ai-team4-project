@@ -1,16 +1,17 @@
-# Independent BE-06 tests: no real DataSource, ORM startup or migration.
+# BE-07: real isolated PostgreSQL test database, not foundation regression mode.
 spring:
   autoconfigure:
     exclude:
-      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
       - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
-      - org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration
-  jpa:
-    hibernate:
-      ddl-auto: none
-  sql:
-    init:
-      mode: never
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  data:
+    jpa:
+      repositories:
+        enabled: false
 
 server:
   address: 127.0.0.1
