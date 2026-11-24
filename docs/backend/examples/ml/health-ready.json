@@ -1,0 +1,32 @@
+{
+  "fixtureId": "ML-FX-09",
+  "synthetic": true,
+  "notes": "Chỉ là mock integration fixture: score/processingMs/threshold/version giả lập. Không có model artifact, registry row, benchmark hoặc accuracy thật. Không serve toàn envelope như HTTP body.",
+  "backendSetup": {
+    "serviceAuth": "stubbed-in-mock-harness; không chứa Guest/Staff credential hoặc service key thật",
+    "expectedModelVersion": "fixture-only-v1"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/health",
+    "headers": {
+      "Accept": "application/json",
+      "X-Request-ID": "10000002-1111-4111-8111-000000000002"
+    }
+  },
+  "response": {
+    "kind": "http",
+    "status": 200,
+    "body": {
+      "serviceStatus": "UP",
+      "modelLoaded": true,
+      "modelReady": true,
+      "modelVersion": "fixture-only-v1"
+    }
+  },
+  "expect": {
+    "responseBodySchemaValid": true,
+    "backendOutcome": "OBSERVE_READINESS_ONLY; không chứng minh backend registry/ACL/facts hoặc kết quả inference",
+    "autoReplyAllowedByFixtureAlone": false
+  }
+}

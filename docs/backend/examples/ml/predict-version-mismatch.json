@@ -1,0 +1,41 @@
+{
+  "fixtureId": "ML-FX-05",
+  "synthetic": true,
+  "notes": "Chỉ là mock integration fixture: score/processingMs/threshold/version giả lập. Không có model artifact, registry row, benchmark hoặc accuracy thật. Không serve toàn envelope như HTTP body.",
+  "backendSetup": {
+    "serviceAuth": "stubbed-in-mock-harness; không chứa Guest/Staff credential hoặc service key thật",
+    "expectedModelVersion": "fixture-only-v1",
+    "conversationStateAtFinalize": "BOT_ACTIVE",
+    "thresholdMockOnly": 0.8
+  },
+  "request": {
+    "method": "POST",
+    "path": "/predict",
+    "headers": {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "X-Request-ID": "10000002-1111-4111-8111-000000000002"
+    },
+    "body": {
+      "messageId": "10000001-1111-4111-8111-000000000001",
+      "text": "Shop có tai nghe Bluetooth dưới 300k không?",
+      "modelVersionRequested": "fixture-only-v1"
+    }
+  },
+  "response": {
+    "kind": "http",
+    "status": 200,
+    "body": {
+      "messageId": "10000001-1111-4111-8111-000000000001",
+      "intent": "PRODUCT_SEARCH",
+      "confidence": 0.94,
+      "modelVersion": "fixture-only-v2",
+      "processingMs": 12
+    }
+  },
+  "expect": {
+    "responseBodySchemaValid": true,
+    "backendOutcome": "REJECT_VERSION_MISMATCH; không tự đăng ký model hoặc thay requested version",
+    "autoReplyAllowedByFixtureAlone": false
+  }
+}

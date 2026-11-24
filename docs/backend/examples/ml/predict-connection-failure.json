@@ -1,0 +1,35 @@
+{
+  "fixtureId": "ML-FX-08",
+  "synthetic": true,
+  "notes": "Chỉ là mock integration fixture: score/processingMs/threshold/version giả lập. Không có model artifact, registry row, benchmark hoặc accuracy thật. Không serve toàn envelope như HTTP body.",
+  "backendSetup": {
+    "serviceAuth": "stubbed-in-mock-harness; không chứa Guest/Staff credential hoặc service key thật",
+    "expectedModelVersion": "fixture-only-v1",
+    "conversationStateAtFinalize": "BOT_ACTIVE",
+    "thresholdMockOnly": 0.8
+  },
+  "request": {
+    "method": "POST",
+    "path": "/predict",
+    "headers": {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "X-Request-ID": "10000002-1111-4111-8111-000000000002"
+    },
+    "body": {
+      "messageId": "10000001-1111-4111-8111-000000000001",
+      "text": "Shop có tai nghe Bluetooth dưới 300k không?",
+      "modelVersionRequested": "fixture-only-v1"
+    }
+  },
+  "response": {
+    "kind": "transport",
+    "failure": "CONNECTION_REFUSED",
+    "mockAction": "refuse connection before HTTP exchange; no HTTP status/body"
+  },
+  "expect": {
+    "responseBodySchemaValid": null,
+    "backendOutcome": "BOUNDED_RETRY_IF_ELIGIBLE_ELSE_GUARDED_FALLBACK",
+    "autoReplyAllowedByFixtureAlone": false
+  }
+}
