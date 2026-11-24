@@ -1,0 +1,3030 @@
+openapi: 3.1.0
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+info:
+  title: AI Chatbot REST API — BE-03 draft contract
+  version: 0.1.0-draft
+  description: Tài liệu thiết kế tiếng Việt; chưa có ứng dụng. Confirmed business rules từ SRS/BE-01/02; wire DTO
+    và endpoint Proposed vẫn cần review. Không phê duyệt Guest token/cookie/CSRF/TTL/P1 hoặc schema additions bằng
+    OpenAPI. Ví dụ chỉ là fixture, không phải credential hoặc kết quả đo.
+servers:
+- url: http://localhost:8080/api/v1
+  description: URL local tham khảo, port chưa là quyết định; public deployment phải HTTPS.
+tags:
+- name: Guest Session
+  description: Group A; P1 chỉ ở H, supporting endpoints Proposed không tạo FR/P0 mới.
+- name: Conversation and Messaging
+  description: Group B; P1 chỉ ở H, supporting endpoints Proposed không tạo FR/P0 mới.
+- name: Staff Authentication
+  description: Group C; P1 chỉ ở H, supporting endpoints Proposed không tạo FR/P0 mới.
+- name: Staff Conversation Management
+  description: Group D; P1 chỉ ở H, supporting endpoints Proposed không tạo FR/P0 mới.
+- name: Product Catalog
+  description: Group E; P1 chỉ ở H, supporting endpoints Proposed không tạo FR/P0 mới.
+- name: Admin Product Management
+  description: Group F; P1 chỉ ở H, supporting endpoints Proposed không tạo FR/P0 mới.
+- name: Admin FAQ Management
+  description: Group G; P1 chỉ ở H, supporting endpoints Proposed không tạo FR/P0 mới.
+- name: Optional Features
+  description: Group H; P1 chỉ ở H, supporting endpoints Proposed không tạo FR/P0 mới.
+x-contract-status: Proposed; business invariants Confirmed theo nguồn, policies Pending
+x-implementation-status: not-implemented
+x-base-commit: 6c24a8e
+x-principal-selection: 'Với protected operation: Guest Authorization hiện diện thì chỉ dùng Guest, sai không fallback
+  cookie; không cộng hai principal. Public operation không cấp quyền riêng từ credential; role/ownership theo từng
+  operation.'
+x-pending-decisions:
+- D02-01
+- D02-02
+- D02-04
+- D02-07
+- D02-08
+- D02-09
+- D02-11
+- D02-12
+- D03-01
+- D03-02
+- D03-03
+- D03-04
+- D03-05
+- D03-06
+- D03-07
+- D03-08
+- D03-09
+paths:
+  /guest-sessions:
+    post:
+      tags:
+      - Guest Session
+      operationId: createGuestSession
+      summary: Khởi tạo Guest Session và conversation
+      description: 'Không nhận owner/conversationId của phiên cũ; không sử dụng token cũ để chuyển history. Preconditions:
+        Không cần account hoặc credential cũ. Validation: Không body hoặc {}; field khác/null body bị từ chối. TTL
+        không được suy từ ví dụ expiresAt. Side effects: Atomic insert customer_sessions + conversations; BOT_ACTIVE,
+        assignee NULL, last_message_seq=0; chỉ trả raw token tại đây. Status: Specified baseline; DTO Proposed.
+        Policies còn Pending; không có code đang chạy.'
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      security: []
+      responses:
+        '201':
+          description: Đã commit resource/ACK trước response.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuestSession'
+              examples:
+                sample:
+                  value:
+                    sessionToken: example-only-not-a-valid-guest-token
+                    conversationId: 00000001-1111-4111-8111-000000000001
+                    status: BOT_ACTIVE
+                    createdAt: '2026-11-24T08:00:00Z'
+                    expiresAt: '2026-11-24T09:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400_VALIDATION_ERROR'
+        '415':
+          $ref: '#/components/responses/Error415_UNSUPPORTED_MEDIA_TYPE'
+        '429':
+          $ref: '#/components/responses/Error429_RATE_LIMITED'
+        '500':
+          $ref: '#/components/responses/Error500_INTERNAL_ERROR'
+        '503':
+          $ref: '#/components/responses/Error503_SERVICE_UNAVAILABLE'
+      x-api-id: A-01
+      x-priority: P0
+      x-requirements:
+      - FR-01
+      x-business-rules:
+      - BR-07
+      - BR-CT-07
+      x-roles:
+      - Anonymous
+      - Guest
+      x-authorization: Không nhận owner/conversationId của phiên cũ; không sử dụng token cũ để chuyển history.
+      x-preconditions: Không cần account hoặc credential cũ.
+      x-side-effects: Atomic insert customer_sessions + conversations; BOT_ACTIVE, assignee NULL, last_message_seq=0;
+        chỉ trả raw token tại đây.
+      x-validation: Không body hoặc {}; field khác/null body bị từ chối. TTL không được suy từ ví dụ expiresAt.
+      x-contract-status: Specified baseline; DTO Proposed
+      x-pending-decisions:
+      - D02-01
+      - D02-02
+      requestBody:
+        required: false
+        description: Không body hoặc {}; JSON DTO, reject unknown fields; không nhận role/owner/sender từ client.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmptyRequest'
+            examples:
+              sample:
+                value: {}
+  /conversations/{conversationId}/messages:
+    post:
+      tags:
+      - Conversation and Messaging
+      operationId: sendCustomerMessage
+      summary: Lưu CUSTOMER message và ACK bền vững
+      description: 'Guest đúng owner, token còn hiệu lực; state khác CLOSED. Preconditions: ACL/state được kiểm
+        lại trong transaction; không client senderType/role/owner. Validation: UUID clientMessageId; content raw
+        nonblank, candidate 4000 Unicode scalars; reject unknown fields; same key/content/sender replay 200, khác
+        payload/sender 409. Side effects: Atomic conversation counter + message; event/dispatch sau commit. Replay
+        không tăng seq hoặc dispatch ML lại. CUSTOMER ACK không chờ ML; WAITING_AGENT/AGENT_ACTIVE không auto-dispatch
+        Bot. Status: Specified baseline; DTO Proposed. Policies còn Pending; không có code đang chạy.'
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ConversationId'
+      security:
+      - GuestAuth: []
+      responses:
+        '201':
+          description: Đã commit resource/ACK trước response.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+              examples:
+                sample:
+                  value:
+                    messageId: 00000002-1111-4111-8111-000000000002
+                    conversationId: 00000001-1111-4111-8111-000000000001
+                    clientMessageId: 00000003-1111-4111-8111-000000000003
+                    sequenceNo: '1'
+                    senderType: CUSTOMER
+                    content: Shop có tai nghe Bluetooth dưới 300k không?
+                    repliedToMessageId: null
+                    createdAt: '2026-11-24T08:00:00Z'
+        '200':
+          description: 'Idempotent replay: cùng messageId/sequence/content; không side effect mới.'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+              examples:
+                sample:
+                  value:
+                    messageId: 00000002-1111-4111-8111-000000000002
+                    conversationId: 00000001-1111-4111-8111-000000000001
+                    clientMessageId: 00000003-1111-4111-8111-000000000003
+                    sequenceNo: '1'
+                    senderType: CUSTOMER
+                    content: Shop có tai nghe Bluetooth dưới 300k không?
+                    repliedToMessageId: null
+                    createdAt: '2026-11-24T08:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400_VALIDATION_ERROR'
+        '401':
+          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+        '403':
+          $ref: '#/components/responses/Error403_FORBIDDEN'
+        '404':
+          $ref: '#/components/responses/Error404_NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/Error409_IDEMPOTENCY_CONFLICT_CONVERSATION_CLOSED'
+        '415':
+          $ref: '#/components/responses/Error415_UNSUPPORTED_MEDIA_TYPE'
+        '429':
+          $ref: '#/components/responses/Error429_RATE_LIMITED'
+        '500':
+          $ref: '#/components/responses/Error500_INTERNAL_ERROR'
+        '503':
+          $ref: '#/components/responses/Error503_SERVICE_UNAVAILABLE'
+      x-api-id: B-01
+      x-priority: P0
+      x-requirements:
+      - FR-02
+      - FR-03
+      - FR-17
+      - FR-18
+      - FR-19
+      x-business-rules:
+      - BR-06
+      - BR-07
+      - BR-08
+      - BR-CT-05
+      - BR-CT-07
+      x-roles:
+      - Guest
+      x-authorization: Guest đúng owner, token còn hiệu lực; state khác CLOSED.
+      x-preconditions: ACL/state được kiểm lại trong transaction; không client senderType/role/owner.
+      x-side-effects: Atomic conversation counter + message; event/dispatch sau commit. Replay không tăng seq hoặc
+        dispatch ML lại. CUSTOMER ACK không chờ ML; WAITING_AGENT/AGENT_ACTIVE không auto-dispatch Bot.
+      x-validation: UUID clientMessageId; content raw nonblank, candidate 4000 Unicode scalars; reject unknown fields;
+        same key/content/sender replay 200, khác payload/sender 409.
+      x-contract-status: Specified baseline; DTO Proposed
+      x-pending-decisions:
+      - D02-01
+      - D02-04
+      - D02-12
+      - D03-02
+      - D03-03
+      requestBody:
+        required: true
+        description: JSON DTO, reject unknown fields; không nhận role/owner/sender từ client.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageInput'
+            examples:
+              sample:
+                value:
+                  clientMessageId: 00000003-1111-4111-8111-000000000003
+                  content: Shop có tai nghe Bluetooth dưới 300k không?
+    get:
+      tags:
+      - Conversation and Messaging
+      operationId: getConversationMessages
+      summary: Lấy history/backfill theo exclusive sequence cursor
+      description: 'Guest owner; STAFF được giao (CLOSED history theo policy); ADMIN có quyền đọc theo BE-02. Cookie
+        không cộng quyền cho Guest header. Preconditions: Credential và scope hợp lệ, kể cả mỗi lần backfill. Validation:
+        afterSeq decimal 0..BIGINT_MAX; pageSize 1..100 candidate. Seq tăng dần; nextSeq là seq cuối trang hoặc
+        echo afterSeq nếu rỗng; hasMore cho dữ liệu đã thấy lúc query. Side effects: Read-only; không reopen/renew
+        hoặc thay assignment. Status: Specified baseline; DTO Proposed. Policies còn Pending; không có code đang
+        chạy.'
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ConversationId'
+      - $ref: '#/components/parameters/AfterSeq'
+      - $ref: '#/components/parameters/PageSize'
+      security:
+      - GuestAuth: []
+      - BrowserSession: []
+      responses:
+        '200':
+          description: Thành công theo quyền và policy đã duyệt.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/History'
+              examples:
+                sample:
+                  value:
+                    messages:
+                    - messageId: 00000002-1111-4111-8111-000000000002
+                      conversationId: 00000001-1111-4111-8111-000000000001
+                      clientMessageId: 00000003-1111-4111-8111-000000000003
+                      sequenceNo: '1'
+                      senderType: CUSTOMER
+                      content: Shop có tai nghe Bluetooth dưới 300k không?
+                      repliedToMessageId: null
+                      createdAt: '2026-11-24T08:00:00Z'
+                    nextSeq: '1'
+                    hasMore: false
+        '400':
+          $ref: '#/components/responses/Error400_VALIDATION_ERROR'
+        '401':
+          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+        '403':
+          $ref: '#/components/responses/Error403_FORBIDDEN'
+        '404':
+          $ref: '#/components/responses/Error404_NOT_FOUND'
+        '429':
+          $ref: '#/components/responses/Error429_RATE_LIMITED'
+        '500':
+          $ref: '#/components/responses/Error500_INTERNAL_ERROR'
+        '503':
+          $ref: '#/components/responses/Error503_SERVICE_UNAVAILABLE'
+      x-api-id: B-02
+      x-priority: P0
+      x-requirements:
+      - FR-04
+      - FR-03
+      - FR-09
+      x-business-rules:
+      - BR-07
+      - BR-CT-07
+      x-roles:
+      - Guest
+      - STAFF
+      - ADMIN
+      x-authorization: Guest owner; STAFF được giao (CLOSED history theo policy); ADMIN có quyền đọc theo BE-02.
+        Cookie không cộng quyền cho Guest header.
+      x-preconditions: Credential và scope hợp lệ, kể cả mỗi lần backfill.
+      x-side-effects: Read-only; không reopen/renew hoặc thay assignment.
+      x-validation: afterSeq decimal 0..BIGINT_MAX; pageSize 1..100 candidate. Seq tăng dần; nextSeq là seq cuối
+        trang hoặc echo afterSeq nếu rỗng; hasMore cho dữ liệu đã thấy lúc query.
+      x-contract-status: Specified baseline; DTO Proposed
+      x-pending-decisions:
+      - D02-11
+      - D03-02
+      - D03-04
+  /conversations/{conversationId}:
+    get:
+      tags:
+      - Conversation and Messaging
+      operationId: getConversation
+      summary: Đọc trạng thái để reconcile handoff/claim/reconnect
+      description: 'Cùng resource ACL với history, không mở quyền Staff chưa claim; Admin read được phép theo BE-02.
+        Preconditions: Có quyền đọc conversation. Validation: UUID path; projection state/seq/timestamps và assignedToMe
+        server-computed, Guest luôn false. Admin có quyền đọc có thể reconcile claim của chính mình bằng boolean
+        này, không tự cấp quyền reply. Side effects: Read-only; không trả token/hash/customerSessionId hoặc thông
+        tin queue khác. Status: Proposed support; không tạo FR/P0 mới. Policies còn Pending; không có code đang
+        chạy.'
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ConversationId'
+      security:
+      - GuestAuth: []
+      - BrowserSession: []
+      responses:
+        '200':
+          description: Thành công theo quyền và policy đã duyệt.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+              examples:
+                sample:
+                  value:
+                    conversationId: 00000001-1111-4111-8111-000000000001
+                    status: BOT_ACTIVE
+                    lastMessageSeq: '0'
+                    assignedToMe: false
+                    createdAt: '2026-11-24T08:00:00Z'
+                    updatedAt: '2026-11-24T08:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400_VALIDATION_ERROR'
+        '401':
+          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+        '403':
+          $ref: '#/components/responses/Error403_FORBIDDEN'
+        '404':
+          $ref: '#/components/responses/Error404_NOT_FOUND'
+        '429':
+          $ref: '#/components/responses/Error429_RATE_LIMITED'
+        '500':
+          $ref: '#/components/responses/Error500_INTERNAL_ERROR'
+        '503':
+          $ref: '#/components/responses/Error503_SERVICE_UNAVAILABLE'
+      x-api-id: B-03
+      x-priority: P0
+      x-requirements:
+      - FR-04
+      - FR-10
+      - FR-11
+      - FR-12
+      x-business-rules:
+      - BR-07
+      - BR-08
+      - BR-CT-07
+      x-roles:
+      - Guest
+      - STAFF
+      - ADMIN
+      x-authorization: Cùng resource ACL với history, không mở quyền Staff chưa claim; Admin read được phép theo
+        BE-02.
+      x-preconditions: Có quyền đọc conversation.
+      x-side-effects: Read-only; không trả token/hash/customerSessionId hoặc thông tin queue khác.
+      x-validation: UUID path; projection state/seq/timestamps và assignedToMe server-computed, Guest luôn false.
+        Admin có quyền đọc có thể reconcile claim của chính mình bằng boolean này, không tự cấp quyền reply.
+      x-contract-status: Proposed support; không tạo FR/P0 mới
+      x-pending-decisions:
+      - D02-11
+      - D03-01
+      - D03-02
+  /conversations/{conversationId}/handoff:
+    post:
+      tags:
+      - Conversation and Messaging
+      operationId: requestHandoff
+      summary: Yêu cầu người thật, xác nhận xử lý hỗ trợ bất đồng bộ
+      description: 'Guest owner; BOT_ACTIVE chuyển WAITING_AGENT; WAITING_AGENT retry không tạo thêm event. Preconditions:
+        Không AGENT_ACTIVE/CLOSED; không cho client đặt reason/staffId/status. Validation: Không body hoặc {}; duplicate
+        waiting trả 202 cùng state, không lặp REQUESTED/notice; state khác 409. Side effects: State + REQUESTED/lý
+        do hệ thống cùng commit; assignee NULL; dừng auto-reply. 202 sau commit nghĩa là yêu cầu hỗ trợ chờ Agent,
+        không nghĩa DB chưa lưu. Status: Specified baseline; DTO Proposed. Policies còn Pending; không có code đang
+        chạy.'
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ConversationId'
+      security:
+      - GuestAuth: []
+      responses:
+        '202':
+          description: Yêu cầu hỗ trợ đã commit, Agent xử lý bất đồng bộ; không cam kết đã có người nhận.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Handoff'
+              examples:
+                sample:
+                  value:
+                    status: WAITING_AGENT
+        '400':
+          $ref: '#/components/responses/Error400_VALIDATION_ERROR'
+        '401':
+          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+        '403':
+          $ref: '#/components/responses/Error403_FORBIDDEN'
+        '404':
+          $ref: '#/components/responses/Error404_NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/Error409_INVALID_TRANSITION_CONVERSATION_CLOSED'
+        '415':
+          $ref: '#/components/responses/Error415_UNSUPPORTED_MEDIA_TYPE'
+        '429':
+          $ref: '#/components/responses/Error429_RATE_LIMITED'
+        '500':
+          $ref: '#/components/responses/Error500_INTERNAL_ERROR'
+        '503':
+          $ref: '#/components/responses/Error503_SERVICE_UNAVAILABLE'
+      x-api-id: B-04
+      x-priority: P0
+      x-requirements:
+      - FR-10
+      x-business-rules:
+      - BR-03
+      - BR-05
+      - BR-07
+      - BR-CT-03
+      - BR-CT-04
+      x-roles:
+      - Guest
+      x-authorization: Guest owner; BOT_ACTIVE chuyển WAITING_AGENT; WAITING_AGENT retry không tạo thêm event.
+      x-preconditions: Không AGENT_ACTIVE/CLOSED; không cho client đặt reason/staffId/status.
+      x-side-effects: State + REQUESTED/lý do hệ thống cùng commit; assignee NULL; dừng auto-reply. 202 sau commit
+        nghĩa là yêu cầu hỗ trợ chờ Agent, không nghĩa DB chưa lưu.
+      x-validation: Không body hoặc {}; duplicate waiting trả 202 cùng state, không lặp REQUESTED/notice; state
+        khác 409.
+      x-contract-status: Specified baseline; DTO Proposed
+      x-pending-decisions:
+      - D02-08
+      - D02-12
+      requestBody:
+        required: false
+        description: Không body hoặc {}; JSON DTO, reject unknown fields; không nhận role/owner/sender từ client.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmptyRequest'
+            examples:
+              sample:
+                value: {}
+  /auth/csrf:
+    get:
+      tags:
+      - Staff Authentication
+      operationId: getCsrfToken
+      summary: Bootstrap CSRF cho profile cookie đang Proposed
+      description: 'Same-origin/allowlist; tạo pre-login browser session nếu chưa có, không cấp role. Không nhận
+        Guest header để lấy quyền Staff. Preconditions: Profile cookie/CSRF được nhóm duyệt trước implementation.
+        Validation: Không body/query; Cache-Control no-store; credential/cookie name chỉ là profile draft. Side
+        effects: Có thể tạo session kỹ thuật/pre-auth cookie; không tạo conversation/Staff account hoặc đăng nhập.
+        Status: Proposed support, phụ thuộc D02-04/07. Policies còn Pending; không có code đang chạy.'
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      security: []
+      responses:
+        '200':
+          description: Thành công theo quyền và policy đã duyệt.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+            Set-Cookie:
+              $ref: '#/components/headers/SessionCookie'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CsrfBootstrap'
+              examples:
+                sample:
+                  value:
+                    csrfToken: example-only-csrf-value
+                    headerName: X-CSRF-TOKEN
+        '400':
+          $ref: '#/components/responses/Error400_VALIDATION_ERROR'
+        '403':
+          $ref: '#/components/responses/Error403_FORBIDDEN_CSRF_INVALID'
+        '429':
+          $ref: '#/components/responses/Error429_RATE_LIMITED'
+        '500':
+          $ref: '#/components/responses/Error500_INTERNAL_ERROR'
+        '503':
+          $ref: '#/components/responses/Error503_SERVICE_UNAVAILABLE'
+      x-api-id: C-01
+      x-priority: P0
+      x-requirements:
+      - FR-11
+      - FR-12
+      - FR-14
+      - FR-15
+      x-business-rules:
+      - BR-07
+      x-roles:
+      - Anonymous
+      - STAFF
+      - ADMIN
+      x-authorization: Same-origin/allowlist; tạo pre-login browser session nếu chưa có, không cấp role. Không nhận
+        Guest header để lấy quyền Staff.
+      x-preconditions: Profile cookie/CSRF được nhóm duyệt trước implementation.
+      x-side-effects: Có thể tạo session kỹ thuật/pre-auth cookie; không tạo conversation/Staff account hoặc đăng
+        nhập.
+      x-validation: Không body/query; Cache-Control no-store; credential/cookie name chỉ là profile draft.
+      x-contract-status: Proposed support, phụ thuộc D02-04/07
+      x-pending-decisions:
+      - D02-04
+      - D02-06
+      - D02-07
+      - D03-01
+  /auth/login:
+    post:
+      tags:
+      - Staff Authentication
+      operationId: loginStaff
+      summary: Đăng nhập STAFF/ADMIN bằng profile server session
+      description: 'Pre-login BrowserSession + CSRF matching hợp lệ; account active; không role/userId/Guest header
+        trong request. Preconditions: Bootstrap C-01; chuẩn hóa email trim/lowercase; password verify bằng policy
+        được duyệt. Validation: Email <=255 và format email; password string không rỗng, không log/trim password;
+        lỗi account/password/inactive cùng 401 AUTHENTICATION_FAILED. Side effects: Rotate sessionId, gắn principal
+        server; Set-Cookie mới. Không trả token JWT/name không có trong schema. Sau login bootstrap CSRF lại nếu
+        session rotation đổi token. Status: Proposed support; không chốt token policy. Policies còn Pending; không
+        có code đang chạy.'
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      security:
+      - BrowserSession: []
+        CsrfToken: []
+      responses:
+        '200':
+          description: Thành công theo quyền và policy đã duyệt.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+            Set-Cookie:
+              $ref: '#/components/headers/SessionCookie'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffIdentity'
+              examples:
+                sample:
+                  value:
+                    staffId: 00000004-1111-4111-8111-000000000004
+                    email: staff@example.invalid
+                    role: STAFF
+        '400':
+          $ref: '#/components/responses/Error400_VALIDATION_ERROR'
+        '401':
+          $ref: '#/components/responses/Error401_AUTHENTICATION_FAILED'
+        '403':
+          $ref: '#/components/responses/Error403_FORBIDDEN_CSRF_INVALID'
+        '415':
+          $ref: '#/components/responses/Error415_UNSUPPORTED_MEDIA_TYPE'
+        '429':
+          $ref: '#/components/responses/Error429_RATE_LIMITED'
+        '500':
+          $ref: '#/components/responses/Error500_INTERNAL_ERROR'
+        '503':
+          $ref: '#/components/responses/Error503_SERVICE_UNAVAILABLE'
+      x-api-id: C-02
+      x-priority: P0
+      x-requirements:
+      - FR-11
+      - FR-12
+      - FR-14
+      - FR-15
+      x-business-rules:
+      - BR-07
+      x-roles:
+      - Anonymous
+      - STAFF
+      - ADMIN
+      x-authorization: Pre-login BrowserSession + CSRF matching hợp lệ; account active; không role/userId/Guest
+        header trong request.
+      x-preconditions: Bootstrap C-01; chuẩn hóa email trim/lowercase; password verify bằng policy được duyệt.
+      x-side-effects: Rotate sessionId, gắn principal server; Set-Cookie mới. Không trả token JWT/name không có
+        trong schema. Sau login bootstrap CSRF lại nếu session rotation đổi token.
+      x-validation: Email <=255 và format email; password string không rỗng, không log/trim password; lỗi account/password/inactive
+        cùng 401 AUTHENTICATION_FAILED.
+      x-contract-status: Proposed support; không chốt token policy
+      x-pending-decisions:
+      - D02-04
+      - D02-05
+      - D02-07
+      - D03-01
+      requestBody:
+        required: true
+        description: JSON DTO, reject unknown fields; không nhận role/owner/sender từ client.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginInput'
+            examples:
+              sample:
+                value:
+                  email: staff@example.invalid
+                  password: example-only-not-a-real-password
+  /auth/logout:
+    post:
+      tags:
+      - Staff Authentication
+      operationId: logoutStaff
+      summary: Vô hiệu phiên Staff/Admin hiện tại
+      description: 'Session authenticated, CSRF hợp lệ; không Guest principal. Preconditions: Session hiện hành
+        còn hợp lệ; session hết hạn trả 401, client vẫn xóa local UI state. Validation: Không body hoặc {}; không
+        nhận target staffId để logout người khác. Side effects: Invalidate server session + expire cookie, ngừng
+        socket liên quan; không tự close/return/reassign conversation. Status: Proposed support. Policies còn Pending;
+        không có code đang chạy.'
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      security:
+      - BrowserSession: []
+        CsrfToken: []
+      responses:
+        '200':
+          description: Thành công theo quyền và policy đã duyệt.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+            Set-Cookie:
+              $ref: '#/components/headers/ExpiredSessionCookie'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Logout'
+              examples:
+                sample:
+                  value:
+                    loggedOut: true
+        '400':
+          $ref: '#/components/responses/Error400_VALIDATION_ERROR'
+        '401':
+          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+        '403':
+          $ref: '#/components/responses/Error403_FORBIDDEN_CSRF_INVALID'
+        '415':
+          $ref: '#/components/responses/Error415_UNSUPPORTED_MEDIA_TYPE'
+        '429':
+          $ref: '#/components/responses/Error429_RATE_LIMITED'
+        '500':
+          $ref: '#/components/responses/Error500_INTERNAL_ERROR'
+        '503':
+          $ref: '#/components/responses/Error503_SERVICE_UNAVAILABLE'
+      x-api-id: C-03
+      x-priority: P0
+      x-requirements:
+      - FR-11
+      - FR-12
+      - FR-14
+      - FR-15
+      x-business-rules:
+      - BR-07
+      x-roles:
+      - STAFF
+      - ADMIN
+      x-authorization: Session authenticated, CSRF hợp lệ; không Guest principal.
+      x-preconditions: Session hiện hành còn hợp lệ; session hết hạn trả 401, client vẫn xóa local UI state.
+      x-side-effects: Invalidate server session + expire cookie, ngừng socket liên quan; không tự close/return/reassign
+        conversation.
+      x-validation: Không body hoặc {}; không nhận target staffId để logout người khác.
+      x-contract-status: Proposed support
+      x-pending-decisions:
+      - D02-04
+      - D02-07
+      - D02-10
+      - D03-01
+      requestBody:
+        required: false
+        description: Không body hoặc {}; JSON DTO, reject unknown fields; không nhận role/owner/sender từ client.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmptyRequest'
+            examples:
+              sample:
+                value: {}
+  /auth/me:
+    get:
+      tags:
+      - Staff Authentication
+      operationId: getCurrentStaff
+      summary: Đọc principal Staff/Admin để khôi phục UI sau refresh
+      description: 'Session authenticated và account/role hiện hành còn hợp lệ. Preconditions: Không dùng role từ
+        localStorage làm quyền. Validation: Không body/query; không trả password_hash hoặc raw sessionId. Side effects:
+        Read-only identity; session idle sliding nếu có vẫn Pending, không renew Guest. Status: Proposed support.
+        Policies còn Pending; không có code đang chạy.'
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      security:
+      - BrowserSession: []
+      responses:
+        '200':
+          description: Thành công theo quyền và policy đã duyệt.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffIdentity'
+              examples:
+                sample:
+                  value:
+                    staffId: 00000004-1111-4111-8111-000000000004
+                    email: staff@example.invalid
+                    role: STAFF
+        '400':
+          $ref: '#/components/responses/Error400_VALIDATION_ERROR'
+        '401':
+          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+        '403':
+          $ref: '#/components/responses/Error403_FORBIDDEN'
+        '429':
+          $ref: '#/components/responses/Error429_RATE_LIMITED'
+        '500':
+          $ref: '#/components/responses/Error500_INTERNAL_ERROR'
+        '503':
+          $ref: '#/components/responses/Error503_SERVICE_UNAVAILABLE'
+      x-api-id: C-04
+      x-priority: P0
+      x-requirements:
+      - FR-11
+      - FR-12
+      - FR-14
+      - FR-15
+      x-business-rules:
+      - BR-07
+      x-roles:
+      - STAFF
+      - ADMIN
+      x-authorization: Session authenticated và account/role hiện hành còn hợp lệ.
+      x-preconditions: Không dùng role từ localStorage làm quyền.
+      x-side-effects: Read-only identity; session idle sliding nếu có vẫn Pending, không renew Guest.
+      x-validation: Không body/query; không trả password_hash hoặc raw sessionId.
+      x-contract-status: Proposed support
+      x-pending-decisions:
+      - D02-04
+      - D03-01
+  /staff/queue:
+    get:
+      tags:
+      - Staff Conversation Management
+      operationId: listStaffQueue
+      summary: Xem metadata hàng chờ hỗ trợ
+      description: 'Active role có queue permission; không cấp full history trước claim. Preconditions: Queue ACL
+        theo BE-02 A-07. Validation: page/pageSize hợp lệ; candidate order createdAt ASC, conversationId ASC; không
+        cam kết FIFO theo thời điểm handoff. Side effects: Read-only; chỉ WAITING_AGENT, metadata tối thiểu, không
+        content/token. Status: Specified baseline; DTO Proposed. Policies còn Pending; không có code đang chạy.'
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      security:
+      - BrowserSession: []
+      responses:
+        '200':
+          description: Thành công theo quyền và policy đã duyệt.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueuePage'
+              examples:
+                sample:
+                  value:
+                    conversations:
+                    - conversationId: 00000001-1111-4111-8111-000000000001
+                      status: WAITING_AGENT
+                      createdAt: '2026-11-24T08:00:00Z'
+                      updatedAt: '2026-11-24T08:00:00Z'
+                    page: 0
+                    pageSize: 50
+                    hasMore: false
+        '400':
+          $ref: '#/components/responses/Error400_VALIDATION_ERROR'
+        '401':
+          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+        '403':
+          $ref: '#/components/responses/Error403_FORBIDDEN'
+        '429':
+          $ref: '#/components/responses/Error429_RATE_LIMITED'
+        '500':
+          $ref: '#/components/responses/Error500_INTERNAL_ERROR'
+        '503':
+          $ref: '#/components/responses/Error503_SERVICE_UNAVAILABLE'
+      x-api-id: D-01
+      x-priority: P0
+      x-requirements:
+      - FR-11
+      x-business-rules:
+      - BR-07
+      - BR-CT-07
+      x-roles:
+      - STAFF
+      - ADMIN
+      x-authorization: Active role có queue permission; không cấp full history trước claim.
+      x-preconditions: Queue ACL theo BE-02 A-07.
+      x-side-effects: Read-only; chỉ WAITING_AGENT, metadata tối thiểu, không content/token.
+      x-validation: page/pageSize hợp lệ; candidate order createdAt ASC, conversationId ASC; không cam kết FIFO
+        theo thời điểm handoff.
+      x-contract-status: Specified baseline; DTO Proposed
+      x-pending-decisions:
+      - D02-08
+      - D03-04
+  /staff/conversations/{conversationId}/claim:
+    post:
+      tags:
+      - Staff Conversation Management
+      operationId: claimConversation
+      summary: Nhận hội thoại bằng transition nguyên tử
+      description: 'Staff active có claim permission; Admin claim phải qua Pending D02-08 trước khi bật, không tự
+        có Admin reply. Preconditions: WAITING_AGENT; role/queue scope hợp lệ. Validation: Không nhận staffId/status
+        từ client; hai agent chỉ một 200, bên kia 409 CLAIM_CONFLICT; retry winner cũng 409, dùng B-03/history reconcile.
+        Side effects: Atomic state AGENT_ACTIVE + assigned principal.staffId + CLAIMED; không chỉ đổi state thiếu
+        audit; không phát event trước commit. Status: Specified baseline; DTO Proposed. Policies còn Pending; không
+        có code đang chạy.'
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ConversationId'
+      security:
+      - BrowserSession: []
+        CsrfToken: []
+      responses:
+        '200':
+          description: Thành công theo quyền và policy đã duyệt.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Claim'
+              examples:
+                sample:
+                  value:
+                    conversationId: 00000001-1111-4111-8111-000000000001
+                    status: AGENT_ACTIVE
+                    lastMessageSeq: '0'
+                    assignedToMe: true
+                    createdAt: '2026-11-24T08:00:00Z'
+                    updatedAt: '2026-11-24T08:00:00Z'
+                    assignedStaffId: 00000004-1111-4111-8111-000000000004
+        '400':
+          $ref: '#/components/responses/Error400_VALIDATION_ERROR'
+        '401':
+          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+        '403':
+          $ref: '#/components/responses/Error403_FORBIDDEN_CSRF_INVALID'
+        '404':
+          $ref: '#/components/responses/Error404_NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/Error409_CLAIM_CONFLICT'
+        '415':
+          $ref: '#/components/responses/Error415_UNSUPPORTED_MEDIA_TYPE'
+        '429':
+          $ref: '#/components/responses/Error429_RATE_LIMITED'
+        '500':
+          $ref: '#/components/responses/Error500_INTERNAL_ERROR'
+        '503':
+          $ref: '#/components/responses/Error503_SERVICE_UNAVAILABLE'
+      x-api-id: D-02
+      x-priority: P0
+      x-requirements:
+      - FR-11
+      x-business-rules:
+      - BR-05
+      - BR-07
+      - BR-CT-04
+      x-roles:
+      - STAFF
+      - ADMIN
+      x-authorization: Staff active có claim permission; Admin claim phải qua Pending D02-08 trước khi bật, không
+        tự có Admin reply.
+      x-preconditions: WAITING_AGENT; role/queue scope hợp lệ.
+      x-side-effects: Atomic state AGENT_ACTIVE + assigned principal.staffId + CLAIMED; không chỉ đổi state thiếu
+        audit; không phát event trước commit.
+      x-validation: Không nhận staffId/status từ client; hai agent chỉ một 200, bên kia 409 CLAIM_CONFLICT; retry
+        winner cũng 409, dùng B-03/history reconcile.
+      x-contract-status: Specified baseline; DTO Proposed
+      x-pending-decisions:
+      - D02-04
+      - D02-08
+      - D02-13
+      requestBody:
+        required: false
+        description: Không body hoặc {}; JSON DTO, reject unknown fields; không nhận role/owner/sender từ client.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmptyRequest'
+            examples:
+              sample:
+                value: {}
+  /staff/conversations/{conversationId}/messages:
+    post:
+      tags:
+      - Staff Conversation Management
+      operationId: sendStaffMessage
+      summary: Lưu STAFF message và ACK bền vững
+      description: 'Active STAFF đúng assigned_staff_id, AGENT_ACTIVE; ADMIN reply vẫn Pending và bị từ chối. Preconditions:
+        ACL/state được kiểm lại trong transaction; không client senderType/role/owner. Validation: UUID clientMessageId;
+        content raw nonblank, candidate 4000 Unicode scalars; reject unknown fields; same key/content/sender replay
+        200, khác payload/sender 409. Side effects: Atomic conversation counter + message; event/dispatch sau commit.
+        Replay không tăng seq hoặc dispatch ML lại. Server gắn sender_staff_user_id từ principal; không tự đổi assignment.
+        Status: Specified baseline; DTO Proposed. Policies còn Pending; không có code đang chạy.'
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ConversationId'
+      security:
+      - BrowserSession: []
+        CsrfToken: []
+      responses:
+        '201':
+          description: Đã commit resource/ACK trước response.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+              examples:
+                sample:
+                  value:
+                    messageId: 00000002-1111-4111-8111-000000000002
+                    conversationId: 00000001-1111-4111-8111-000000000001
+                    clientMessageId: 00000003-1111-4111-8111-000000000003
+                    sequenceNo: '1'
+                    senderType: STAFF
+                    content: Shop có tai nghe Bluetooth dưới 300k không?
+                    repliedToMessageId: null
+                    createdAt: '2026-11-24T08:00:00Z'
+        '200':
+          description: 'Idempotent replay: cùng messageId/sequence/content; không side effect mới.'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+              examples:
+                sample:
+                  value:
+                    messageId: 00000002-1111-4111-8111-000000000002
+                    conversationId: 00000001-1111-4111-8111-000000000001
+                    clientMessageId: 00000003-1111-4111-8111-000000000003
+                    sequenceNo: '1'
+                    senderType: STAFF
+                    content: Shop có tai nghe Bluetooth dưới 300k không?
+                    repliedToMessageId: null
+                    createdAt: '2026-11-24T08:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400_VALIDATION_ERROR'
+        '401':
+          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+        '403':
+          $ref: '#/components/responses/Error403_FORBIDDEN_CSRF_INVALID'
+        '404':
+          $ref: '#/components/responses/Error404_NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/Error409_IDEMPOTENCY_CONFLICT_CONVERSATION_CLOSED'
+        '415':
+          $ref: '#/components/responses/Error415_UNSUPPORTED_MEDIA_TYPE'
+        '429':
+          $ref: '#/components/responses/Error429_RATE_LIMITED'
+        '500':
+          $ref: '#/components/responses/Error500_INTERNAL_ERROR'
+        '503':
+          $ref: '#/components/responses/Error503_SERVICE_UNAVAILABLE'
+      x-api-id: D-03
+      x-priority: P0
+      x-requirements:
+      - FR-12
+      - FR-03
+      - FR-17
+      x-business-rules:
+      - BR-06
+      - BR-07
+      - BR-08
+      - BR-CT-05
+      - BR-CT-07
+      x-roles:
+      - STAFF
+      x-authorization: Active STAFF đúng assigned_staff_id, AGENT_ACTIVE; ADMIN reply vẫn Pending và bị từ chối.
+      x-preconditions: ACL/state được kiểm lại trong transaction; không client senderType/role/owner.
+      x-side-effects: Atomic conversation counter + message; event/dispatch sau commit. Replay không tăng seq hoặc
+        dispatch ML lại. Server gắn sender_staff_user_id từ principal; không tự đổi assignment.
+      x-validation: UUID clientMessageId; content raw nonblank, candidate 4000 Unicode scalars; reject unknown fields;
+        same key/content/sender replay 200, khác payload/sender 409.
+      x-contract-status: Specified baseline; DTO Proposed
+      x-pending-decisions:
+      - D02-01
+      - D02-04
+      - D02-12
+      - D03-02
+      - D03-03
+      requestBody:
+        required: true
+        description: JSON DTO, reject unknown fields; không nhận role/owner/sender từ client.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageInput'
+            examples:
+              sample:
+                value:
+                  clientMessageId: 00000003-1111-4111-8111-000000000003
+                  content: Shop có tai nghe Bluetooth dưới 300k không?
+  /products:
+    get:
+      tags:
+      - Product Catalog
+      operationId: listPublicProducts
+      summary: Tra cứu catalog sản phẩm active
+      description: 'Proposed public active-only projection theo BE-02 A-15; không có admin filter isActive. Preconditions:
+        Policy public fields/Data được duyệt. Validation: q literal substring SKU/name; exact category; minPrice
+        <= maxPrice; price NULL bị loại khi có price filter; không query active=false. Side effects: Read-only products;
+        không ảnh hưởng conversation. Status: Specified baseline; DTO Proposed. Policies còn Pending; không có code
+        đang chạy.'
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/Q'
+      - $ref: '#/components/parameters/Category'
+      - $ref: '#/components/parameters/MinPrice'
+      - $ref: '#/components/parameters/MaxPrice'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      security: []
+      responses:
+        '200':
+          description: Thành công theo quyền và policy đã duyệt.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicProductPage'
+              examples:
+                sample:
+                  value:
+                    products:
+                    - id: 00000005-1111-4111-8111-000000000005
+                      sku: DEMO-HEADPHONE-01
+                      name: Tai nghe Bluetooth Demo A
+                      category: tai_nghe
+                      price: '249000.00'
+                      stockQty: 12
+                      attributes:
+                        connection: bluetooth
+                      isActive: true
+                      createdAt: '2026-11-24T08:00:00Z'
+                      updatedAt: '2026-11-24T08:00:00Z'
+                    page: 0
+                    pageSize: 50
+                    hasMore: false
+        '400':
+          $ref: '#/components/responses/Error400_VALIDATION_ERROR'
+        '429':
+          $ref: '#/components/responses/Error429_RATE_LIMITED'
+        '500':
+          $ref: '#/components/responses/Error500_INTERNAL_ERROR'
+        '503':
+          $ref: '#/components/responses/Error503_SERVICE_UNAVAILABLE'
+      x-api-id: E-01
+      x-priority: P0
+      x-requirements:
+      - FR-07
+      x-business-rules:
+      - BR-04
+      x-roles:
+      - Anonymous
+      - Guest
+      - STAFF
+      - ADMIN
+      x-authorization: Proposed public active-only projection theo BE-02 A-15; không có admin filter isActive.
+      x-preconditions: Policy public fields/Data được duyệt.
+      x-side-effects: Read-only products; không ảnh hưởng conversation.
+      x-validation: q literal substring SKU/name; exact category; minPrice <= maxPrice; price NULL bị loại khi có
+        price filter; không query active=false.
+      x-contract-status: Specified baseline; DTO Proposed
+      x-pending-decisions:
+      - D03-02
+      - D03-04
+      - D03-06
+  /admin/products:
+    get:
+      tags:
+      - Admin Product Management
+      operationId: listAdminProducts
+      summary: Danh sách quản trị Product
+      description: 'Active ADMIN; không dùng public list thay danh sách inactive. Preconditions: ADMIN role hiện
+        hành. Validation: Filters/pageSize có miền xác định; public Guest/Staff không được đọc danh sách admin.
+        Side effects: Read-only; omit isActive nghĩa cả active/inactive. Status: Proposed route/projection supporting
+        FR-14. Policies còn Pending; không có code đang chạy.'
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/Q'
+      - $ref: '#/components/parameters/Category'
+      - $ref: '#/components/parameters/IsActive'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      security:
+      - BrowserSession: []
+      responses:
+        '200':
+          description: Thành công theo quyền và policy đã duyệt.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductPage'
+              examples:
+                sample:
+                  value:
+                    products:
+                    - id: 00000005-1111-4111-8111-000000000005
+                      sku: DEMO-HEADPHONE-01
+                      name: Tai nghe Bluetooth Demo A
+                      category: tai_nghe
+                      price: '249000.00'
+                      stockQty: 12
+                      attributes:
+                        connection: bluetooth
+                      isActive: true
+                      createdAt: '2026-11-24T08:00:00Z'
+                      updatedAt: '2026-11-24T08:00:00Z'
+                    page: 0
+                    pageSize: 50
+                    hasMore: false
+        '400':
+          $ref: '#/components/responses/Error400_VALIDATION_ERROR'
+        '401':
+          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+        '403':
+          $ref: '#/components/responses/Error403_FORBIDDEN'
+        '429':
+          $ref: '#/components/responses/Error429_RATE_LIMITED'
+        '500':
+          $ref: '#/components/responses/Error500_INTERNAL_ERROR'
+        '503':
+          $ref: '#/components/responses/Error503_SERVICE_UNAVAILABLE'
+      x-api-id: F-01
+      x-priority: P0
+      x-requirements:
+      - FR-14
+      x-business-rules:
+      - BR-04
+      - BR-07
+      x-roles:
+      - ADMIN
+      x-authorization: Active ADMIN; không dùng public list thay danh sách inactive.
+      x-preconditions: ADMIN role hiện hành.
+      x-side-effects: Read-only; omit isActive nghĩa cả active/inactive.
+      x-validation: Filters/pageSize có miền xác định; public Guest/Staff không được đọc danh sách admin.
+      x-contract-status: Proposed route/projection supporting FR-14
+      x-pending-decisions:
+      - D02-04
+      - D03-04
+    post:
+      tags:
+      - Admin Product Management
+      operationId: createProduct
+      summary: Tạo Product
+      description: 'Active ADMIN + CSRF; input/unique policy hợp lệ. Preconditions: Schema/các field nguồn dữ liệu
+        được duyệt. Validation: sku <=80, name <=255 nonblank; category <=120/null; price NUMERIC(12,2) decimal/null,
+        stock int32 không âm/null; attributes object; SKU unique case-sensitive theo DDL. Side effects: Insert catalog/FAQ,
+        UUID/timestamps server sinh; không tạo model/hội thoại hoặc handoff. Status: Specified baseline; DTO Proposed.
+        Policies còn Pending; không có code đang chạy.'
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      security:
+      - BrowserSession: []
+        CsrfToken: []
+      responses:
+        '201':
+          description: Đã commit resource/ACK trước response.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+              examples:
+                sample:
+                  value:
+                    id: 00000005-1111-4111-8111-000000000005
+                    sku: DEMO-HEADPHONE-01
+                    name: Tai nghe Bluetooth Demo A
+                    category: tai_nghe
+                    price: '249000.00'
+                    stockQty: 12
+                    attributes:
+                      connection: bluetooth
+                    isActive: true
+                    createdAt: '2026-11-24T08:00:00Z'
+                    updatedAt: '2026-11-24T08:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400_VALIDATION_ERROR'
+        '401':
+          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+        '403':
+          $ref: '#/components/responses/Error403_FORBIDDEN_CSRF_INVALID'
+        '409':
+          $ref: '#/components/responses/Error409_DUPLICATE_SKU'
+        '415':
+          $ref: '#/components/responses/Error415_UNSUPPORTED_MEDIA_TYPE'
+        '429':
+          $ref: '#/components/responses/Error429_RATE_LIMITED'
+        '500':
+          $ref: '#/components/responses/Error500_INTERNAL_ERROR'
+        '503':
+          $ref: '#/components/responses/Error503_SERVICE_UNAVAILABLE'
+      x-api-id: F-02
+      x-priority: P0
+      x-requirements:
+      - FR-14
+      x-business-rules:
+      - BR-04
+      - BR-07
+      x-roles:
+      - ADMIN
+      x-authorization: Active ADMIN + CSRF; input/unique policy hợp lệ.
+      x-preconditions: Schema/các field nguồn dữ liệu được duyệt.
+      x-side-effects: Insert catalog/FAQ, UUID/timestamps server sinh; không tạo model/hội thoại hoặc handoff.
+      x-validation: sku <=80, name <=255 nonblank; category <=120/null; price NUMERIC(12,2) decimal/null, stock
+        int32 không âm/null; attributes object; SKU unique case-sensitive theo DDL.
+      x-contract-status: Specified baseline; DTO Proposed
+      x-pending-decisions:
+      - D02-04
+      - D03-02
+      - D03-05
+      requestBody:
+        required: true
+        description: JSON DTO, reject unknown fields; không nhận role/owner/sender từ client.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductCreate'
+            examples:
+              sample:
+                value:
+                  sku: DEMO-HEADPHONE-01
+                  name: Tai nghe Bluetooth Demo A
+                  category: tai_nghe
+                  price: '249000.00'
+                  stockQty: 12
+                  attributes:
+                    connection: bluetooth
+                  isActive: true
+  /admin/products/{productId}:
+    patch:
+      tags:
+      - Admin Product Management
+      operationId: updateProduct
+      summary: Cập nhật hoặc vô hiệu Product
+      description: 'Active ADMIN + CSRF; resource tồn tại. Preconditions: Ít nhất một field writable; policy source
+        dữ liệu hợp lệ. Validation: Omit giữ nguyên; null chỉ được phép cho category/price/stockQty của Product;
+        null bool/name/SKU/template/intent bị từ chối. Không sửa id/timestamps/owner/role. Side effects: Chỉ update
+        field có trong body, updated_at; isActive=false vô hiệu, không hard-delete/cascade; Bot không dùng inactive
+        sau điểm kiểm dữ liệu được duyệt. Status: Specified baseline; DTO Proposed. Policies còn Pending; không
+        có code đang chạy.'
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ProductId'
+      security:
+      - BrowserSession: []
+        CsrfToken: []
+      responses:
+        '200':
+          description: Thành công theo quyền và policy đã duyệt.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+              examples:
+                sample:
+                  value:
+                    id: 00000005-1111-4111-8111-000000000005
+                    sku: DEMO-HEADPHONE-01
+                    name: Tai nghe Bluetooth Demo A
+                    category: tai_nghe
+                    price: '249000.00'
+                    stockQty: 12
+                    attributes:
+                      connection: bluetooth
+                    isActive: false
+                    createdAt: '2026-11-24T08:00:00Z'
+                    updatedAt: '2026-11-24T08:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400_VALIDATION_ERROR'
+        '401':
+          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+        '403':
+          $ref: '#/components/responses/Error403_FORBIDDEN_CSRF_INVALID'
+        '404':
+          $ref: '#/components/responses/Error404_NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/Error409_DUPLICATE_SKU'
+        '415':
+          $ref: '#/components/responses/Error415_UNSUPPORTED_MEDIA_TYPE'
+        '429':
+          $ref: '#/components/responses/Error429_RATE_LIMITED'
+        '500':
+          $ref: '#/components/responses/Error500_INTERNAL_ERROR'
+        '503':
+          $ref: '#/components/responses/Error503_SERVICE_UNAVAILABLE'
+      x-api-id: F-03
+      x-priority: P0
+      x-requirements:
+      - FR-14
+      x-business-rules:
+      - BR-04
+      - BR-07
+      x-roles:
+      - ADMIN
+      x-authorization: Active ADMIN + CSRF; resource tồn tại.
+      x-preconditions: Ít nhất một field writable; policy source dữ liệu hợp lệ.
+      x-side-effects: Chỉ update field có trong body, updated_at; isActive=false vô hiệu, không hard-delete/cascade;
+        Bot không dùng inactive sau điểm kiểm dữ liệu được duyệt.
+      x-validation: Omit giữ nguyên; null chỉ được phép cho category/price/stockQty của Product; null bool/name/SKU/template/intent
+        bị từ chối. Không sửa id/timestamps/owner/role.
+      x-contract-status: Specified baseline; DTO Proposed
+      x-pending-decisions:
+      - D02-04
+      - D03-02
+      - D03-05
+      - D03-07
+      requestBody:
+        required: true
+        description: JSON DTO, reject unknown fields; không nhận role/owner/sender từ client.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductPatch'
+            examples:
+              sample:
+                value:
+                  isActive: false
+  /admin/faqs:
+    get:
+      tags:
+      - Admin FAQ Management
+      operationId: listAdminFAQs
+      summary: Danh sách quản trị FAQ
+      description: 'Active ADMIN; không dùng public list thay danh sách inactive. Preconditions: ADMIN role hiện
+        hành. Validation: Filters/pageSize có miền xác định; public Guest/Staff không được đọc danh sách admin.
+        Side effects: Read-only; omit isActive nghĩa cả active/inactive. Status: Specified baseline; DTO Proposed.
+        Policies còn Pending; không có code đang chạy.'
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/IntentCode'
+      - $ref: '#/components/parameters/Subtopic'
+      - $ref: '#/components/parameters/IsActive'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      security:
+      - BrowserSession: []
+      responses:
+        '200':
+          description: Thành công theo quyền và policy đã duyệt.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FaqPage'
+              examples:
+                sample:
+                  value:
+                    faqs:
+                    - id: 00000006-1111-4111-8111-000000000006
+                      intentCode: SHIPPING_POLICY
+                      subtopic: SHIPPING_FEE
+                      question: Phí giao hàng bao nhiêu?
+                      answerTemplate: Cửa hàng demo chưa có chính sách phí được phê duyệt; vui lòng liên hệ nhân
+                        viên.
+                      isActive: true
+                      updatedAt: '2026-11-24T08:00:00Z'
+                    page: 0
+                    pageSize: 50
+                    hasMore: false
+        '400':
+          $ref: '#/components/responses/Error400_VALIDATION_ERROR'
+        '401':
+          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+        '403':
+          $ref: '#/components/responses/Error403_FORBIDDEN'
+        '429':
+          $ref: '#/components/responses/Error429_RATE_LIMITED'
+        '500':
+          $ref: '#/components/responses/Error500_INTERNAL_ERROR'
+        '503':
+          $ref: '#/components/responses/Error503_SERVICE_UNAVAILABLE'
+      x-api-id: G-01
+      x-priority: P0
+      x-requirements:
+      - FR-15
+      x-business-rules:
+      - BR-CT-01
+      - BR-07
+      x-roles:
+      - ADMIN
+      x-authorization: Active ADMIN; không dùng public list thay danh sách inactive.
+      x-preconditions: ADMIN role hiện hành.
+      x-side-effects: Read-only; omit isActive nghĩa cả active/inactive.
+      x-validation: Filters/pageSize có miền xác định; public Guest/Staff không được đọc danh sách admin.
+      x-contract-status: Specified baseline; DTO Proposed
+      x-pending-decisions:
+      - D02-04
+      - D03-04
+      - D03-05
+    post:
+      tags:
+      - Admin FAQ Management
+      operationId: createFAQ
+      summary: Tạo FAQ
+      description: 'Active ADMIN + CSRF; input/unique policy hợp lệ. Preconditions: Schema/các field nguồn dữ liệu
+        được duyệt. Validation: intent trong taxonomy SQL; subtopic <=80 nonblank, question/template nonblank; active
+        intent+subtopic unique; chưa tự thêm cột createdAt. Side effects: Insert catalog/FAQ, UUID/timestamps server
+        sinh; không tạo model/hội thoại hoặc handoff. Status: Specified baseline; DTO Proposed. Policies còn Pending;
+        không có code đang chạy.'
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      security:
+      - BrowserSession: []
+        CsrfToken: []
+      responses:
+        '201':
+          description: Đã commit resource/ACK trước response.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Faq'
+              examples:
+                sample:
+                  value:
+                    id: 00000006-1111-4111-8111-000000000006
+                    intentCode: SHIPPING_POLICY
+                    subtopic: SHIPPING_FEE
+                    question: Phí giao hàng bao nhiêu?
+                    answerTemplate: Cửa hàng demo chưa có chính sách phí được phê duyệt; vui lòng liên hệ nhân viên.
+                    isActive: true
+                    updatedAt: '2026-11-24T08:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400_VALIDATION_ERROR'
+        '401':
+          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+        '403':
+          $ref: '#/components/responses/Error403_FORBIDDEN_CSRF_INVALID'
+        '409':
+          $ref: '#/components/responses/Error409_FAQ_ACTIVE_CONFLICT'
+        '415':
+          $ref: '#/components/responses/Error415_UNSUPPORTED_MEDIA_TYPE'
+        '429':
+          $ref: '#/components/responses/Error429_RATE_LIMITED'
+        '500':
+          $ref: '#/components/responses/Error500_INTERNAL_ERROR'
+        '503':
+          $ref: '#/components/responses/Error503_SERVICE_UNAVAILABLE'
+      x-api-id: G-02
+      x-priority: P0
+      x-requirements:
+      - FR-15
+      x-business-rules:
+      - BR-CT-01
+      - BR-07
+      x-roles:
+      - ADMIN
+      x-authorization: Active ADMIN + CSRF; input/unique policy hợp lệ.
+      x-preconditions: Schema/các field nguồn dữ liệu được duyệt.
+      x-side-effects: Insert catalog/FAQ, UUID/timestamps server sinh; không tạo model/hội thoại hoặc handoff.
+      x-validation: intent trong taxonomy SQL; subtopic <=80 nonblank, question/template nonblank; active intent+subtopic
+        unique; chưa tự thêm cột createdAt.
+      x-contract-status: Specified baseline; DTO Proposed
+      x-pending-decisions:
+      - D02-04
+      - D03-02
+      - D03-05
+      requestBody:
+        required: true
+        description: JSON DTO, reject unknown fields; không nhận role/owner/sender từ client.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FaqCreate'
+            examples:
+              sample:
+                value:
+                  intentCode: SHIPPING_POLICY
+                  subtopic: SHIPPING_FEE
+                  question: Phí giao hàng bao nhiêu?
+                  answerTemplate: Cửa hàng demo chưa có chính sách phí được phê duyệt; vui lòng liên hệ nhân viên.
+                  isActive: true
+  /admin/faqs/{faqId}:
+    patch:
+      tags:
+      - Admin FAQ Management
+      operationId: updateFAQ
+      summary: Cập nhật hoặc vô hiệu FAQ
+      description: 'Active ADMIN + CSRF; resource tồn tại. Preconditions: Ít nhất một field writable; policy source
+        dữ liệu hợp lệ. Validation: Omit giữ nguyên; null chỉ được phép cho category/price/stockQty của Product;
+        null bool/name/SKU/template/intent bị từ chối. Không sửa id/timestamps/owner/role. Side effects: Chỉ update
+        field có trong body, updated_at; isActive=false vô hiệu, không hard-delete/cascade; Bot không dùng inactive
+        sau điểm kiểm dữ liệu được duyệt. Status: Specified baseline; DTO Proposed. Policies còn Pending; không
+        có code đang chạy.'
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/FaqId'
+      security:
+      - BrowserSession: []
+        CsrfToken: []
+      responses:
+        '200':
+          description: Thành công theo quyền và policy đã duyệt.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Faq'
+              examples:
+                sample:
+                  value:
+                    id: 00000006-1111-4111-8111-000000000006
+                    intentCode: SHIPPING_POLICY
+                    subtopic: SHIPPING_FEE
+                    question: Phí giao hàng bao nhiêu?
+                    answerTemplate: Cửa hàng demo chưa có chính sách phí được phê duyệt; vui lòng liên hệ nhân viên.
+                    isActive: false
+                    updatedAt: '2026-11-24T08:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400_VALIDATION_ERROR'
+        '401':
+          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+        '403':
+          $ref: '#/components/responses/Error403_FORBIDDEN_CSRF_INVALID'
+        '404':
+          $ref: '#/components/responses/Error404_NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/Error409_FAQ_ACTIVE_CONFLICT'
+        '415':
+          $ref: '#/components/responses/Error415_UNSUPPORTED_MEDIA_TYPE'
+        '429':
+          $ref: '#/components/responses/Error429_RATE_LIMITED'
+        '500':
+          $ref: '#/components/responses/Error500_INTERNAL_ERROR'
+        '503':
+          $ref: '#/components/responses/Error503_SERVICE_UNAVAILABLE'
+      x-api-id: G-03
+      x-priority: P0
+      x-requirements:
+      - FR-15
+      x-business-rules:
+      - BR-CT-01
+      - BR-07
+      x-roles:
+      - ADMIN
+      x-authorization: Active ADMIN + CSRF; resource tồn tại.
+      x-preconditions: Ít nhất một field writable; policy source dữ liệu hợp lệ.
+      x-side-effects: Chỉ update field có trong body, updated_at; isActive=false vô hiệu, không hard-delete/cascade;
+        Bot không dùng inactive sau điểm kiểm dữ liệu được duyệt.
+      x-validation: Omit giữ nguyên; null chỉ được phép cho category/price/stockQty của Product; null bool/name/SKU/template/intent
+        bị từ chối. Không sửa id/timestamps/owner/role.
+      x-contract-status: Specified baseline; DTO Proposed
+      x-pending-decisions:
+      - D02-04
+      - D03-02
+      - D03-05
+      - D03-07
+      requestBody:
+        required: true
+        description: JSON DTO, reject unknown fields; không nhận role/owner/sender từ client.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FaqPatch'
+            examples:
+              sample:
+                value:
+                  isActive: false
+  /staff/conversations/{conversationId}/return-to-bot:
+    post:
+      tags:
+      - Optional Features
+      operationId: returnConversationToBot
+      summary: Trả quyền xử lý về Bot — P1
+      description: 'Assigned STAFF hoặc ADMIN theo policy được duyệt; không tự cấp quyền close/cancel. Preconditions:
+        P1 đã được duyệt/bật, AGENT_ACTIVE; CLOSED từ chối. Validation: Không body hoặc {}; sai assignment 403,
+        invalid state 409; method/route tham chiếu SRS, chưa triển khai. Side effects: Atomic BOT_ACTIVE + assignee
+        NULL + RETURNED có staff actor; không tự reprocess tin cũ hoặc reopen CLOSED. Status: Specified baseline;
+        DTO Proposed. Policies còn Pending; không có code đang chạy.'
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ConversationId'
+      security:
+      - BrowserSession: []
+        CsrfToken: []
+      responses:
+        '200':
+          description: Thành công theo quyền và policy đã duyệt.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Returned'
+              examples:
+                sample:
+                  value:
+                    conversationId: 00000001-1111-4111-8111-000000000001
+                    status: BOT_ACTIVE
+                    lastMessageSeq: '0'
+                    assignedToMe: false
+                    createdAt: '2026-11-24T08:00:00Z'
+                    updatedAt: '2026-11-24T08:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400_VALIDATION_ERROR'
+        '401':
+          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+        '403':
+          $ref: '#/components/responses/Error403_FORBIDDEN_CSRF_INVALID'
+        '404':
+          $ref: '#/components/responses/Error404_NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/Error409_INVALID_TRANSITION_CONVERSATION_CLOSED'
+        '415':
+          $ref: '#/components/responses/Error415_UNSUPPORTED_MEDIA_TYPE'
+        '429':
+          $ref: '#/components/responses/Error429_RATE_LIMITED'
+        '500':
+          $ref: '#/components/responses/Error500_INTERNAL_ERROR'
+        '503':
+          $ref: '#/components/responses/Error503_SERVICE_UNAVAILABLE'
+      x-api-id: H-01
+      x-priority: P1
+      x-requirements:
+      - FR-13
+      x-business-rules:
+      - BR-05
+      - BR-07
+      - BR-08
+      x-roles:
+      - STAFF
+      - ADMIN
+      x-authorization: Assigned STAFF hoặc ADMIN theo policy được duyệt; không tự cấp quyền close/cancel.
+      x-preconditions: P1 đã được duyệt/bật, AGENT_ACTIVE; CLOSED từ chối.
+      x-side-effects: Atomic BOT_ACTIVE + assignee NULL + RETURNED có staff actor; không tự reprocess tin cũ hoặc
+        reopen CLOSED.
+      x-validation: Không body hoặc {}; sai assignment 403, invalid state 409; method/route tham chiếu SRS, chưa
+        triển khai.
+      x-contract-status: Specified baseline; DTO Proposed
+      x-pending-decisions:
+      - D02-08
+      - D02-09
+      - D02-12
+      x-availability: Optional; disabled until P0 acceptance and policy approval. Không tự tạo close/cancel API.
+      requestBody:
+        required: false
+        description: Không body hoặc {}; JSON DTO, reject unknown fields; không nhận role/owner/sender từ client.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmptyRequest'
+            examples:
+              sample:
+                value: {}
+  /admin/statistics:
+    get:
+      tags:
+      - Optional Features
+      operationId: getAdminStatistics
+      summary: Thống kê conversation/intent — P1
+      description: 'Active ADMIN; P1 được duyệt/bật, không bao gồm training data export. Preconditions: Metric definition
+        được duyệt. Validation: byStatus đếm current state, tổng bằng totalConversations; byIntent đếm intent_predictions,
+        tổng bằng predictionCount; không time filter chưa duyệt. Side effects: Read-only aggregate, không hiển thị
+        raw chat/token hoặc diễn giải traffic thành accuracy/F1. Status: Proposed optional endpoint. Policies còn
+        Pending; không có code đang chạy.'
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      security:
+      - BrowserSession: []
+      responses:
+        '200':
+          description: Thành công theo quyền và policy đã duyệt.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stats'
+              examples:
+                sample:
+                  value:
+                    generatedAt: '2026-11-24T08:00:00Z'
+                    totalConversations: 0
+                    byStatus:
+                      BOT_ACTIVE: 0
+                      WAITING_AGENT: 0
+                      AGENT_ACTIVE: 0
+                      CLOSED: 0
+                    predictionCount: 0
+                    byIntent:
+                      PRODUCT_SEARCH: 0
+                      PRODUCT_INFO: 0
+                      SHIPPING_POLICY: 0
+                      RETURN_POLICY: 0
+                      HUMAN_SUPPORT: 0
+                      OTHER: 0
+        '400':
+          $ref: '#/components/responses/Error400_VALIDATION_ERROR'
+        '401':
+          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+        '403':
+          $ref: '#/components/responses/Error403_FORBIDDEN'
+        '429':
+          $ref: '#/components/responses/Error429_RATE_LIMITED'
+        '500':
+          $ref: '#/components/responses/Error500_INTERNAL_ERROR'
+        '503':
+          $ref: '#/components/responses/Error503_SERVICE_UNAVAILABLE'
+      x-api-id: H-02
+      x-priority: P1
+      x-requirements:
+      - FR-16
+      x-business-rules:
+      - BR-07
+      - BR-09
+      - BR-10
+      x-roles:
+      - ADMIN
+      x-authorization: Active ADMIN; P1 được duyệt/bật, không bao gồm training data export.
+      x-preconditions: Metric definition được duyệt.
+      x-side-effects: Read-only aggregate, không hiển thị raw chat/token hoặc diễn giải traffic thành accuracy/F1.
+      x-validation: byStatus đếm current state, tổng bằng totalConversations; byIntent đếm intent_predictions, tổng
+        bằng predictionCount; không time filter chưa duyệt.
+      x-contract-status: Proposed optional endpoint
+      x-pending-decisions:
+      - D03-01
+      - D03-08
+      x-availability: Optional; disabled until P0 acceptance and policy approval. Không tự tạo close/cancel API.
+components:
+  securitySchemes:
+    GuestAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: 'Proposed/Pending D02-01: nhập toàn bộ Guest <opaque-token>. Không JWT/Bearer, không raw token
+        trong URL. API key notation chỉ mô tả custom header, không phê duyệt token mode.'
+    BrowserSession:
+      type: apiKey
+      in: cookie
+      name: chatSession
+      description: 'Proposed/Pending D02-04: cookie name là ứng viên. Với login, pre-auth CSRF-bound session được
+        chấp nhận; protected operations yêu cầu session STAFF/ADMIN active, không chỉ cookie hiện diện.'
+    CsrfToken:
+      type: apiKey
+      in: header
+      name: X-CSRF-TOKEN
+      description: 'Proposed/Pending D02-07: phải match browser session. Cùng object security với cookie nghĩa là
+        AND. Không tự tắt CSRF hoặc coi OAS kiểm được policy này.'
+  parameters:
+    RequestId:
+      name: X-Request-ID
+      in: header
+      required: false
+      description: Proposed UUID correlation ID; thiếu thì server sinh, sai format 400; không dùng làm idempotency
+        key.
+      schema:
+        $ref: '#/components/schemas/Uuid'
+      example: 00000007-1111-4111-8111-000000000007
+    ConversationId:
+      name: conversationId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Uuid'
+      example: 00000001-1111-4111-8111-000000000001
+    ProductId:
+      name: productId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Uuid'
+      example: 00000005-1111-4111-8111-000000000005
+    FaqId:
+      name: faqId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Uuid'
+      example: 00000006-1111-4111-8111-000000000006
+    AfterSeq:
+      name: afterSeq
+      in: query
+      required: false
+      description: Exclusive cursor, mặc định 0; server kiểm miền BIGINT.
+      schema:
+        type: string
+        pattern: ^(0|[1-9][0-9]{0,18})$
+        description: Proposed decimal string cho BIGINT, miền 0..9223372036854775807; server kiểm thêm upper bound,
+          client dùng BigInt. Pending D03-02.
+        default: '0'
+      example: '0'
+    PageSize:
+      name: pageSize
+      in: query
+      required: false
+      description: Proposed default 50/max 100, Pending D03-04.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 50
+      example: 50
+    Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 0
+        maximum: 2147483647
+        default: 0
+      example: 0
+    Q:
+      name: q
+      in: query
+      required: false
+      description: Proposed substring literal, case-insensitive trong SKU/name; không diễn giải ký tự SQL wildcard.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+        pattern: \S
+      example: tai nghe
+    Category:
+      name: category
+      in: query
+      required: false
+      description: Proposed exact category sau trim, vocabulary do Data duyệt.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 120
+        pattern: \S
+      example: tai_nghe
+    MinPrice:
+      name: minPrice
+      in: query
+      required: false
+      schema:
+        $ref: '#/components/schemas/Money'
+      example: '100000.00'
+    MaxPrice:
+      name: maxPrice
+      in: query
+      required: false
+      schema:
+        $ref: '#/components/schemas/Money'
+      example: '300000.00'
+    IsActive:
+      name: isActive
+      in: query
+      required: false
+      description: 'Omit: cả active/inactive ở Admin; public không nhận filter này.'
+      schema:
+        type: boolean
+      example: true
+    IntentCode:
+      name: intentCode
+      in: query
+      required: false
+      schema:
+        $ref: '#/components/schemas/IntentCode'
+      example: SHIPPING_POLICY
+    Subtopic:
+      name: subtopic
+      in: query
+      required: false
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 80
+        pattern: \S
+      example: SHIPPING_FEE
+  headers:
+    RequestId:
+      description: Server correlation UUID; mỗi response đều có, kể cả lỗi.
+      schema:
+        $ref: '#/components/schemas/Uuid'
+      example: 00000007-1111-4111-8111-000000000007
+    NoStore:
+      description: Không cache token/history/identity; profile demo dùng nhất quán.
+      schema:
+        type: string
+      example: no-store
+    SessionCookie:
+      description: Proposed cookie profile, name/path/flags Pending D02-04/07; logout phải xóa cùng name/path. Không
+        trả session ID trong JSON.
+      schema:
+        type: string
+      example: chatSession=example-only-browser-session; Path=/; HttpOnly; Secure; SameSite=Lax
+    ExpiredSessionCookie:
+      description: 'Proposed logout: xóa đúng cookie name/path của profile, đồng thời invalidate server session.'
+      schema:
+        type: string
+      example: chatSession=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax
+    RetryAfter:
+      description: Nếu có, số giây chờ; chưa ấn định rate threshold.
+      schema:
+        type: string
+        pattern: ^[0-9]+$
+      example: '1'
+  schemas:
+    Uuid:
+      type: string
+      format: uuid
+      pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+    UtcTimestamp:
+      type: string
+      format: date-time
+      pattern: Z$
+    Sequence:
+      type: string
+      pattern: ^(0|[1-9][0-9]{0,18})$
+      description: Proposed decimal string cho BIGINT, miền 0..9223372036854775807; server kiểm thêm upper bound,
+        client dùng BigInt. Pending D03-02.
+    Money:
+      type: string
+      pattern: ^(0|[1-9][0-9]{0,9})\.[0-9]{2}$
+      description: Proposed VND decimal string, 0.00..9999999999.99 theo NUMERIC(12,2); Pending D03-02.
+    ConversationStatus:
+      type: string
+      enum:
+      - BOT_ACTIVE
+      - WAITING_AGENT
+      - AGENT_ACTIVE
+      - CLOSED
+    IntentCode:
+      type: string
+      enum:
+      - PRODUCT_SEARCH
+      - PRODUCT_INFO
+      - SHIPPING_POLICY
+      - RETURN_POLICY
+      - HUMAN_SUPPORT
+      - OTHER
+    EmptyRequest:
+      type: object
+      properties: {}
+      required: []
+      additionalProperties: false
+    MessageInput:
+      type: object
+      properties:
+        clientMessageId:
+          $ref: '#/components/schemas/Uuid'
+        content:
+          $ref: '#/components/schemas/MessageContent'
+      required:
+      - clientMessageId
+      - content
+      additionalProperties: false
+    Message:
+      type: object
+      properties:
+        messageId:
+          $ref: '#/components/schemas/Uuid'
+        conversationId:
+          $ref: '#/components/schemas/Uuid'
+        clientMessageId:
+          $ref: '#/components/schemas/Uuid'
+        sequenceNo:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+          description: Proposed decimal string cho BIGINT, miền 0..9223372036854775807; server kiểm thêm upper bound,
+            client dùng BigInt. Pending D03-02.
+        senderType:
+          type: string
+          enum:
+          - CUSTOMER
+          - BOT
+          - STAFF
+          - SYSTEM
+        content:
+          $ref: '#/components/schemas/MessageContent'
+        repliedToMessageId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+        createdAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+      required:
+      - messageId
+      - conversationId
+      - clientMessageId
+      - sequenceNo
+      - senderType
+      - content
+      - repliedToMessageId
+      - createdAt
+      additionalProperties: false
+    Conversation:
+      type: object
+      properties:
+        conversationId:
+          $ref: '#/components/schemas/Uuid'
+        status:
+          $ref: '#/components/schemas/ConversationStatus'
+        lastMessageSeq:
+          $ref: '#/components/schemas/Sequence'
+        assignedToMe:
+          type: boolean
+          description: 'Proposed projection do server tính: STAFF/ADMIN true khi assignee là principal, Guest luôn
+            false. Không cấp thêm quyền đọc hoặc lộ assignee khác.'
+        createdAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+        updatedAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+      required:
+      - conversationId
+      - status
+      - lastMessageSeq
+      - assignedToMe
+      - createdAt
+      - updatedAt
+      additionalProperties: false
+    GuestSession:
+      type: object
+      properties:
+        sessionToken:
+          type: string
+          minLength: 1
+          description: Raw token chỉ được trả lúc tạo phiên; ví dụ không phải credential thật. Mode/TTL Pending
+            D02-01/02.
+        conversationId:
+          $ref: '#/components/schemas/Uuid'
+        status:
+          type: string
+          const: BOT_ACTIVE
+        createdAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+        expiresAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+      required:
+      - sessionToken
+      - conversationId
+      - status
+      - createdAt
+      - expiresAt
+      additionalProperties: false
+    History:
+      type: object
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Message'
+        nextSeq:
+          $ref: '#/components/schemas/Sequence'
+        hasMore:
+          type: boolean
+      required:
+      - messages
+      - nextSeq
+      - hasMore
+      additionalProperties: false
+    Handoff:
+      type: object
+      properties:
+        status:
+          type: string
+          const: WAITING_AGENT
+      required:
+      - status
+      additionalProperties: false
+    StaffIdentity:
+      type: object
+      properties:
+        staffId:
+          $ref: '#/components/schemas/Uuid'
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        role:
+          type: string
+          enum:
+          - STAFF
+          - ADMIN
+      required:
+      - staffId
+      - email
+      - role
+      additionalProperties: false
+    LoginInput:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        password:
+          type: string
+          minLength: 1
+          writeOnly: true
+          description: Không log. Password policy/hash cost Pending D02-05; không đặt min/max password mới trong
+            BE-03.
+      required:
+      - email
+      - password
+      additionalProperties: false
+    CsrfBootstrap:
+      type: object
+      properties:
+        csrfToken:
+          type: string
+          minLength: 1
+        headerName:
+          type: string
+          const: X-CSRF-TOKEN
+      required:
+      - csrfToken
+      - headerName
+      additionalProperties: false
+    Logout:
+      type: object
+      properties:
+        loggedOut:
+          type: boolean
+          const: true
+      required:
+      - loggedOut
+      additionalProperties: false
+    QueueItem:
+      type: object
+      properties:
+        conversationId:
+          $ref: '#/components/schemas/Uuid'
+        status:
+          type: string
+          const: WAITING_AGENT
+        createdAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+        updatedAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+      required:
+      - conversationId
+      - status
+      - createdAt
+      - updatedAt
+      additionalProperties: false
+    Claim:
+      type: object
+      properties:
+        conversationId:
+          $ref: '#/components/schemas/Uuid'
+        status:
+          type: string
+          const: AGENT_ACTIVE
+        lastMessageSeq:
+          $ref: '#/components/schemas/Sequence'
+        assignedToMe:
+          type: boolean
+          const: true
+        createdAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+        updatedAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+        assignedStaffId:
+          $ref: '#/components/schemas/Uuid'
+      required:
+      - conversationId
+      - status
+      - lastMessageSeq
+      - assignedToMe
+      - createdAt
+      - updatedAt
+      - assignedStaffId
+      additionalProperties: false
+    MessageContent:
+      type: string
+      minLength: 1
+      maxLength: 4000
+      pattern: \S
+      description: Proposed raw Unicode scalar length 1..4000, có ký tự không-whitespace; giữ nguyên nội dung để
+        replay. 4000 là limit đề xuất từ SQL, chưa được duyệt (D03-03).
+    Returned:
+      type: object
+      properties:
+        conversationId:
+          $ref: '#/components/schemas/Uuid'
+        status:
+          type: string
+          const: BOT_ACTIVE
+        lastMessageSeq:
+          $ref: '#/components/schemas/Sequence'
+        assignedToMe:
+          type: boolean
+          const: false
+        createdAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+        updatedAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+      required:
+      - conversationId
+      - status
+      - lastMessageSeq
+      - assignedToMe
+      - createdAt
+      - updatedAt
+      additionalProperties: false
+    Product:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        sku:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: \S
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+          pattern: \S
+        category:
+          type:
+          - string
+          - 'null'
+          maxLength: 120
+        price:
+          type:
+          - string
+          - 'null'
+          pattern: ^(0|[1-9][0-9]{0,9})\.[0-9]{2}$
+          description: Proposed VND decimal string, 0.00..9999999999.99 theo NUMERIC(12,2); Pending D03-02.
+        stockQty:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 2147483647
+        attributes:
+          type: object
+          additionalProperties: true
+          description: JSON object đã qua Data review; public DTO chỉ được giữ key công bố, không chứa secret/PII.
+        isActive:
+          type: boolean
+        createdAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+        updatedAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+      required:
+      - id
+      - sku
+      - name
+      - category
+      - price
+      - stockQty
+      - attributes
+      - isActive
+      - createdAt
+      - updatedAt
+      additionalProperties: false
+    PublicProduct:
+      allOf:
+      - $ref: '#/components/schemas/Product'
+      - properties:
+          isActive:
+            const: true
+    ProductCreate:
+      type: object
+      properties:
+        sku:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: \S
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+          pattern: \S
+        category:
+          type:
+          - string
+          - 'null'
+          maxLength: 120
+        price:
+          type:
+          - string
+          - 'null'
+          pattern: ^(0|[1-9][0-9]{0,9})\.[0-9]{2}$
+          description: Proposed VND decimal string, 0.00..9999999999.99 theo NUMERIC(12,2); Pending D03-02.
+        stockQty:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 2147483647
+        attributes:
+          type: object
+          additionalProperties: true
+          description: JSON object đã qua Data review; public DTO chỉ được giữ key công bố, không chứa secret/PII.
+        isActive:
+          type: boolean
+      required:
+      - sku
+      - name
+      additionalProperties: false
+      description: 'Proposed defaults: category/price/stockQty null, attributes {}, isActive true, theo DDL; không
+        thiếu giá thành 0.'
+    ProductPatch:
+      type: object
+      properties:
+        sku:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: \S
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+          pattern: \S
+        category:
+          type:
+          - string
+          - 'null'
+          maxLength: 120
+        price:
+          type:
+          - string
+          - 'null'
+          pattern: ^(0|[1-9][0-9]{0,9})\.[0-9]{2}$
+          description: Proposed VND decimal string, 0.00..9999999999.99 theo NUMERIC(12,2); Pending D03-02.
+        stockQty:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 2147483647
+        attributes:
+          type: object
+          additionalProperties: true
+          description: JSON object đã qua Data review; public DTO chỉ được giữ key công bố, không chứa secret/PII.
+        isActive:
+          type: boolean
+      required: []
+      additionalProperties: false
+      minProperties: 1
+    Faq:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        intentCode:
+          $ref: '#/components/schemas/IntentCode'
+        subtopic:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: \S
+        question:
+          type: string
+          minLength: 1
+          pattern: \S
+        answerTemplate:
+          type: string
+          minLength: 1
+          pattern: \S
+        isActive:
+          type: boolean
+        updatedAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+      required:
+      - id
+      - intentCode
+      - subtopic
+      - question
+      - answerTemplate
+      - isActive
+      - updatedAt
+      additionalProperties: false
+    FaqCreate:
+      type: object
+      properties:
+        intentCode:
+          $ref: '#/components/schemas/IntentCode'
+        subtopic:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: \S
+        question:
+          type: string
+          minLength: 1
+          pattern: \S
+        answerTemplate:
+          type: string
+          minLength: 1
+          pattern: \S
+        isActive:
+          type: boolean
+      required:
+      - intentCode
+      - subtopic
+      - question
+      - answerTemplate
+      additionalProperties: false
+      description: Profile đề xuất theo SQL có subtopic, chưa phê duyệt baseline khác SRS dictionary (D03-05). isActive
+        mặc định true.
+    FaqPatch:
+      type: object
+      properties:
+        intentCode:
+          $ref: '#/components/schemas/IntentCode'
+        subtopic:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: \S
+        question:
+          type: string
+          minLength: 1
+          pattern: \S
+        answerTemplate:
+          type: string
+          minLength: 1
+          pattern: \S
+        isActive:
+          type: boolean
+      required: []
+      additionalProperties: false
+      minProperties: 1
+    QueuePage:
+      type: object
+      properties:
+        conversations:
+          type: array
+          items:
+            $ref: '#/components/schemas/QueueItem'
+        page:
+          type: integer
+          minimum: 0
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 100
+        hasMore:
+          type: boolean
+      required:
+      - conversations
+      - page
+      - pageSize
+      - hasMore
+      additionalProperties: false
+    ProductPage:
+      type: object
+      properties:
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+        page:
+          type: integer
+          minimum: 0
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 100
+        hasMore:
+          type: boolean
+      required:
+      - products
+      - page
+      - pageSize
+      - hasMore
+      additionalProperties: false
+    PublicProductPage:
+      type: object
+      properties:
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicProduct'
+        page:
+          type: integer
+          minimum: 0
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 100
+        hasMore:
+          type: boolean
+      required:
+      - products
+      - page
+      - pageSize
+      - hasMore
+      additionalProperties: false
+    FaqPage:
+      type: object
+      properties:
+        faqs:
+          type: array
+          items:
+            $ref: '#/components/schemas/Faq'
+        page:
+          type: integer
+          minimum: 0
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 100
+        hasMore:
+          type: boolean
+      required:
+      - faqs
+      - page
+      - pageSize
+      - hasMore
+      additionalProperties: false
+    Stats:
+      type: object
+      properties:
+        generatedAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+        totalConversations:
+          type: integer
+          minimum: 0
+        byStatus:
+          type: object
+          properties:
+            BOT_ACTIVE:
+              type: integer
+              minimum: 0
+            WAITING_AGENT:
+              type: integer
+              minimum: 0
+            AGENT_ACTIVE:
+              type: integer
+              minimum: 0
+            CLOSED:
+              type: integer
+              minimum: 0
+          required:
+          - BOT_ACTIVE
+          - WAITING_AGENT
+          - AGENT_ACTIVE
+          - CLOSED
+          additionalProperties: false
+        predictionCount:
+          type: integer
+          minimum: 0
+        byIntent:
+          type: object
+          properties:
+            PRODUCT_SEARCH:
+              type: integer
+              minimum: 0
+            PRODUCT_INFO:
+              type: integer
+              minimum: 0
+            SHIPPING_POLICY:
+              type: integer
+              minimum: 0
+            RETURN_POLICY:
+              type: integer
+              minimum: 0
+            HUMAN_SUPPORT:
+              type: integer
+              minimum: 0
+            OTHER:
+              type: integer
+              minimum: 0
+          required:
+          - PRODUCT_SEARCH
+          - PRODUCT_INFO
+          - SHIPPING_POLICY
+          - RETURN_POLICY
+          - HUMAN_SUPPORT
+          - OTHER
+          additionalProperties: false
+      required:
+      - generatedAt
+      - totalConversations
+      - byStatus
+      - predictionCount
+      - byIntent
+      additionalProperties: false
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+          enum:
+          - VALIDATION_ERROR
+          - UNAUTHENTICATED
+          - SESSION_EXPIRED
+          - AUTHENTICATION_FAILED
+          - FORBIDDEN
+          - CSRF_INVALID
+          - NOT_FOUND
+          - IDEMPOTENCY_CONFLICT
+          - CONVERSATION_CLOSED
+          - INVALID_TRANSITION
+          - CLAIM_CONFLICT
+          - DUPLICATE_SKU
+          - FAQ_ACTIVE_CONFLICT
+          - RATE_LIMITED
+          - UNSUPPORTED_MEDIA_TYPE
+          - INTERNAL_ERROR
+          - SERVICE_UNAVAILABLE
+        message:
+          type: string
+          minLength: 1
+        requestId:
+          $ref: '#/components/schemas/Uuid'
+        details:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - code
+      - message
+      - requestId
+      - details
+      additionalProperties: false
+  responses:
+    Error400_VALIDATION_ERROR:
+      description: VALIDATION_ERROR
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            VALIDATION_ERROR:
+              value:
+                code: VALIDATION_ERROR
+                message: Input/path/query/body không hợp lệ
+                requestId: 00000007-1111-4111-8111-000000000007
+                details: {}
+    Error415_UNSUPPORTED_MEDIA_TYPE:
+      description: UNSUPPORTED_MEDIA_TYPE
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            UNSUPPORTED_MEDIA_TYPE:
+              value:
+                code: UNSUPPORTED_MEDIA_TYPE
+                message: Body không phải application/json
+                requestId: 00000007-1111-4111-8111-000000000007
+                details: {}
+    Error429_RATE_LIMITED:
+      description: RATE_LIMITED
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            RATE_LIMITED:
+              value:
+                code: RATE_LIMITED
+                message: Vượt rate policy chưa chốt thông số
+                requestId: 00000007-1111-4111-8111-000000000007
+                details: {}
+    Error500_INTERNAL_ERROR:
+      description: INTERNAL_ERROR
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            INTERNAL_ERROR:
+              value:
+                code: INTERNAL_ERROR
+                message: Lỗi nội bộ đã che chi tiết
+                requestId: 00000007-1111-4111-8111-000000000007
+                details: {}
+    Error503_SERVICE_UNAVAILABLE:
+      description: SERVICE_UNAVAILABLE
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            SERVICE_UNAVAILABLE:
+              value:
+                code: SERVICE_UNAVAILABLE
+                message: Lỗi dịch vụ/DB trước khi request hoàn tất
+                requestId: 00000007-1111-4111-8111-000000000007
+                details: {}
+    Error401_UNAUTHENTICATED_SESSION_EXPIRED:
+      description: UNAUTHENTICATED; SESSION_EXPIRED
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            UNAUTHENTICATED:
+              value:
+                code: UNAUTHENTICATED
+                message: Thiếu/sai/thu hồi credential
+                requestId: 00000007-1111-4111-8111-000000000007
+                details: {}
+            SESSION_EXPIRED:
+              value:
+                code: SESSION_EXPIRED
+                message: Session đã hết hạn
+                requestId: 00000007-1111-4111-8111-000000000007
+                details: {}
+    Error403_FORBIDDEN:
+      description: FORBIDDEN
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            FORBIDDEN:
+              value:
+                code: FORBIDDEN
+                message: Role/assignment không có quyền
+                requestId: 00000007-1111-4111-8111-000000000007
+                details: {}
+    Error404_NOT_FOUND:
+      description: NOT_FOUND
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            NOT_FOUND:
+              value:
+                code: NOT_FOUND
+                message: Không có resource hoặc Guest không sở hữu
+                requestId: 00000007-1111-4111-8111-000000000007
+                details: {}
+    Error409_IDEMPOTENCY_CONFLICT_CONVERSATION_CLOSED:
+      description: IDEMPOTENCY_CONFLICT; CONVERSATION_CLOSED
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            IDEMPOTENCY_CONFLICT:
+              value:
+                code: IDEMPOTENCY_CONFLICT
+                message: Key đã dùng với payload hoặc sender khác
+                requestId: 00000007-1111-4111-8111-000000000007
+                details: {}
+            CONVERSATION_CLOSED:
+              value:
+                code: CONVERSATION_CLOSED
+                message: Hội thoại đã đóng
+                requestId: 00000007-1111-4111-8111-000000000007
+                details: {}
+    Error409_INVALID_TRANSITION_CONVERSATION_CLOSED:
+      description: INVALID_TRANSITION; CONVERSATION_CLOSED
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            INVALID_TRANSITION:
+              value:
+                code: INVALID_TRANSITION
+                message: State không cho action
+                requestId: 00000007-1111-4111-8111-000000000007
+                details: {}
+            CONVERSATION_CLOSED:
+              value:
+                code: CONVERSATION_CLOSED
+                message: Hội thoại đã đóng
+                requestId: 00000007-1111-4111-8111-000000000007
+                details: {}
+    Error403_FORBIDDEN_CSRF_INVALID:
+      description: FORBIDDEN; CSRF_INVALID
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            FORBIDDEN:
+              value:
+                code: FORBIDDEN
+                message: Role/assignment không có quyền
+                requestId: 00000007-1111-4111-8111-000000000007
+                details: {}
+            CSRF_INVALID:
+              value:
+                code: CSRF_INVALID
+                message: CSRF token/origin không hợp lệ
+                requestId: 00000007-1111-4111-8111-000000000007
+                details: {}
+    Error401_AUTHENTICATION_FAILED:
+      description: AUTHENTICATION_FAILED
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            AUTHENTICATION_FAILED:
+              value:
+                code: AUTHENTICATION_FAILED
+                message: Login thất bại, thông báo chung
+                requestId: 00000007-1111-4111-8111-000000000007
+                details: {}
+    Error409_CLAIM_CONFLICT:
+      description: CLAIM_CONFLICT
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            CLAIM_CONFLICT:
+              value:
+                code: CLAIM_CONFLICT
+                message: Không còn WAITING_AGENT, kể cả replay của winner
+                requestId: 00000007-1111-4111-8111-000000000007
+                details: {}
+    Error409_DUPLICATE_SKU:
+      description: DUPLICATE_SKU
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            DUPLICATE_SKU:
+              value:
+                code: DUPLICATE_SKU
+                message: SKU trùng theo unique hiện tại
+                requestId: 00000007-1111-4111-8111-000000000007
+                details: {}
+    Error409_FAQ_ACTIVE_CONFLICT:
+      description: FAQ_ACTIVE_CONFLICT
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            FAQ_ACTIVE_CONFLICT:
+              value:
+                code: FAQ_ACTIVE_CONFLICT
+                message: Trùng active intent+subtopic theo SQL đề xuất
+                requestId: 00000007-1111-4111-8111-000000000007
+                details: {}
