@@ -64,7 +64,10 @@ class PostgreSqlConnectionIT {
         assertThat(context.getBeansOfType(EntityManagerFactory.class)).isEmpty();
         assertThat(context.getBeansOfType(Flyway.class)).isEmpty();
         initialInventory = inventory();
-        assertThat(initialInventory).containsExactly("schema:public");
+        // BE-08 intentionally replaces the BE-07 empty-schema precondition.
+        // FlywayMigrationIT verifies the exact canonical definitions separately.
+        assertThat(initialInventory).contains("schema:public", "object:public.flyway_schema_history:r");
+        assertThat(initialInventory.stream().filter(item -> item.endsWith(":r"))).hasSize(11);
     }
 
     @Test
@@ -182,7 +185,7 @@ class PostgreSqlConnectionIT {
     @AfterAll
     void schemaRemainsUnchanged() throws SQLException {
         assertThat(inventory()).isEqualTo(initialInventory);
-        System.out.println("BE07 schema unchanged: public schema only, zero user objects/Flyway history");
+        System.out.println("BE08 migrated catalog unchanged by the8 connection regression tests");
     }
 
     private List<String> inventory() throws SQLException {

@@ -1,0 +1,20 @@
+# Explicit short-lived mode; combine with local or test, never a default profile.
+spring:
+  main:
+    web-application-type: none
+  flyway:
+    enabled: true
+    url: ${DB_URL}
+    user: ${FLYWAY_USER}
+    password: ${FLYWAY_PASSWORD}
+    locations: classpath:db/migration
+    default-schema: public
+    schemas: public
+    table: flyway_schema_history
+    create-schemas: false
+    validate-on-migrate: true
+    baseline-on-migrate: false
+    clean-disabled: true
+    out-of-order: false
+    fail-on-missing-locations: true
+    validate-migration-naming: true

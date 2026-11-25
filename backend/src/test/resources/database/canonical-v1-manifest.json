@@ -1,0 +1,1087 @@
+{
+  "sourceSha256": "f8fe586b46a43aaa65baca41c461e833131c0405c9478e1e0b873184ddbc5951",
+  "counts": {
+    "tables": 10,
+    "columns": 70,
+    "explicitIndexes": 10,
+    "primaryKeys": 10,
+    "foreignKeys": 9,
+    "uniqueConstraints": 7,
+    "checks": 37
+  },
+  "tables": {
+    "customer_sessions": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        {
+          "name": "public_token_hash",
+          "type": "character varying(128)",
+          "notNull": true,
+          "default": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "notNull": true,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "notNull": true,
+          "default": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "customer_sessions_pkey",
+          "kind": "p",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "customer_sessions_public_token_hash_key",
+          "kind": "u",
+          "columns": [
+            "public_token_hash"
+          ]
+        },
+        {
+          "name": "ck_customer_sessions_token_hash",
+          "kind": "c",
+          "expression": "public_token_hash ~ '^[0-9a-f]{64}$'"
+        },
+        {
+          "name": "ck_customer_sessions_expiry",
+          "kind": "c",
+          "expression": "expires_at > created_at"
+        }
+      ]
+    },
+    "staff_users": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        {
+          "name": "email",
+          "type": "character varying(255)",
+          "notNull": true,
+          "default": null
+        },
+        {
+          "name": "password_hash",
+          "type": "character varying(255)",
+          "notNull": true,
+          "default": null
+        },
+        {
+          "name": "role",
+          "type": "character varying(20)",
+          "notNull": true,
+          "default": null
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "notNull": true,
+          "default": "TRUE"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "notNull": true,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "staff_users_pkey",
+          "kind": "p",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "ck_staff_users_email",
+          "kind": "c",
+          "expression": "email = BTRIM(email) AND email <> ''"
+        },
+        {
+          "name": "ck_staff_users_password_hash",
+          "kind": "c",
+          "expression": "BTRIM(password_hash) <> ''"
+        },
+        {
+          "name": "ck_staff_users_role",
+          "kind": "c",
+          "expression": "role IN ('STAFF', 'ADMIN')"
+        }
+      ]
+    },
+    "conversations": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        {
+          "name": "customer_session_id",
+          "type": "uuid",
+          "notNull": true,
+          "default": null
+        },
+        {
+          "name": "assigned_staff_id",
+          "type": "uuid",
+          "notNull": false,
+          "default": null
+        },
+        {
+          "name": "status",
+          "type": "character varying(24)",
+          "notNull": true,
+          "default": "'BOT_ACTIVE'"
+        },
+        {
+          "name": "last_message_seq",
+          "type": "bigint",
+          "notNull": true,
+          "default": "0"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "notNull": true,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "notNull": true,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "conversations_pkey",
+          "kind": "p",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "conversations_customer_session_id_fkey",
+          "kind": "f",
+          "columns": [
+            "customer_session_id"
+          ],
+          "target": "customer_sessions",
+          "targetColumns": [
+            "id"
+          ],
+          "delete": "r",
+          "update": "a"
+        },
+        {
+          "name": "conversations_assigned_staff_id_fkey",
+          "kind": "f",
+          "columns": [
+            "assigned_staff_id"
+          ],
+          "target": "staff_users",
+          "targetColumns": [
+            "id"
+          ],
+          "delete": "r",
+          "update": "a"
+        },
+        {
+          "name": "ck_conversations_status",
+          "kind": "c",
+          "expression": "status IN ('BOT_ACTIVE', 'WAITING_AGENT', 'AGENT_ACTIVE', 'CLOSED')"
+        },
+        {
+          "name": "ck_conversations_seq",
+          "kind": "c",
+          "expression": "last_message_seq >= 0"
+        },
+        {
+          "name": "ck_conversations_assignee",
+          "kind": "c",
+          "expression": "(status = 'AGENT_ACTIVE' AND assigned_staff_id IS NOT NULL)\n        OR (status IN ('BOT_ACTIVE', 'WAITING_AGENT') AND assigned_staff_id IS NULL)\n        OR status = 'CLOSED'"
+        },
+        {
+          "name": "ck_conversations_dates",
+          "kind": "c",
+          "expression": "updated_at >= created_at"
+        }
+      ]
+    },
+    "messages": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        {
+          "name": "conversation_id",
+          "type": "uuid",
+          "notNull": true,
+          "default": null
+        },
+        {
+          "name": "replied_to_message_id",
+          "type": "uuid",
+          "notNull": false,
+          "default": null
+        },
+        {
+          "name": "client_message_id",
+          "type": "uuid",
+          "notNull": true,
+          "default": null
+        },
+        {
+          "name": "sequence_no",
+          "type": "bigint",
+          "notNull": true,
+          "default": null
+        },
+        {
+          "name": "sender_type",
+          "type": "character varying(16)",
+          "notNull": true,
+          "default": null
+        },
+        {
+          "name": "sender_staff_user_id",
+          "type": "uuid",
+          "notNull": false,
+          "default": null
+        },
+        {
+          "name": "content",
+          "type": "text",
+          "notNull": true,
+          "default": null
+        },
+        {
+          "name": "request_payload_hash",
+          "type": "character(64)",
+          "notNull": false,
+          "default": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "notNull": true,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "messages_pkey",
+          "kind": "p",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "messages_conversation_id_fkey",
+          "kind": "f",
+          "columns": [
+            "conversation_id"
+          ],
+          "target": "conversations",
+          "targetColumns": [
+            "id"
+          ],
+          "delete": "r",
+          "update": "a"
+        },
+        {
+          "name": "messages_sender_staff_user_id_fkey",
+          "kind": "f",
+          "columns": [
+            "sender_staff_user_id"
+          ],
+          "target": "staff_users",
+          "targetColumns": [
+            "id"
+          ],
+          "delete": "r",
+          "update": "a"
+        },
+        {
+          "name": "uq_messages_conversation_seq",
+          "kind": "u",
+          "columns": [
+            "conversation_id",
+            "sequence_no"
+          ]
+        },
+        {
+          "name": "uq_messages_conversation_client",
+          "kind": "u",
+          "columns": [
+            "conversation_id",
+            "client_message_id"
+          ]
+        },
+        {
+          "name": "uq_messages_conversation_id",
+          "kind": "u",
+          "columns": [
+            "conversation_id",
+            "id"
+          ]
+        },
+        {
+          "name": "ck_messages_seq",
+          "kind": "c",
+          "expression": "sequence_no > 0"
+        },
+        {
+          "name": "ck_messages_sender",
+          "kind": "c",
+          "expression": "sender_type IN ('CUSTOMER', 'BOT', 'STAFF', 'SYSTEM')"
+        },
+        {
+          "name": "ck_messages_staff_attribution",
+          "kind": "c",
+          "expression": "(sender_type = 'STAFF' AND sender_staff_user_id IS NOT NULL)\n        OR (sender_type <> 'STAFF' AND sender_staff_user_id IS NULL)"
+        },
+        {
+          "name": "ck_messages_content",
+          "kind": "c",
+          "expression": "LENGTH(BTRIM(content)) BETWEEN 1 AND 4000"
+        },
+        {
+          "name": "ck_messages_payload_hash",
+          "kind": "c",
+          "expression": "request_payload_hash IS NULL\n        OR request_payload_hash ~ '^[0-9a-f]{64}$'"
+        },
+        {
+          "name": "ck_messages_customer_hash",
+          "kind": "c",
+          "expression": "sender_type <> 'CUSTOMER' OR request_payload_hash IS NOT NULL"
+        },
+        {
+          "name": "fk_messages_reply_same_conversation",
+          "kind": "f",
+          "columns": [
+            "conversation_id",
+            "replied_to_message_id"
+          ],
+          "target": "messages",
+          "targetColumns": [
+            "conversation_id",
+            "id"
+          ],
+          "delete": "r",
+          "update": "a"
+        }
+      ]
+    },
+    "model_versions": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        {
+          "name": "version",
+          "type": "character varying(40)",
+          "notNull": true,
+          "default": null
+        },
+        {
+          "name": "training_dataset_hash",
+          "type": "character varying(128)",
+          "notNull": false,
+          "default": null
+        },
+        {
+          "name": "metrics_json",
+          "type": "jsonb",
+          "notNull": true,
+          "default": "'{}'::JSONB"
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "notNull": true,
+          "default": "FALSE"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "notNull": true,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "model_versions_pkey",
+          "kind": "p",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "model_versions_version_key",
+          "kind": "u",
+          "columns": [
+            "version"
+          ]
+        },
+        {
+          "name": "ck_model_versions_version",
+          "kind": "c",
+          "expression": "BTRIM(version) <> ''"
+        },
+        {
+          "name": "ck_model_versions_metrics",
+          "kind": "c",
+          "expression": "JSONB_TYPEOF(metrics_json) = 'object'"
+        }
+      ]
+    },
+    "intent_predictions": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        {
+          "name": "message_id",
+          "type": "uuid",
+          "notNull": true,
+          "default": null
+        },
+        {
+          "name": "model_version_id",
+          "type": "uuid",
+          "notNull": true,
+          "default": null
+        },
+        {
+          "name": "intent_code",
+          "type": "character varying(40)",
+          "notNull": true,
+          "default": null
+        },
+        {
+          "name": "confidence",
+          "type": "numeric(6,5)",
+          "notNull": true,
+          "default": null
+        },
+        {
+          "name": "decision",
+          "type": "character varying(20)",
+          "notNull": true,
+          "default": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "notNull": true,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "intent_predictions_pkey",
+          "kind": "p",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "intent_predictions_message_id_key",
+          "kind": "u",
+          "columns": [
+            "message_id"
+          ]
+        },
+        {
+          "name": "intent_predictions_message_id_fkey",
+          "kind": "f",
+          "columns": [
+            "message_id"
+          ],
+          "target": "messages",
+          "targetColumns": [
+            "id"
+          ],
+          "delete": "r",
+          "update": "a"
+        },
+        {
+          "name": "intent_predictions_model_version_id_fkey",
+          "kind": "f",
+          "columns": [
+            "model_version_id"
+          ],
+          "target": "model_versions",
+          "targetColumns": [
+            "id"
+          ],
+          "delete": "r",
+          "update": "a"
+        },
+        {
+          "name": "ck_intent_predictions_intent",
+          "kind": "c",
+          "expression": "intent_code IN ('PRODUCT_SEARCH', 'PRODUCT_INFO', 'SHIPPING_POLICY',\n                        'RETURN_POLICY', 'HUMAN_SUPPORT', 'OTHER')"
+        },
+        {
+          "name": "ck_intent_predictions_confidence",
+          "kind": "c",
+          "expression": "confidence BETWEEN 0 AND 1"
+        },
+        {
+          "name": "ck_intent_predictions_decision",
+          "kind": "c",
+          "expression": "decision IN ('AUTO_REPLY', 'HANDOFF', 'CLARIFY')"
+        }
+      ]
+    },
+    "products": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        {
+          "name": "sku",
+          "type": "character varying(80)",
+          "notNull": true,
+          "default": null
+        },
+        {
+          "name": "name",
+          "type": "character varying(255)",
+          "notNull": true,
+          "default": null
+        },
+        {
+          "name": "category",
+          "type": "character varying(120)",
+          "notNull": false,
+          "default": null
+        },
+        {
+          "name": "price",
+          "type": "numeric(12,2)",
+          "notNull": false,
+          "default": null
+        },
+        {
+          "name": "stock_qty",
+          "type": "integer",
+          "notNull": false,
+          "default": null
+        },
+        {
+          "name": "attributes_json",
+          "type": "jsonb",
+          "notNull": true,
+          "default": "'{}'::JSONB"
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "notNull": true,
+          "default": "TRUE"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "notNull": true,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "notNull": true,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "products_pkey",
+          "kind": "p",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "products_sku_key",
+          "kind": "u",
+          "columns": [
+            "sku"
+          ]
+        },
+        {
+          "name": "ck_products_sku",
+          "kind": "c",
+          "expression": "BTRIM(sku) <> ''"
+        },
+        {
+          "name": "ck_products_name",
+          "kind": "c",
+          "expression": "BTRIM(name) <> ''"
+        },
+        {
+          "name": "ck_products_price",
+          "kind": "c",
+          "expression": "price IS NULL OR price >= 0"
+        },
+        {
+          "name": "ck_products_stock",
+          "kind": "c",
+          "expression": "stock_qty IS NULL OR stock_qty >= 0"
+        },
+        {
+          "name": "ck_products_attributes",
+          "kind": "c",
+          "expression": "JSONB_TYPEOF(attributes_json) = 'object'"
+        },
+        {
+          "name": "ck_products_dates",
+          "kind": "c",
+          "expression": "updated_at >= created_at"
+        }
+      ]
+    },
+    "faqs": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        {
+          "name": "intent_code",
+          "type": "character varying(40)",
+          "notNull": true,
+          "default": null
+        },
+        {
+          "name": "subtopic",
+          "type": "character varying(80)",
+          "notNull": true,
+          "default": null
+        },
+        {
+          "name": "question",
+          "type": "text",
+          "notNull": true,
+          "default": null
+        },
+        {
+          "name": "answer_template",
+          "type": "text",
+          "notNull": true,
+          "default": null
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "notNull": true,
+          "default": "TRUE"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "notNull": true,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "faqs_pkey",
+          "kind": "p",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "ck_faqs_intent",
+          "kind": "c",
+          "expression": "intent_code IN ('PRODUCT_SEARCH', 'PRODUCT_INFO', 'SHIPPING_POLICY',\n                        'RETURN_POLICY', 'HUMAN_SUPPORT', 'OTHER')"
+        },
+        {
+          "name": "ck_faqs_subtopic",
+          "kind": "c",
+          "expression": "BTRIM(subtopic) <> ''"
+        },
+        {
+          "name": "ck_faqs_content",
+          "kind": "c",
+          "expression": "BTRIM(question) <> '' AND BTRIM(answer_template) <> ''"
+        }
+      ]
+    },
+    "handoff_events": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        {
+          "name": "conversation_id",
+          "type": "uuid",
+          "notNull": true,
+          "default": null
+        },
+        {
+          "name": "staff_user_id",
+          "type": "uuid",
+          "notNull": false,
+          "default": null
+        },
+        {
+          "name": "reason",
+          "type": "character varying(100)",
+          "notNull": false,
+          "default": null
+        },
+        {
+          "name": "event_type",
+          "type": "character varying(24)",
+          "notNull": true,
+          "default": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "notNull": true,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "handoff_events_pkey",
+          "kind": "p",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "handoff_events_conversation_id_fkey",
+          "kind": "f",
+          "columns": [
+            "conversation_id"
+          ],
+          "target": "conversations",
+          "targetColumns": [
+            "id"
+          ],
+          "delete": "r",
+          "update": "a"
+        },
+        {
+          "name": "handoff_events_staff_user_id_fkey",
+          "kind": "f",
+          "columns": [
+            "staff_user_id"
+          ],
+          "target": "staff_users",
+          "targetColumns": [
+            "id"
+          ],
+          "delete": "r",
+          "update": "a"
+        },
+        {
+          "name": "ck_handoff_events_type",
+          "kind": "c",
+          "expression": "event_type IN ('REQUESTED', 'CLAIMED', 'RETURNED', 'CLOSED')"
+        },
+        {
+          "name": "ck_handoff_events_actor",
+          "kind": "c",
+          "expression": "event_type NOT IN ('CLAIMED', 'RETURNED') OR staff_user_id IS NOT NULL"
+        }
+      ]
+    },
+    "training_examples": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        {
+          "name": "text",
+          "type": "text",
+          "notNull": true,
+          "default": null
+        },
+        {
+          "name": "intent_code",
+          "type": "character varying(40)",
+          "notNull": true,
+          "default": null
+        },
+        {
+          "name": "split",
+          "type": "character varying(12)",
+          "notNull": true,
+          "default": null
+        },
+        {
+          "name": "source_type",
+          "type": "character varying(20)",
+          "notNull": true,
+          "default": null
+        },
+        {
+          "name": "consent_verified",
+          "type": "boolean",
+          "notNull": true,
+          "default": "FALSE"
+        },
+        {
+          "name": "dataset_version",
+          "type": "character varying(40)",
+          "notNull": true,
+          "default": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "training_examples_pkey",
+          "kind": "p",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "ck_training_examples_text",
+          "kind": "c",
+          "expression": "BTRIM(text) <> ''"
+        },
+        {
+          "name": "ck_training_examples_intent",
+          "kind": "c",
+          "expression": "intent_code IN ('PRODUCT_SEARCH', 'PRODUCT_INFO', 'SHIPPING_POLICY',\n                        'RETURN_POLICY', 'HUMAN_SUPPORT', 'OTHER')"
+        },
+        {
+          "name": "ck_training_examples_split",
+          "kind": "c",
+          "expression": "split IN ('train', 'val', 'test')"
+        },
+        {
+          "name": "ck_training_examples_source",
+          "kind": "c",
+          "expression": "source_type IN ('synthetic', 'permitted_real')"
+        },
+        {
+          "name": "ck_training_examples_permission",
+          "kind": "c",
+          "expression": "source_type <> 'permitted_real' OR consent_verified IS TRUE"
+        },
+        {
+          "name": "ck_training_examples_dataset",
+          "kind": "c",
+          "expression": "BTRIM(dataset_version) <> ''"
+        }
+      ]
+    }
+  },
+  "indexes": [
+    {
+      "name": "uq_staff_users_email_ci",
+      "table": "staff_users",
+      "unique": true,
+      "keys": [
+        {
+          "expression": "LOWER(email)",
+          "descending": false,
+          "nullsFirst": false
+        }
+      ],
+      "predicate": null
+    },
+    {
+      "name": "ix_conversations_status_updated",
+      "table": "conversations",
+      "unique": false,
+      "keys": [
+        {
+          "expression": "status",
+          "descending": false,
+          "nullsFirst": false
+        },
+        {
+          "expression": "updated_at",
+          "descending": true,
+          "nullsFirst": true
+        }
+      ],
+      "predicate": null
+    },
+    {
+      "name": "ix_conversations_session_created",
+      "table": "conversations",
+      "unique": false,
+      "keys": [
+        {
+          "expression": "customer_session_id",
+          "descending": false,
+          "nullsFirst": false
+        },
+        {
+          "expression": "created_at",
+          "descending": true,
+          "nullsFirst": true
+        }
+      ],
+      "predicate": null
+    },
+    {
+      "name": "ix_messages_replied_to",
+      "table": "messages",
+      "unique": false,
+      "keys": [
+        {
+          "expression": "replied_to_message_id",
+          "descending": false,
+          "nullsFirst": false
+        }
+      ],
+      "predicate": "replied_to_message_id IS NOT NULL"
+    },
+    {
+      "name": "uq_model_versions_single_active",
+      "table": "model_versions",
+      "unique": true,
+      "keys": [
+        {
+          "expression": "(1)",
+          "descending": false,
+          "nullsFirst": false
+        }
+      ],
+      "predicate": "active IS TRUE"
+    },
+    {
+      "name": "ix_intent_predictions_model",
+      "table": "intent_predictions",
+      "unique": false,
+      "keys": [
+        {
+          "expression": "model_version_id",
+          "descending": false,
+          "nullsFirst": false
+        }
+      ],
+      "predicate": null
+    },
+    {
+      "name": "ix_products_active_category_price",
+      "table": "products",
+      "unique": false,
+      "keys": [
+        {
+          "expression": "category",
+          "descending": false,
+          "nullsFirst": false
+        },
+        {
+          "expression": "price",
+          "descending": false,
+          "nullsFirst": false
+        }
+      ],
+      "predicate": "is_active IS TRUE"
+    },
+    {
+      "name": "uq_faqs_active_intent_subtopic",
+      "table": "faqs",
+      "unique": true,
+      "keys": [
+        {
+          "expression": "intent_code",
+          "descending": false,
+          "nullsFirst": false
+        },
+        {
+          "expression": "subtopic",
+          "descending": false,
+          "nullsFirst": false
+        }
+      ],
+      "predicate": "is_active IS TRUE"
+    },
+    {
+      "name": "ix_handoff_events_conversation_created",
+      "table": "handoff_events",
+      "unique": false,
+      "keys": [
+        {
+          "expression": "conversation_id",
+          "descending": false,
+          "nullsFirst": false
+        },
+        {
+          "expression": "created_at",
+          "descending": true,
+          "nullsFirst": true
+        }
+      ],
+      "predicate": null
+    },
+    {
+      "name": "ix_training_examples_dataset_split",
+      "table": "training_examples",
+      "unique": false,
+      "keys": [
+        {
+          "expression": "dataset_version",
+          "descending": false,
+          "nullsFirst": false
+        },
+        {
+          "expression": "split",
+          "descending": false,
+          "nullsFirst": false
+        },
+        {
+          "expression": "intent_code",
+          "descending": false,
+          "nullsFirst": false
+        }
+      ],
+      "predicate": null
+    }
+  ]
+}
