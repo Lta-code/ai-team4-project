@@ -1,17 +1,18 @@
-# BE-07: real DataSource; ORM mapping remains deferred until BE-09.
+# BE-09: real PostgreSQL persistence, schema validation only.
 spring:
-  autoconfigure:
-    exclude:
-      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
   datasource:
     driver-class-name: org.postgresql.Driver
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
-  data:
-    jpa:
-      repositories:
-        enabled: false
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
 
 server:
   address: 127.0.0.1

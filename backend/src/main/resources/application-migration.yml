@@ -1,5 +1,16 @@
 # Explicit short-lived mode; combine with local or test, never a default profile.
 spring:
+  # Migration must work before the schema exists; JPA validation belongs to runtime.
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+  data:
+    jpa:
+      repositories:
+        enabled: false
+  jpa:
+    hibernate:
+      ddl-auto: none
   main:
     web-application-type: none
   flyway:

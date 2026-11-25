@@ -36,12 +36,7 @@ class DatabaseConfigurationTest {
         }
         runner(properties).run(context -> {
             assertThat(context).hasFailed();
-            if (key.equals("DB_URL") && "".equals(value)) {
-                // Boot rejects an empty URL while constructing its DataSource, before our verifier.
-                assertThat(causeMessages(context.getStartupFailure())).contains("suitable jdbc url");
-            } else {
-                assertThat(causeMessages(context.getStartupFailure())).contains(key);
-            }
+            assertThat(causeMessages(context.getStartupFailure())).contains(key);
         });
     }
 

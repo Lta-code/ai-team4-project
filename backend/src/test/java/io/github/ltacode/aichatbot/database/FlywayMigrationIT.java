@@ -95,14 +95,16 @@ class FlywayMigrationIT {
 
     @Test
     @Order(5)
-    void runtimeReadsOnlyBusinessTablesAndCannotModifyMigrationHistory() throws Exception {
+    void runtimeUsesApprovedDmlScopeAndCannotModifyMigrationHistory() throws Exception {
         try (Connection connection = runtime()) {
             for (String table : manifest.tables()) {
                 JsonNode rights = manifest.read(connection, "SELECT json_build_object('select',has_table_privilege(current_user,'public."
-                        + table + "','SELECT'),'write',has_table_privilege(current_user,'public." + table
-                        + "','INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER'),'owner',(SELECT pg_get_userbyid(relowner)"
+                        + table + "','SELECT'),'insert',has_table_privilege(current_user,'public." + table
+                        + "','INSERT'),'write',has_table_privilege(current_user,'public." + table
+                        + "','UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER'),'owner',(SELECT pg_get_userbyid(relowner)"
                         + " FROM pg_class WHERE oid='public." + table + "'::regclass))");
                 assertThat(rights.path("select").asBoolean()).isTrue();
+                assertThat(rights.path("insert").asBoolean()).isTrue();
                 assertThat(rights.path("write").asBoolean()).isFalse();
                 assertThat(rights.path("owner").asText()).isEqualTo(MIGRATOR);
                 assertThat(count(connection, table)).isZero();

@@ -61,7 +61,9 @@ class PostgreSqlConnectionIT {
         assertThat(environment.getRequiredProperty("DB_USERNAME")).isEqualTo(TEST_ROLE);
         assertThat(context.getBeansOfType(DataSource.class)).hasSize(1);
         assertThat(dataSource).isInstanceOf(HikariDataSource.class);
-        assertThat(context.getBeansOfType(EntityManagerFactory.class)).isEmpty();
+        // BE-09 activates ORM validation in the real database profile.
+        assertThat(context.getBeansOfType(EntityManagerFactory.class)).hasSize(1);
+        assertThat(context.getBean(EntityManagerFactory.class).getMetamodel().getEntities()).hasSize(10);
         assertThat(context.getBeansOfType(Flyway.class)).isEmpty();
         initialInventory = inventory();
         // BE-08 intentionally replaces the BE-07 empty-schema precondition.

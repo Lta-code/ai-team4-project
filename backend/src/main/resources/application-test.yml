@@ -1,17 +1,18 @@
-# BE-07: real isolated PostgreSQL test database, not foundation regression mode.
+# BE-09: real isolated PostgreSQL persistence, not foundation regression mode.
 spring:
-  autoconfigure:
-    exclude:
-      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
   datasource:
     driver-class-name: org.postgresql.Driver
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
-  data:
-    jpa:
-      repositories:
-        enabled: false
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
 
 server:
   address: 127.0.0.1

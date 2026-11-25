@@ -14,22 +14,36 @@ import javax.sql.DataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.SmartInitializingSingleton;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
+import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.context.annotation.Profile;
+import org.springframework.context.EnvironmentAware;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 @Component
 @Profile({"local", "test"})
-public class DatabaseConnectionVerifier implements SmartInitializingSingleton {
+public class DatabaseConnectionVerifier implements BeanFactoryPostProcessor, EnvironmentAware, SmartInitializingSingleton {
 
     private static final Logger log = LoggerFactory.getLogger(DatabaseConnectionVerifier.class);
 
-    private final DataSource dataSource;
-    private final Environment environment;
+    private ObjectProvider<DataSource> dataSource;
+    private Environment environment;
 
-    public DatabaseConnectionVerifier(DataSource dataSource, Environment environment) {
-        this.dataSource = dataSource;
+    @Override
+    public void setEnvironment(Environment environment) {
         this.environment = environment;
+    }
+
+    @Override
+    public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) {
+        dataSource = beanFactory.getBeanProvider(DataSource.class);
+        // JPA now borrows connections before singleton completion. Validate external
+        // credentials/URL before any DataSource consumer, without creating that pool.
+        databaseName(required("DB_URL"));
+        required("DB_USERNAME");
+        required("DB_PASSWORD");
     }
 
     @Override
@@ -39,7 +53,7 @@ public class DatabaseConnectionVerifier implements SmartInitializingSingleton {
         required("DB_PASSWORD");
         String expectedDatabase = databaseName(url);
 
-        try (Connection connection = dataSource.getConnection();
+        try (Connection connection = dataSource.getObject().getConnection();
              Statement statement = connection.createStatement()) {
             statement.setQueryTimeout(5);
             try (ResultSet result = statement.executeQuery("SELECT 1, current_database(), current_user")) {
