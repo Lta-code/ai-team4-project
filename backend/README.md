@@ -368,3 +368,37 @@ Mỗi lần chạy xác minh toàn bộ payload trước COMMIT. Kiểm tra exit
 `validate(rawToken)` nhận credential đã tách khỏi transport. Nó kiểm tra hình thức canonical, tìm `CustomerSession` bằng digest và trả session ID nếu `now < expiresAt`. Token thiếu, sai hoặc hết hạn cho kết quả rỗng. Lỗi truy vấn trả exception chung. BE-02/03 vẫn giữ transport `Authorization: Guest <opaque-token>` ở trạng thái đề xuất.
 
 Profile demo `local` nạp `chatbot.guest.ttl=PT2H` từ [application-local.yml](src/main/resources/application-local.yml). Token hết hạn đúng hai giờ sau thời điểm phát hành đã lưu. Cấu hình dùng ISO-8601 dương với precision microsecond để khớp PostgreSQL. Biến môi trường `CHATBOT_GUEST_TTL` có thể ghi đè qua cấu hình Spring Boot. Khi profile chưa cấu hình TTL, validation vẫn dùng expiry của session đã lưu, còn `issue()` báo thiếu cấu hình. `PT5M` chỉ dùng trong fixture tích hợp PostgreSQL.
+
+## 19. BE-13 — Khởi tạo guest session và conversation
+
+`POST /api/v1/guest-sessions` nhận request anonymous, body rỗng hoặc `{}` với `Content-Type: application/json`. Endpoint áp dụng A-01 của [REST contract](../docs/backend/api-contract.md) và trả `201 Created` với `sessionToken`, `conversationId`, `status`, `createdAt`, `expiresAt`. Response có `Cache-Control: no-store` và `X-Request-ID`. Ví dụ `sessionToken` phải dùng giá trị minh họa đã che khi đưa vào log hoặc ảnh.
+
+Service lấy digest và timestamps từ `GuestTokenService`, ghi session rồi ghi conversation có FK trỏ đến session vừa tạo. Conversation bắt đầu ở `BOT_ACTIVE`, `last_message_seq=0`, assignee `NULL`. Service proxy commit cả hai INSERT trước khi trả về controller. Nếu một INSERT thất bại, transaction rollback và endpoint trả lỗi đã chuẩn hóa. Chính sách rate limit trong BE-03 vẫn chờ quyết định.
+
+### Quyền runtime demo chờ phê duyệt
+
+`ai_chatbot_test_app` có đủ quyền để chạy integration tests. `ai_chatbot_app` trên `ai_chatbot_dev` đang có `SELECT` nhưng thiếu quyền `INSERT` cho hai bảng. Khi được phê duyệt, role sở hữu bảng `ai_chatbot_migrator` có thể chạy đúng hai lệnh sau trên `ai_chatbot_dev`.
+
+```sql
+GRANT INSERT (id, public_token_hash, created_at, expires_at)
+ON TABLE public.customer_sessions TO ai_chatbot_app;
+
+GRANT INSERT (id, customer_session_id, assigned_staff_id, status, last_message_seq, created_at, updated_at)
+ON TABLE public.conversations TO ai_chatbot_app;
+```
+
+Các cột trên tương ứng hai câu INSERT của Hibernate. Mỗi dòng truy vấn sau cần trả `can_insert = true` trên `ai_chatbot_dev`.
+
+```sql
+SELECT current_database(), required.table_name, required.column_name,
+       has_column_privilege('ai_chatbot_app', 'public.' || required.table_name,
+                            required.column_name, 'INSERT') AS can_insert
+FROM (VALUES
+    ('customer_sessions','id'), ('customer_sessions','public_token_hash'),
+    ('customer_sessions','created_at'), ('customer_sessions','expires_at'),
+    ('conversations','id'), ('conversations','customer_session_id'),
+    ('conversations','assigned_staff_id'), ('conversations','status'),
+    ('conversations','last_message_seq'), ('conversations','created_at'),
+    ('conversations','updated_at')
+) AS required(table_name, column_name);
+```
