@@ -31,6 +31,8 @@ class FlywayMigrationIT {
     private static final String URL = "jdbc:postgresql://127.0.0.1:5432/ai_chatbot_test";
     private static final String MIGRATOR = "ai_chatbot_test_migrator";
     private static final String RUNTIME = "ai_chatbot_test_app";
+    private static final String BASELINE_VERSION = "1";
+    private static final int BASELINE_CHECKSUM = 159877715;
     private CanonicalSchemaManifest manifest;
 
     @BeforeAll
@@ -38,14 +40,15 @@ class FlywayMigrationIT {
         assertThat(required("DB_URL")).isEqualTo(URL);
         assertThat(required("DB_USERNAME")).isEqualTo(RUNTIME);
         assertThat(required("FLYWAY_USER")).isEqualTo(MIGRATOR);
-        manifest = new CanonicalSchemaManifest();
         try (Connection connection = migrator(); Statement statement = connection.createStatement();
              ResultSet result = statement.executeQuery("SELECT current_database(), current_user, current_schema()")) {
             assertThat(result.next()).isTrue();
             assertThat(result.getString(1)).isEqualTo("ai_chatbot_test");
             assertThat(result.getString(2)).isEqualTo(MIGRATOR);
             assertThat(result.getString(3)).isEqualTo("public");
+            assertV1History(history(connection));
         }
+        manifest = new CanonicalSchemaManifest();
     }
 
     @Test
@@ -55,14 +58,8 @@ class FlywayMigrationIT {
         assertThat(flyway.validateWithResult().validationSuccessful).isTrue();
         try (Connection connection = migrator()) {
             JsonNode rows = history(connection);
-            assertThat(rows.size()).isEqualTo(1);
+            assertV1History(rows);
             JsonNode row = rows.get(0);
-            assertThat(row.path("version").asText()).isEqualTo("1");
-            assertThat(row.path("script").asText()).isEqualTo("V1__init_ai_chatbot.sql");
-            assertThat(row.path("type").asText()).isEqualTo("SQL");
-            assertThat(row.path("success").asBoolean()).isTrue();
-            assertThat(row.path("installed_by").asText()).isEqualTo(MIGRATOR);
-            assertThat(row.path("checksum").isInt()).isTrue();
             assertThat(flyway.info().applied()).hasSize(1);
             assertThat(flyway.info().applied()[0].getChecksum()).isEqualTo(row.path("checksum").intValue());
             System.out.println("BE08 test Flyway history=" + rows);
@@ -124,6 +121,7 @@ class FlywayMigrationIT {
     void rerunExecutesZeroMigrationsAndPreservesHistoryAndSchema() throws Exception {
         try (Connection connection = migrator()) {
             JsonNode beforeHistory = history(connection);
+            assertV1History(beforeHistory);
             JsonNode beforeSchema = manifest.snapshot(connection);
             assertThat(flyway().migrate().migrationsExecuted).isZero();
             assertThat(history(connection)).isEqualTo(beforeHistory);
@@ -192,6 +190,9 @@ class FlywayMigrationIT {
 
     @AfterAll
     void allFixturesWereRolledBackAndSaveActualMetadataEvidence() throws Exception {
+        if (manifest == null) {
+            return; // Preflight failed before any fixture could run.
+        }
         try (Connection connection = migrator()) {
             for (String table : manifest.tables()) assertThat(count(connection, table)).isZero();
             Path output = Path.of("target/be08-test-schema.json");
@@ -241,12 +242,32 @@ class FlywayMigrationIT {
     }
 
     private JsonNode history(Connection connection) throws Exception {
-        return manifest.read(connection, "SELECT json_agg(row_to_json(h) ORDER BY installed_rank) FROM public.flyway_schema_history h WHERE version IS NOT NULL");
+        try (Statement statement = connection.createStatement();
+             ResultSet result = statement.executeQuery("""
+                     SELECT COALESCE(json_agg(row_to_json(h) ORDER BY installed_rank), '[]'::json)
+                     FROM public.flyway_schema_history h
+                     """)) {
+            result.next();
+            return new ObjectMapper().readTree(result.getString(1));
+        }
+    }
+
+    private void assertV1History(JsonNode rows) {
+        assertThat(rows.isArray()).isTrue();
+        assertThat(rows.size()).as("Shared test DB must already have exactly the canonical V1 applied").isEqualTo(1);
+        JsonNode row = rows.get(0);
+        assertThat(row.path("version").asText()).isEqualTo(BASELINE_VERSION);
+        assertThat(row.path("script").asText()).isEqualTo("V1__init_ai_chatbot.sql");
+        assertThat(row.path("type").asText()).isEqualTo("SQL");
+        assertThat(row.path("success").asBoolean()).isTrue();
+        assertThat(row.path("installed_by").asText()).isEqualTo(MIGRATOR);
+        assertThat(row.path("checksum").asInt()).isEqualTo(BASELINE_CHECKSUM);
     }
 
     private Flyway flyway() {
         return Flyway.configure().dataSource(URL, MIGRATOR, required("FLYWAY_PASSWORD"))
                 .locations("classpath:db/migration").defaultSchema("public").schemas("public")
+                .target(BASELINE_VERSION) // Never apply V2 or newer to the shared V1 fixture.
                 .createSchemas(false).cleanDisabled(true).baselineOnMigrate(false).outOfOrder(false)
                 .validateOnMigrate(true).validateMigrationNaming(true).load();
     }

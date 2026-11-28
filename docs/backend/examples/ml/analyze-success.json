@@ -1,0 +1,39 @@
+{
+  "fixtureId": "CR-ML-FX-01",
+  "synthetic": true,
+  "request": {
+    "method": "POST",
+    "path": "/v1/analyze",
+    "body": {
+      "text": "So sánh iPhone 17 và Galaxy S26 Ultra màu đen"
+    }
+  },
+  "response": {
+    "kind": "http",
+    "status": 200,
+    "body": {
+      "intent": "PRODUCT_COMPARISON",
+      "confidence": 0.91,
+      "modelVersion": "phobert-demo-fixture-1",
+      "entities": [
+        {
+          "type": "PRODUCT",
+          "text": "iPhone 17"
+        },
+        {
+          "type": "PRODUCT",
+          "text": "Galaxy S26 Ultra"
+        },
+        {
+          "type": "COLOR",
+          "text": "đen"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "responseBodySchemaValid": true,
+    "backendOutcome": "CLARIFY_IF_COLOR_ASSOCIATION_IS_AMBIGUOUS",
+    "autoReplyAllowedByFixtureAlone": false
+  }
+}

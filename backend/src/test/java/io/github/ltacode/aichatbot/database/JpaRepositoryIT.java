@@ -24,6 +24,7 @@ import io.github.ltacode.aichatbot.staff.StaffRole;
 import io.github.ltacode.aichatbot.conversation.ConversationStatus;
 import io.github.ltacode.aichatbot.message.SenderType;
 import io.github.ltacode.aichatbot.intent.IntentCode;
+import io.github.ltacode.aichatbot.prediction.StoredPredictionIntent;
 import io.github.ltacode.aichatbot.prediction.PredictionDecision;
 import io.github.ltacode.aichatbot.handoff.HandoffEventType;
 import io.github.ltacode.aichatbot.training.DatasetSplit;
@@ -513,7 +514,7 @@ class JpaRepositoryIT {
         Message message = messages.saveAndFlush(message(savedConversation(), 1L));
         ModelVersion model = modelVersions.saveAndFlush(model());
         IntentPrediction entity = new IntentPrediction(); entity.setMessageId(message.getId()); entity.setModelVersionId(model.getId());
-        entity.setIntentCode(IntentCode.PRODUCT_INFO); entity.setDecision(PredictionDecision.AUTO_REPLY); entity.setConfidence(confidence); entity.setCreatedAt(TIME); return entity;
+        entity.setIntentCode(StoredPredictionIntent.PRODUCT_INFO); entity.setDecision(PredictionDecision.AUTO_REPLY); entity.setConfidence(confidence); entity.setCreatedAt(TIME); return entity;
     }
     private Product product() {
         Product entity = new Product(); entity.setSku(UUID.randomUUID().toString()); entity.setName("Synthetic sản phẩm"); entity.setCreatedAt(TIME); entity.setUpdatedAt(TIME); return entity;

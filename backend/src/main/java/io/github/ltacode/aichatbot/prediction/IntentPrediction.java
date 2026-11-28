@@ -1,6 +1,5 @@
 package io.github.ltacode.aichatbot.prediction;
 
-import io.github.ltacode.aichatbot.intent.IntentCode;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -32,7 +31,7 @@ public class IntentPrediction {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "intent_code", nullable = false, length = 40)
-    private IntentCode intentCode;
+    private StoredPredictionIntent intentCode;
 
     @Column(name = "confidence", nullable = false, precision = 6, scale = 5)
     private BigDecimal confidence;
@@ -73,11 +72,11 @@ public class IntentPrediction {
         this.modelVersionId = modelVersionId;
     }
 
-    public IntentCode getIntentCode() {
+    public StoredPredictionIntent getIntentCode() {
         return intentCode;
     }
 
-    public void setIntentCode(IntentCode intentCode) {
+    public void setIntentCode(StoredPredictionIntent intentCode) {
         this.intentCode = intentCode;
     }
 

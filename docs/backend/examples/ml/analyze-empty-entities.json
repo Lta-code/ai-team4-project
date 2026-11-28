@@ -1,0 +1,26 @@
+{
+  "fixtureId": "CR-ML-FX-02",
+  "synthetic": true,
+  "request": {
+    "method": "POST",
+    "path": "/v1/analyze",
+    "body": {
+      "text": "Chào shop"
+    }
+  },
+  "response": {
+    "kind": "http",
+    "status": 200,
+    "body": {
+      "intent": "GREETING",
+      "confidence": 0.91,
+      "modelVersion": "phobert-demo-fixture-1",
+      "entities": []
+    }
+  },
+  "expect": {
+    "responseBodySchemaValid": true,
+    "backendOutcome": "CONTINUE_BACKEND_DECISION_ENGINE",
+    "autoReplyAllowedByFixtureAlone": false
+  }
+}

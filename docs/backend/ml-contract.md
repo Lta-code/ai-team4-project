@@ -1,6 +1,28 @@
 # BE-04 — Hợp đồng tích hợp Machine Learning Service
 
-**Trạng thái: Hoàn thiện thiết kế để Dũng/Bảo review; các lựa chọn Proposed/Pending chưa được phê duyệt.** Không có Java client, FastAPI service, model artifact hoặc số đo accuracy/latency được tạo trong task này. Các JSON fixture và score đều là mô phỏng.
+**Trạng thái hiện tại:** Backend Owner đã duyệt hướng BE-CR-01 bên dưới. Wire contract vẫn chờ ML Owner xác nhận trước tích hợp. Các ví dụ là mock. Từ mục 1 trở đi là profile BE-04 legacy `/predict` và bằng chứng lịch sử tương ứng.
+
+## BE-CR-01 — Draft PhoBERT `POST /v1/analyze`
+
+Endpoint nội bộ nhận và trả `application/json`. Request tối thiểu là `{"text":"So sánh iPhone 17 và Galaxy S26 Ultra"}`. Text phải là chuỗi UTF-8 không rỗng. Giữ nguyên text đã chấp nhận, còn giới hạn độ dài và kích thước body cần Dũng/Bảo thống nhất.
+
+| Response field | Yêu cầu |
+| --- | --- |
+| `intent` | Bắt buộc, đúng một trong 11 nhãn uppercase bên dưới. Legacy-only, unknown, null hoặc thiếu field là lỗi contract. |
+| `confidence` | Bắt buộc, JSON number hữu hạn trong [0,1]. Đây là top softmax score theo mô tả model. Kiểm giá trị gốc trước khi ghi NUMERIC(6,5). Ngưỡng auto-reply còn chờ kết quả evaluation. |
+| `modelVersion` | Bắt buộc, chuỗi nonblank tối đa 40 ký tự, phân biệt hoa thường. Trả version cụ thể của artifact thực tế, không dùng alias `active`. Backend đối chiếu với version kỳ vọng và registry trước khi ghi prediction. |
+| `entities` | Bắt buộc, array có thể rỗng. Mỗi phần tử có `type` là `PRODUCT` hoặc `COLOR` và `text` không rỗng, lấy nguyên cụm từ input. Giữ thứ tự và các cụm lặp lại. Không yêu cầu offsets hoặc quan hệ product–color trong draft này. |
+
+Nhãn wire: `COMPLAINT`, `FALLBACK`, `GREETING`, `ORDER_STATUS`, `PAYMENT_INFO`, `PRODUCT_COMPARISON`, `PRODUCT_INFO`, `PRODUCT_RECOMMENDATION`, `PROMOTION`, `RETURN_REFUND`, `SHIPPING_INFO`.
+
+Backend gắn request đồng bộ với message ID và attempt nội bộ. Echo `messageId`, pin `modelVersionRequested`, telemetry `processingMs`, nội dung lỗi, ML readiness và timeout/retry budget còn chờ Dũng/Bảo thống nhất. Backend dùng URL nội bộ từ cấu hình. Request chỉ gửi thông tin cần cho inference.
+
+- Backend giữ quyền chọn `AUTO_REPLY`, `CLARIFY` hoặc `HANDOFF`. Yêu cầu gặp người thật và khiếu nại được ưu tiên độc lập với nhãn và score. `ORDER_STATUS` chỉ đi hướng dẫn chung đã duyệt hoặc handoff.
+- NER chỉ dùng tạm để tra SKU active. Hỏi rõ nếu chưa xác định sản phẩm hoặc màu. Chỉ trả template được duyệt với facts từ catalog/FAQ. Giá và tồn kho chưa biết vẫn là unknown.
+- Timeout, HTTP lỗi, JSON sai, version không hợp lệ và nhãn lạ đi nhánh lỗi tích hợp riêng. `FALLBACK` là nhãn hợp lệ của model. Giữ CUSTOMER đã commit, dùng safe fallback và kiểm lại conversation state trước khi ghi BOT.
+- Persistence dùng `StoredPredictionIntent` và CHECK union 16 nhãn cho prediction sau V2. Union giữ khả năng đọc legacy, còn response PhoBERT chỉ chấp nhận 11 nhãn ở trên. FAQ và training vẫn dùng taxonomy hiện hành.
+
+Fixtures: [nhiều sản phẩm](examples/ml/analyze-success.json), [array rỗng](examples/ml/analyze-empty-entities.json) và [nhãn ngoài wire dictionary](examples/ml/analyze-invalid-label.json). Xem phạm vi phê duyệt trong [change record](BE-CR-01-change-record.md).
 
 ## 1. Purpose and Scope
 
