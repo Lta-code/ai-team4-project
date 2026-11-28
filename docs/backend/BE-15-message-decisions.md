@@ -1,5 +1,7 @@
 # BE-15 — CUSTOMER message và cấp sequence
 
+Tài liệu ghi lại lần bàn giao BE-15. BE-16 thay hành vi duplicate tạm thời bằng replay ngữ nghĩa và giữ nguyên wire DTO, hash, transaction cùng quyền runtime. [Quyết định BE-16](BE-16-idempotency-decisions.md)
+
 ## Nguồn và quyết định
 
 Baseline `049d08aba172f1383403d3df9125ac1ed577d252`. Đối chiếu SRS FR-03, §7.3–7.6, roadmap BE-15/16, BE-02 T-02/T-03/T-13, BE-03 B-01/§9.2, OpenAPI `MessageInput`/`Message` và Flyway V1. Quyền sở hữu và lỗi xác thực kế thừa BE-14. Payload hash bắt buộc cho CUSTOMER theo `ck_messages_customer_hash`. `uq_messages_conversation_seq` và `uq_messages_conversation_client` giữ uniqueness trong mỗi conversation.

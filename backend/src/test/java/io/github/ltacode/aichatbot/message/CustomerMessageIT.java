@@ -13,6 +13,11 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.text.Normalizer;
+import java.time.temporal.ChronoUnit;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -24,10 +29,12 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -45,9 +52,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
         properties = {"chatbot.guest.ttl=PT2H", "logging.level.org.hibernate.SQL=DEBUG"})
 @ActiveProfiles("test")
 class CustomerMessageIT {
-    private static final String DATABASE = "ai_chatbot_be15_it";
-    private static final String ROLE = "ai_chatbot_be15_it_app";
+    private static final String DATABASE = "ai_chatbot_be16_it";
+    private static final String ROLE = "ai_chatbot_be16_it_app";
     private static final String CONTENT = "  Tiếng Việt 😀\n";
+    private static final String CONTENT_HASH = "621947e598bf02969482e7fd1afd5b7175c5d2ac1f77ff9215a4361dc8a8ea77";
+    private static final String INSERT_FIXTURE = """
+            INSERT INTO public.messages (conversation_id, client_message_id, sequence_no, sender_type, content, request_payload_hash)
+            VALUES (?, ?, ?, ?, ?, ?) RETURNING id
+            """;
 
     @Autowired private Environment environment;
     @LocalServerPort private int port;
@@ -100,25 +112,30 @@ class CustomerMessageIT {
         assertThat(row.get("content")).isEqualTo(CONTENT);
         assertThat(row.get("sender_staff_user_id")).isNull();
         assertThat(row.get("replied_to_message_id")).isNull();
-        assertThat(row.get("request_payload_hash")).isEqualTo("621947e598bf02969482e7fd1afd5b7175c5d2ac1f77ff9215a4361dc8a8ea77");
+        assertThat(row.get("request_payload_hash")).isEqualTo(CONTENT_HASH);
         assertThat(((java.sql.Timestamp) row.get("created_at")).toInstant()).isEqualTo(Instant.parse(first.path("createdAt").asText()));
         assertThat(counter(fixture)).isEqualTo(2);
         assertCustomerOnly(fixture, 2);
-        System.out.printf("BE15 DURABLE ACK PASS | state=%s | HTTP 201 | sequences 1,2 | separate physical DB connections%n", state);
+        assertThat(send(fixture, clientId, CONTENT, 200)).isEqualTo(first);
+        assertThat(counter(fixture)).isEqualTo(2);
+        assertCustomerOnly(fixture, 2);
+        System.out.printf("BE16 DURABLE ACK PASS | state=%s | 201 then identical 200 | counter 2 with next key | independent connections%n", state);
     }
 
     @Test
-    void duplicateInsertFailsAtCommitAndDoesNotLeaveAGap() throws Exception {
+    void exactRetryAndConflictNeverAdvanceTheCounter() throws Exception {
         Fixture fixture = fixture(ConversationStatus.BOT_ACTIVE);
         UUID duplicate = UUID.randomUUID();
-        send(fixture, duplicate, "Fixture A", 201);
-        assertThat(send(fixture, duplicate, "Fixture A", 409).path("code").asText()).isEqualTo("IDEMPOTENCY_CONFLICT");
+        var first = send(fixture, duplicate, "Fixture A", 201);
+        for (int attempt = 0; attempt < 100; attempt++) {
+            assertThat(send(fixture, duplicate, "Fixture A", 200)).isEqualTo(first);
+        }
         assertThat(send(fixture, duplicate, "Fixture changed", 409).path("code").asText()).isEqualTo("IDEMPOTENCY_CONFLICT");
         assertThat(counter(fixture)).isEqualTo(1);
         assertThat(sequences(fixture)).containsExactly(1L);
         assertThat(send(fixture, UUID.randomUUID(), "Fixture B", 201).path("sequenceNo").asText()).isEqualTo("2");
         assertThat(sequences(fixture)).containsExactly(1L, 2L);
-        System.out.println("BE15 ROLLBACK PASS | same/changed duplicate 409 | separate readback counter=1 and one message | next=2");
+        System.out.println("BE16 IDEMPOTENCY PASS | 201 then 100 identical 200s then changed 409 | counter=1 and one message | next=2");
     }
 
     @Test
@@ -145,7 +162,7 @@ class CustomerMessageIT {
         assertThat(counter(b)).isZero();
         assertThat(sequences(a)).isEmpty();
         assertThat(sequences(b)).isEmpty();
-        System.out.println("BE15 DENIAL PASS | CLOSED 409, cross-owner 404, missing auth 401, forged sender/sequence 400 | no mutations");
+        System.out.println("BE16 DENIAL PASS | CLOSED new 409, cross-owner 404, missing auth 401, forged sender/sequence 400 | no mutations");
     }
 
     @Test
@@ -159,7 +176,241 @@ class CustomerMessageIT {
                 Integer.class, fixture.conversationId())).isEqualTo(4000);
         assertThat(counter(fixture)).isEqualTo(1);
         assertThat(sequences(fixture)).containsExactly(1L);
-        System.out.println("BE15 UNICODE PASS | 4000 supplementary scalars saved unchanged | 4001 rejected with no mutation");
+        System.out.println("BE16 UNICODE PASS | 4000 supplementary scalars saved unchanged | 4001 rejected with no mutation");
+    }
+
+    @Test
+    void equivalentJsonEscapesReplayButWhitespaceAndNormalizationChangesConflict() throws Exception {
+        Fixture fixture = fixture(ConversationStatus.BOT_ACTIVE);
+        UUID key = UUID.randomUUID();
+        var first = send(fixture, key, CONTENT, 201);
+        String escaped = "{\"clientMessageId\":\"" + key + "\",\"content\":\"  Ti\\u1ebfng Vi\\u1ec7t \\uD83D\\uDE00\\n\"}";
+        var replay = post(fixture.conversationId(), fixture.token(), escaped.getBytes(StandardCharsets.UTF_8));
+        assertThat(replay.statusCode()).isEqualTo(200);
+        assertThat(mapper.readTree(replay.body())).isEqualTo(first);
+        assertThat(send(fixture, key, CONTENT + " ", 409).path("code").asText()).isEqualTo("IDEMPOTENCY_CONFLICT");
+        assertThat(send(fixture, key, Normalizer.normalize(CONTENT, Normalizer.Form.NFD), 409).path("code").asText())
+                .isEqualTo("IDEMPOTENCY_CONFLICT");
+        assertThat(independent.queryForObject("SELECT request_payload_hash FROM public.messages WHERE conversation_id=?",
+                String.class, fixture.conversationId())).isEqualTo(CONTENT_HASH);
+        assertThat(counter(fixture)).isEqualTo(1);
+        assertThat(sequences(fixture)).containsExactly(1L);
+        System.out.println("BE16 HASH PASS | equivalent JSON escapes replay | whitespace and Unicode normalization changes conflict");
+    }
+
+    @Test
+    void closedOwnerCanReplayOnlyAPreviouslyCommittedMatchingCustomerMessage() throws Exception {
+        Fixture fixture = fixture(ConversationStatus.CLOSED);
+        UUID key = UUID.randomUUID();
+        UUID id = insertFixture(fixture, key, 1, SenderType.CUSTOMER, CONTENT_HASH);
+        setFixtureCounter(fixture, 1);
+
+        var replay = send(fixture, key, CONTENT, 200);
+        assertThat(replay.path("messageId").asText()).isEqualTo(id.toString());
+        assertThat(replay.path("sequenceNo").asText()).isEqualTo("1");
+        assertThat(replay.path("content").asText()).isEqualTo(CONTENT);
+        assertThat(send(fixture, key, CONTENT + " ", 409).path("code").asText()).isEqualTo("IDEMPOTENCY_CONFLICT");
+        assertThat(send(fixture, UUID.randomUUID(), CONTENT, 409).path("code").asText()).isEqualTo("CONVERSATION_CLOSED");
+        assertThat(independent.queryForObject("SELECT status FROM public.conversations WHERE id=?",
+                String.class, fixture.conversationId())).isEqualTo("CLOSED");
+        assertThat(counter(fixture)).isEqualTo(1);
+        assertThat(sequences(fixture)).containsExactly(1L);
+        System.out.println("BE16 CLOSED PASS | existing identical 200 | incompatible key 409 | new key CLOSED 409 | state unchanged");
+    }
+
+    @Test
+    void anotherSenderAndAnInconsistentStoredCustomerHashFailWithoutMutation() throws Exception {
+        Fixture fixture = fixture(ConversationStatus.BOT_ACTIVE);
+        UUID wrongSender = UUID.randomUUID();
+        UUID corrupt = UUID.randomUUID();
+        insertFixture(fixture, wrongSender, 1, SenderType.SYSTEM, null);
+        String falseHash = "f".repeat(64);
+        insertFixture(fixture, corrupt, 2, SenderType.CUSTOMER, falseHash);
+        setFixtureCounter(fixture, 2);
+
+        assertThat(send(fixture, wrongSender, CONTENT, 409).path("code").asText()).isEqualTo("IDEMPOTENCY_CONFLICT");
+        var error = send(fixture, corrupt, CONTENT, 500);
+        assertThat(error.path("code").asText()).isEqualTo("INTERNAL_ERROR");
+        assertThat(error.toString()).doesNotContain(falseHash, fixture.token(), "messageId");
+        assertThat(counter(fixture)).isEqualTo(2);
+        assertThat(sequences(fixture)).containsExactly(1L, 2L);
+        assertThat(independent.queryForObject("SELECT request_payload_hash FROM public.messages WHERE client_message_id=?",
+                String.class, corrupt)).isEqualTo(falseHash);
+        System.out.println("BE16 DATA INTEGRITY PASS | wrong sender 409 | inconsistent stored hash sanitized 500 | no mutation");
+    }
+
+    @Test
+    void replayDoesNotRevealExistingMessagesToCrossOwnerMissingInvalidOrExpiredCredentials() throws Exception {
+        Fixture owner = fixture(ConversationStatus.BOT_ACTIVE);
+        Fixture other = fixture(ConversationStatus.BOT_ACTIVE);
+        Fixture expired = fixture(ConversationStatus.CLOSED, true);
+        UUID key = UUID.randomUUID();
+        var created = send(owner, key, CONTENT, 201);
+        insertFixture(expired, key, 1, SenderType.CUSTOMER, CONTENT_HASH);
+        setFixtureCounter(expired, 1);
+        Map<String, ?> request = Map.of("clientMessageId", key, "content", CONTENT);
+
+        var cross = post(owner.conversationId(), other.token(), request);
+        var absent = post(UUID.randomUUID(), other.token(), request);
+        assertThat(cross.statusCode()).isEqualTo(404);
+        assertThat(absent.statusCode()).isEqualTo(404);
+        assertThat(mapper.readTree(cross.body()).path("code")).isEqualTo(mapper.readTree(absent.body()).path("code"));
+        assertThat(mapper.readTree(cross.body()).path("message")).isEqualTo(mapper.readTree(absent.body()).path("message"));
+        var missing = post(owner.conversationId(), null, request);
+        var invalid = post(owner.conversationId(), "A".repeat(43), request);
+        var expiredReplay = post(expired.conversationId(), expired.token(), request);
+        for (var response : List.of(missing, invalid, expiredReplay)) {
+            assertThat(response.statusCode()).isEqualTo(401);
+            assertThat(response.headers().firstValue(HttpHeaders.WWW_AUTHENTICATE)).contains("Guest");
+        }
+        assertThat(mapper.readTree(missing.body()).path("code").asText()).isEqualTo("UNAUTHENTICATED");
+        assertThat(mapper.readTree(invalid.body()).path("code").asText()).isEqualTo("UNAUTHENTICATED");
+        assertThat(mapper.readTree(expiredReplay.body()).path("code").asText()).isEqualTo("SESSION_EXPIRED");
+        for (var response : List.of(cross, absent, missing, invalid, expiredReplay)) {
+            var error = mapper.readTree(response.body());
+            assertThat(error.size()).isEqualTo(4);
+            assertThat(error.toString()).doesNotContain(created.path("messageId").asText(), CONTENT_HASH,
+                    owner.token(), other.token(), expired.token(), "sequenceNo", "senderType", "\"content\"");
+        }
+        assertThat(counter(owner)).isEqualTo(1);
+        assertThat(sequences(owner)).containsExactly(1L);
+        assertThat(counter(expired)).isEqualTo(1);
+        assertThat(sequences(expired)).containsExactly(1L);
+        assertThat(counter(other)).isZero();
+        System.out.println("BE16 REPLAY ACL PASS | cross-owner 404 | no or invalid token 401 | expired token 401 | no data or mutation");
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void sameKeyRaceCreatesOneWinner(boolean varyPayload) throws Exception {
+        Fixture fixture = fixture(ConversationStatus.BOT_ACTIVE);
+        UUID key = UUID.randomUUID();
+        CountDownLatch ready = new CountDownLatch(3);
+        CountDownLatch start = new CountDownLatch(1);
+        try (var pool = Executors.newFixedThreadPool(3)) {
+            List<Future<HttpResponse<byte[]>>> requests = new ArrayList<>();
+            for (int i = 0; i < 10; i++) {
+                String content = varyPayload && i % 2 == 0 ? "Competing payload" : CONTENT;
+                requests.add(pool.submit(concurrent(ready, start,
+                        () -> post(fixture.conversationId(), fixture.token(), Map.of("clientMessageId", key, "content", content)))));
+            }
+            boolean allWorkersReady = ready.await(10, TimeUnit.SECONDS);
+            start.countDown();
+            assertThat(allWorkersReady).isTrue();
+            List<HttpResponse<byte[]>> responses = new ArrayList<>();
+            for (var request : requests) responses.add(request.get(15, TimeUnit.SECONDS));
+            var statuses = responses.stream().map(HttpResponse::statusCode).toList();
+            assertThat(statuses).containsOnly(201, 200, varyPayload ? 409 : 200);
+            assertThat(statuses.stream().filter(code -> code == 201)).hasSize(1);
+            assertThat(statuses.stream().filter(code -> code == 200)).hasSize(varyPayload ? 4 : 9);
+            assertThat(statuses.stream().filter(code -> code == 409)).hasSize(varyPayload ? 5 : 0);
+            var created = responses.stream().filter(response -> response.statusCode() == 201).findFirst().orElseThrow();
+            var winningAck = mapper.readTree(created.body());
+            for (var response : responses) {
+                var body = mapper.readTree(response.body());
+                if (response.statusCode() == 409) {
+                    assertThat(body.path("code").asText()).isEqualTo("IDEMPOTENCY_CONFLICT");
+                } else {
+                    assertThat(body).isEqualTo(winningAck);
+                }
+            }
+            assertThat(winningAck.path("sequenceNo").asText()).isEqualTo("1");
+            assertThat(independent.queryForObject("SELECT id FROM public.messages WHERE conversation_id=? AND client_message_id=?",
+                    UUID.class, fixture.conversationId(), key).toString()).isEqualTo(winningAck.path("messageId").asText());
+        }
+        assertThat(counter(fixture)).isEqualTo(1);
+        assertThat(sequences(fixture)).containsExactly(1L);
+        System.out.printf("BE16 KEY RACE PASS | %s | one committed CUSTOMER row and counter 1%n",
+                varyPayload ? "201x1 200x4 409x5" : "201x1 200x9");
+    }
+
+    @Test
+    void realSequenceInsertFailureRollsBackAndDoesNotBecomeAnIdempotencyConflict() throws Exception {
+        Fixture fixture = fixture(ConversationStatus.BOT_ACTIVE);
+        insertFixture(fixture, UUID.randomUUID(), 1, SenderType.SYSTEM, null);
+        UUID key = UUID.randomUUID();
+        assertThat(send(fixture, key, CONTENT, 500).path("code").asText()).isEqualTo("INTERNAL_ERROR");
+        assertThat(counter(fixture)).isZero();
+        assertThat(sequences(fixture)).containsExactly(1L);
+        assertThat(independent.queryForObject("SELECT count(*) FROM public.messages WHERE client_message_id=?",
+                Long.class, key)).isZero();
+
+        // Restore consistency of the deliberately malformed disposable fixture before retrying.
+        setFixtureCounter(fixture, 1);
+        assertThat(send(fixture, key, CONTENT, 201).path("sequenceNo").asText()).isEqualTo("2");
+        assertThat(counter(fixture)).isEqualTo(2);
+        assertThat(sequences(fixture)).containsExactly(1L, 2L);
+        System.out.println("BE16 ROLLBACK PASS | real non-key INSERT failure | counter restored to 0 | no partial row | retry succeeds after fixture repair");
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void aWaitingRetrySeesOnlyTheOutcomeOfTheFirstTransaction(boolean commit) throws Exception {
+        Fixture fixture = fixture(ConversationStatus.BOT_ACTIVE);
+        UUID key = UUID.randomUUID();
+        try (var executor = Executors.newSingleThreadExecutor();
+             var holder = independent.getDataSource().getConnection()) {
+            holder.setAutoCommit(false);
+            int holderPid;
+            try (var statement = holder.createStatement(); var result = statement.executeQuery("SELECT pg_backend_pid()")) {
+                assertThat(result.next()).isTrue();
+                holderPid = result.getInt(1);
+            }
+            try (var update = holder.prepareStatement("UPDATE public.conversations SET last_message_seq=1 WHERE id=?")) {
+                update.setObject(1, fixture.conversationId());
+                assertThat(update.executeUpdate()).isEqualTo(1);
+            }
+            UUID uncommittedId = insertCustomer(holder, fixture, key, 1);
+            var retry = executor.submit(() -> send(fixture, key, CONTENT, commit ? 200 : 201));
+            awaitBlockedBy(holderPid);
+            if (commit) {
+                holder.commit();
+            } else {
+                assertThatThrownBy(() -> insertCustomer(holder, fixture, key, 2))
+                        .isInstanceOfSatisfying(SQLException.class, error -> assertThat(error.getSQLState()).isEqualTo("23505"));
+                holder.rollback();
+            }
+            var ack = retry.get(10, TimeUnit.SECONDS);
+            UUID id = UUID.fromString(ack.path("messageId").asText());
+            assertThat(id.equals(uncommittedId)).isEqualTo(commit);
+            assertThat(ack.path("sequenceNo").asText()).isEqualTo("1");
+            assertThat(independent.queryForObject("SELECT id FROM public.messages WHERE conversation_id=? AND client_message_id=?",
+                    UUID.class, fixture.conversationId(), key)).isEqualTo(id);
+        }
+        assertThat(counter(fixture)).isEqualTo(1);
+        assertThat(sequences(fixture)).containsExactly(1L);
+        System.out.printf("BE16 WAITING RETRY PASS | first transaction %s | waiting request %s seq=1 | committed counter=1%n",
+                commit ? "committed" : "rolled back after 23505", commit ? "replayed 200" : "created 201");
+    }
+
+    private void awaitBlockedBy(int holderPid) {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
+        while (System.nanoTime() < deadline) {
+            if (Boolean.TRUE.equals(independent.queryForObject("""
+                    SELECT EXISTS (SELECT 1 FROM pg_stat_activity
+                                   WHERE datname=current_database() AND usename=current_user
+                                     AND ?=ANY(pg_blocking_pids(pid)))
+                    """, Boolean.class, holderPid))) {
+                return;
+            }
+            LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(10));
+        }
+        throw new AssertionError("HTTP retry never reached the held PostgreSQL row lock");
+    }
+
+    private UUID insertCustomer(Connection connection, Fixture fixture, UUID key, long sequence) throws SQLException {
+        try (var insert = connection.prepareStatement(INSERT_FIXTURE)) {
+            insert.setObject(1, fixture.conversationId());
+            insert.setObject(2, key);
+            insert.setLong(3, sequence);
+            insert.setString(4, SenderType.CUSTOMER.name());
+            insert.setString(5, CONTENT);
+            insert.setString(6, CONTENT_HASH);
+            try (var result = insert.executeQuery()) {
+                assertThat(result.next()).isTrue();
+                return result.getObject(1, UUID.class);
+            }
+        }
     }
 
     @Test
@@ -178,14 +429,18 @@ class CustomerMessageIT {
                 return ack;
             })));
             results.add(pool.submit(concurrent(ready, start, () -> send(a, UUID.randomUUID(), "Concurrent A", 201))));
-            var firstB = pool.submit(concurrent(ready, start, () -> send(b, UUID.randomUUID(), "Concurrent B", 201)));
+            var firstB = pool.submit(concurrent(ready, start, () -> send(b, firstId, "Concurrent B", 201)));
             var duplicate = pool.submit(concurrent(ready, start, () -> {
                 if (!firstCommitted.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("First message did not commit");
-                return send(a, firstId, "Concurrent A", 409);
+                return send(a, firstId, "Concurrent A", 200);
             }));
             for (int i = 2; i < 10; i++) {
                 results.add(pool.submit(concurrent(ready, start, () -> send(a, UUID.randomUUID(), "Concurrent A", 201))));
             }
+            var conflict = pool.submit(concurrent(ready, start, () -> {
+                if (!firstCommitted.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("First message did not commit");
+                return send(a, firstId, "Different content", 409);
+            }));
             var secondB = pool.submit(concurrent(ready, start, () -> send(b, UUID.randomUUID(), "Concurrent B", 201)));
             boolean allWorkersReady = ready.await(10, TimeUnit.SECONDS);
             start.countDown();
@@ -194,7 +449,8 @@ class CustomerMessageIT {
             for (Future<JsonNode> result : results) {
                 aAcks.add(Long.parseLong(result.get(15, TimeUnit.SECONDS).path("sequenceNo").asText()));
             }
-            assertThat(duplicate.get(15, TimeUnit.SECONDS).path("code").asText()).isEqualTo("IDEMPOTENCY_CONFLICT");
+            assertThat(duplicate.get(15, TimeUnit.SECONDS)).isEqualTo(results.getFirst().get(15, TimeUnit.SECONDS));
+            assertThat(conflict.get(15, TimeUnit.SECONDS).path("code").asText()).isEqualTo("IDEMPOTENCY_CONFLICT");
             assertThat(aAcks).containsExactlyInAnyOrder(1L, 2L, 3L, 4L, 5L, 6L, 7L, 8L, 9L, 10L);
             assertThat(List.of(firstB.get(15, TimeUnit.SECONDS).path("sequenceNo").asText(),
                     secondB.get(15, TimeUnit.SECONDS).path("sequenceNo").asText())).containsExactlyInAnyOrder("1", "2");
@@ -205,10 +461,10 @@ class CustomerMessageIT {
         assertThat(counter(b)).isEqualTo(2);
         assertCustomerOnly(a, 10);
         assertCustomerOnly(b, 2);
-        System.out.println("BE15 CONCURRENCY PASS | 10 same-conversation 201s and one duplicate 409 | sequences 1..10 counter=10 | other conversation 1..2 counter=2");
+        System.out.println("BE16 MIXED PASS | 10 new keys, identical 200, incompatible 409 | sequences 1..10 counter=10 | same key in independent conversation 1..2 counter=2");
     }
 
-    private static Callable<JsonNode> concurrent(CountDownLatch ready, CountDownLatch start, Callable<JsonNode> send) {
+    private static <T> Callable<T> concurrent(CountDownLatch ready, CountDownLatch start, Callable<T> send) {
         return () -> {
             ready.countDown();
             if (!start.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("Concurrent fixture did not start");
@@ -224,25 +480,37 @@ class CustomerMessageIT {
         var response = post(id, token, Map.of("clientMessageId", clientId, "content", content));
         assertThat(response.statusCode()).isEqualTo(expectedStatus);
         var json = mapper.readTree(response.body());
-        if (expectedStatus == 201) assertThat(json.path("senderType").asText()).isEqualTo("CUSTOMER");
+        if (expectedStatus == 201 || expectedStatus == 200) {
+            assertThat(json.path("senderType").asText()).isEqualTo("CUSTOMER");
+            assertThat(json.size()).isEqualTo(8);
+            assertThat(json.toString()).doesNotContain(token, CONTENT_HASH, "requestPayloadHash");
+        }
         return json;
     }
 
     private HttpResponse<byte[]> post(UUID id, String token, Map<String, ?> input) throws Exception {
+        return post(id, token, mapper.writeValueAsBytes(input));
+    }
+
+    private HttpResponse<byte[]> post(UUID id, String token, byte[] input) throws Exception {
         var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1/conversations/" + id + "/messages"))
                 .timeout(Duration.ofSeconds(12))
                 .header(HttpHeaders.CONTENT_TYPE, "application/json")
-                .POST(HttpRequest.BodyPublishers.ofByteArray(mapper.writeValueAsBytes(input)));
+                .POST(HttpRequest.BodyPublishers.ofByteArray(input));
         if (token != null) request.header(HttpHeaders.AUTHORIZATION, "Guest " + token);
         return client.send(request.build(), HttpResponse.BodyHandlers.ofByteArray());
     }
 
     private Fixture fixture(ConversationStatus status) {
+        return fixture(status, false);
+    }
+
+    private Fixture fixture(ConversationStatus status, boolean expired) {
         var issued = tokens.issue();
         CustomerSession session = new CustomerSession();
         session.setPublicTokenHash(issued.tokenHash());
-        session.setCreatedAt(issued.createdAt());
-        session.setExpiresAt(issued.expiresAt());
+        session.setCreatedAt(expired ? issued.createdAt().minus(3, ChronoUnit.HOURS) : issued.createdAt());
+        session.setExpiresAt(expired ? issued.createdAt().minus(1, ChronoUnit.HOURS) : issued.expiresAt());
         sessions.saveAndFlush(session);
         Conversation conversation = new Conversation();
         conversation.setCustomerSessionId(session.getId());
@@ -255,6 +523,16 @@ class CustomerMessageIT {
         }
         conversations.saveAndFlush(conversation);
         return new Fixture(issued.rawToken(), session.getId(), conversation.getId());
+    }
+
+    private UUID insertFixture(Fixture fixture, UUID key, long sequence, SenderType sender, String hash) {
+        return independent.queryForObject(INSERT_FIXTURE, UUID.class, fixture.conversationId(), key, sequence,
+                sender.name(), CONTENT, hash);
+    }
+
+    private void setFixtureCounter(Fixture fixture, long sequence) {
+        assertThat(independent.update("UPDATE public.conversations SET last_message_seq=? WHERE id=?",
+                sequence, fixture.conversationId())).isEqualTo(1);
     }
 
     private long counter(Fixture fixture) {

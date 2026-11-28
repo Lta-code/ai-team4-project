@@ -1,6 +1,6 @@
 # BE-03 — REST API Contract và OpenAPI
 
-**Trạng thái.** BE-13 triển khai khởi tạo Guest session, BE-14 xác nhận authentication và ownership cho Guest demo, BE-15 triển khai gửi CUSTOMER message qua guard này. Các endpoint và policy ghi `Proposed` hoặc `Pending` giữ trạng thái riêng.
+**Trạng thái.** BE-13 triển khai khởi tạo Guest session, BE-14 xác nhận authentication và ownership cho Guest demo, BE-15 triển khai gửi CUSTOMER message và BE-16 triển khai semantic retry. Các endpoint và policy ghi `Proposed` hoặc `Pending` giữ trạng thái riêng.
 
 ## 1. Purpose and Scope
 
@@ -140,20 +140,20 @@ F-03/G-03 nhận `{isActive:false}` để vô hiệu, không có endpoint DELETE
 | Requirement / priority | FR-02, FR-03, FR-17, FR-18, FR-19 / P0 (priority của FR hỗ trợ, không FR mới) |
 | Mục đích | Lưu CUSTOMER message và ACK bền vững |
 | Method / URL | POST /api/v1/conversations/{conversationId}/messages |
-| Trạng thái | BE-15 triển khai Guest POST và DTO ACK. Replay là phạm vi BE-16. |
+| Trạng thái | BE-15 triển khai Guest POST và DTO ACK. BE-16 triển khai replay. |
 | Actor / authentication | Guest; security: [{"GuestAuth": []}] |
-| Authorization / ownership | Guest đúng owner, token còn hiệu lực; state khác CLOSED. |
+| Authorization / ownership | Guest đúng owner với token còn hiệu lực. CLOSED cho phép replay theo D02-12. |
 | Path parameters | conversationId (required) — {"$ref": "#/components/schemas/Uuid"} |
 | Query parameters | Không có; unknown query bị từ chối. |
 | Request headers | Accept: application/json; X-Request-ID: 00000007-1111-4111-8111-000000000007; Content-Type: application/json; Authorization: Guest example-only-not-a-valid-guest-token; ví dụ credential vô hiệu, CSRF/cookie chỉ theo profile Pending; X-Request-ID optional |
 | Request body | CustomerMessageInput required |
 | Validation | Chỉ nhận UUID clientMessageId và content UTF-8. Content sau decode dài 1–4.000 Unicode scalar values, chứa ít nhất một ký tự ngoài Unicode White_Space, loại NUL và surrogate đơn lẻ. Giữ nguyên content hợp lệ. Query fields, JSON duplicate key, field thừa hoặc JSON trailing token trả 400. |
-| Preconditions | ACL/state được kiểm lại trong transaction; không client senderType/role/owner. |
-| Response body / statuses | CustomerMessageAck, HTTP 201 sau commit. BE-15 trả 400, 401, 404, 409, 415, 500 hoặc 503 theo lỗi. HTTP 200 replay thuộc BE-16. |
+| Preconditions | Khóa conversation theo owner trước lookup. Kiểm state trên row đã khóa khi key chưa tồn tại. |
+| Response body / statuses | CustomerMessageAck. HTTP 201 sau insert commit. HTTP 200 replay cùng DTO của message đã lưu. Lỗi 400, 401, 404, 409, 415, 500 hoặc 503. |
 | Business rules | BR-06, BR-07, BR-08, BR-CT-05, BR-CT-07 |
-| Side effects DB/state | Cập nhật last_message_seq và insert một CUSTOMER message atomically. BE-15 trả ACK ngay sau commit. Event, dispatch ML và BOT reply thuộc các task sau. |
+| Side effects DB/state | Key mới cập nhật counter và insert CUSTOMER atomically. Replay và conflict giữ nguyên message, counter và state. Chỉ message mới đã commit đủ điều kiện cho downstream trong task sau. |
 | Error cases | 400: VALIDATION_ERROR; 401: UNAUTHENTICATED/SESSION_EXPIRED; 404: NOT_FOUND; 409: IDEMPOTENCY_CONFLICT/CONVERSATION_CLOSED; 415: UNSUPPORTED_MEDIA_TYPE; 500: INTERNAL_ERROR; 503: SERVICE_UNAVAILABLE |
-| Quyết định | D02-01 và D02-11 Guest giữ nguyên. D03-02 và D03-03 xác nhận cho Guest B-01. Chính sách replay D02-12 chờ BE-16. |
+| Quyết định | D02-01, D02-11, D03-02 và D03-03 Guest giữ nguyên. D02-12 xác nhận Guest B-01 có thể replay trên CLOSED. |
 
 
 **JSON minh họa request:** body gửi trên wire bên dưới; headers/path/query như bảng. Không phải credential thật.
@@ -182,7 +182,7 @@ F-03/G-03 nhận `{isActive:false}` để vô hiệu, không có endpoint DELETE
 ```
 
 
-**Duplicate HTTP 409 trong BE-15**
+**Payload hoặc sender khác với key đã lưu — HTTP 409**
 
 ```json
 {
@@ -193,7 +193,7 @@ F-03/G-03 nhận `{isActive:false}` để vô hiệu, không có endpoint DELETE
 }
 ```
 
-**Replay 200 theo contract BE-16 (giữ nguyên ID/sequence/content). Trong BE-15 mọi duplicate key trả 409:**
+**Replay 200 cho cùng key và payload của CUSTOMER**
 
 ```json
 {
@@ -1309,7 +1309,7 @@ Một shape duy nhất cho lỗi HTTP. details là object map field/reason → s
 | FORBIDDEN | 403 | Role/assignment không có quyền | Dừng action, không thử đổi role trong payload. |
 | CSRF_INVALID | 403 | CSRF token/origin không hợp lệ | Bootstrap CSRF đúng phiên; không tắt CSRF. |
 | NOT_FOUND | 404 | Không có resource hoặc Guest không sở hữu | Không hiển thị dữ liệu hoặc đoán resource khác. |
-| IDEMPOTENCY_CONFLICT | 409 | B-01 BE-15 từ chối mọi key trùng. Contract replay BE-16 giữ 409 cho payload hoặc sender khác. | Giữ key để đối chiếu với message đã lưu. |
+| IDEMPOTENCY_CONFLICT | 409 | Key trong cùng conversation đã thuộc về payload hoặc sender khác. | Giữ key để đối chiếu với lần gửi ban đầu. |
 | CONVERSATION_CLOSED | 409 | Hội thoại đã đóng | Không gửi lại trong ID cũ; chủ động tạo chat mới. |
 | INVALID_TRANSITION | 409 | State không cho action | Tải lại state nếu có quyền. |
 | CLAIM_CONFLICT | 409 | Không còn WAITING_AGENT, kể cả replay của winner | Refresh queue; không reassign. |
@@ -1335,7 +1335,7 @@ Catalog/Admin/queue dùng page 0-based/pageSize thống nhất, collection key p
 
 Client tạo clientMessageId UUID một lần/lần gửi. Scope DB là (conversation_id,client_message_id), áp dụng mọi sender. Guest B-01 ghi request_payload_hash là SHA-256 hex thường 64 ký tự của UTF-8 JSON gọn chỉ có field content đã decode. JSON dùng escape ngắn chuẩn cho quote, backslash và control có escape ngắn, các control U+0000–U+001F còn lại dùng \u00XX hex hoa. Content hợp lệ giữ nguyên Unicode, newline và khoảng trắng. JSON canonical không có BOM, khoảng trắng ngoài value hay newline cuối. Hai cách escape cho cùng decoded content tạo cùng hash. Thay đổi content, kể cả khoảng trắng hoặc NFC, đổi bytes đầu vào. ID, sender, sequence và timestamp nằm ngoài hash. BE-16 kiểm sender và principal riêng trước replay. [Quyết định và test vectors BE-15](BE-15-message-decisions.md)
 
-BE-15 kiểm authentication và ownership, khóa conversation theo owner, kiểm state trên row đã khóa rồi cập nhật counter và insert message trong cùng transaction. Duplicate từ unique constraint trả 409 và rollback counter, kể cả payload giống nhau. Theo contract BE-16, cùng key, payload và sender được replay 200 cùng DTO khi policy D02-12 cho phép. Khác payload/sender vẫn 409. Replay giữ nguyên createdAt/content/IDs và sequence, đồng thời giữ nguyên số message, counter và số lần dispatch.
+BE-16 xác thực Guest, khóa conversation bằng session ID đã xác thực rồi tra key trong cùng transaction. Message CUSTOMER cùng hash và exact decoded content trả 200 với toàn bộ DTO gốc, kể cả khi CLOSED. Payload hoặc sender khác trả 409 IDEMPOTENCY_CONFLICT. Metadata CUSTOMER không nhất quán trả 500 đã che nội dung lỗi. Nếu key chưa tồn tại, CLOSED trả 409 CONVERSATION_CLOSED. Key mới trong state được phép dùng transaction BE-15 để cập nhật counter và insert rồi trả 201. Replay và conflict không tạo message, cấp sequence hoặc gọi downstream. Header X-Request-ID áp dụng theo từng request.
 
 Giữ CUSTOMER sau commit, trả ACK không chờ ML; không giữ khóa DB qua network inference. Staff reply cũng dùng body/key convention Proposed và kiểm assignment mỗi lần. Chống duplicate worker/BOT replies là trách nhiệm riêng BE-20, không tự có từ unique prediction hoặc FK reply. Claim không dùng clientMessageId: winner retry cũng 409; B-03 giúp winner kiểm lại state có quyền. Handoff waiting replay 202 không lặp REQUESTED. Guest session creation không có idempotency key: response bị mất có thể tạo một phiên mới độc lập; không dùng requestId làm dedup hoặc lấy lại raw token.
 
@@ -1412,7 +1412,7 @@ Priority khớp đủ 20 FR: 18 P0, 2 P1. Bảng thể hiện API hỗ trợ v�
 | D03-09 | Close/cancel coverage FR-13 | Không route vì actor/policy chưa chốt; return P1 không thay toàn bộ close/cancel | Nhóm | Pending |
 
 
-Các quyết định Guest REST demo đã duyệt được ghi ở bảng trên và BE-02. Guest client storage/revoke, Staff cookie/password/provisioning, CSRF/Origin, Admin claim/reply, close/cancel/return, CLOSED history, replay và worker lifecycle vẫn thuộc các quyết định đang mở. Rate thresholds, request-size caps, template approval và ML timeout/threshold tiếp tục theo scope hiện có.
+Các quyết định Guest REST demo đã duyệt gồm replay B-01 trên CLOSED trong BE-16. Guest client storage/revoke, Staff cookie/password/provisioning, CSRF/Origin, Admin claim/reply, close/cancel/return, CLOSED history, handoff retry và worker lifecycle vẫn thuộc các quyết định đang mở.
 
 ## 11. Acceptance Checklist
 

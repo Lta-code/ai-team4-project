@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.ltacode.aichatbot.conversation.ConversationRepository;
 import io.github.ltacode.aichatbot.conversation.ConversationStatus;
 import io.github.ltacode.aichatbot.session.GuestPrincipal;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -29,6 +30,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class CustomerMessageServiceTest {
     private static final String CONTENT = "  Tiếng Việt 😀\n";
+    private static final String CONTENT_HASH = "621947e598bf02969482e7fd1afd5b7175c5d2ac1f77ff9215a4361dc8a8ea77";
     private final UUID conversationId = UUID.randomUUID();
     private final GuestPrincipal principal = new GuestPrincipal(UUID.randomUUID());
     private final CustomerMessageRequest request = new CustomerMessageRequest(UUID.randomUUID(), CONTENT);
@@ -50,6 +52,7 @@ class CustomerMessageServiceTest {
         var captured = ArgumentCaptor.forClass(Message.class);
         var order = inOrder(conversations, messages);
         order.verify(conversations).lockOwnedForSend(conversationId, principal.sessionId());
+        order.verify(messages).findByConversationIdAndClientMessageId(conversationId, request.clientMessageId());
         order.verify(conversations).updateOwnedMessageSequence(conversationId, principal.sessionId(), 1L);
         order.verify(messages).save(captured.capture());
         Message persisted = captured.getValue();
@@ -59,9 +62,61 @@ class CustomerMessageServiceTest {
         assertThat(persisted.getSenderStaffUserId()).isNull();
         assertThat(persisted.getRepliedToMessageId()).isNull();
         assertThat(persisted.getContent()).isEqualTo(CONTENT);
-        assertThat(persisted.getRequestPayloadHash()).isEqualTo("621947e598bf02969482e7fd1afd5b7175c5d2ac1f77ff9215a4361dc8a8ea77");
-        assertThat(response.sequenceNo()).isEqualTo("1");
+        assertThat(persisted.getRequestPayloadHash()).isEqualTo(CONTENT_HASH);
+        assertThat(response.created()).isTrue();
+        assertThat(response.message().sequenceNo()).isEqualTo("1");
         assertThat(response.toString()).doesNotContain(CONTENT);
+    }
+
+    @Test
+    void replaysExactCustomerMessageBeforeCheckingStateWithoutMutations() {
+        Message stored = existingCustomer(CONTENT_HASH);
+        stubExisting(stored);
+
+        var result = service().send(conversationId, principal, request);
+
+        assertThat(result.created()).isFalse();
+        assertThat(result.message()).isEqualTo(CustomerMessageResponse.from(stored));
+        var order = inOrder(conversations, messages);
+        order.verify(conversations).lockOwnedForSend(conversationId, principal.sessionId());
+        order.verify(messages).findByConversationIdAndClientMessageId(conversationId, request.clientMessageId());
+        verifyNoMoreInteractions(conversations, messages);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = SenderType.class, mode = EnumSource.Mode.EXCLUDE, names = "CUSTOMER")
+    void rejectsAKeyFromAnotherSenderWithoutMutations(SenderType sender) {
+        Message stored = existingCustomer(CONTENT_HASH);
+        stored.setSenderType(sender);
+        stubExisting(stored);
+
+        assertThatThrownBy(() -> service().send(conversationId, principal, request))
+                .isInstanceOf(CustomerMessageService.IdempotencyConflict.class);
+        verifyOnlyLookup();
+    }
+
+    @Test
+    void rejectsDifferentDecodedPayloadWithoutMutations() {
+        stubExisting(existingCustomer(CONTENT_HASH));
+        var changed = new CustomerMessageRequest(request.clientMessageId(), CONTENT + " ");
+
+        assertThatThrownBy(() -> service().send(conversationId, principal, changed))
+                .isInstanceOf(CustomerMessageService.IdempotencyConflict.class);
+        verifyOnlyLookup();
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidStoredHashes")
+    void failsClosedWhenStoredHashIsMissingInvalidOrInconsistent(String hash) {
+        stubExisting(existingCustomer(hash));
+
+        assertThatThrownBy(() -> service().send(conversationId, principal, request))
+                .isInstanceOf(CustomerMessageService.InvalidStoredPayload.class);
+        verifyOnlyLookup();
+    }
+
+    static Stream<String> invalidStoredHashes() {
+        return Stream.of(null, "invalid", "f".repeat(64));
     }
 
     @ParameterizedTest
@@ -98,7 +153,8 @@ class CustomerMessageServiceTest {
                 .isInstanceOf(CustomerMessageService.ConversationClosed.class);
         org.mockito.Mockito.verify(conversations).lockOwnedForSend(conversationId, principal.sessionId());
         verifyNoMoreInteractions(conversations);
-        verifyNoInteractions(messages);
+        org.mockito.Mockito.verify(messages).findByConversationIdAndClientMessageId(conversationId, request.clientMessageId());
+        verifyNoMoreInteractions(messages);
     }
 
     @Test
@@ -113,5 +169,29 @@ class CustomerMessageServiceTest {
 
     private CustomerMessageService service() {
         return new CustomerMessageService(conversations, messages, new ObjectMapper());
+    }
+
+    private Message existingCustomer(String hash) {
+        var stored = new Message();
+        stored.setConversationId(conversationId);
+        stored.setClientMessageId(request.clientMessageId());
+        stored.setSenderType(SenderType.CUSTOMER);
+        stored.setContent(CONTENT);
+        stored.setSequenceNo(9L);
+        stored.setCreatedAt(Instant.EPOCH);
+        stored.setRequestPayloadHash(hash);
+        return stored;
+    }
+
+    private void stubExisting(Message stored) {
+        var locked = mock(ConversationRepository.SendState.class);
+        when(conversations.lockOwnedForSend(conversationId, principal.sessionId())).thenReturn(Optional.of(locked));
+        when(messages.findByConversationIdAndClientMessageId(conversationId, request.clientMessageId())).thenReturn(Optional.of(stored));
+    }
+
+    private void verifyOnlyLookup() {
+        org.mockito.Mockito.verify(conversations).lockOwnedForSend(conversationId, principal.sessionId());
+        org.mockito.Mockito.verify(messages).findByConversationIdAndClientMessageId(conversationId, request.clientMessageId());
+        verifyNoMoreInteractions(conversations, messages);
     }
 }

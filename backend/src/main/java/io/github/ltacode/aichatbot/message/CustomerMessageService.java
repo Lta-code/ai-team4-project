@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.UUID;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -34,14 +35,18 @@ public class CustomerMessageService {
                 .withoutFeatures(JsonWriteFeature.ESCAPE_NON_ASCII, JsonWriteFeature.ESCAPE_FORWARD_SLASHES);
     }
 
-    @Transactional(timeout = 5)
-    public CustomerMessageResponse send(UUID conversationId, GuestPrincipal principal, CustomerMessageRequest request) {
+    @Transactional(timeout = 5, isolation = Isolation.READ_COMMITTED)
+    public SendResult send(UUID conversationId, GuestPrincipal principal, CustomerMessageRequest request) {
         if (principal == null) {
             throw new ConversationNotFound();
         }
         String hash = payloadHash(request.content());
         UUID sessionId = principal.sessionId();
         var locked = conversations.lockOwnedForSend(conversationId, sessionId).orElseThrow(ConversationNotFound::new);
+        var existing = messages.findByConversationIdAndClientMessageId(conversationId, request.clientMessageId());
+        if (existing.isPresent()) {
+            return replay(existing.get(), request.content(), hash);
+        }
         if (ConversationStatus.valueOf(locked.getStatus()) == ConversationStatus.CLOSED) {
             throw new ConversationClosed();
         }
@@ -58,7 +63,22 @@ public class CustomerMessageService {
         message.setContent(request.content());
         message.setRequestPayloadHash(hash);
 
-        return CustomerMessageResponse.from(messages.save(message));
+        return new SendResult(CustomerMessageResponse.from(messages.save(message)), true);
+    }
+
+    private SendResult replay(Message message, String content, String hash) {
+        if (message.getSenderType() != SenderType.CUSTOMER || message.getSenderStaffUserId() != null) {
+            throw new IdempotencyConflict();
+        }
+        String storedContent = message.getContent();
+        String storedHash = message.getRequestPayloadHash();
+        if (storedContent == null || storedHash == null || !storedHash.equals(payloadHash(storedContent))) {
+            throw new InvalidStoredPayload();
+        }
+        if (!storedHash.equals(hash) || !storedContent.equals(content)) {
+            throw new IdempotencyConflict();
+        }
+        return new SendResult(CustomerMessageResponse.from(message), false);
     }
 
     private String payloadHash(String content) {
@@ -72,4 +92,8 @@ public class CustomerMessageService {
 
     static final class ConversationNotFound extends RuntimeException { }
     static final class ConversationClosed extends RuntimeException { }
+    static final class IdempotencyConflict extends RuntimeException { }
+    static final class InvalidStoredPayload extends RuntimeException { }
+
+    public record SendResult(CustomerMessageResponse message, boolean created) { }
 }

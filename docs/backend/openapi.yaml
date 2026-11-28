@@ -3,7 +3,7 @@ jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
 info:
   title: AI Chatbot REST API — BE-03 draft contract
   version: 0.1.0-draft
-  description: Tài liệu thiết kế tiếng Việt với contract Guest REST Backend demo đã duyệt trong BE-14 và BE-15. Các DTO,
+  description: Tài liệu thiết kế tiếng Việt với contract Guest REST Backend demo đã duyệt từ BE-14 đến BE-16. Các DTO,
     route và policy Proposed giữ trạng thái thiết kế. Staff authentication và CSRF theo quyết định riêng.
     Ví dụ là fixture.
 servers:
@@ -26,8 +26,8 @@ tags:
   description: Group G; P1 chỉ ở H, supporting endpoints Proposed không tạo FR/P0 mới.
 - name: Optional Features
   description: Group H; P1 chỉ ở H, supporting endpoints Proposed không tạo FR/P0 mới.
-x-contract-status: Guest REST demo confirmed within BE-14 and BE-15 scope
-x-implementation-status: BE-13 implements Guest session creation. BE-15 implements the ownership-protected CUSTOMER message POST.
+x-contract-status: Guest REST demo confirmed within BE-14, BE-15 and BE-16 scope
+x-implementation-status: BE-13 implements Guest session creation. BE-15 and BE-16 implement CUSTOMER message creation and retry.
 x-base-commit: 6c24a8e
 x-guest-demo-contract:
   approved-on: '2026-11-29'
@@ -53,7 +53,7 @@ x-pending-decisions:
 - D02-08
 - D02-09
 - D02-11 # Staff assignment và CLOSED history còn mở
-- D02-12
+- D02-12 # Guest B-01 đã xác nhận. Handoff retry và worker dedup còn mở.
 - D03-01
 - D03-02 # Cursor và giá còn mở. CUSTOMER ACK đã xác nhận.
 - D03-03 # Guest B-01 đã xác nhận. Staff theo scope riêng.
@@ -142,10 +142,10 @@ paths:
       operationId: sendCustomerMessage
       summary: Lưu CUSTOMER message và ACK bền vững
       description: >-
-        Guest đúng owner với token còn hiệu lực. State được kiểm sau khi khóa row theo owner.
-        BE-15 commit counter và CUSTOMER message cùng transaction rồi trả 201.
-        Duplicate clientMessageId trả 409 IDEMPOTENCY_CONFLICT và rollback.
-        Response 200 mô tả replay ở BE-16 khi chính sách D02-12 cho phép.
+        Guest đúng owner với token còn hiệu lực. Backend khóa conversation trước khi tra clientMessageId.
+        Key mới trong state cho phép trả 201 sau khi commit counter và message. Key mới trên CLOSED trả
+        409 CONVERSATION_CLOSED. Key đã lưu với cùng payload và sender CUSTOMER trả 200, kể cả trên CLOSED.
+        Key đã lưu với payload hoặc sender khác trả 409 IDEMPOTENCY_CONFLICT.
       parameters:
       - $ref: '#/components/parameters/RequestId'
       - $ref: '#/components/parameters/ConversationId'
@@ -175,7 +175,7 @@ paths:
                     repliedToMessageId: null
                     createdAt: '2026-11-24T08:00:00Z'
         '200':
-          description: 'BE-16 dự kiến replay cùng key/payload/sender và giữ nguyên messageId/sequence/content. BE-15 vẫn trả 409.'
+          description: Replay ACK của message đã commit, giữ nguyên ID, sequence, content, sender và timestamp.
           headers:
             X-Request-ID:
               $ref: '#/components/headers/RequestId'
@@ -226,17 +226,16 @@ paths:
       - BR-CT-07
       x-roles:
       - Guest
-      x-authorization: Guest đúng owner, token còn hiệu lực; state khác CLOSED.
-      x-preconditions: ACL/state được kiểm lại trong transaction; không client senderType/role/owner.
-      x-side-effects: Counter và CUSTOMER message commit cùng transaction. ML và event dispatch thuộc task sau.
+      x-authorization: Guest đúng owner với token còn hiệu lực. Replay được phép trên CLOSED.
+      x-preconditions: Khóa row theo owner trước lookup. Kiểm state khi key chưa tồn tại.
+      x-side-effects: Message mới và counter commit cùng transaction. Replay hoặc conflict giữ nguyên message, counter và state.
       x-validation: Từ chối field hoặc query thừa, JSON trùng key, JSON trailing token và UTF-8 không hợp lệ.
-      x-contract-status: BE-15 Guest demo confirmed by Backend Owner. Replay 200 reserved for BE-16.
+      x-contract-status: Guest demo create and replay confirmed by Backend Owner.
       x-confirmed-decisions:
       - D03-02 sequenceNo là chuỗi thập phân trong CUSTOMER ACK
       - D03-03 content tối đa 4000 Unicode scalar values và giữ nguyên sau decode
+      - D02-12 Guest B-01 replay cùng payload trên CLOSED
       x-payload-hash: SHA-256 lowercase hex của UTF-8 JSON gọn chỉ có field content đã decode. Xem BE-03 mục 8.2.
-      x-pending-decisions:
-      - D02-12
       requestBody:
         required: true
         description: JSON DTO, reject unknown fields; không nhận role/owner/sender từ client.

@@ -220,6 +220,7 @@ Error 409 bên dưới chỉ áp dụng sau khi qua authentication và quyền t
 | T-15 | Mọi state | READ_HISTORY | Actor có quyền history | Credential hợp lệ, scope/retention cho phép | Không đổi | Chỉ đọc, không renew token/reopen | 401/403/404; đọc CLOSED theo policy Proposed |
 | T-16 | Mọi state | TOKEN_EXPIRED / LOGOUT / WS_DISCONNECT | Credential/transport lifecycle | Chỉ thay hiệu lực truy cập; không có rule tự close/reassign đã duyệt | Không đổi | Dừng access/delivery theo auth policy; history và assignment không tự đổi | Protected action sau expiry 401; side effects Proposed |
 | T-17 | Mọi state | STAFF_MESSAGE không đủ guard | STAFF hoặc ADMIN thử reply | Role/assignment/state không đạt | Không đổi | Không lưu tin hoặc sửa assignee | Sai role/assignee 403; CLOSED trong scope hợp lệ 409; Admin reply Pending |
+| T-18 | Mọi state, gồm CLOSED | CUSTOMER_MESSAGE_RETRY | Guest owner với token còn hiệu lực | Row lock theo owner, key đã lưu, CUSTOMER và cùng payload | Không đổi | Trả lại ACK gốc, giữ nguyên counter và số message | 200 cho cùng payload, 409 IDEMPOTENCY_CONFLICT nếu khác payload/sender. Backend Owner duyệt trong BE-16. |
 
 Close và Return-to-Bot đều thuộc FR-13 P1 theo R2/BE-01; task này chỉ mô tả guard/boundary, không triển khai. Close actor chưa rõ dù nguồn có các mũi tên E5/E6/E7; không suy ra Guest được đóng từ một nhãn hình khi chưa có policy thống nhất. Cancel E2 cũng không được ánh xạ tùy tiện sang RETURNED: R4 yêu cầu staff actor với event này.
 
@@ -235,7 +236,7 @@ Close và Return-to-Bot đều thuộc FR-13 P1 theo R2/BE-01; task này chỉ m
 | I-06 | Assignment/state/audit quan trọng cùng commit hoặc cùng rollback | Confirmed: R2 §5.4 và R4/Design; không claim state thành công nhưng thiếu audit |
 | I-07 | CUSTOMER/BOT/STAFF message và counter sequence thay đổi nguyên tử, không trùng seq | Confirmed: FR-03, R4 unique; message bị chặn không tiêu thụ sequence bằng side effect riêng |
 | I-08 | ACK/event phản ánh dữ liệu đã commit; lỗi ML không rollback CUSTOMER đã nhận | Confirmed: FR-02/09/19, BR-CT-06; không gửi event trước commit |
-| I-09 | Same conversation/key/payload replay cùng ID/seq; khác payload conflict, không ghi đè | Confirmed: BR-06/BR-CT-05; replay vẫn cần auth, không bypass CLOSED/expiry nếu policy chưa cho phép |
+| I-09 | Same conversation/key/payload replay cùng ID/seq; khác payload conflict, không ghi đè | Confirmed: BR-06/BR-CT-05 và BE-16. Guest owner có token hợp lệ có thể replay trên CLOSED theo T-18. Expiry vẫn trả 401. |
 | I-10 | Credential expiry/revoke không cấp quyền phiên mới hoặc tự đổi state/assignment | Confirmed ownership; Proposed lifecycle; policy cuối Pending D02-02/03/10 |
 | I-11 | Sender và staff attribution được suy ra từ server principal; ML không tự gửi chat | Confirmed: R2 §6/§8.3, R4 CHECK attribution |
 | I-12 | Raw token/password không vào DB nghiệp vụ/log; password dùng hash phù hợp, log tối thiểu | Confirmed secrecy theo R2/R4; thuật toán/session cụ thể Proposed |
@@ -305,7 +306,7 @@ Tất cả **NOT RUN**: chưa có ứng dụng, không yêu cầu test tự đ�
 | AS-24 | Guest SEND vào broker/private destination để giả Bot | Không publish/message insert | STOMP ERROR/FORBIDDEN | A-25 |
 | AS-25 | Rollback claim/message transaction giữa các bước | State/assignment/event hoặc counter/message cùng rollback; không WS event | Lỗi an toàn theo contract, không side effect dở | I-06/07/08 |
 | AS-26 | Handoff cùng request lặp khi WAITING_AGENT | Chỉ một transition/REQUESTED/notice, không tự trở BOT | 202 replay theo đề xuất | T-06, RC-11 |
-| AS-27 | Guest cùng key/payload retry; đổi payload; retry sau expiry/CLOSED | Replay khi được policy cho phép; khác payload không ghi đè; auth/state không bị bypass | 200 replay hoặc 409 conflict; expired 401; CLOSED mặc định 409 chờ D02-12 | I-09 |
+| AS-27 | Guest cùng key/payload retry, đổi payload hoặc retry sau expiry/CLOSED | Auth và owner được xác minh trước lookup. Retry giữ nguyên message, counter và state. | 200 replay, 409 conflict, expired 401. Key mới trên CLOSED trả 409 CONVERSATION_CLOSED. | I-09, T-13, T-18 |
 | AS-28 | ADMIN thử staff reply hoặc Guest/Staff thử CLOSE chưa có policy | Không nhận quyền mới từ tên role/sơ đồ | Reply chưa cấp quyền 403; close action chưa được bật/tạo | D02-08/09 |
 | AS-29 | Staff reply cạnh tranh return/close sau khi P1 được duyệt | Theo thứ tự commit: reply hợp lệ trước, hoặc transition trước thì chặn reply; không reopen/reassign | 403/409 theo scope/guard | RC-04 |
 | AS-30 | Guest gọi public tạo phiên mới trong khi biết conversationId cũ | Session/conversation mới độc lập, không chuyển ownership/history | 201 phiên mới; truy cập history cũ 404 | A-01, I-10 |
@@ -329,7 +330,7 @@ Mã D02-* là riêng cho BE-02. Trạng thái Confirmed ghi theo bằng chứng 
 | D02-09 | Close/cancel/return và actor | Giữ CLOSED terminal, return P1; close actor/cancel E2 chưa cấp; reset assignment về NULL khi return | Pending — nhóm; không triển khai FR-13/BE-46 trong BE-02 | OQ-08, C-07 |
 | D02-10 | Expiry/logout vs conversation/job/assignment | Không tự close/reassign; job đã nhận dùng final state guard; auth/delivery bị thu hồi | Pending — Dũng/nhóm; cần policy chat bị giữ bởi Staff inactive và guest đã hết hạn | OQ-04/05/10 |
 | D02-11 | Object errors/history CLOSED | Guest REST demo dùng cùng `404 NOT_FOUND` cho sai owner hoặc conversation không tồn tại. Các lỗi xác thực, UUID và DB theo §4.1. | Phần Guest error semantics Confirmed theo phê duyệt BE-14 ngày 29/11/2026. Staff assignment, CLOSED history và state conflict giữ trạng thái riêng. | OQ-05/08/12 |
-| D02-12 | Replay sau CLOSED/expiry, handoff retry và worker dedup | Auth trước replay; mặc định không mới side effect trên CLOSED; waiting handoff replay 202 | Pending — Dũng/Trí Anh; worker recovery thuộc BE-20, không sửa unique/FK | OQ-10/13/14 |
+| D02-12 | Replay sau CLOSED/expiry, handoff retry và worker dedup | Guest B-01 theo T-18. Auth chạy trước replay, expiry trả 401. | Backend Owner xác nhận Guest B-01 trong BE-16. Handoff retry và worker dedup còn Pending. | OQ-10/13/14 |
 | D02-13 | Locking/isolation, callback order và audit | Critical transaction ngắn trên conversation, after-commit event, stale callback skip | Pending chi tiết — Dũng; deadlock/timeout policy, snapshot quyền/revoke và crash recovery cần test sau | OQ-10/14 |
 
 ### 10.2. Mâu thuẫn và giới hạn phải giữ rõ
@@ -338,7 +339,7 @@ Mã D02-* là riêng cho BE-02. Trạng thái Confirmed ghi theo bằng chứng 
 - **Pending actor policy:** R2 §2.2 cho Admin tiếp quản/đọc history nhưng Admin reply chưa rõ; quyền close/cancel không được suy ra từ sơ đồ. Không cấp quyền mới trong matrix như đã duyệt.
 - **Pending lifecycle:** R4 không có staff session table, revoked_at hay event CANCELLED. Server session/hash replacement là phương án không sửa schema; persistent/shared-session hoặc audit mới cần quyết định riêng, không âm thầm thêm bảng/cột.
 - **Confirmed P0/P1:** FR-14/15 và baseline WebSocket vẫn P0; FR-13/16 P1. Không dùng BE-02 để hạ scope hoặc thay Admin CRUD bằng seed.
-- **Guest message BE-15.** Backend Owner xác nhận giới hạn 4.000 Unicode scalar values cho Guest B-01 theo D03-03. Duplicate tạm thời trả 409 và rollback counter. Replay 200 và chính sách D02-12 còn thuộc BE-16.
+- **Guest message BE-15 và BE-16.** D03-03 giữ giới hạn 4.000 Unicode scalar values. D02-12 xác nhận thứ tự replay trên CLOSED cho Guest B-01. Quyền đọc history trên CLOSED vẫn theo D02-11 và BE-17.
 - **Pending khác ngoài BE-02.** FAQ matching/subtopic, slots, ML threshold/timeout, taxonomy, metrics và tech versions tiếp tục theo BE-01.
 
 BE-02 có thể hoàn thiện deliverable với Proposed/Pending minh bạch; việc **nhóm xem và chốt policy** theo R5 vẫn cần bằng chứng review. Commit/push không đồng nghĩa policy đã được phê duyệt hoặc ứng dụng đã đạt acceptance test.

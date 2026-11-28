@@ -78,21 +78,40 @@ public class CustomerMessageController {
 
         try {
             // The service transaction commits before it returns to the controller.
-            return ApiResponses.response(HttpStatus.CREATED, requestId).body(messages.send(conversationId, principal, input));
+            var result = sendWithUniqueConflictRecovery(conversationId, principal, input);
+            return ApiResponses.response(result.created() ? HttpStatus.CREATED : HttpStatus.OK, requestId).body(result.message());
         } catch (CustomerMessageService.ConversationNotFound failure) {
             return error(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy conversation", requestId);
         } catch (CustomerMessageService.ConversationClosed failure) {
             return error(HttpStatus.CONFLICT, "CONVERSATION_CLOSED", "Conversation đã đóng", requestId);
+        } catch (CustomerMessageService.IdempotencyConflict failure) {
+            return idempotencyConflict(requestId);
+        } catch (CustomerMessageService.InvalidStoredPayload failure) {
+            log.warn("Invalid stored customer message payload metadata requestId={}", requestId);
+            return error(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "Không thể xử lý tin nhắn", requestId);
         } catch (CannotCreateTransactionException | TransactionTimedOutException | DataAccessResourceFailureException
                  | TransientDataAccessException failure) {
             log.warn("Customer message temporarily unavailable requestId={}", requestId);
             return error(HttpStatus.SERVICE_UNAVAILABLE, "SERVICE_UNAVAILABLE", "Dịch vụ tạm thời không khả dụng", requestId);
         } catch (RuntimeException failure) {
             if (duplicateClientMessage(failure)) {
-                return error(HttpStatus.CONFLICT, "IDEMPOTENCY_CONFLICT", "clientMessageId đã được sử dụng", requestId);
+                return idempotencyConflict(requestId);
             }
             log.warn("Customer message persistence failed requestId={}", requestId);
             return error(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "Không thể lưu tin nhắn", requestId);
+        }
+    }
+
+    private CustomerMessageService.SendResult sendWithUniqueConflictRecovery(
+            UUID conversationId, GuestPrincipal principal, CustomerMessageRequest input) {
+        try {
+            return messages.send(conversationId, principal, input);
+        } catch (RuntimeException failure) {
+            if (!duplicateClientMessage(failure)) {
+                throw failure;
+            }
+            // The failed transaction has rolled back. Recheck ownership and the committed winner once.
+            return messages.send(conversationId, principal, input);
         }
     }
 
@@ -108,6 +127,10 @@ public class CustomerMessageController {
 
     private static ResponseEntity<?> invalidRequest(UUID requestId) {
         return error(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Nội dung hoặc clientMessageId không hợp lệ", requestId);
+    }
+
+    private static ResponseEntity<?> idempotencyConflict(UUID requestId) {
+        return error(HttpStatus.CONFLICT, "IDEMPOTENCY_CONFLICT", "clientMessageId đã được sử dụng", requestId);
     }
 
     private static ResponseEntity<?> unsupportedMediaType(UUID requestId) {

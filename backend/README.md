@@ -429,8 +429,14 @@ Handler nhận principal qua `@RequestAttribute(GuestPrincipal.REQUEST_ATTRIBUTE
 
 ## 21. BE-15 — CUSTOMER message và cấp sequence
 
-`POST /api/v1/conversations/{conversationId}/messages` dùng BE-14 và chỉ nhận `clientMessageId` và `content`. Service kiểm tra lại cặp conversation ID và session ID bằng `FOR NO KEY UPDATE`, kiểm tra state trên row đã khóa, cập nhật `last_message_seq` và lưu CUSTOMER message trong cùng transaction. ACK `201` được tạo sau khi transaction của service commit. `BOT_ACTIVE`, `WAITING_AGENT` và `AGENT_ACTIVE` cho phép gửi. `CLOSED` trả `409 CONVERSATION_CLOSED`.
+`POST /api/v1/conversations/{conversationId}/messages` dùng BE-14 và chỉ nhận `clientMessageId` và `content`. Service khóa conversation theo session ID bằng `FOR NO KEY UPDATE`. Với key mới, service kiểm tra state, cập nhật `last_message_seq` và lưu CUSTOMER message trong cùng transaction. ACK `201` được tạo sau commit. `BOT_ACTIVE`, `WAITING_AGENT` và `AGENT_ACTIVE` cho phép key mới. Key mới trên `CLOSED` trả `409 CONVERSATION_CLOSED`.
 
 ACK dùng `sequenceNo` dạng chuỗi thập phân. Body UTF-8 có tối đa 4.000 Unicode scalar values trong `content`. BE-15 loại content trống, chỉ gồm Unicode White_Space, chứa NUL hoặc surrogate đơn lẻ. Nội dung hợp lệ giữ nguyên sau JSON decode. Hash SHA-256 hex thường nhận JSON gọn UTF-8 chỉ có field `content`.
 
-Duplicate `clientMessageId` trong cùng conversation trả `409 IDEMPOTENCY_CONFLICT` và rollback counter. Replay `200` với cùng payload và sender thuộc BE-16. [Quyết định contract, quyền runtime và kiểm chứng PostgreSQL](../docs/backend/BE-15-message-decisions.md).
+Quyền runtime BE-15 cũng đủ cho BE-16. [Transaction, quyền runtime và kiểm chứng BE-15](../docs/backend/BE-15-message-decisions.md)
+
+## 22. BE-16 — Idempotency và retry
+
+Sau khi khóa row theo owner, service tra `(conversationId, clientMessageId)` với isolation `READ COMMITTED`. Retry cùng decoded content cho message CUSTOMER trả `200` và toàn bộ ACK gốc. Payload hoặc sender khác trả `409 IDEMPOTENCY_CONFLICT`. Cả hai nhánh giữ nguyên message, counter và state. Backend Owner duyệt áp dụng thứ tự này cả khi conversation `CLOSED`. Auth vẫn đi trước mọi tra cứu.
+
+Chỉ message mới đã commit mới đủ điều kiện cho xử lý downstream trong các task sau. Retry theo key hoạt động dựa trên PostgreSQL qua các lần khởi động. [Quyết định và kiểm chứng BE-16](../docs/backend/BE-16-idempotency-decisions.md)

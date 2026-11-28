@@ -31,6 +31,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -63,8 +64,9 @@ class CustomerMessageControllerTest {
         String content = "  Tiếng Việt \n😀  ";
         UUID messageId = UUID.randomUUID();
         var input = new CustomerMessageRequest(CLIENT_ID, content);
-        when(messages.send(CONVERSATION_ID, PRINCIPAL, input)).thenReturn(new CustomerMessageResponse(messageId,
-                CONVERSATION_ID, CLIENT_ID, "1", SenderType.CUSTOMER, content, null, Instant.parse("2026-11-29T00:00:00Z")));
+        when(messages.send(CONVERSATION_ID, PRINCIPAL, input)).thenReturn(new CustomerMessageService.SendResult(
+                new CustomerMessageResponse(messageId, CONVERSATION_ID, CLIENT_ID, "1", SenderType.CUSTOMER,
+                        content, null, Instant.parse("2026-11-29T00:00:00Z")), true));
 
         var result = mvc.perform(request().content(json(content)))
                 .andExpect(status().isCreated())
@@ -106,8 +108,7 @@ class CustomerMessageControllerTest {
         ownConversation();
         String atLimit = "😀".repeat(4_000);
         var accepted = new CustomerMessageRequest(CLIENT_ID, atLimit);
-        when(messages.send(CONVERSATION_ID, PRINCIPAL, accepted)).thenReturn(new CustomerMessageResponse(UUID.randomUUID(),
-                CONVERSATION_ID, CLIENT_ID, "1", SenderType.CUSTOMER, atLimit, null, Instant.EPOCH));
+        when(messages.send(CONVERSATION_ID, PRINCIPAL, accepted)).thenReturn(success(atLimit, true));
         mvc.perform(request().content(json(atLimit))).andExpect(status().isCreated());
         mvc.perform(request().content(json(atLimit + "a"))).andExpect(status().isBadRequest());
         verify(messages).send(CONVERSATION_ID, PRINCIPAL, accepted);
@@ -142,21 +143,74 @@ class CustomerMessageControllerTest {
     }
 
     @Test
-    void closedDuplicateAndLockFailureAreSanitizedAndDoNotReturnAnAck() throws Exception {
+    void closedConflictCorruptMetadataAndLockFailureReturnSanitizedErrors() throws Exception {
         ownConversation();
         var input = mapper.readTree(BODY);
         var command = new CustomerMessageRequest(CLIENT_ID, input.get("content").asText());
         when(messages.send(CONVERSATION_ID, PRINCIPAL, command))
                 .thenThrow(new CustomerMessageService.ConversationClosed())
-                .thenThrow(new DataIntegrityViolationException("hidden detail", new ConstraintViolationException(
-                        "hidden constraint", new SQLException("hidden database detail", "23505"), "uq_messages_conversation_client")))
+                .thenThrow(new CustomerMessageService.IdempotencyConflict())
+                .thenThrow(new CustomerMessageService.InvalidStoredPayload())
                 .thenThrow(new PessimisticLockingFailureException("hidden database detail"));
 
         mvc.perform(request().content(BODY)).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("CONVERSATION_CLOSED"));
         mvc.perform(request().content(BODY)).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("IDEMPOTENCY_CONFLICT"));
+        mvc.perform(request().content(BODY)).andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.code").value("INTERNAL_ERROR"))
+                .andExpect(jsonPath("$.request_payload_hash").doesNotExist());
         var error = mvc.perform(request().content(BODY)).andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.code").value("SERVICE_UNAVAILABLE")).andReturn().getResponse();
         assertThat(error.getContentAsString()).doesNotContain("hidden", TOKEN);
+    }
+
+    @Test
+    void normalReplayReturnsOriginalAckWithExistingHeaders() throws Exception {
+        ownConversation();
+        String content = mapper.readTree(BODY).get("content").asText();
+        var command = new CustomerMessageRequest(CLIENT_ID, content);
+        var replay = success(content, false);
+        when(messages.send(CONVERSATION_ID, PRINCIPAL, command)).thenReturn(replay);
+
+        var result = mvc.perform(request().content(BODY)).andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-store"))
+                .andExpect(header().string("X-Request-ID", REQUEST_ID)).andReturn().getResponse();
+        assertThat(mapper.readTree(result.getContentAsByteArray())).isEqualTo(mapper.valueToTree(replay.message()));
+        verify(messages).send(CONVERSATION_ID, PRINCIPAL, command);
+    }
+
+    @Test
+    void reentersTransactionOnceForExactIdempotencyConstraintAndReturnsWinner() throws Exception {
+        ownConversation();
+        String content = mapper.readTree(BODY).get("content").asText();
+        var command = new CustomerMessageRequest(CLIENT_ID, content);
+        var replay = success(content, false);
+        when(messages.send(CONVERSATION_ID, PRINCIPAL, command))
+                .thenThrow(uniqueFailure("uq_messages_conversation_client")).thenReturn(replay);
+
+        mvc.perform(request().content(BODY)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.messageId").value(replay.message().messageId().toString()));
+        verify(messages, times(2)).send(CONVERSATION_ID, PRINCIPAL, command);
+    }
+
+    @Test
+    void neverRetriesNonIdempotencyUniqueViolation() throws Exception {
+        ownConversation();
+        var command = new CustomerMessageRequest(CLIENT_ID, mapper.readTree(BODY).get("content").asText());
+        when(messages.send(CONVERSATION_ID, PRINCIPAL, command)).thenThrow(uniqueFailure("uq_messages_conversation_seq"));
+
+        mvc.perform(request().content(BODY)).andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.code").value("INTERNAL_ERROR"));
+        verify(messages).send(CONVERSATION_ID, PRINCIPAL, command);
+    }
+
+    private static CustomerMessageService.SendResult success(String content, boolean created) {
+        return new CustomerMessageService.SendResult(new CustomerMessageResponse(UUID.randomUUID(),
+                CONVERSATION_ID, CLIENT_ID, "1", SenderType.CUSTOMER, content, null, Instant.EPOCH), created);
+    }
+
+    private static DataIntegrityViolationException uniqueFailure(String constraint) {
+        return new DataIntegrityViolationException("hidden detail", new ConstraintViolationException(
+                "hidden constraint", new SQLException("hidden database detail", "23505"), constraint));
     }
 
     private void ownConversation() {
