@@ -1,4 +1,4 @@
-# AI Chatbot Backend — BE-09 Entity and Repository Mapping
+# AI Chatbot Backend — Persistence Foundation và Demo Seed
 
 ## 1. Backend Overview
 
@@ -6,7 +6,7 @@ Module `backend/` là Spring Boot modular monolith hỗ trợ tích hợp và tr
 
 ## 2. Current Milestone
 
-BE-09 thuộc G2, EPIC02, P0; kế thừa BE-08. Đã mapping10 Entity/70 columns,10 Spring Data JPA repositories và13 derived queries; local/test bật Hibernate schema validation trên V1 hiện có.91 automated tests gồm54 real JPA cases đã pass. Chưa có demo seed, business service/API, authentication, ML client hoặc WebSocket. Persistence foundation không đồng nghĩa business MVP đã hoàn thành.
+Backend có PostgreSQL persistence foundation và cơ chế seed demo riêng của BE-10. `ai_chatbot_dev` đã seed catalog v2.1.0 gồm 28 sản phẩm và 36 FAQ đã chọn. Xem mục 17 để chạy verification hoặc chuẩn bị import trên môi trường demo được duyệt.
 
 ## 3. Technology Baseline
 
@@ -128,7 +128,7 @@ Set-Location backend
 .\mvnw.cmd -B -ntp verify
 ```
 
-`verify` chạy17 foundation/configuration tests, package và Boot repackage, không yêu cầu DB. `clean verify` đã chạy độc lập credentials. Full `-Ppostgres-it clean verify` gồm91 tests:17 default +8 connection +12 migration +54 JPA. Artifact: `target/chatbot-backend-0.1.0.jar`; `.jar.original` là JAR trước repackage, không dùng cho smoke test/commit.
+`verify` chạy17 foundation/configuration tests, package và Boot repackage, không yêu cầu DB. `clean verify` đã chạy độc lập credentials. Full `-Ppostgres-it clean verify` gồm141 tests:17 default +8 connection +12 migration +54 JPA +50 seed-specific. Artifact: `target/chatbot-backend-0.1.0.jar`; `.jar.original` là JAR trước repackage, không dùng cho smoke test/commit.
 
 Kiểm dependency/effective build configuration sau build:
 
@@ -283,7 +283,7 @@ Dev command dùng cùng loader với `.env.local`/`.env.migration.local`, rồi 
 .\mvnw.cmd -B -ntp -Ppostgres-it '-Dit.test=FlywayMigrationIT' verify
 ```
 
-Lệnh đã chạy exit0:12 migration tests; `validatesAppliedMigration` gọi Flyway validate; rerun test kiểm migrationsExecuted0, history/catalog identical.6 synthetic constraint fixtures chạy trong test transactions và rollback cả khi statement làm transaction aborted. Full suite mục10 hiện chạy91 tests, không tác động dev, không gọi clean/reset. Default `clean verify` không cần DB/migration credentials:17 tests. Không gọi verify trên dev như một automated test target.
+Lệnh đã chạy exit0:12 migration tests; `validatesAppliedMigration` gọi Flyway validate; rerun test kiểm migrationsExecuted0, history/catalog identical.6 synthetic constraint fixtures chạy trong test transactions và rollback cả khi statement làm transaction aborted. Full suite mục10 hiện chạy141 tests, không ghi dev, không gọi database clean/reset. Default `clean verify` không cần DB/migration credentials:17 tests. Không gọi verify trên dev như một automated test target.
 
 Expected schema:10 business tables `customer_sessions`, `staff_users`, `conversations`, `messages`, `model_versions`, `intent_predictions`, `products`, `faqs`, `handoff_events`, `training_examples`; thêm technical history.70 business columns;10 PK/9 FK/7 UNIQUE/37 CHECK;10 explicit +17 PK/UNIQUE supporting indexes;0 sequences. Cả dev/test business rows0. Manifest là test resource trích từ source SQL, gắn source SHA; catalog comparisons kiểm type/length/precision/nullability/default/keys/delete action và expression/predicate semantics, không chỉ counts.
 
@@ -323,3 +323,40 @@ JpaRepositoryIT dùng ai_chatbot_test_app và actual Spring DataSource/JPA trans
 ```
 
 Lệnh đã chạy exit0,54/54 JPA cases pass. Full suite mục10 cần thêm migration vars chỉ để existing Flyway regression API dùng identity riêng; Repository datasource vẫn test runtime role. 190 scenarios và145 acceptance criteria không phải automated test count. Chi tiết70-column matrix,decisions/evidence/limitations tại [BE-09 entity/repository report](../docs/backend/BE-09-entity-repository-decisions.md). Chưa chạy Java21 direct runtime, validation-failure injection bằng ALTER schema, Linux/macOS/CI hoặc full BE-11 suite.
+
+## 17. BE-10 — Catalog và FAQ demo
+
+Dataset [electronics-retail-v2.1.0.sql](scripts/seed/electronics-retail-v2.1.0.sql) chuyển từ nguồn v2.1.0 của Dương. Có 28 sản phẩm active, 28 tồn kho NULL và 36 FAQ active thuộc taxonomy FAQ hiện hành. Giá là snapshot tại nguồn, kèm nhà bán, khu vực và ngày kiểm tra trong attributes_json.source. Chi tiết mapping và lựa chọn FAQ nằm trong [BE-10 report](../docs/backend/BE-10-demo-seed-decisions.md).
+
+Hai lệnh dùng chung [apply-demo-seed.sql](scripts/seed/apply-demo-seed.sql). Core xác minh địa chỉ loopback, database, session role, schema và quyền SELECT/INSERT trên public.products và public.faqs trước DML. Seed chạy theo lệnh riêng ngoài vòng đời Flyway và application startup.
+
+- Product xác định theo SKU. FAQ dùng UUID cố định theo cặp intent/subtopic nguồn. Các giá trị, ID và timestamps của hàng trùng khớp được giữ nguyên.
+- Dòng mới được INSERT. Payload khác, trùng pair với UUID khác hoặc pair mơ hồ làm toàn batch rollback. Dùng một người thao tác và tránh ghi Admin đồng thời.
+
+### Xác minh trên test database
+
+Từ backend/, dùng PostgreSQL 17 psql và nhập mật khẩu test role ở prompt hoặc dùng credential loader local đã có. Schema cần áp dụng Flyway V1. Entry script chạy first run và rerun trong một transaction rồi ROLLBACK.
+
+```powershell
+psql -X -h 127.0.0.1 -p 5432 -U ai_chatbot_test_app -d ai_chatbot_test -A -t -v be10_official=1 -f scripts/seed/verify-demo-seed.sql
+```
+
+Kỳ vọng trên test trống là first run insert 28 products và 36 FAQs. Rerun insert 0 và skip 28 products, 36 FAQs. Dòng BE10_VERIFICATION_ROLLED_BACK_NO_COMMITTED_SEED xác nhận rollback. Để thay bằng [fixture kỹ thuật](src/test/resources/database/be10-demo-fixture.json), truyền BE10_SEED_DATASET_BASE64 như integration test và bỏ tham số be10_official.
+
+Để chạy riêng 54 seed integration tests, nạp credentials test hiện có như mục 10.
+
+```powershell
+.\mvnw.cmd -B -ntp -Ppostgres-it '-Dit.test=DemoSeedIT' verify
+```
+
+### Import development
+
+Ngày 28/11/2026, import đầu tiên trên `ai_chatbot_dev` đã commit 28 products và 36 FAQ. Rerun qua kết nối mới skip đủ 64 dòng. Read-back sau mỗi lần commit xác nhận cùng payload, UUID và timestamps. Chủ sở hữu hai bảng đã thu hồi hai quyền `INSERT` tạm và xác minh `ai_chatbot_app` vẫn đọc được toàn bộ dataset với quyền `SELECT`.
+
+Để import lại trên môi trường đã duyệt, xác minh `ai_chatbot_dev`, role `ai_chatbot_app` và quyền `SELECT`/`INSERT` trên đúng `public.products` và `public.faqs` trước khi chạy.
+
+```powershell
+psql -X -h 127.0.0.1 -p 5432 -U ai_chatbot_app -d ai_chatbot_dev -A -t -f scripts/seed/seed-demo.sql
+```
+
+Mỗi lần chạy xác minh toàn bộ payload trước COMMIT. Kiểm tra exit code và marker BE10_DEMO_SEED_COMMITTED, sau đó đọc lại dữ liệu bằng kết nối mới. Chạy lại cùng lệnh để kiểm chứng exact-match skip giữa hai transaction đã commit. Thu hồi quyền `INSERT` tạm bằng role sở hữu hai bảng và kiểm tra role runtime đã về quyền đọc. Nếu gặp conflict hoặc mất kết nối, kiểm tra committed state trước khi chạy lại. Môi trường demo sạch cần database riêng do owner chuẩn bị.

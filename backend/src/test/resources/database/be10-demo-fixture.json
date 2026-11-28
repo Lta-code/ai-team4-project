@@ -1,0 +1,68 @@
+{
+  "classification": "TEST_FIXTURE",
+  "source_version": "be10-optional-sample-adapted-test-v1",
+  "products": [
+    {
+      "sku": "DEMO-HEADPHONE-01",
+      "name": "Tai nghe Bluetooth Demo A",
+      "category": "tai_nghe",
+      "price": 249000,
+      "stock_qty": 12,
+      "attributes_json": {
+        "connection": "bluetooth",
+        "color": "black"
+      },
+      "is_active": true
+    },
+    {
+      "sku": "DEMO-HEADPHONE-02",
+      "name": "Tai nghe có dây Demo B",
+      "category": "tai_nghe",
+      "price": 119000,
+      "stock_qty": 8,
+      "attributes_json": {
+        "connection": "wired",
+        "color": "white"
+      },
+      "is_active": true
+    },
+    {
+      "sku": "DEMO-CHARGER-01",
+      "name": "Củ sạc USB-C Demo C",
+      "category": "sac",
+      "price": 199000,
+      "stock_qty": null,
+      "attributes_json": {
+        "power_w": 20,
+        "port": "usb-c"
+      },
+      "is_active": true
+    }
+  ],
+  "faqs": [
+    {
+      "id": "be100001-0000-4000-8000-000000000001",
+      "intent_code": "SHIPPING_POLICY",
+      "subtopic": "SHIPPING_FEE",
+      "question": "Phí giao hàng bao nhiêu?",
+      "answer_template": "Đây là cửa hàng demo. Chưa có chính sách phí giao hàng được phê duyệt; vui lòng liên hệ nhân viên.",
+      "is_active": true
+    },
+    {
+      "id": "be100001-0000-4000-8000-000000000002",
+      "intent_code": "SHIPPING_POLICY",
+      "subtopic": "SHIPPING_TIME",
+      "question": "Giao hàng mất bao lâu?",
+      "answer_template": "Đây là cửa hàng demo. Chưa có cam kết thời gian giao hàng được phê duyệt; vui lòng liên hệ nhân viên.",
+      "is_active": true
+    },
+    {
+      "id": "be100001-0000-4000-8000-000000000003",
+      "intent_code": "RETURN_POLICY",
+      "subtopic": "RETURN_WINDOW",
+      "question": "Có thể đổi trả trong bao lâu?",
+      "answer_template": "Đây là cửa hàng demo. Chưa có thời hạn đổi trả được phê duyệt; vui lòng liên hệ nhân viên.",
+      "is_active": true
+    }
+  ]
+}
