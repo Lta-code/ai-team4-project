@@ -128,7 +128,7 @@ Set-Location backend
 .\mvnw.cmd -B -ntp verify
 ```
 
-`verify` chạy17 foundation/configuration tests, package và Boot repackage, không yêu cầu DB. `clean verify` đã chạy độc lập credentials. Full `-Ppostgres-it clean verify` gồm141 tests:17 default +8 connection +12 migration +54 JPA +50 seed-specific. Artifact: `target/chatbot-backend-0.1.0.jar`; `.jar.original` là JAR trước repackage, không dùng cho smoke test/commit.
+`verify` chạy các test mặc định, package và Boot repackage, không yêu cầu DB. Từ BE-12, phần mặc định gồm 17 foundation/configuration tests và 29 Guest Token Service tests. PostgreSQL regression dùng profile `postgres-it`. Hai ca counter rollback của BE-11 cần quyền cột tạm theo báo cáo BE-11. Artifact chạy được là `target/chatbot-backend-0.1.0.jar`.
 
 Kiểm dependency/effective build configuration sau build:
 
@@ -360,3 +360,11 @@ psql -X -h 127.0.0.1 -p 5432 -U ai_chatbot_app -d ai_chatbot_dev -A -t -f script
 ```
 
 Mỗi lần chạy xác minh toàn bộ payload trước COMMIT. Kiểm tra exit code và marker BE10_DEMO_SEED_COMMITTED, sau đó đọc lại dữ liệu bằng kết nối mới. Chạy lại cùng lệnh để kiểm chứng exact-match skip giữa hai transaction đã commit. Thu hồi quyền `INSERT` tạm bằng role sở hữu hai bảng và kiểm tra role runtime đã về quyền đọc. Nếu gặp conflict hoặc mất kết nối, kiểm tra committed state trước khi chạy lại. Môi trường demo sạch cần database riêng do owner chuẩn bị.
+
+## 18. BE-12 — Guest Token Service
+
+`GuestTokenService` hoạt động trong `local` và `test` khi dùng JPA. `issue()` chuẩn bị 32 byte ngẫu nhiên bằng `SecureRandom`, mã hóa Base64URL không padding và tính SHA-256 hex thường trên chính chuỗi token. Kết quả cung cấp digest, `createdAt` và `expiresAt` để BE-13 lưu trong transaction tạo phiên. Raw token chỉ có trong kết quả phát hành nội bộ, được ẩn khi serialize JSON hoặc in `toString()`.
+
+`validate(rawToken)` nhận credential đã tách khỏi transport. Nó kiểm tra hình thức canonical, tìm `CustomerSession` bằng digest và trả session ID nếu `now < expiresAt`. Token thiếu, sai hoặc hết hạn cho kết quả rỗng. Lỗi truy vấn trả exception chung. BE-02/03 vẫn giữ transport `Authorization: Guest <opaque-token>` ở trạng thái đề xuất.
+
+Profile demo `local` nạp `chatbot.guest.ttl=PT2H` từ [application-local.yml](src/main/resources/application-local.yml). Token hết hạn đúng hai giờ sau thời điểm phát hành đã lưu. Cấu hình dùng ISO-8601 dương với precision microsecond để khớp PostgreSQL. Biến môi trường `CHATBOT_GUEST_TTL` có thể ghi đè qua cấu hình Spring Boot. Khi profile chưa cấu hình TTL, validation vẫn dùng expiry của session đã lưu, còn `issue()` báo thiếu cấu hình. `PT5M` chỉ dùng trong fixture tích hợp PostgreSQL.

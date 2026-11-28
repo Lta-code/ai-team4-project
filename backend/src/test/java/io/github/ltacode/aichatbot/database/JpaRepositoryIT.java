@@ -2,6 +2,7 @@ package io.github.ltacode.aichatbot.database;
 
 import io.github.ltacode.aichatbot.session.CustomerSession;
 import io.github.ltacode.aichatbot.session.CustomerSessionRepository;
+import io.github.ltacode.aichatbot.session.GuestTokenService;
 import io.github.ltacode.aichatbot.staff.StaffUser;
 import io.github.ltacode.aichatbot.staff.StaffUserRepository;
 import io.github.ltacode.aichatbot.conversation.Conversation;
@@ -68,7 +69,7 @@ import org.springframework.transaction.annotation.Transactional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE, properties = "chatbot.guest.ttl=PT5M")
 @ActiveProfiles("test")
 @Transactional
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -86,6 +87,7 @@ class JpaRepositoryIT {
     @Autowired private ApplicationContext context;
     @Autowired private ObjectMapper mapper;
     @Autowired private CustomerSessionRepository customerSessions;
+    @Autowired private GuestTokenService guestTokens;
     @Autowired private StaffUserRepository staffUsers;
     @Autowired private ConversationRepository conversations;
     @Autowired private MessageRepository messages;
@@ -169,6 +171,33 @@ class JpaRepositoryIT {
         assertThat(loaded.getPublicTokenHash()).isEqualTo(original.getPublicTokenHash());
         assertThat(customerSessions.findByPublicTokenHash(original.getPublicTokenHash())).isPresent();
         assertThat(customerSessions.findByPublicTokenHash("f".repeat(64))).isEmpty();
+    }
+
+    @Test
+    void guestTokenServiceValidatesPersistedDigestAndRejectsExpiredSession() throws Exception {
+        var issued = guestTokens.issue();
+        CustomerSession active = new CustomerSession();
+        active.setPublicTokenHash(issued.tokenHash());
+        active.setCreatedAt(issued.createdAt());
+        active.setExpiresAt(issued.expiresAt());
+        UUID activeId = customerSessions.saveAndFlush(active).getId();
+
+        var expired = guestTokens.issue();
+        CustomerSession past = new CustomerSession();
+        past.setPublicTokenHash(expired.tokenHash());
+        past.setCreatedAt(expired.createdAt().minusSeconds(301));
+        past.setExpiresAt(expired.createdAt().minusSeconds(1));
+        UUID pastId = customerSessions.saveAndFlush(past).getId();
+        entityManager.clear();
+
+        CustomerSession loaded = customerSessions.findById(activeId).orElseThrow();
+        assertThat(loaded.getPublicTokenHash().equals(issued.tokenHash())).isTrue();
+        assertThat(loaded.getCreatedAt()).isEqualTo(issued.createdAt());
+        assertThat(loaded.getExpiresAt()).isEqualTo(issued.createdAt().plusSeconds(300));
+        assertThat(mapper.writeValueAsString(loaded).contains(issued.rawToken())).isFalse();
+        assertThat(customerSessions.findById(pastId)).isPresent();
+        assertThat(guestTokens.validate(issued.rawToken())).contains(activeId);
+        assertThat(guestTokens.validate(expired.rawToken())).isEmpty();
     }
 
     @Test

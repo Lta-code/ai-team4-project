@@ -16,3 +16,7 @@ spring:
 
 server:
   address: 127.0.0.1
+
+chatbot:
+  guest:
+    ttl: PT2H
