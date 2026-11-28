@@ -52,8 +52,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
         properties = {"chatbot.guest.ttl=PT2H", "logging.level.org.hibernate.SQL=DEBUG"})
 @ActiveProfiles("test")
 class CustomerMessageIT {
-    private static final String DATABASE = "ai_chatbot_be16_it";
-    private static final String ROLE = "ai_chatbot_be16_it_app";
+    private static final String DATABASE = "ai_chatbot_be17_it";
+    private static final String ROLE = "ai_chatbot_be17_it_app";
     private static final String CONTENT = "  Tiếng Việt 😀\n";
     private static final String CONTENT_HASH = "621947e598bf02969482e7fd1afd5b7175c5d2ac1f77ff9215a4361dc8a8ea77";
     private static final String INSERT_FIXTURE = """

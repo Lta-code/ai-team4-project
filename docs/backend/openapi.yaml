@@ -3,7 +3,7 @@ jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
 info:
   title: AI Chatbot REST API — BE-03 draft contract
   version: 0.1.0-draft
-  description: Tài liệu thiết kế tiếng Việt với contract Guest REST Backend demo đã duyệt từ BE-14 đến BE-16. Các DTO,
+  description: Tài liệu thiết kế tiếng Việt với contract Guest REST Backend demo đã duyệt từ BE-14 đến BE-17. Các DTO,
     route và policy Proposed giữ trạng thái thiết kế. Staff authentication và CSRF theo quyết định riêng.
     Ví dụ là fixture.
 servers:
@@ -26,8 +26,8 @@ tags:
   description: Group G; P1 chỉ ở H, supporting endpoints Proposed không tạo FR/P0 mới.
 - name: Optional Features
   description: Group H; P1 chỉ ở H, supporting endpoints Proposed không tạo FR/P0 mới.
-x-contract-status: Guest REST demo confirmed within BE-14, BE-15 and BE-16 scope
-x-implementation-status: BE-13 implements Guest session creation. BE-15 and BE-16 implement CUSTOMER message creation and retry.
+x-contract-status: Guest REST demo confirmed through BE-17
+x-implementation-status: Guest session creation, CUSTOMER message create/retry, and Guest history are implemented.
 x-base-commit: 6c24a8e
 x-guest-demo-contract:
   approved-on: '2026-11-29'
@@ -52,12 +52,12 @@ x-pending-decisions:
 - D02-07
 - D02-08
 - D02-09
-- D02-11 # Staff assignment và CLOSED history còn mở
+- D02-11 # Guest B-02 CLOSED đã xác nhận. Staff còn mở.
 - D02-12 # Guest B-01 đã xác nhận. Handoff retry và worker dedup còn mở.
 - D03-01
-- D03-02 # Cursor và giá còn mở. CUSTOMER ACK đã xác nhận.
+- D03-02 # B-01 ACK và B-02 history đã xác nhận. Các phạm vi wire type khác còn mở.
 - D03-03 # Guest B-01 đã xác nhận. Staff theo scope riêng.
-- D03-04
+- D03-04 # Guest B-02 đã xác nhận. Các list khác còn mở.
 - D03-05
 - D03-06
 - D03-07
@@ -257,20 +257,19 @@ paths:
       - Conversation and Messaging
       operationId: getConversationMessages
       summary: Lấy history/backfill theo exclusive sequence cursor
-      description: 'Guest owner; STAFF được giao (CLOSED history theo policy); ADMIN có quyền đọc theo BE-02. Cookie
-        không cộng quyền cho Guest header. Preconditions: Credential và scope hợp lệ, kể cả mỗi lần backfill. Validation:
-        afterSeq decimal 0..BIGINT_MAX; pageSize 1..100 candidate. Seq tăng dần; nextSeq là seq cuối trang hoặc
-        echo afterSeq nếu rỗng; hasMore cho dữ liệu đã thấy lúc query. Side effects: Read-only; không reopen/renew
-        hoặc thay assignment. Status: Specified baseline; DTO Proposed. Policies còn Pending; không có code đang
-        chạy.'
+      description: >-
+        BE-17 cho Guest owner có token còn hiệu lực đọc history trong mọi state, gồm CLOSED.
+        Trả tối đa pageSize tin có sequenceNo lớn hơn afterSeq theo thứ tự tăng dần.
+        nextSeq là sequence của tin cuối đã trả hoặc giữ afterSeq khi rỗng, kể cả cursor vượt cuối.
+        hasMore dựa trên tối đa một row đọc thêm tại thời điểm query. Mỗi trang có snapshot riêng.
+        Staff và Admin cần tích hợp authentication và ACL trong task sau.
       parameters:
       - $ref: '#/components/parameters/RequestId'
       - $ref: '#/components/parameters/ConversationId'
       - $ref: '#/components/parameters/AfterSeq'
-      - $ref: '#/components/parameters/PageSize'
+      - $ref: '#/components/parameters/HistoryPageSize'
       security:
       - GuestAuth: []
-      - BrowserSession: []
       responses:
         '200':
           description: Thành công theo quyền và policy đã duyệt.
@@ -297,16 +296,17 @@ paths:
                       createdAt: '2026-11-24T08:00:00Z'
                     nextSeq: '1'
                     hasMore: false
+                emptyBeyondTail:
+                  value:
+                    messages: []
+                    nextSeq: '12'
+                    hasMore: false
         '400':
           $ref: '#/components/responses/Error400_VALIDATION_ERROR'
         '401':
-          $ref: '#/components/responses/Error401_GUEST_OR_BROWSER'
-        '403':
-          $ref: '#/components/responses/Error403_FORBIDDEN'
+          $ref: '#/components/responses/Error401_GUEST'
         '404':
           $ref: '#/components/responses/Error404_NOT_FOUND'
-        '429':
-          $ref: '#/components/responses/Error429_RATE_LIMITED'
         '500':
           $ref: '#/components/responses/Error500_INTERNAL_ERROR'
         '503':
@@ -322,19 +322,15 @@ paths:
       - BR-CT-07
       x-roles:
       - Guest
-      - STAFF
-      - ADMIN
-      x-authorization: Guest owner; STAFF được giao (CLOSED history theo policy); ADMIN có quyền đọc theo BE-02.
-        Cookie không cộng quyền cho Guest header.
+      x-authorization: Guest đúng owner, kể cả CLOSED. Các credential Staff chưa được hỗ trợ.
       x-preconditions: Credential và scope hợp lệ, kể cả mỗi lần backfill.
-      x-side-effects: Read-only; không reopen/renew hoặc thay assignment.
-      x-validation: afterSeq decimal 0..BIGINT_MAX; pageSize 1..100 candidate. Seq tăng dần; nextSeq là seq cuối
-        trang hoặc echo afterSeq nếu rỗng; hasMore cho dữ liệu đã thấy lúc query.
-      x-contract-status: Specified baseline; DTO Proposed
-      x-pending-decisions:
-      - D02-11 # Staff assignment và CLOSED history còn mở
-      - D03-02
-      - D03-04
+      x-side-effects: Read-only. Giữ nguyên state, counter và Guest TTL.
+      x-validation: afterSeq chuỗi thập phân chuẩn 0..BIGINT_MAX. pageSize 1..100. Từ chối tham số sai, trùng hoặc thừa.
+      x-contract-status: BE-17 Guest demo confirmed by Backend Owner.
+      x-confirmed-decisions:
+      - D02-11 Guest B-02 đọc CLOSED
+      - D03-02 sequenceNo và cursor dạng chuỗi thập phân
+      - D03-04 default 50 và giới hạn 1..100 cho Guest B-02
   /conversations/{conversationId}:
     get:
       tags:
@@ -1903,10 +1899,20 @@ components:
       schema:
         type: string
         pattern: ^(0|[1-9][0-9]{0,18})$
-        description: Proposed decimal string cho BIGINT, miền 0..9223372036854775807; server kiểm thêm upper bound,
-          client dùng BigInt. Pending D03-02.
+        description: Chuỗi thập phân chuẩn trong miền 0..9223372036854775807. Client có thể so sánh bằng BigInt.
         default: '0'
       example: '0'
+    HistoryPageSize:
+      name: pageSize
+      in: query
+      required: false
+      description: Số tin tối đa trên một trang Guest B-02.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 50
+      example: 5
     PageSize:
       name: pageSize
       in: query
@@ -2211,10 +2217,12 @@ components:
       properties:
         messages:
           type: array
+          maxItems: 100
           items:
             $ref: '#/components/schemas/Message'
         nextSeq:
           $ref: '#/components/schemas/Sequence'
+          description: Sequence của tin cuối đã trả hoặc afterSeq nếu không có tin phù hợp.
         hasMore:
           type: boolean
       required:

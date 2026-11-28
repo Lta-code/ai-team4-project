@@ -13,6 +13,8 @@ public interface ConversationRepository extends JpaRepository<Conversation, UUID
 
     Optional<Conversation> findByIdAndCustomerSessionId(UUID id, UUID customerSessionId);
 
+    boolean existsByIdAndCustomerSessionId(UUID id, UUID customerSessionId);
+
     @Query(value = """
             SELECT status, last_message_seq AS "lastMessageSeq"
             FROM public.conversations

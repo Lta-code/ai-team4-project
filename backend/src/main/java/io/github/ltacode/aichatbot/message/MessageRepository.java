@@ -4,8 +4,22 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface MessageRepository extends JpaRepository<Message, UUID> {
     Optional<Message> findByConversationIdAndClientMessageId(UUID conversationId, UUID clientMessageId);
     List<Message> findByConversationIdAndSequenceNoGreaterThanOrderBySequenceNoAsc(UUID conversationId, Long afterSequence);
+
+    @Query(value = """
+            SELECT m.*
+            FROM public.messages m
+            JOIN public.conversations c ON c.id = m.conversation_id
+            WHERE m.conversation_id = :conversationId AND c.customer_session_id = :sessionId
+                AND m.sequence_no > :afterSeq
+            ORDER BY m.sequence_no ASC
+            LIMIT :rowLimit
+            """, nativeQuery = true)
+    List<Message> findOwnedHistoryPage(@Param("conversationId") UUID conversationId, @Param("sessionId") UUID sessionId,
+                                       @Param("afterSeq") long afterSeq, @Param("rowLimit") int rowLimit);
 }

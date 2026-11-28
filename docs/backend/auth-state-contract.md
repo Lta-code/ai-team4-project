@@ -128,7 +128,7 @@ Khi token/session hết hạn, logout/thu hồi hoặc account mất quyền, ph
 
 **Confirmed — BR-07/BR-CT-07:** Backend xác thực trước; lấy conversation từ DB và kiểm resource ownership trên mọi REST action và WS subscription. Guest: `conversation.customer_session_id == principal.sessionId`. STAFF history/reply: kiểm assigned_staff_id tương ứng; gửi còn cần AGENT_ACTIVE. ADMIN history có cơ sở ở R2 §2.2 nhưng quyền sửa/override không tự suy ra từ quyền đọc. Claim dùng queue permission và guard WAITING_AGENT, là ngoại lệ rõ ràng với yêu cầu “đã được giao”.
 
-**Confirmed — Guest REST demo, BE-14 ngày 29/11/2026:** `401 UNAUTHENTICATED` khi thiếu hoặc sai token, `401 SESSION_EXPIRED` khi hết hạn, cùng `404 NOT_FOUND` cho sai owner hoặc conversation không tồn tại, `400 VALIDATION_ERROR` khi UUID conversation sai sau xác thực, và `503 SERVICE_UNAVAILABLE` khi database lookup không khả dụng. `401` có `WWW-Authenticate: Guest`. Phần Staff assignment, logout và CLOSED history giữ các trạng thái quyết định riêng.
+**Confirmed — Guest REST demo, BE-14 ngày 29/11/2026.** `401 UNAUTHENTICATED` khi thiếu hoặc sai token, `401 SESSION_EXPIRED` khi hết hạn, cùng `404 NOT_FOUND` cho sai owner hoặc conversation không tồn tại, `400 VALIDATION_ERROR` khi UUID conversation sai sau xác thực, và `503 SERVICE_UNAVAILABLE` khi database lookup không khả dụng. `401` có `WWW-Authenticate: Guest`. BE-17 xác nhận Guest owner có token hợp lệ được đọc history trên CLOSED.
 
 Các endpoint bên dưới lấy từ contract sơ bộ R2 §8 hoặc nhóm action; không thiết kế request/response/OpenAPI của BE-03. Nhãn C/P là Confirmed quyền nghiệp vụ/Proposed mapping kỹ thuật; Pending không cấp thêm quyền. Feature P1 chưa được bật chỉ vì có một dòng trong ma trận.
 
@@ -217,7 +217,7 @@ Error 409 bên dưới chỉ áp dụng sau khi qua authentication và quyền t
 | T-12 | BOT_ACTIVE, WAITING_AGENT hoặc AGENT_ACTIVE | CLOSE | Pending — chưa cấp actor | Chỉ sau policy actor/điều kiện/P1 được nhóm duyệt; khóa/recheck | CLOSED | Ghi CLOSED, chốt chính sách giữ former assignee; event sau commit | Không tạo/bật action khi chưa có policy; guard/state lỗi 409 khi được hỗ trợ; Pending |
 | T-13 | CLOSED | NEW_MESSAGE / CLAIM / RETURN / REOPEN | Bất kỳ actor đã qua auth/scope | Terminal, không có guard cho phép reopen | CLOSED | Không message/state/audit mới cho action bị từ chối; chat tiếp phải tạo conversation mới | 409; ngoài quyền vẫn 401/403/404; Confirmed |
 | T-14 | WAITING_AGENT | CANCEL_WAITING (E2) | Pending | Actor/guard/audit chưa xác định; feature không được bật | Giữ WAITING_AGENT; BOT_ACTIVE chỉ là cạnh dự kiến của hình nguồn | Không side effect khi chưa có policy | Không tự triển khai; chưa có HTTP action; Pending |
-| T-15 | Mọi state | READ_HISTORY | Actor có quyền history | Credential hợp lệ, scope/retention cho phép | Không đổi | Chỉ đọc, không renew token/reopen | 401/403/404; đọc CLOSED theo policy Proposed |
+| T-15 | Mọi state, gồm CLOSED | READ_HISTORY | Guest owner đã xác thực | Token hợp lệ và đúng owner trong mỗi request | Không đổi | Chỉ đọc, giữ nguyên TTL và sequence | 200, 401 hoặc 404 cho các trường hợp tương ứng. Staff ACL thuộc tích hợp sau. |
 | T-16 | Mọi state | TOKEN_EXPIRED / LOGOUT / WS_DISCONNECT | Credential/transport lifecycle | Chỉ thay hiệu lực truy cập; không có rule tự close/reassign đã duyệt | Không đổi | Dừng access/delivery theo auth policy; history và assignment không tự đổi | Protected action sau expiry 401; side effects Proposed |
 | T-17 | Mọi state | STAFF_MESSAGE không đủ guard | STAFF hoặc ADMIN thử reply | Role/assignment/state không đạt | Không đổi | Không lưu tin hoặc sửa assignee | Sai role/assignee 403; CLOSED trong scope hợp lệ 409; Admin reply Pending |
 | T-18 | Mọi state, gồm CLOSED | CUSTOMER_MESSAGE_RETRY | Guest owner với token còn hiệu lực | Row lock theo owner, key đã lưu, CUSTOMER và cùng payload | Không đổi | Trả lại ACK gốc, giữ nguyên counter và số message | 200 cho cùng payload, 409 IDEMPOTENCY_CONFLICT nếu khác payload/sender. Backend Owner duyệt trong BE-16. |
@@ -294,7 +294,7 @@ Tất cả **NOT RUN**: chưa có ứng dụng, không yêu cầu test tự đ�
 | AS-12 | Guest owner yêu cầu handoff khi AGENT_ACTIVE | Không mất assignment hoặc thêm REQUESTED | 409 | A-06, RC-11 |
 | AS-13 | Chủ phiên còn token hợp lệ gửi vào CLOSED | Không message/dispatch/reopen | 409 | BR-08, T-13 |
 | AS-14 | Actor đúng scope thử claim/return/reopen CLOSED | Không state/assignment/audit change | 409 cho action được hỗ trợ; return P1 chưa bật không tự có API | T-13 |
-| AS-15 | Guest owner còn token hợp lệ GET history CLOSED | Theo đề xuất đọc history: trả đúng dữ liệu, không reopen/renew | 200 nếu policy duyệt; hết hạn vẫn 401 | A-03, T-15 |
+| AS-15 | Guest owner còn token hợp lệ GET history CLOSED | Trả dữ liệu đã commit, giữ nguyên state, counter và expiry | 200 với token hợp lệ, 401 khi hết hạn | B-02, T-15 |
 | AS-16 | Guest A SUBSCRIBE private channel B | Không nhận private message; không tin destination ID | STOMP ERROR/FORBIDDEN + disconnect | A-21 |
 | AS-17 | Staff chưa claim SUBSCRIBE full history/message stream của waiting chat | Chỉ được queue metadata, không raw conversation stream | STOMP ERROR/FORBIDDEN | A-07/22/24 |
 | AS-18 | CONNECT không credential/sai token hoặc cố auth bằng query URL | Không principal đáng tin/không SUBSCRIBE; query không được nhận làm token | STOMP ERROR/UNAUTHENTICATED sau upgrade; HTTP lỗi khi phù hợp boundary | §3.5 |
@@ -329,7 +329,7 @@ Mã D02-* là riêng cho BE-02. Trạng thái Confirmed ghi theo bằng chứng 
 | D02-08 | ADMIN claim/reply/override và queue visibility | Giữ quyền claim/history theo nguồn; reply không tự kế thừa; queue chỉ metadata | Pending — nhóm; chốt Admin operational flow trước bật Admin claim, Staff chưa claim không đọc history | OQ-05, C-08 |
 | D02-09 | Close/cancel/return và actor | Giữ CLOSED terminal, return P1; close actor/cancel E2 chưa cấp; reset assignment về NULL khi return | Pending — nhóm; không triển khai FR-13/BE-46 trong BE-02 | OQ-08, C-07 |
 | D02-10 | Expiry/logout vs conversation/job/assignment | Không tự close/reassign; job đã nhận dùng final state guard; auth/delivery bị thu hồi | Pending — Dũng/nhóm; cần policy chat bị giữ bởi Staff inactive và guest đã hết hạn | OQ-04/05/10 |
-| D02-11 | Object errors/history CLOSED | Guest REST demo dùng cùng `404 NOT_FOUND` cho sai owner hoặc conversation không tồn tại. Các lỗi xác thực, UUID và DB theo §4.1. | Phần Guest error semantics Confirmed theo phê duyệt BE-14 ngày 29/11/2026. Staff assignment, CLOSED history và state conflict giữ trạng thái riêng. | OQ-05/08/12 |
+| D02-11 | Object errors/history CLOSED | Guest REST demo dùng cùng `404 NOT_FOUND` cho sai owner hoặc conversation không tồn tại. Owner có token hợp lệ được đọc GET history trên CLOSED. | BE-14 xác nhận lỗi Guest. Backend Owner xác nhận CLOSED history Guest B-02 trong BE-17 ngày 29/11/2026. Staff assignment và history tiếp tục theo scope riêng. | OQ-05/08/12 |
 | D02-12 | Replay sau CLOSED/expiry, handoff retry và worker dedup | Guest B-01 theo T-18. Auth chạy trước replay, expiry trả 401. | Backend Owner xác nhận Guest B-01 trong BE-16. Handoff retry và worker dedup còn Pending. | OQ-10/13/14 |
 | D02-13 | Locking/isolation, callback order và audit | Critical transaction ngắn trên conversation, after-commit event, stale callback skip | Pending chi tiết — Dũng; deadlock/timeout policy, snapshot quyền/revoke và crash recovery cần test sau | OQ-10/14 |
 
@@ -339,7 +339,7 @@ Mã D02-* là riêng cho BE-02. Trạng thái Confirmed ghi theo bằng chứng 
 - **Pending actor policy:** R2 §2.2 cho Admin tiếp quản/đọc history nhưng Admin reply chưa rõ; quyền close/cancel không được suy ra từ sơ đồ. Không cấp quyền mới trong matrix như đã duyệt.
 - **Pending lifecycle:** R4 không có staff session table, revoked_at hay event CANCELLED. Server session/hash replacement là phương án không sửa schema; persistent/shared-session hoặc audit mới cần quyết định riêng, không âm thầm thêm bảng/cột.
 - **Confirmed P0/P1:** FR-14/15 và baseline WebSocket vẫn P0; FR-13/16 P1. Không dùng BE-02 để hạ scope hoặc thay Admin CRUD bằng seed.
-- **Guest message BE-15 và BE-16.** D03-03 giữ giới hạn 4.000 Unicode scalar values. D02-12 xác nhận thứ tự replay trên CLOSED cho Guest B-01. Quyền đọc history trên CLOSED vẫn theo D02-11 và BE-17.
+- **Guest message BE-15 đến BE-17.** D03-03 giữ giới hạn 4.000 Unicode scalar values. D02-12 xác nhận replay B-01 trên CLOSED. D02-11 xác nhận GET history B-02 trên CLOSED với token còn hiệu lực.
 - **Pending khác ngoài BE-02.** FAQ matching/subtopic, slots, ML threshold/timeout, taxonomy, metrics và tech versions tiếp tục theo BE-01.
 
 BE-02 có thể hoàn thiện deliverable với Proposed/Pending minh bạch; việc **nhóm xem và chốt policy** theo R5 vẫn cần bằng chứng review. Commit/push không đồng nghĩa policy đã được phê duyệt hoặc ứng dụng đã đạt acceptance test.

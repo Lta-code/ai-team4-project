@@ -1,6 +1,6 @@
 # BE-03 — REST API Contract và OpenAPI
 
-**Trạng thái.** BE-13 triển khai khởi tạo Guest session, BE-14 xác nhận authentication và ownership cho Guest demo, BE-15 triển khai gửi CUSTOMER message và BE-16 triển khai semantic retry. Các endpoint và policy ghi `Proposed` hoặc `Pending` giữ trạng thái riêng.
+**Trạng thái.** Guest Chat REST gồm khởi tạo session, xác thực và ownership, gửi CUSTOMER message, semantic retry và history theo cursor. Các endpoint và policy ghi `Proposed` hoặc `Pending` giữ trạng thái riêng.
 
 ## 1. Purpose and Scope
 
@@ -23,12 +23,12 @@ Quy ước **Confirmed** là nội dung business rule có căn cứ SRS/BE-01/02
 | JSON/DTO | camelCase; response resource DTO trực tiếp, list dùng collection + pagination. additionalProperties=false cho DTO, không trả JPA entity/hashes/session internals. attributes là JSON object đã được Data kiểm tra public fields. |
 | UUID | Canonical lowercase hyphenated UUID, server sinh resource IDs; client sinh clientMessageId một lần cho lần gửi. UUID không phải bằng chứng quyền. |
 | Time | ISO 8601 RFC3339 UTC kết thúc Z. createdAt/updatedAt server quản lý. Thời gian trong ví dụ là fixture, không phải đo đạc hoặc TTL đã duyệt. |
-| Sequence/tiền | D03-02 xác nhận sequenceNo là chuỗi thập phân trong CUSTOMER ACK của Guest demo. Các trường sequence khác, cursor và price/minPrice/maxPrice giữ proposal tương ứng trong từng operation. |
+| Sequence/tiền | D03-02 xác nhận chuỗi thập phân cho CUSTOMER ACK và các trường sequence/cursor của Guest history. Các phạm vi wire type còn lại theo từng operation. |
 | Content negotiation | Accept: application/json; body có Content-Type: application/json; sai media type 415, JSON sai cấu trúc/duplicate key/unknown field 400. GET không body. JSON response kể cả lỗi; không dùng 204 trong profile này. |
 | Request ID | Proposed X-Request-ID UUID hợp lệ hoặc server sinh khi thiếu; response header và error body cùng requestId. Invalid ID 400 với ID server mới; ID không chứa payload/secret và không làm dedup key. |
 | Cache/security | Cache-Control: no-store cho profile demo; không raw token/hash/password trong log/DTO, ngoại lệ raw Guest token chỉ response tạo phiên, CSRF bootstrap trả token kỹ thuật. Public deployment HTTPS; secrets trong ví dụ đều vô hiệu. |
 | Null/PATCH | Field omitted PATCH giữ nguyên; null chỉ xóa category/price/stockQty. NULL price/stock nghĩa unknown, 0 là giá/stock thật bằng 0. Boolean/name/SKU/FAQ fields không null; object attributes không null; patch {} sai 400. |
-| Paging/filtering — Proposed | History afterSeq exclusive; list khác page 0-based/pageSize, default 50/max100 đều Pending D03-04. Không tự thêm sort động, semantic search hoặc filter JSON tùy ý. |
+| Paging/filtering | Guest history dùng afterSeq exclusive và pageSize mặc định 50, tối đa 100. Phân trang các list khác tiếp tục theo D03-04. |
 | Defaults/normalization | Product create thiếu category/price/stockQty -> null, attributes -> {}, isActive -> true; FAQ isActive -> true theo SQL. Trim SKU/name/category/FAQ/email theo profile trước validation; giữ nguyên password và message content. SKU uniqueness case-sensitive theo DDL, email unique LOWER(email). |
 | Concurrency | Không tự thêm ETag/version column hoặc cam kết chống lost-update Admin khi schema chưa có policy; D03-07 ghi rõ. Side effect đã commit không được báo như chưa lưu chỉ vì ML/WS lỗi sau ACK. |
 
@@ -63,7 +63,7 @@ Không có browser role nào được quyền gọi ML worker/internal /predict.
 | --- | --- | --- | --- | --- | --- |
 | A-01 | A | POST /guest-sessions | P0 | Anonymous, Guest | Specified baseline; DTO Proposed |
 | B-01 | B | POST /conversations/{conversationId}/messages | P0 | Guest | Specified baseline; DTO Proposed |
-| B-02 | B | GET /conversations/{conversationId}/messages | P0 | Guest, STAFF, ADMIN | Specified baseline; DTO Proposed |
+| B-02 | B | GET /conversations/{conversationId}/messages | P0 | Guest owner | BE-17 triển khai. Staff/Admin chờ authentication và ACL. |
 | B-03 | B | GET /conversations/{conversationId} | P0 | Guest, STAFF, ADMIN | Proposed support; không tạo FR/P0 mới |
 | B-04 | B | POST /conversations/{conversationId}/handoff | P0 | Guest | Specified baseline; DTO Proposed |
 | C-01 | C | GET /auth/csrf | P0 | Anonymous, STAFF, ADMIN | Proposed support, phụ thuộc D02-04/07 |
@@ -217,20 +217,20 @@ F-03/G-03 nhận `{isActive:false}` để vô hiệu, không có endpoint DELETE
 | Requirement / priority | FR-04, FR-03, FR-09 / P0 (priority của FR hỗ trợ, không FR mới) |
 | Mục đích | Lấy history/backfill theo exclusive sequence cursor |
 | Method / URL | GET /api/v1/conversations/{conversationId}/messages |
-| Trạng thái | Specified baseline; DTO Proposed; toàn bộ DTO draft Proposed |
-| Actor / authentication | Guest, STAFF, ADMIN; security: [{"GuestAuth": []}, {"BrowserSession": []}] |
-| Authorization / ownership | Guest owner; STAFF được giao (CLOSED history theo policy); ADMIN có quyền đọc theo BE-02. Cookie không cộng quyền cho Guest header. |
+| Trạng thái | BE-17 triển khai và xác nhận Guest history. |
+| Actor / authentication | Guest với Authorization: Guest <opaque-token>. Staff/Admin theo scope BE-27 và tích hợp ACL sau đó. |
+| Authorization / ownership | Guest đúng owner, token còn hiệu lực, kể cả conversation CLOSED. |
 | Path parameters | conversationId (required) — {"$ref": "#/components/schemas/Uuid"} |
-| Query parameters | afterSeq (optional) — Exclusive cursor, mặc định 0; server kiểm miền BIGINT.; pageSize (optional) — Proposed default 50/max 100, Pending D03-04. |
-| Request headers | Accept: application/json; X-Request-ID: 00000007-1111-4111-8111-000000000007; Authorization: Guest example-only-not-a-valid-guest-token; ví dụ credential vô hiệu, CSRF/cookie chỉ theo profile Pending; X-Request-ID optional |
+| Query parameters | afterSeq mặc định "0", exclusive, chuỗi thập phân chuẩn trong 0..9223372036854775807. pageSize từ 1 đến 100, mặc định 50. |
+| Request headers | Authorization: Guest <opaque-token>, Accept: application/json. X-Request-ID là UUID tùy chọn. |
 | Request body | Không body; GET không gửi JSON body |
-| Validation | afterSeq decimal 0..BIGINT_MAX; pageSize 1..100 candidate. Seq tăng dần; nextSeq là seq cuối trang hoặc echo afterSeq nếu rỗng; hasMore cho dữ liệu đã thấy lúc query. Các field schema và additionalProperties trong YAML áp dụng; unknown query/JSON duplicate key 400. |
+| Validation | Tham số sai, rỗng, trùng hoặc thừa trả 400. Với tham số hợp lệ, nextSeq là seq cuối trang hoặc giữ afterSeq khi rỗng. hasMore dựa trên một row đọc thêm. |
 | Preconditions | Credential và scope hợp lệ, kể cả mỗi lần backfill. |
-| Response body / statuses | History; success 200; errors 400, 401, 403, 404, 429, 500, 503 |
+| Response body / statuses | History trả 200 cùng Cache-Control no-store. Lỗi 400, 401, 404, 500, 503. |
 | Business rules | BR-07, BR-CT-07 |
 | Side effects DB/state | Read-only; không reopen/renew hoặc thay assignment. |
-| Error cases | 400: VALIDATION_ERROR; 401: UNAUTHENTICATED/SESSION_EXPIRED; 403: FORBIDDEN; 404: NOT_FOUND; 429: RATE_LIMITED; 500: INTERNAL_ERROR; 503: SERVICE_UNAVAILABLE |
-| Pending | D02-11 Staff/CLOSED history, D03-02, D03-04 |
+| Error cases | 400 VALIDATION_ERROR, 401 UNAUTHENTICATED/SESSION_EXPIRED kèm WWW-Authenticate Guest, 404 NOT_FOUND cho sai owner hoặc conversation thiếu, 500 INTERNAL_ERROR, 503 SERVICE_UNAVAILABLE. |
+| Quyết định | D02-11, D03-02 và D03-04 được xác nhận cho Guest B-02. |
 
 
 **JSON minh họa request:** metadata HTTP để dễ review, không phải JSON body gửi lên server.
@@ -1327,7 +1327,7 @@ Một shape duy nhất cho lỗi HTTP. details là object map field/reason → s
 
 ### 8.1. History và list pagination
 
-B-02: afterSeq mặc định decimal string "0", pageSize candidate 50/max100; query lấy sequence_no > cursor theo ASC, không OFFSET cho message history. nextSeq bằng seq cuối trang; trang rỗng giữ nguyên input cursor, không reset về 0. hasMore có thể dùng phép đọc thêm một row trong cùng query/snapshot; false chỉ là hết dữ liệu quan sát được khi đọc, không nghĩa sẽ không có tin mới. afterSeq lớn hơn last sequence trả messages=[]/nextSeq=input/hasMore=false, không 404 hoặc kéo cursor lùi. Client nhớ seq đã xử lý, dedup messageId, so sánh BigInt và kết hợp REST backfill sau reconnect; state/owner mỗi trang vẫn được kiểm. Không khai báo STOMP payload trong task này.
+B-02 dùng afterSeq mặc định "0" và pageSize mặc định 50, tối đa 100. Query giới hạn theo owner và lấy sequence_no > cursor theo ASC, với LIMIT pageSize + 1. Khi có thêm row, hasMore=true và nextSeq vẫn là seq cuối đã trả. Trang rỗng, kể cả cursor vượt cuối, trả messages=[], nextSeq bằng afterSeq và hasMore=false. Mỗi request có snapshot riêng. Client lưu nextSeq sau khi xử lý trang và dùng lại khi reconnect để lấy tin commit mới. So sánh cursor bằng BigInt.
 
 Catalog/Admin/queue dùng page 0-based/pageSize thống nhất, collection key products/faqs/conversations; hasMore theo query, không total count chưa cần. Product/Admin sort createdAt ASC,id ASC; FAQ updatedAt ASC,id ASC; queue createdAt ASC,conversationId ASC candidate, không cam kết FIFO từ REQUESTED. Offset list không phải snapshot: claim/update có thể làm dịch trang, FE refresh queue thay vì coi scan phân trang là danh sách bất biến. Public active-only và q/category/minPrice/maxPrice; Admin products q/category/isActive; FAQ intentCode/subtopic/isActive; unsupported query/filter/sort 400. price NULL không qua price bounds; minPrice>maxPrice 400. Default/caps/order đều Proposed D03-04/06.
 
@@ -1400,11 +1400,11 @@ Priority khớp đủ 20 FR: 18 P0, 2 P1. Bảng thể hiện API hỗ trợ v�
 | ID | Nội dung | Phương án/giới hạn | Owner phối hợp | Trạng thái |
 | --- | --- | --- | --- | --- |
 | D02-01 | Guest REST transport | Một `Authorization: Guest <opaque-token>`, scheme không phân biệt hoa thường. HTTP `401` có `WWW-Authenticate: Guest`. | Backend Owner | Confirmed cho Guest Backend demo, BE-14 ngày 29/11/2026 |
-| D02-11 | Guest ownership và error semantics | Cùng `404 NOT_FOUND` cho sai owner hoặc không tồn tại; `401`, `400` và `503` theo §3. | Backend Owner | Phần Guest REST demo Confirmed trong BE-14 ngày 29/11/2026. Staff và CLOSED history còn Pending. |
+| D02-11 | Guest ownership và error semantics | Cùng `404 NOT_FOUND` cho sai owner hoặc không tồn tại. Guest owner có token hợp lệ đọc được B-02 trên CLOSED. | Backend Owner | BE-14 xác nhận lỗi Guest. BE-17 xác nhận CLOSED history ngày 29/11/2026. Staff giữ scope riêng. |
 | D03-01 | Supporting endpoint routes/DTO | B-03 metadata, C-01..C-04 auth, F-01 admin product list, H-02 stats cần review; không FR/P0 mới | Dũng/Trí Anh | Pending |
-| D03-02 | BIGINT/NUMERIC wire type | CUSTOMER ACK dùng sequenceNo chuỗi thập phân, giữ BIGINT nội bộ. Cursor và giá giữ proposal riêng. | Backend Owner | Confirmed cho CUSTOMER ACK Guest demo ngày 29/11/2026 |
+| D03-02 | BIGINT/NUMERIC wire type | CUSTOMER ACK và Guest B-02 dùng sequence/cursor chuỗi thập phân, giữ BIGINT nội bộ. | Backend Owner | Confirmed cho B-01/B-02 ngày 29/11/2026. Giá và các phạm vi khác còn mở. |
 | D03-03 | Message max length/canonicalization | Guest B-01 giới hạn 4.000 Unicode scalar values. Giữ content sau decode, SHA-256 hex thường của JSON gọn UTF-8. | Backend Owner | Confirmed cho Guest B-01 demo ngày 29/11/2026 |
-| D03-04 | Paging defaults/caps/order | Candidate default50/max100/page0; queue order và list non-snapshot; history cursor semantics đã rõ trong draft | Dũng/Trí Anh | Pending |
+| D03-04 | Paging defaults/caps/order | Guest B-02 mặc định 50, cho phép 1..100, lấy seq lớn hơn cursor và xếp ASC. | Backend Owner | Confirmed cho Guest B-02 ngày 29/11/2026. Các list khác còn mở. |
 | D03-05 | SQL additions/FAQ baseline | subtopic, uniqueness, payload hash và schema profile ZIP cần chọn nguồn chuẩn; không sửa migration | Dũng/Dương/Bảo | Pending |
 | D03-06 | Catalog public fields/filter scope | Public active projection, q/category/price filters là candidate; attributes chỉ thông tin đã được Data duyệt | Dũng/Trí Anh/Dương | Pending |
 | D03-07 | Admin patch/deactivate concurrency | isActive=false, omit vs null, duplicate conflicts; policy lost-update hoặc ETag nếu cần phải duyệt riêng | Dũng/Dương | Pending |
@@ -1412,7 +1412,7 @@ Priority khớp đủ 20 FR: 18 P0, 2 P1. Bảng thể hiện API hỗ trợ v�
 | D03-09 | Close/cancel coverage FR-13 | Không route vì actor/policy chưa chốt; return P1 không thay toàn bộ close/cancel | Nhóm | Pending |
 
 
-Các quyết định Guest REST demo đã duyệt gồm replay B-01 trên CLOSED trong BE-16. Guest client storage/revoke, Staff cookie/password/provisioning, CSRF/Origin, Admin claim/reply, close/cancel/return, CLOSED history, handoff retry và worker lifecycle vẫn thuộc các quyết định đang mở.
+Các quyết định Guest REST demo đã duyệt gồm replay B-01 trên CLOSED và đọc CLOSED history qua B-02. Guest client storage/revoke, Staff cookie/password/provisioning, CSRF/Origin, Admin claim/reply, Staff history, close/cancel/return, handoff retry và worker lifecycle vẫn thuộc các quyết định đang mở.
 
 ## 11. Acceptance Checklist
 

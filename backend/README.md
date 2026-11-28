@@ -440,3 +440,13 @@ Quyền runtime BE-15 cũng đủ cho BE-16. [Transaction, quyền runtime và k
 Sau khi khóa row theo owner, service tra `(conversationId, clientMessageId)` với isolation `READ COMMITTED`. Retry cùng decoded content cho message CUSTOMER trả `200` và toàn bộ ACK gốc. Payload hoặc sender khác trả `409 IDEMPOTENCY_CONFLICT`. Cả hai nhánh giữ nguyên message, counter và state. Backend Owner duyệt áp dụng thứ tự này cả khi conversation `CLOSED`. Auth vẫn đi trước mọi tra cứu.
 
 Chỉ message mới đã commit mới đủ điều kiện cho xử lý downstream trong các task sau. Retry theo key hoạt động dựa trên PostgreSQL qua các lần khởi động. [Quyết định và kiểm chứng BE-16](../docs/backend/BE-16-idempotency-decisions.md)
+
+## 23. BE-17 — Message history và cursor
+
+Gửi `GET /api/v1/conversations/{conversationId}/messages?afterSeq=0&pageSize=5` cùng `Authorization: Guest <opaque-token>`. Guest owner có token còn hiệu lực đọc được cả conversation `CLOSED`. Mỗi lần đọc xác minh quyền sở hữu và trả `Cache-Control: no-store`. Staff/Admin cần tích hợp authentication và ACL trong các task sau.
+
+- `afterSeq` là chuỗi thập phân chuẩn từ `0` đến `9223372036854775807`, mặc định `0`. Chỉ lấy tin có sequence lớn hơn cursor theo thứ tự tăng dần.
+- `pageSize` mặc định 50, hợp lệ 1–100. Backend đọc thêm tối đa một row để tính `hasMore`. Tham số sai, trùng hoặc thừa trả `400`.
+- Lưu `nextSeq` sau khi xử lý trang để tiếp tục phân trang hoặc recovery. Trang rỗng trả `messages: []`, giữ cursor đầu vào và `hasMore: false`. Tin commit sau truy vấn có thể xuất hiện ở request tiếp theo.
+
+Với 12 tin nhắn và `pageSize=5`, ba trang trả sequence `1..5`, `6..10`, `11..12` và cursor lần lượt `"5"`, `"10"`, `"12"`. [Contract và kiểm chứng G3 Guest REST](../docs/backend/BE-17-history-decisions.md)
