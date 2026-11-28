@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 
 public final class ApiResponses {
     public static final String REQUEST_ID = "X-Request-ID";
+    public static final String REQUEST_ID_ATTRIBUTE = "io.github.ltacode.aichatbot.requestId";
 
     private ApiResponses() { }
 

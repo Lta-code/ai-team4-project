@@ -66,6 +66,7 @@ public class GuestConversationInterceptor implements HandlerInterceptor {
                 return deny(response, HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy conversation", requestId);
             }
             request.setAttribute(GuestPrincipal.REQUEST_ATTRIBUTE, principal);
+            request.setAttribute(ApiResponses.REQUEST_ID_ATTRIBUTE, requestId);
             response.setHeader(ApiResponses.REQUEST_ID, requestId.toString());
             response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
             return true;
@@ -77,6 +78,7 @@ public class GuestConversationInterceptor implements HandlerInterceptor {
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception failure) {
         request.removeAttribute(GuestPrincipal.REQUEST_ATTRIBUTE);
+        request.removeAttribute(ApiResponses.REQUEST_ID_ATTRIBUTE);
     }
 
     private static String credential(HttpServletRequest request) {

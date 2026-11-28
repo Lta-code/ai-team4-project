@@ -1,6 +1,6 @@
 # BE-03 — REST API Contract và OpenAPI
 
-**Trạng thái:** REST contract có quyết định Guest Backend demo đã được phê duyệt trong BE-14. BE-13 đã triển khai khởi tạo Guest session. BE-14 cung cấp guard MVC, được kiểm chứng bằng handler test-only. Các endpoint và policy ghi `Proposed` hoặc `Pending` giữ trạng thái riêng.
+**Trạng thái.** BE-13 triển khai khởi tạo Guest session, BE-14 xác nhận authentication và ownership cho Guest demo, BE-15 triển khai gửi CUSTOMER message qua guard này. Các endpoint và policy ghi `Proposed` hoặc `Pending` giữ trạng thái riêng.
 
 ## 1. Purpose and Scope
 
@@ -23,7 +23,7 @@ Quy ước **Confirmed** là nội dung business rule có căn cứ SRS/BE-01/02
 | JSON/DTO | camelCase; response resource DTO trực tiếp, list dùng collection + pagination. additionalProperties=false cho DTO, không trả JPA entity/hashes/session internals. attributes là JSON object đã được Data kiểm tra public fields. |
 | UUID | Canonical lowercase hyphenated UUID, server sinh resource IDs; client sinh clientMessageId một lần cho lần gửi. UUID không phải bằng chứng quyền. |
 | Time | ISO 8601 RFC3339 UTC kết thúc Z. createdAt/updatedAt server quản lý. Thời gian trong ví dụ là fixture, không phải đo đạc hoặc TTL đã duyệt. |
-| Sequence/tiền — Proposed | sequenceNo/lastMessageSeq/afterSeq/nextSeq là decimal string bảo toàn BIGINT; price/minPrice/maxPrice decimal string 2 chữ số thập phân theo NUMERIC(12,2). D03-02 cần duyệt vì ví dụ SRS/Frontend cũ dùng number. |
+| Sequence/tiền | D03-02 xác nhận sequenceNo là chuỗi thập phân trong CUSTOMER ACK của Guest demo. Các trường sequence khác, cursor và price/minPrice/maxPrice giữ proposal tương ứng trong từng operation. |
 | Content negotiation | Accept: application/json; body có Content-Type: application/json; sai media type 415, JSON sai cấu trúc/duplicate key/unknown field 400. GET không body. JSON response kể cả lỗi; không dùng 204 trong profile này. |
 | Request ID | Proposed X-Request-ID UUID hợp lệ hoặc server sinh khi thiếu; response header và error body cùng requestId. Invalid ID 400 với ID server mới; ID không chứa payload/secret và không làm dedup key. |
 | Cache/security | Cache-Control: no-store cho profile demo; không raw token/hash/password trong log/DTO, ngoại lệ raw Guest token chỉ response tạo phiên, CSRF bootstrap trả token kỹ thuật. Public deployment HTTPS; secrets trong ví dụ đều vô hiệu. |
@@ -33,7 +33,7 @@ Quy ước **Confirmed** là nội dung business rule có căn cứ SRS/BE-01/02
 | Concurrency | Không tự thêm ETag/version column hoặc cam kết chống lost-update Admin khi schema chưa có policy; D03-07 ghi rõ. Side effect đã commit không được báo như chưa lưu chỉ vì ML/WS lỗi sau ACK. |
 
 
-Quy ước serialization dựa trên [OpenAPI 3.1.0](https://spec.openapis.org/oas/v3.1.0.html). Registry [int64](https://spec.openapis.org/registry/format/int64) lưu ý độ chính xác khi client dùng binary64; lựa chọn string ở đây là Proposed riêng của dự án, không sửa cột BIGINT/NUMERIC trong PostgreSQL.
+Quy ước serialization dựa trên OpenAPI 3.1.0. Kiểu int64 có thể vượt miền số nguyên chính xác của client dùng binary64. BE-15 dùng chuỗi thập phân cho CUSTOMER ACK và giữ cột BIGINT. [OpenAPI 3.1.0](https://spec.openapis.org/oas/v3.1.0.html) · [Registry int64](https://spec.openapis.org/registry/format/int64)
 
 ## 3. Authentication and Authorization
 
@@ -140,20 +140,20 @@ F-03/G-03 nhận `{isActive:false}` để vô hiệu, không có endpoint DELETE
 | Requirement / priority | FR-02, FR-03, FR-17, FR-18, FR-19 / P0 (priority của FR hỗ trợ, không FR mới) |
 | Mục đích | Lưu CUSTOMER message và ACK bền vững |
 | Method / URL | POST /api/v1/conversations/{conversationId}/messages |
-| Trạng thái | Specified baseline; DTO Proposed; toàn bộ DTO draft Proposed |
+| Trạng thái | BE-15 triển khai Guest POST và DTO ACK. Replay là phạm vi BE-16. |
 | Actor / authentication | Guest; security: [{"GuestAuth": []}] |
 | Authorization / ownership | Guest đúng owner, token còn hiệu lực; state khác CLOSED. |
 | Path parameters | conversationId (required) — {"$ref": "#/components/schemas/Uuid"} |
 | Query parameters | Không có; unknown query bị từ chối. |
 | Request headers | Accept: application/json; X-Request-ID: 00000007-1111-4111-8111-000000000007; Content-Type: application/json; Authorization: Guest example-only-not-a-valid-guest-token; ví dụ credential vô hiệu, CSRF/cookie chỉ theo profile Pending; X-Request-ID optional |
-| Request body | MessageInput required |
-| Validation | UUID clientMessageId; content raw nonblank, candidate 4000 Unicode scalars; reject unknown fields; same key/content/sender replay 200, khác payload/sender 409. Các field schema và additionalProperties trong YAML áp dụng; unknown query/JSON duplicate key 400. |
+| Request body | CustomerMessageInput required |
+| Validation | Chỉ nhận UUID clientMessageId và content UTF-8. Content sau decode dài 1–4.000 Unicode scalar values, chứa ít nhất một ký tự ngoài Unicode White_Space, loại NUL và surrogate đơn lẻ. Giữ nguyên content hợp lệ. Query fields, JSON duplicate key, field thừa hoặc JSON trailing token trả 400. |
 | Preconditions | ACL/state được kiểm lại trong transaction; không client senderType/role/owner. |
-| Response body / statuses | Message; success 201, 200; errors 400, 401, 403, 404, 409, 415, 429, 500, 503 |
+| Response body / statuses | CustomerMessageAck, HTTP 201 sau commit. BE-15 trả 400, 401, 404, 409, 415, 500 hoặc 503 theo lỗi. HTTP 200 replay thuộc BE-16. |
 | Business rules | BR-06, BR-07, BR-08, BR-CT-05, BR-CT-07 |
-| Side effects DB/state | Atomic conversation counter + message; event/dispatch sau commit. Replay không tăng seq hoặc dispatch ML lại. CUSTOMER ACK không chờ ML; WAITING_AGENT/AGENT_ACTIVE không auto-dispatch Bot. |
-| Error cases | 400: VALIDATION_ERROR; 401: UNAUTHENTICATED/SESSION_EXPIRED; 403: FORBIDDEN; 404: NOT_FOUND; 409: IDEMPOTENCY_CONFLICT/CONVERSATION_CLOSED; 415: UNSUPPORTED_MEDIA_TYPE; 429: RATE_LIMITED; 500: INTERNAL_ERROR; 503: SERVICE_UNAVAILABLE |
-| Pending | D02-04, D02-12, D03-02, D03-03 |
+| Side effects DB/state | Cập nhật last_message_seq và insert một CUSTOMER message atomically. BE-15 trả ACK ngay sau commit. Event, dispatch ML và BOT reply thuộc các task sau. |
+| Error cases | 400: VALIDATION_ERROR; 401: UNAUTHENTICATED/SESSION_EXPIRED; 404: NOT_FOUND; 409: IDEMPOTENCY_CONFLICT/CONVERSATION_CLOSED; 415: UNSUPPORTED_MEDIA_TYPE; 500: INTERNAL_ERROR; 503: SERVICE_UNAVAILABLE |
+| Quyết định | D02-01 và D02-11 Guest giữ nguyên. D03-02 và D03-03 xác nhận cho Guest B-01. Chính sách replay D02-12 chờ BE-16. |
 
 
 **JSON minh họa request:** body gửi trên wire bên dưới; headers/path/query như bảng. Không phải credential thật.
@@ -182,7 +182,18 @@ F-03/G-03 nhận `{isActive:false}` để vô hiệu, không có endpoint DELETE
 ```
 
 
-**Replay 200 (giữ nguyên ID/sequence/content):**
+**Duplicate HTTP 409 trong BE-15**
+
+```json
+{
+  "code": "IDEMPOTENCY_CONFLICT",
+  "message": "clientMessageId đã được sử dụng",
+  "requestId": "00000007-1111-4111-8111-000000000007",
+  "details": {}
+}
+```
+
+**Replay 200 theo contract BE-16 (giữ nguyên ID/sequence/content). Trong BE-15 mọi duplicate key trả 409:**
 
 ```json
 {
@@ -1298,7 +1309,7 @@ Một shape duy nhất cho lỗi HTTP. details là object map field/reason → s
 | FORBIDDEN | 403 | Role/assignment không có quyền | Dừng action, không thử đổi role trong payload. |
 | CSRF_INVALID | 403 | CSRF token/origin không hợp lệ | Bootstrap CSRF đúng phiên; không tắt CSRF. |
 | NOT_FOUND | 404 | Không có resource hoặc Guest không sở hữu | Không hiển thị dữ liệu hoặc đoán resource khác. |
-| IDEMPOTENCY_CONFLICT | 409 | Key đã dùng với payload hoặc sender khác | Không đổi key để che lỗi; đối chiếu history. |
+| IDEMPOTENCY_CONFLICT | 409 | B-01 BE-15 từ chối mọi key trùng. Contract replay BE-16 giữ 409 cho payload hoặc sender khác. | Giữ key để đối chiếu với message đã lưu. |
 | CONVERSATION_CLOSED | 409 | Hội thoại đã đóng | Không gửi lại trong ID cũ; chủ động tạo chat mới. |
 | INVALID_TRANSITION | 409 | State không cho action | Tải lại state nếu có quyền. |
 | CLAIM_CONFLICT | 409 | Không còn WAITING_AGENT, kể cả replay của winner | Refresh queue; không reassign. |
@@ -1322,9 +1333,9 @@ Catalog/Admin/queue dùng page 0-based/pageSize thống nhất, collection key p
 
 ### 8.2. Request idempotency và concurrency
 
-Client tạo clientMessageId UUID một lần/lần gửi. Scope DB là (conversation_id,client_message_id), áp dụng mọi sender. Canonical payload Proposed: JSON object chỉ có content sau decode, giữ nguyên Unicode/newline/whitespace; serialize UTF-8 với key order xác định và không whitespace JSON thừa, không NFC/trim content. Khác escape JSON nhưng cùng decoded content là cùng payload; khác content kể cả khoảng trắng là khác. Backend tính/so request_payload_hash; ngoài content phải kiểm sender_type và sender_staff_user_id đúng principal hiện hành để không replay row của sender khác. Không cho client tự gửi hash/sender/owner. Unknown field, invalid Unicode/duplicate key hoặc content blank vượt candidate limit → 400, không ghi DB.
+Client tạo clientMessageId UUID một lần/lần gửi. Scope DB là (conversation_id,client_message_id), áp dụng mọi sender. Guest B-01 ghi request_payload_hash là SHA-256 hex thường 64 ký tự của UTF-8 JSON gọn chỉ có field content đã decode. JSON dùng escape ngắn chuẩn cho quote, backslash và control có escape ngắn, các control U+0000–U+001F còn lại dùng \u00XX hex hoa. Content hợp lệ giữ nguyên Unicode, newline và khoảng trắng. JSON canonical không có BOM, khoảng trắng ngoài value hay newline cuối. Hai cách escape cho cùng decoded content tạo cùng hash. Thay đổi content, kể cả khoảng trắng hoặc NFC, đổi bytes đầu vào. ID, sender, sequence và timestamp nằm ngoài hash. BE-16 kiểm sender và principal riêng trước replay. [Quyết định và test vectors BE-15](BE-15-message-decisions.md)
 
-Thứ tự: authentication → role/resource ACL → state guard → lookup key/compare payload-sender → atomic sequence/message. Default Proposed theo BE-02: CLOSED từ chối cả replay (409), expired/revoked 401 trước lookup; D02-12 còn Pending, không tự đổi policy. Chỉ một request concurrent tạo row/seq và nhận 201; các request cùng payload hợp lệ khác nhận 200 cùng DTO, không unique-race 500, không tăng counter/dispatch/bot reply thêm. Khác payload/sender nhận 409. Unique constraint kết hợp khóa conversation/transaction hoặc equivalent; check-then-insert riêng lẻ không đủ. Replay không có side effects mới nên giữ original createdAt/content/IDs.
+BE-15 kiểm authentication và ownership, khóa conversation theo owner, kiểm state trên row đã khóa rồi cập nhật counter và insert message trong cùng transaction. Duplicate từ unique constraint trả 409 và rollback counter, kể cả payload giống nhau. Theo contract BE-16, cùng key, payload và sender được replay 200 cùng DTO khi policy D02-12 cho phép. Khác payload/sender vẫn 409. Replay giữ nguyên createdAt/content/IDs và sequence, đồng thời giữ nguyên số message, counter và số lần dispatch.
 
 Giữ CUSTOMER sau commit, trả ACK không chờ ML; không giữ khóa DB qua network inference. Staff reply cũng dùng body/key convention Proposed và kiểm assignment mỗi lần. Chống duplicate worker/BOT replies là trách nhiệm riêng BE-20, không tự có từ unique prediction hoặc FK reply. Claim không dùng clientMessageId: winner retry cũng 409; B-03 giúp winner kiểm lại state có quyền. Handoff waiting replay 202 không lặp REQUESTED. Guest session creation không có idempotency key: response bị mất có thể tạo một phiên mới độc lập; không dùng requestId làm dedup hoặc lấy lại raw token.
 
@@ -1365,10 +1376,10 @@ Priority khớp đủ 20 FR: 18 P0, 2 P1. Bảng thể hiện API hỗ trợ v�
 | Auth | auth.api.ts giả định POST /auth/login trả token/role/name, lưu localStorage; client.ts dùng Bearer; logout chỉ xóa client | BE-02 cookie profile chưa duyệt; draft không trả JWT/name, thêm server logout/me/CSRF. Cần Trí Anh/Dũng review, không sửa FE ở BE-03. |
 | History credential | staff.api.ts gọi shared /conversations/{id}/messages; client.ts phân loại mọi đường này là guest và chọn Guest token | Staff history cần cookie theo role/resource ACL, không tự attach Guest header làm downgrade/mất quyền. Không dùng owner/role tự khai. |
 | Sender | types.ts enum GUEST/BOT/AGENT/SYSTEM | SQL/SRS là CUSTOMER/BOT/STAFF/SYSTEM; cần adapter/types review, không đổi CHECK cho khớp archive. |
-| Seq/tiền | Message sequenceNo/nextSeq và Product.price dùng number | Draft Proposed decimal string BIGINT/NUMERIC cần client BigInt/decimal handling, không sort string lexicographic; chờ D03-02. |
+| Seq/tiền | Message sequenceNo/nextSeq và Product.price dùng number | CUSTOMER ACK dùng decimal string theo D03-02. Client so sánh theo BigInt. Cursor và tiền vẫn Proposed trong phạm vi tương ứng. |
 | Product | types.ts thiếu sku/stockQty/attributes/isActive, có description/imageUrl/inStock; public product response là Product[] | SQL không có description/imageUrl, stock NULL không phải bool inStock. Không tự thêm cột hoặc bịa URL; list draft dùng page wrapper và DTO rõ. |
 | FAQ | types.ts dùng answer/category/createdAt; request không intentCode/subtopic | SQL có answer_template/intent_code/subtopic (Proposed addition), không faq.created_at. Draft camelCase map trực tiếp; không tạo dữ liệu thiếu nghĩa. |
-| Limits | constants.ts MAX_MESSAGE_LENGTH=2000, MESSAGES_PAGE_SIZE=50; DDL content trim limit4000 | 4000/default50/max100 chỉ candidate, không đã duyệt. FE/BE/DB cần thống nhất Unicode count/validation trước code. |
+| Limits | constants.ts MAX_MESSAGE_LENGTH=2000, MESSAGES_PAGE_SIZE=50; DDL content trim limit4000 | Guest B-01 áp dụng 4.000 Unicode scalar values theo D03-03. FE cần đồng bộ. Page size theo D03-04. |
 | Claim | staff.api.ts expect Promise<void>/noContent:true | Draft 200 JSON Claim, archive bỏ body nên phải review nếu UI cần assignment/state. Không tự dùng 204 trái SRS 200. |
 
 
@@ -1391,8 +1402,8 @@ Priority khớp đủ 20 FR: 18 P0, 2 P1. Bảng thể hiện API hỗ trợ v�
 | D02-01 | Guest REST transport | Một `Authorization: Guest <opaque-token>`, scheme không phân biệt hoa thường. HTTP `401` có `WWW-Authenticate: Guest`. | Backend Owner | Confirmed cho Guest Backend demo, BE-14 ngày 29/11/2026 |
 | D02-11 | Guest ownership và error semantics | Cùng `404 NOT_FOUND` cho sai owner hoặc không tồn tại; `401`, `400` và `503` theo §3. | Backend Owner | Phần Guest REST demo Confirmed trong BE-14 ngày 29/11/2026. Staff và CLOSED history còn Pending. |
 | D03-01 | Supporting endpoint routes/DTO | B-03 metadata, C-01..C-04 auth, F-01 admin product list, H-02 stats cần review; không FR/P0 mới | Dũng/Trí Anh | Pending |
-| D03-02 | BIGINT/NUMERIC wire type | Candidate decimal strings cho seq/cursor và price; SRS/archive numeric examples cần review; không đổi DB | Dũng/Trí Anh | Pending |
-| D03-03 | Message max length/canonicalization | 4000 raw Unicode scalars candidate; giữ exact decoded content cho hash, không trim/NFC; FE2000 khác | Dũng/Trí Anh/Dương | Pending |
+| D03-02 | BIGINT/NUMERIC wire type | CUSTOMER ACK dùng sequenceNo chuỗi thập phân, giữ BIGINT nội bộ. Cursor và giá giữ proposal riêng. | Backend Owner | Confirmed cho CUSTOMER ACK Guest demo ngày 29/11/2026 |
+| D03-03 | Message max length/canonicalization | Guest B-01 giới hạn 4.000 Unicode scalar values. Giữ content sau decode, SHA-256 hex thường của JSON gọn UTF-8. | Backend Owner | Confirmed cho Guest B-01 demo ngày 29/11/2026 |
 | D03-04 | Paging defaults/caps/order | Candidate default50/max100/page0; queue order và list non-snapshot; history cursor semantics đã rõ trong draft | Dũng/Trí Anh | Pending |
 | D03-05 | SQL additions/FAQ baseline | subtopic, uniqueness, payload hash và schema profile ZIP cần chọn nguồn chuẩn; không sửa migration | Dũng/Dương/Bảo | Pending |
 | D03-06 | Catalog public fields/filter scope | Public active projection, q/category/price filters là candidate; attributes chỉ thông tin đã được Data duyệt | Dũng/Trí Anh/Dương | Pending |

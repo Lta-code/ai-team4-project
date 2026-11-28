@@ -365,7 +365,7 @@ Mỗi lần chạy xác minh toàn bộ payload trước COMMIT. Kiểm tra exit
 
 `GuestTokenService` hoạt động trong `local` và `test` khi dùng JPA. `issue()` chuẩn bị 32 byte ngẫu nhiên bằng `SecureRandom`, mã hóa Base64URL không padding và tính SHA-256 hex thường trên chính chuỗi token. Kết quả cung cấp digest, `createdAt` và `expiresAt` để BE-13 lưu trong transaction tạo phiên. Raw token chỉ có trong kết quả phát hành nội bộ, được ẩn khi serialize JSON hoặc in `toString()`.
 
-`validate(rawToken)` nhận credential đã tách khỏi transport. Nó kiểm tra hình thức canonical, tìm `CustomerSession` bằng digest và trả session ID nếu `now < expiresAt`. Token thiếu, sai hoặc hết hạn cho kết quả rỗng. Lỗi truy vấn trả exception chung. BE-02/03 vẫn giữ transport `Authorization: Guest <opaque-token>` ở trạng thái đề xuất.
+`validate(rawToken)` nhận credential đã tách khỏi transport. Nó kiểm tra hình thức canonical, tìm `CustomerSession` bằng digest và trả session ID nếu `now < expiresAt`. Token thiếu, sai hoặc hết hạn cho kết quả rỗng. Lỗi truy vấn trả exception chung. BE-14 xác nhận `Authorization: Guest <opaque-token>` cho Guest REST demo.
 
 Profile demo `local` nạp `chatbot.guest.ttl=PT2H` từ [application-local.yml](src/main/resources/application-local.yml). Token hết hạn đúng hai giờ sau thời điểm phát hành đã lưu. Cấu hình dùng ISO-8601 dương với precision microsecond để khớp PostgreSQL. Biến môi trường `CHATBOT_GUEST_TTL` có thể ghi đè qua cấu hình Spring Boot. Khi profile chưa cấu hình TTL, validation vẫn dùng expiry của session đã lưu, còn `issue()` báo thiếu cấu hình. `PT5M` chỉ dùng trong fixture tích hợp PostgreSQL.
 
@@ -426,3 +426,11 @@ Handler nhận principal qua `@RequestAttribute(GuestPrincipal.REQUEST_ATTRIBUTE
 | TC-11–17, TC-25 | Hai owner truy cập đúng conversation trên PostgreSQL. GET, POST và PATCH chéo bị chặn. Sai owner trả cùng lỗi với UUID không tồn tại. | `GuestConversationIT` |
 | TC-18–20 | Client không thể đổi owner qua header/query/body. UUID sai trả 400. Request thiếu xác thực bị chặn trước handler. | `GuestConversationIT` |
 | TC-21–24 | Issuance anonymous, health, lifecycle principal giữa hai request, không trả token/digest/owner trong lỗi. CORS preflight không gọi handler. | `GuestConversationIT`, `GuestConversationInterceptorTest` |
+
+## 21. BE-15 — CUSTOMER message và cấp sequence
+
+`POST /api/v1/conversations/{conversationId}/messages` dùng BE-14 và chỉ nhận `clientMessageId` và `content`. Service kiểm tra lại cặp conversation ID và session ID bằng `FOR NO KEY UPDATE`, kiểm tra state trên row đã khóa, cập nhật `last_message_seq` và lưu CUSTOMER message trong cùng transaction. ACK `201` được tạo sau khi transaction của service commit. `BOT_ACTIVE`, `WAITING_AGENT` và `AGENT_ACTIVE` cho phép gửi. `CLOSED` trả `409 CONVERSATION_CLOSED`.
+
+ACK dùng `sequenceNo` dạng chuỗi thập phân. Body UTF-8 có tối đa 4.000 Unicode scalar values trong `content`. BE-15 loại content trống, chỉ gồm Unicode White_Space, chứa NUL hoặc surrogate đơn lẻ. Nội dung hợp lệ giữ nguyên sau JSON decode. Hash SHA-256 hex thường nhận JSON gọn UTF-8 chỉ có field `content`.
+
+Duplicate `clientMessageId` trong cùng conversation trả `409 IDEMPOTENCY_CONFLICT` và rollback counter. Replay `200` với cùng payload và sender thuộc BE-16. [Quyết định contract, quyền runtime và kiểm chứng PostgreSQL](../docs/backend/BE-15-message-decisions.md).

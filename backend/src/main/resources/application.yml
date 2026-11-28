@@ -21,6 +21,11 @@ spring:
         connectTimeout: 3
         socketTimeout: 5
 
+logging:
+  level:
+    # PostgreSQL constraint details can contain customer text. HTTP handlers log a safe request ID.
+    org.hibernate.engine.jdbc.spi.SqlExceptionHelper: OFF
+
 server:
   port: ${SERVER_PORT:8080}
   error:

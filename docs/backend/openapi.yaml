@@ -3,7 +3,7 @@ jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
 info:
   title: AI Chatbot REST API — BE-03 draft contract
   version: 0.1.0-draft
-  description: Tài liệu thiết kế tiếng Việt với contract Guest REST Backend demo đã duyệt trong BE-14. Các DTO,
+  description: Tài liệu thiết kế tiếng Việt với contract Guest REST Backend demo đã duyệt trong BE-14 và BE-15. Các DTO,
     route và policy Proposed giữ trạng thái thiết kế. Staff authentication và CSRF theo quyết định riêng.
     Ví dụ là fixture.
 servers:
@@ -26,8 +26,8 @@ tags:
   description: Group G; P1 chỉ ở H, supporting endpoints Proposed không tạo FR/P0 mới.
 - name: Optional Features
   description: Group H; P1 chỉ ở H, supporting endpoints Proposed không tạo FR/P0 mới.
-x-contract-status: Guest REST demo confirmed by BE-14; other proposals and pending policies retain their status
-x-implementation-status: BE-13 implements Guest session creation; BE-14 validates the MVC guard with test-only handlers
+x-contract-status: Guest REST demo confirmed within BE-14 and BE-15 scope
+x-implementation-status: BE-13 implements Guest session creation. BE-15 implements the ownership-protected CUSTOMER message POST.
 x-base-commit: 6c24a8e
 x-guest-demo-contract:
   approved-on: '2026-11-29'
@@ -55,8 +55,8 @@ x-pending-decisions:
 - D02-11 # Staff assignment và CLOSED history còn mở
 - D02-12
 - D03-01
-- D03-02
-- D03-03
+- D03-02 # Cursor và giá còn mở. CUSTOMER ACK đã xác nhận.
+- D03-03 # Guest B-01 đã xác nhận. Staff theo scope riêng.
 - D03-04
 - D03-05
 - D03-06
@@ -141,12 +141,11 @@ paths:
       - Conversation and Messaging
       operationId: sendCustomerMessage
       summary: Lưu CUSTOMER message và ACK bền vững
-      description: 'Guest đúng owner, token còn hiệu lực; state khác CLOSED. Preconditions: ACL/state được kiểm
-        lại trong transaction; không client senderType/role/owner. Validation: UUID clientMessageId; content raw
-        nonblank, candidate 4000 Unicode scalars; reject unknown fields; same key/content/sender replay 200, khác
-        payload/sender 409. Side effects: Atomic conversation counter + message; event/dispatch sau commit. Replay
-        không tăng seq hoặc dispatch ML lại. CUSTOMER ACK không chờ ML; WAITING_AGENT/AGENT_ACTIVE không auto-dispatch
-        Bot. Status: Specified baseline; DTO Proposed. Policies còn Pending; không có code đang chạy.'
+      description: >-
+        Guest đúng owner với token còn hiệu lực. State được kiểm sau khi khóa row theo owner.
+        BE-15 commit counter và CUSTOMER message cùng transaction rồi trả 201.
+        Duplicate clientMessageId trả 409 IDEMPOTENCY_CONFLICT và rollback.
+        Response 200 mô tả replay ở BE-16 khi chính sách D02-12 cho phép.
       parameters:
       - $ref: '#/components/parameters/RequestId'
       - $ref: '#/components/parameters/ConversationId'
@@ -163,7 +162,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Message'
+                $ref: '#/components/schemas/CustomerMessageAck'
               examples:
                 sample:
                   value:
@@ -176,7 +175,7 @@ paths:
                     repliedToMessageId: null
                     createdAt: '2026-11-24T08:00:00Z'
         '200':
-          description: 'Idempotent replay: cùng messageId/sequence/content; không side effect mới.'
+          description: 'BE-16 dự kiến replay cùng key/payload/sender và giữ nguyên messageId/sequence/content. BE-15 vẫn trả 409.'
           headers:
             X-Request-ID:
               $ref: '#/components/headers/RequestId'
@@ -185,7 +184,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Message'
+                $ref: '#/components/schemas/CustomerMessageAck'
               examples:
                 sample:
                   value:
@@ -201,16 +200,12 @@ paths:
           $ref: '#/components/responses/Error400_VALIDATION_ERROR'
         '401':
           $ref: '#/components/responses/Error401_GUEST'
-        '403':
-          $ref: '#/components/responses/Error403_FORBIDDEN'
         '404':
           $ref: '#/components/responses/Error404_NOT_FOUND'
         '409':
           $ref: '#/components/responses/Error409_IDEMPOTENCY_CONFLICT_CONVERSATION_CLOSED'
         '415':
           $ref: '#/components/responses/Error415_UNSUPPORTED_MEDIA_TYPE'
-        '429':
-          $ref: '#/components/responses/Error429_RATE_LIMITED'
         '500':
           $ref: '#/components/responses/Error500_INTERNAL_ERROR'
         '503':
@@ -233,28 +228,31 @@ paths:
       - Guest
       x-authorization: Guest đúng owner, token còn hiệu lực; state khác CLOSED.
       x-preconditions: ACL/state được kiểm lại trong transaction; không client senderType/role/owner.
-      x-side-effects: Atomic conversation counter + message; event/dispatch sau commit. Replay không tăng seq hoặc
-        dispatch ML lại. CUSTOMER ACK không chờ ML; WAITING_AGENT/AGENT_ACTIVE không auto-dispatch Bot.
-      x-validation: UUID clientMessageId; content raw nonblank, candidate 4000 Unicode scalars; reject unknown fields;
-        same key/content/sender replay 200, khác payload/sender 409.
-      x-contract-status: Specified baseline; DTO Proposed
+      x-side-effects: Counter và CUSTOMER message commit cùng transaction. ML và event dispatch thuộc task sau.
+      x-validation: Từ chối field hoặc query thừa, JSON trùng key, JSON trailing token và UTF-8 không hợp lệ.
+      x-contract-status: BE-15 Guest demo confirmed by Backend Owner. Replay 200 reserved for BE-16.
+      x-confirmed-decisions:
+      - D03-02 sequenceNo là chuỗi thập phân trong CUSTOMER ACK
+      - D03-03 content tối đa 4000 Unicode scalar values và giữ nguyên sau decode
+      x-payload-hash: SHA-256 lowercase hex của UTF-8 JSON gọn chỉ có field content đã decode. Xem BE-03 mục 8.2.
       x-pending-decisions:
-      - D02-04
       - D02-12
-      - D03-02
-      - D03-03
       requestBody:
         required: true
         description: JSON DTO, reject unknown fields; không nhận role/owner/sender từ client.
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/MessageInput'
+              $ref: '#/components/schemas/CustomerMessageInput'
             examples:
               sample:
                 value:
                   clientMessageId: 00000003-1111-4111-8111-000000000003
                   content: Shop có tai nghe Bluetooth dưới 300k không?
+              unicodeUnchanged:
+                value:
+                  clientMessageId: 00000003-1111-4111-8111-000000000004
+                  content: "  Tai nghe 🎧\n"
     get:
       tags:
       - Conversation and Messaging
@@ -2077,6 +2075,17 @@ components:
       - clientMessageId
       - content
       additionalProperties: false
+    CustomerMessageInput:
+      type: object
+      properties:
+        clientMessageId:
+          $ref: '#/components/schemas/Uuid'
+        content:
+          $ref: '#/components/schemas/CustomerMessageContent'
+      required:
+      - clientMessageId
+      - content
+      additionalProperties: false
     Message:
       type: object
       properties:
@@ -2106,6 +2115,37 @@ components:
           - 'null'
           format: uuid
           pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+        createdAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+      required:
+      - messageId
+      - conversationId
+      - clientMessageId
+      - sequenceNo
+      - senderType
+      - content
+      - repliedToMessageId
+      - createdAt
+      additionalProperties: false
+    CustomerMessageAck:
+      type: object
+      properties:
+        messageId:
+          $ref: '#/components/schemas/Uuid'
+        conversationId:
+          $ref: '#/components/schemas/Uuid'
+        clientMessageId:
+          $ref: '#/components/schemas/Uuid'
+        sequenceNo:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+          description: 'D03-02: chuỗi thập phân từ 1 đến 9223372036854775807. PostgreSQL giữ BIGINT.'
+        senderType:
+          const: CUSTOMER
+        content:
+          $ref: '#/components/schemas/CustomerMessageContent'
+        repliedToMessageId:
+          type: 'null'
         createdAt:
           $ref: '#/components/schemas/UtcTimestamp'
       required:
@@ -2303,6 +2343,14 @@ components:
       pattern: \S
       description: Proposed raw Unicode scalar length 1..4000, có ký tự không-whitespace; giữ nguyên nội dung để
         replay. 4000 là limit đề xuất từ SQL, chưa được duyệt (D03-03).
+    CustomerMessageContent:
+      type: string
+      minLength: 1
+      maxLength: 4000
+      pattern: '[^\u0009-\u000D\u0020\u0085\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000]'
+      not:
+        pattern: '\u0000'
+      description: D03-03 giới hạn 4000 Unicode scalar values sau JSON decode. Backend từ chối surrogate đơn lẻ và giữ nguyên content hợp lệ.
     Returned:
       type: object
       properties:

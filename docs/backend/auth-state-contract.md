@@ -338,7 +338,8 @@ Mã D02-* là riêng cho BE-02. Trạng thái Confirmed ghi theo bằng chứng 
 - **Pending actor policy:** R2 §2.2 cho Admin tiếp quản/đọc history nhưng Admin reply chưa rõ; quyền close/cancel không được suy ra từ sơ đồ. Không cấp quyền mới trong matrix như đã duyệt.
 - **Pending lifecycle:** R4 không có staff session table, revoked_at hay event CANCELLED. Server session/hash replacement là phương án không sửa schema; persistent/shared-session hoặc audit mới cần quyết định riêng, không âm thầm thêm bảng/cột.
 - **Confirmed P0/P1:** FR-14/15 và baseline WebSocket vẫn P0; FR-13/16 P1. Không dùng BE-02 để hạ scope hoặc thay Admin CRUD bằng seed.
-- **Pending khác ngoài BE-02:** FAQ matching/subtopic, slots, max length 4000, ML threshold/timeout, taxonomy/metrics/tech versions tiếp tục theo BE-01; tài liệu này không chốt thay hoặc mở thêm task.
+- **Guest message BE-15.** Backend Owner xác nhận giới hạn 4.000 Unicode scalar values cho Guest B-01 theo D03-03. Duplicate tạm thời trả 409 và rollback counter. Replay 200 và chính sách D02-12 còn thuộc BE-16.
+- **Pending khác ngoài BE-02.** FAQ matching/subtopic, slots, ML threshold/timeout, taxonomy, metrics và tech versions tiếp tục theo BE-01.
 
 BE-02 có thể hoàn thiện deliverable với Proposed/Pending minh bạch; việc **nhóm xem và chốt policy** theo R5 vẫn cần bằng chứng review. Commit/push không đồng nghĩa policy đã được phê duyệt hoặc ứng dụng đã đạt acceptance test.
 
