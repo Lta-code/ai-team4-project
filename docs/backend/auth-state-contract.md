@@ -1,6 +1,6 @@
 # BE-02 — Authentication, Authorization và Conversation State Machine
 
-**Trạng thái: Hoàn thiện thiết kế để nhóm review; các phương án Proposed và quyết định Pending chưa được phê duyệt.** Đây là hợp đồng thiết kế, chưa phải chức năng đã triển khai. Không có test ứng dụng nào được chạy trong BE-02.
+**Trạng thái:** Thiết kế BE-02 có các quyết định Guest REST demo đã được phê duyệt trong BE-12 và BE-14. Phần Staff/Admin, WebSocket và các quyết định ghi `Proposed` hoặc `Pending` tiếp tục theo phạm vi thiết kế.
 
 ## 1. Purpose and Scope
 
@@ -60,24 +60,25 @@ Một `staff_users` row có một role STAFF hoặc ADMIN theo CHECK hiện tạ
 
 **Proposed:** Dựng principal từ nguồn server: Guest có sessionId; Staff/Admin có staffId và role hiện hành. Các trường `role`, `userId`, `assignedStaffId`, `customerSessionId`, `senderType` trong payload không được dùng để xác thực hoặc cấp quyền.
 
-Đề xuất chọn đúng một identity cho request bảo vệ: REST có header Guest thì chỉ xác thực Guest; header Guest sai không fallback sang Staff cookie. Nếu không có header Guest, dùng Staff/Admin session khi action hỗ trợ. Cookie Staff tự gửi kèm widget không cộng quyền cho Guest; server không hợp nhất hai principal. Chính sách tương tự áp dụng CONNECT ở §3.5, chờ duyệt D02-01/04/06.
+Guest REST demo xác thực request Guest bằng credential đã duyệt ở §3.2. Đề xuất chọn đúng một identity cho các route có cả Guest và Staff/Admin, với nhánh Staff, cookie và cách áp dụng cho STOMP CONNECT tiếp tục theo D02-04/06.
 
 ### 3.2. Guest Token
 
 **Confirmed — R2 §4.1/§7/§8.5; R4:** Token khó đoán, có expires_at; DB chỉ lưu public_token_hash. DDL kiểm hash là 64 ký tự hex thường và expires_at > created_at. Token không được xuất hiện trong URL hoặc log; token mới không tự nhận history của phiên cũ.
 
-**Proposed — D02-01/02/03:**
+**Confirmed — Guest REST demo theo BE-12 và BE-14:**
 
-1. Dùng opaque bearer token do CSPRNG tạo; đề xuất 32 byte ngẫu nhiên, encode Base64URL. Đây là phương án kỹ thuật chờ duyệt; không chọn JWT vì chưa có nhu cầu xác minh phân tán/claims offline.
+1. Dùng 32 byte CSPRNG, mã hóa Base64URL không padding thành opaque token và lưu digest SHA-256.
 2. Lưu SHA-256 của token dưới dạng 64 hex thường vào public_token_hash; không lưu raw token trong DB. Tạo session và conversation BOT_ACTIVE, assigned_staff_id=NULL trong cùng transaction. Raw token chỉ trả trong response tạo phiên, không có API đọc lại raw token.
-3. Với REST, đề xuất `Authorization: Guest <opaque-token>` theo ví dụ R2 §8.2; BE-03 sẽ chuẩn hóa header/error contract. Token không đi qua query string, path hoặc STOMP destination.
+3. Với REST demo, nhận đúng một header `Authorization: Guest <opaque-token>`. Scheme `Guest` không phân biệt hoa thường. Token giữ nguyên hoa thường theo giá trị đã phát hành. `401` trả `WWW-Authenticate: Guest`. Client gửi token qua header đã duyệt.
 4. Backend validate format/giới hạn header, hash và tìm session tương ứng; kiểm thời gian UTC, `now < expires_at`. Không chấp nhận token client tự tạo chưa có trong DB. `now >= expires_at` là hết hạn.
 5. Guest token sai/không có/hết hạn/thu hồi: từ chối request bảo vệ, không tạo message/đổi state. Không âm thầm tạo phiên mới trong action đang thất bại. Frontend có thể chủ động tạo phiên mới nhưng không tự gán lại history.
-6. Đề xuất Frontend giữ token trong memory; nếu cần refresh, xem xét sessionStorage theo tab và review rủi ro XSS. Token JS-accessible vẫn có thể bị lấy khi XSS; không coi sessionStorage là biện pháp chống XSS. Không đổi sang cookie Guest mà bỏ qua requirement header/CSRF.
+
+**Proposed — lưu trữ phía Frontend:** Ưu tiên giữ token trong memory. Việc dùng sessionStorage theo tab cần review rủi ro XSS.
 
 **Proposed — thu hồi tương thích schema:** Có thể vô hiệu token Guest bằng transaction thay public_token_hash bằng hash của verifier ngẫu nhiên mới không phát ra ngoài, giữ sessionId/FK và lịch sử. Token cũ không còn lookup được; logout/rotate credential không đồng nghĩa đóng conversation. Socket gắn credential cũ phải bị ngắt và ngừng nhận dữ liệu. Đây là đề xuất cơ chế nội bộ, chưa tạo API revoke/renew và chưa có cột revoked_at. Không cần sửa DDL để mô tả phương án này; việc có áp dụng ở MVP vẫn Pending D02-03.
 
-**Pending:** Guest TTL, renew/rotate policy, nơi giữ token phía client, cơ chế thu hồi và thời điểm hiệu lực với request đang chạy. Không ấn định số phút/giờ. Cookie Staff nếu tự gửi kèm không thay token Guest; các credential không được gộp quyền.
+**TTL demo đã duyệt trong BE-12:** `PT2H`, với `expires_at` tuyệt đối kể từ lúc phát hành. Nơi giữ token phía client, renew/rotate, cơ chế thu hồi và thời điểm hiệu lực với request đang chạy tiếp tục Pending. Staff authentication thuộc quyết định riêng.
 
 ### 3.3. STAFF/ADMIN login và phiên làm việc
 
@@ -127,7 +128,7 @@ Khi token/session hết hạn, logout/thu hồi hoặc account mất quyền, ph
 
 **Confirmed — BR-07/BR-CT-07:** Backend xác thực trước; lấy conversation từ DB và kiểm resource ownership trên mọi REST action và WS subscription. Guest: `conversation.customer_session_id == principal.sessionId`. STAFF history/reply: kiểm assigned_staff_id tương ứng; gửi còn cần AGENT_ACTIVE. ADMIN history có cơ sở ở R2 §2.2 nhưng quyền sửa/override không tự suy ra từ quyền đọc. Claim dùng queue permission và guard WAITING_AGENT, là ngoại lệ rõ ràng với yêu cầu “đã được giao”.
 
-**Proposed:** Deny by default; credential thiếu/sai/hết hạn → 401; role không được phép → 403; Guest đọc/ghi conversation không thuộc mình → 404 giống resource không tồn tại, không payload; Staff reply sai assignee → 403 theo R2 §5.4. Sau khi qua auth/resource scope, action không hợp lệ theo state → 409. Không trả chi tiết state/assignee/history cho người ngoài quyền chỉ để giải thích lỗi. Error names cuối cùng để BE-03 chốt; 403/404 không dùng tùy tiện cho cùng một action.
+**Confirmed — Guest REST demo, BE-14 ngày 29/11/2026:** `401 UNAUTHENTICATED` khi thiếu hoặc sai token, `401 SESSION_EXPIRED` khi hết hạn, cùng `404 NOT_FOUND` cho sai owner hoặc conversation không tồn tại, `400 VALIDATION_ERROR` khi UUID conversation sai sau xác thực, và `503 SERVICE_UNAVAILABLE` khi database lookup không khả dụng. `401` có `WWW-Authenticate: Guest`. Phần Staff assignment, logout và CLOSED history giữ các trạng thái quyết định riêng.
 
 Các endpoint bên dưới lấy từ contract sơ bộ R2 §8 hoặc nhóm action; không thiết kế request/response/OpenAPI của BE-03. Nhãn C/P là Confirmed quyền nghiệp vụ/Proposed mapping kỹ thuật; Pending không cấp thêm quyền. Feature P1 chưa được bật chỉ vì có một dòng trong ma trận.
 
@@ -268,7 +269,7 @@ Revocation ở DB, session store và network không phải một transaction ph�
 
 ### 9.1. Quy ước lỗi dự kiến
 
-**Confirmed — R2 §8.4/§8.5:** Error shape định hướng `{code, message, requestId, details?}`, không lộ stack trace/token. **Proposed:** HTTP 401 cho credential không dùng được; 403 sai role/Staff assignment/CSRF; 404 cho resource không có hoặc Guest sai owner; 409 cho state/idempotency conflict sau auth/scope; 400 validation; 429 rate limit. Tên code cụ thể là ứng viên, BE-03 chốt sau; chưa tạo API contract đầy đủ.
+**Confirmed — R2 §8.4/§8.5:** Error shape định hướng `{code, message, requestId, details?}`, không lộ stack trace/token. Guest REST demo dùng các mã đã duyệt tại §4.1 và error shape `{code, message, requestId, details}` của BE-03. Chính sách Staff, CSRF, rate limit, state conflict và idempotency vẫn theo các quyết định tương ứng.
 
 STOMP ERROR sau upgrade không phải HTTP response 401/403 mới. Dùng code logic như UNAUTHENTICATED/FORBIDDEN/SESSION_EXPIRED trong frame an toàn rồi disconnect/hủy subscription; không có private MESSAGE trước khi từ chối. Policy frame/close code cụ thể thuộc BE-05. Bot callback bị skip là kết quả nội bộ, không giả lập HTTP lỗi gửi cho khách đã ACK.
 
@@ -278,7 +279,7 @@ Tất cả **NOT RUN**: chưa có ứng dụng, không yêu cầu test tự đ�
 
 | ID | Setup / action | Expected result | Mã lỗi / kết quả dự kiến | Liên quan |
 | --- | --- | --- | --- | --- |
-| AS-01 | Guest thiếu token, token tự tạo/sai format hoặc không lookup được | Không đọc/ghi/state change; không tự tạo phiên trong action thất bại | 401; invalid credential code Proposed | A-02/03, I-05 |
+| AS-01 | Guest thiếu token, token tự tạo/sai format hoặc không lookup được | Không đọc/ghi/state change; không tự tạo phiên trong action thất bại | `401 UNAUTHENTICATED`, `WWW-Authenticate: Guest` | A-02/03, I-05 |
 | AS-02 | Guest token có now >= expires_at | Request bảo vệ bị chặn; history không chuyển cho phiên mới | 401 SESSION_EXPIRED | D02-02, I-10 |
 | AS-03 | Revoke Guest theo hash replacement đã duyệt, thử token/socket cũ | Token cũ không lookup; socket ngừng delivery; history/assignment giữ nguyên | REST 401; STOMP ERROR/disconnect | D02-03, RC-07 |
 | AS-04 | Guest A GET/POST messages hoặc handoff của B | Không payload/insert/ML dispatch/state change | 404 giống not found | BR-07/BR-CT-07 |
@@ -313,12 +314,12 @@ Tất cả **NOT RUN**: chưa có ứng dụng, không yêu cầu test tự đ�
 
 ### 10.1. Decision Log của BE-02
 
-Mã D02-* là riêng cho BE-02, tránh trùng D-* ở hai mục khác nhau của SRS. Các lựa chọn dưới đây chưa có xác nhận nhóm; cột Proposed không được đổi thành Confirmed vì đã commit tài liệu.
+Mã D02-* là riêng cho BE-02. Trạng thái Confirmed ghi theo bằng chứng phê duyệt và phạm vi của từng quyết định.
 
-| ID | Quyết định | Proposed | Trạng thái / người phối hợp | Liên quan BE-01 |
+| ID | Quyết định | Nội dung | Trạng thái / người phối hợp | Liên quan BE-01 |
 | --- | --- | --- | --- | --- |
-| D02-01 | Guest token type/entropy/header | Opaque CSPRNG 32 byte, Base64URL; hash SHA-256; Authorization Guest | Pending — Dũng/Trí Anh; signed-token ví dụ SRS chưa là quyết định | OQ-04, C-05 |
-| D02-02 | Guest TTL/storage/renew | Absolute expires_at, memory hoặc sessionStorage có review; không auto-attach history | Pending — Dũng/Trí Anh; chưa chọn TTL hoặc renew endpoint | OQ-04/12 |
+| D02-01 | Guest REST token và transport | Opaque CSPRNG 32 byte, Base64URL không padding, SHA-256. Một `Authorization: Guest <opaque-token>`, scheme không phân biệt hoa thường. `401` có `WWW-Authenticate: Guest`. | Confirmed cho Guest REST Backend demo, user phê duyệt BE-14 ngày 29/11/2026. Staff authentication và WebSocket thuộc D02-04/06. | OQ-04, C-05 |
+| D02-02 | Guest TTL/storage/renew | Absolute `expires_at`, demo `PT2H`. Client storage và renew theo quyết định riêng. | TTL demo Confirmed trong BE-12. Client storage và renew còn Pending. | OQ-04/12 |
 | D02-03 | Guest revoke/rotate | Hash replacement không phát verifier mới, invalidate socket; không đổi conversation state | Pending — Dũng; schema không có revoked_at, audit cách nào cần chốt | OQ-04/12 |
 | D02-04 | Staff/Admin session policy | Stateful cookie/server session, memory cho single-instance demo; rotate ID sau login, logout invalidate | Pending — Dũng/Trí Anh; idle/absolute TTL, multi-login, restart và account-change policy chưa chốt | OQ-05 |
 | D02-05 | Password/account provisioning | Argon2id encoded hash, salt thư viện, cost benchmark sau; không public registration | Pending — Dũng/nhóm; chốt library/version/cost/password policy, cách cấp account | OQ-05/17 |
@@ -327,7 +328,7 @@ Mã D02-* là riêng cho BE-02, tránh trùng D-* ở hai mục khác nhau của
 | D02-08 | ADMIN claim/reply/override và queue visibility | Giữ quyền claim/history theo nguồn; reply không tự kế thừa; queue chỉ metadata | Pending — nhóm; chốt Admin operational flow trước bật Admin claim, Staff chưa claim không đọc history | OQ-05, C-08 |
 | D02-09 | Close/cancel/return và actor | Giữ CLOSED terminal, return P1; close actor/cancel E2 chưa cấp; reset assignment về NULL khi return | Pending — nhóm; không triển khai FR-13/BE-46 trong BE-02 | OQ-08, C-07 |
 | D02-10 | Expiry/logout vs conversation/job/assignment | Không tự close/reassign; job đã nhận dùng final state guard; auth/delivery bị thu hồi | Pending — Dũng/nhóm; cần policy chat bị giữ bởi Staff inactive và guest đã hết hạn | OQ-04/05/10 |
-| D02-11 | Object errors/history CLOSED | 404 Guest sai owner, 403 Staff sai assignment, 409 state sau auth; history CLOSED theo quyền còn hiệu lực | Pending — Dũng/Trí Anh; BE-03 chốt code/schema, chưa phải API đã chạy | OQ-05/08/12 |
+| D02-11 | Object errors/history CLOSED | Guest REST demo dùng cùng `404 NOT_FOUND` cho sai owner hoặc conversation không tồn tại. Các lỗi xác thực, UUID và DB theo §4.1. | Phần Guest error semantics Confirmed theo phê duyệt BE-14 ngày 29/11/2026. Staff assignment, CLOSED history và state conflict giữ trạng thái riêng. | OQ-05/08/12 |
 | D02-12 | Replay sau CLOSED/expiry, handoff retry và worker dedup | Auth trước replay; mặc định không mới side effect trên CLOSED; waiting handoff replay 202 | Pending — Dũng/Trí Anh; worker recovery thuộc BE-20, không sửa unique/FK | OQ-10/13/14 |
 | D02-13 | Locking/isolation, callback order và audit | Critical transaction ngắn trên conversation, after-commit event, stale callback skip | Pending chi tiết — Dũng; deadlock/timeout policy, snapshot quyền/revoke và crash recovery cần test sau | OQ-10/14 |
 
@@ -347,7 +348,7 @@ BE-02 có thể hoàn thiện deliverable với Proposed/Pending minh bạch; vi
 
 - [x] Đọc BE-01/README, SRS, WBS/lộ trình và package PostgreSQL; ghi rõ nguồn thực tế và không khẳng định đã đọc PDF còn thiếu.
 - [x] Phân biệt Confirmed/Proposed/Pending, authentication/authorization và server principal với dữ liệu client tự khai.
-- [x] Có thiết kế Guest token/hash/expiry/revoke và Staff/Admin login/session/password, đánh dấu TTL/token/session policy Pending; không mặc định JWT.
+- [x] Có thiết kế Guest token/hash/expiry/revoke và Staff/Admin login/session/password, ghi trạng thái từng quyết định ở §10.1.
 - [x] Có matrix Guest/STAFF/ADMIN bao phủ session, messages/history, handoff, queue/claim/reply, product/FAQ/Admin và WS CONNECT/SUBSCRIBE.
 - [x] Có ownership ACL tại Backend, deny role/ID spoofing và kiểm credential/delivery sau khi socket đã mở.
 - [x] Có đủ BOT_ACTIVE, WAITING_AGENT, AGENT_ACTIVE, CLOSED; transition table có event/actor/guard/next state/side effect/error.

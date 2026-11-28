@@ -7,14 +7,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.io.PushbackInputStream;
-import java.util.Map;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.TransientDataAccessResourceException;
-import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
@@ -23,11 +21,15 @@ import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import static io.github.ltacode.aichatbot.web.ApiResponses.REQUEST_ID;
+import static io.github.ltacode.aichatbot.web.ApiResponses.error;
+import static io.github.ltacode.aichatbot.web.ApiResponses.requestId;
+import static io.github.ltacode.aichatbot.web.ApiResponses.response;
+
 @RestController
 @Profile("(local | test) & !migration")
 public class GuestSessionController {
     private static final Logger log = LoggerFactory.getLogger(GuestSessionController.class);
-    private static final String REQUEST_ID = "X-Request-ID";
 
     private final GuestSessionService sessions;
     private final JsonFactory json;
@@ -93,25 +95,4 @@ public class GuestSessionController {
         }
     }
 
-    private static UUID requestId(String value) {
-        if (value == null) {
-            return UUID.randomUUID();
-        }
-        try {
-            UUID uuid = UUID.fromString(value);
-            return uuid.toString().equals(value) ? uuid : null;
-        } catch (IllegalArgumentException failure) {
-            return null;
-        }
-    }
-
-    private static ResponseEntity.BodyBuilder response(HttpStatus status, UUID requestId) {
-        return ResponseEntity.status(status).header(REQUEST_ID, requestId.toString()).cacheControl(CacheControl.noStore());
-    }
-
-    private static ResponseEntity<ApiError> error(HttpStatus status, String code, String message, UUID requestId) {
-        return response(status, requestId).body(new ApiError(code, message, requestId, Map.of()));
-    }
-
-    private record ApiError(String code, String message, UUID requestId, Map<String, String> details) { }
 }

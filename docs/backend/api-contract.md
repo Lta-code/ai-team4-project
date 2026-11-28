@@ -1,6 +1,6 @@
 # BE-03 — REST API Contract và OpenAPI
 
-**Trạng thái: Thiết kế để review; chưa triển khai ứng dụng.** Business rules có căn cứ được giữ nguyên; endpoint/DTO Proposed và các policy Pending chưa được nhóm phê duyệt. Chỉ tạo tài liệu BE-03, không làm BE-04/BE-05.
+**Trạng thái:** REST contract có quyết định Guest Backend demo đã được phê duyệt trong BE-14. BE-13 đã triển khai khởi tạo Guest session. BE-14 cung cấp guard MVC, được kiểm chứng bằng handler test-only. Các endpoint và policy ghi `Proposed` hoặc `Pending` giữ trạng thái riêng.
 
 ## 1. Purpose and Scope
 
@@ -37,13 +37,23 @@ Quy ước serialization dựa trên [OpenAPI 3.1.0](https://spec.openapis.org/o
 
 ## 3. Authentication and Authorization
 
-Giữ nguyên BE-02: Guest header `Authorization: Guest <opaque-token>` và Staff/Admin server-side cookie session đều là **Proposed/Pending**, không đổi thành JWT. OpenAPI mô tả custom Guest header bằng apiKey; BrowserSession cookie name ứng viên `chatSession`; CSRF header ứng viên `X-CSRF-TOKEN`. Các tên/mode/TTL cần D02-01/02/04/07 được duyệt. [Cookie auth notation](https://swagger.io/docs/specification/v3_0/authentication/cookie-authentication/) chỉ là mô tả OAS, không phải policy đã xác nhận.
+**Guest REST demo đã duyệt trong BE-14:** Nhận một `Authorization: Guest <opaque-token>`. Chỉ scheme `Guest` không phân biệt hoa thường. OpenAPI dùng `apiKey` để mô tả custom header. TTL demo đã duyệt trong BE-12 là `PT2H`. `BrowserSession`, cookie name `chatSession` và `X-CSRF-TOKEN` của Staff/Admin tiếp tục thuộc D02-04/07.
 
 Một security object chứa BrowserSession + CsrfToken là **AND**; history có hai object GuestAuth hoặc BrowserSession là **OR**, nhưng OAS không biểu diễn được thứ tự credential: với protected operation, Guest header hiện diện thì chỉ dùng Guest, sai không fallback cookie, không cộng hai principal. Public operation không cấp quyền riêng vì credential đi kèm. Login dùng pre-auth cookie + matching CSRF, protected cookie operations phải có STAFF/ADMIN active chứ không chỉ cookie tồn tại. Login/logout/me không nhận Guest header để nâng quyền.
 
 Profile cookie: C-01 bootstrap cùng origin tạo/lấy CSRF-bound browser session; C-02 login rotate session/cookie; C-04 xác nhận identity hiện hành; C-03 invalidate cookie/server session. Khi session rotation đổi CSRF, FE bootstrap lại trước mutation. Cookie HttpOnly/Secure khi public/SameSite policy theo BE-02; FE dùng credentials include khi deployment cần, CORS allowlist/CSRF không tắt toàn cục. Đây là supporting endpoints Proposed, không thêm public registration/refresh JWT/reset-password.
 
-Guest đọc/gửi/handoff chỉ khi conversation.customer_session_id khớp session principal. Staff history/metadata chỉ assigned; queue/claim là ngoại lệ đã có trong BE-02, chỉ cho metadata trước claim. Staff reply chỉ STAFF active được giao và AGENT_ACTIVE; ADMIN không tự kế thừa quyền reply. Admin claim ở D-02 chỉ được bật sau D02-08; Admin read history theo BE-02. Sai credential 401; sai role/Staff assignment 403; Guest sai owner hoặc Staff history ngoài assignment 404; state conflict 409 chỉ sau auth/scope. CLOSED history vẫn theo policy Pending của BE-02, không reopen.
+Guest đọc/gửi/handoff chỉ khi `conversation.customer_session_id` khớp session ID đã xác thực. Contract lỗi Guest REST demo đã duyệt:
+
+| Trường hợp Guest | Kết quả |
+| --- | --- |
+| Token thiếu hoặc không hợp lệ | `401 UNAUTHENTICATED` và `WWW-Authenticate: Guest` |
+| Token hết hạn | `401 SESSION_EXPIRED` và `WWW-Authenticate: Guest` |
+| Conversation sai owner hoặc không tồn tại | Cùng `404 NOT_FOUND` |
+| UUID conversation không hợp lệ sau xác thực | `400 VALIDATION_ERROR` |
+| Database lookup không khả dụng | `503 SERVICE_UNAVAILABLE` |
+
+Error giữ `{code, message, requestId, details}` cùng `X-Request-ID` và `Cache-Control: no-store`. Nhánh Staff/Admin của history, assignment, CLOSED history, state conflict và CORS thuộc quyết định riêng. Phê duyệt này áp dụng cho Guest Backend demo.
 
 Không có browser role nào được quyền gọi ML worker/internal /predict. REST không định nghĩa chi tiết WS auth/SUBSCRIBE hoặc events trong BE-03; tham chiếu BE-02 và task BE-05.
 
@@ -99,7 +109,7 @@ F-03/G-03 nhận `{isActive:false}` để vô hiệu, không có endpoint DELETE
 | Business rules | BR-07, BR-CT-07 |
 | Side effects DB/state | Atomic insert customer_sessions + conversations; BOT_ACTIVE, assignee NULL, last_message_seq=0; chỉ trả raw token tại đây. |
 | Error cases | 400: VALIDATION_ERROR; 415: UNSUPPORTED_MEDIA_TYPE; 429: RATE_LIMITED; 500: INTERNAL_ERROR; 503: SERVICE_UNAVAILABLE |
-| Pending | D02-01, D02-02 |
+| Pending | D02-02 client storage/renew. TTL demo đã duyệt trong BE-12. |
 
 
 **JSON minh họa request:** body gửi trên wire bên dưới; headers/path/query như bảng. Không phải credential thật.
@@ -117,7 +127,7 @@ F-03/G-03 nhận `{isActive:false}` để vô hiệu, không có endpoint DELETE
   "conversationId": "00000001-1111-4111-8111-000000000001",
   "status": "BOT_ACTIVE",
   "createdAt": "2026-11-24T08:00:00Z",
-  "expiresAt": "2026-11-24T09:00:00Z"
+  "expiresAt": "2026-11-24T10:00:00Z"
 }
 ```
 
@@ -143,7 +153,7 @@ F-03/G-03 nhận `{isActive:false}` để vô hiệu, không có endpoint DELETE
 | Business rules | BR-06, BR-07, BR-08, BR-CT-05, BR-CT-07 |
 | Side effects DB/state | Atomic conversation counter + message; event/dispatch sau commit. Replay không tăng seq hoặc dispatch ML lại. CUSTOMER ACK không chờ ML; WAITING_AGENT/AGENT_ACTIVE không auto-dispatch Bot. |
 | Error cases | 400: VALIDATION_ERROR; 401: UNAUTHENTICATED/SESSION_EXPIRED; 403: FORBIDDEN; 404: NOT_FOUND; 409: IDEMPOTENCY_CONFLICT/CONVERSATION_CLOSED; 415: UNSUPPORTED_MEDIA_TYPE; 429: RATE_LIMITED; 500: INTERNAL_ERROR; 503: SERVICE_UNAVAILABLE |
-| Pending | D02-01, D02-04, D02-12, D03-02, D03-03 |
+| Pending | D02-04, D02-12, D03-02, D03-03 |
 
 
 **JSON minh họa request:** body gửi trên wire bên dưới; headers/path/query như bảng. Không phải credential thật.
@@ -209,7 +219,7 @@ F-03/G-03 nhận `{isActive:false}` để vô hiệu, không có endpoint DELETE
 | Business rules | BR-07, BR-CT-07 |
 | Side effects DB/state | Read-only; không reopen/renew hoặc thay assignment. |
 | Error cases | 400: VALIDATION_ERROR; 401: UNAUTHENTICATED/SESSION_EXPIRED; 403: FORBIDDEN; 404: NOT_FOUND; 429: RATE_LIMITED; 500: INTERNAL_ERROR; 503: SERVICE_UNAVAILABLE |
-| Pending | D02-11, D03-02, D03-04 |
+| Pending | D02-11 Staff/CLOSED history, D03-02, D03-04 |
 
 
 **JSON minh họa request:** metadata HTTP để dễ review, không phải JSON body gửi lên server.
@@ -275,7 +285,7 @@ F-03/G-03 nhận `{isActive:false}` để vô hiệu, không có endpoint DELETE
 | Business rules | BR-07, BR-08, BR-CT-07 |
 | Side effects DB/state | Read-only; không trả token/hash/customerSessionId hoặc thông tin queue khác. |
 | Error cases | 400: VALIDATION_ERROR; 401: UNAUTHENTICATED/SESSION_EXPIRED; 403: FORBIDDEN; 404: NOT_FOUND; 429: RATE_LIMITED; 500: INTERNAL_ERROR; 503: SERVICE_UNAVAILABLE |
-| Pending | D02-11, D03-01, D03-02 |
+| Pending | D02-11 Staff/CLOSED history, D03-01, D03-02 |
 
 
 **JSON minh họa request:** metadata HTTP để dễ review, không phải JSON body gửi lên server.
@@ -660,7 +670,7 @@ F-03/G-03 nhận `{isActive:false}` để vô hiệu, không có endpoint DELETE
 | Business rules | BR-06, BR-07, BR-08, BR-CT-05, BR-CT-07 |
 | Side effects DB/state | Atomic conversation counter + message; event/dispatch sau commit. Replay không tăng seq hoặc dispatch ML lại. Server gắn sender_staff_user_id từ principal; không tự đổi assignment. |
 | Error cases | 400: VALIDATION_ERROR; 401: UNAUTHENTICATED/SESSION_EXPIRED; 403: FORBIDDEN/CSRF_INVALID; 404: NOT_FOUND; 409: IDEMPOTENCY_CONFLICT/CONVERSATION_CLOSED; 415: UNSUPPORTED_MEDIA_TYPE; 429: RATE_LIMITED; 500: INTERNAL_ERROR; 503: SERVICE_UNAVAILABLE |
-| Pending | D02-01, D02-04, D02-12, D03-02, D03-03 |
+| Pending | D02-04, D02-12, D03-02, D03-03 |
 
 
 **JSON minh họa request:** body gửi trên wire bên dưới; headers/path/query như bảng. Không phải credential thật.
@@ -1370,7 +1380,7 @@ Priority khớp đủ 20 FR: 18 P0, 2 P1. Bảng thể hiện API hỗ trợ v�
 | conversations CHECK assignee/status + handoff_events | Claim phải atomic assignment/state/CLAIMED; return phải NULL assignee/RETURNED; Bot cuối transaction chỉ BOT_ACTIVE. FK không thay active Staff hoặc ACL. |
 | products NUMERIC(12,2), nullable price/stock, JSONB, sku unique | DTO giữ NULL, giá decimal string Proposed; không suy đoán stock/price. Không có description/imageUrl; không thêm schema để hợp archive. |
 | faqs.subtopic và unique active index trong ZIP, chưa có trong dictionary SRS | Draft profile có field bắt buộc nhưng gắn D03-05 Pending; không tự coi baseline additions đã duyệt. Inactive duplicate FAQ có thể tồn tại; product SKU vẫn unique kể cả inactive. |
-| staff_users không name/session table; customer_sessions hash/expiry | Identity DTO email/role/ID, không name bịa hoặc token/hash. Cookie store là Proposed BE-02, không thêm bảng/refresh JWT. expiresAt chỉ ở Guest lấy DB, TTL chưa chốt. |
+| staff_users không name/session table; customer_sessions hash/expiry | Identity DTO email/role/ID, không name bịa hoặc token/hash. Cookie store là Proposed BE-02, không thêm bảng/refresh JWT. Guest lấy expiresAt từ DB và dùng TTL demo PT2H đã duyệt trong BE-12. |
 | Active flag thay hard delete | PATCH isActive=false giữ tham chiếu, không cascade. Update timestamps server quản lý; concurrent Admin last-write/lost-update chưa chốt, không hứa optimistic locking. |
 
 
@@ -1378,6 +1388,8 @@ Priority khớp đủ 20 FR: 18 P0, 2 P1. Bảng thể hiện API hỗ trợ v�
 
 | ID | Nội dung | Phương án/giới hạn | Owner phối hợp | Trạng thái |
 | --- | --- | --- | --- | --- |
+| D02-01 | Guest REST transport | Một `Authorization: Guest <opaque-token>`, scheme không phân biệt hoa thường. HTTP `401` có `WWW-Authenticate: Guest`. | Backend Owner | Confirmed cho Guest Backend demo, BE-14 ngày 29/11/2026 |
+| D02-11 | Guest ownership và error semantics | Cùng `404 NOT_FOUND` cho sai owner hoặc không tồn tại; `401`, `400` và `503` theo §3. | Backend Owner | Phần Guest REST demo Confirmed trong BE-14 ngày 29/11/2026. Staff và CLOSED history còn Pending. |
 | D03-01 | Supporting endpoint routes/DTO | B-03 metadata, C-01..C-04 auth, F-01 admin product list, H-02 stats cần review; không FR/P0 mới | Dũng/Trí Anh | Pending |
 | D03-02 | BIGINT/NUMERIC wire type | Candidate decimal strings cho seq/cursor và price; SRS/archive numeric examples cần review; không đổi DB | Dũng/Trí Anh | Pending |
 | D03-03 | Message max length/canonicalization | 4000 raw Unicode scalars candidate; giữ exact decoded content cho hash, không trim/NFC; FE2000 khác | Dũng/Trí Anh/Dương | Pending |
@@ -1389,7 +1401,7 @@ Priority khớp đủ 20 FR: 18 P0, 2 P1. Bảng thể hiện API hỗ trợ v�
 | D03-09 | Close/cancel coverage FR-13 | Không route vì actor/policy chưa chốt; return P1 không thay toàn bộ close/cancel | Nhóm | Pending |
 
 
-Toàn bộ D02-* còn Pending được bảo toàn: Guest token/TTL/storage/revoke, Staff cookie/password/provisioning, CSRF/Origin, Admin claim/reply, close/cancel/return, CLOSED history/replay/expiry và worker lifecycle. Không đổi các mục này thành Confirmed trong BE-03. Request/response rõ trong **candidate profile** không đồng nghĩa nhóm đã chọn profile đó. Rate thresholds, request-size caps, template placeholders/escaping/approval và ML timeout/threshold vẫn theo nguồn/BE-01, không gán số mặc định mới.
+Các quyết định Guest REST demo đã duyệt được ghi ở bảng trên và BE-02. Guest client storage/revoke, Staff cookie/password/provisioning, CSRF/Origin, Admin claim/reply, close/cancel/return, CLOSED history, replay và worker lifecycle vẫn thuộc các quyết định đang mở. Rate thresholds, request-size caps, template approval và ML timeout/threshold tiếp tục theo scope hiện có.
 
 ## 11. Acceptance Checklist
 

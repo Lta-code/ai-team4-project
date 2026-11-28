@@ -402,3 +402,27 @@ FROM (VALUES
     ('conversations','updated_at')
 ) AS required(table_name, column_name);
 ```
+
+## 20. BE-14 — Guest authentication và conversation ownership
+
+`GuestAuthenticationService` dùng cùng lookup và expiry của `GuestTokenService.validate()`. Kết quả mới phân biệt token hết hạn để trả lỗi phù hợp. `GuestPrincipal` mang UUID session đã xác thực và chỉ sống trong request. Interceptor xóa principal khi kết thúc request. `ConversationOwnershipService.findOwned(conversationId, principal)` truy vấn PostgreSQL bằng cả conversation ID và session ID.
+
+MVC guard áp dụng cho handler được map dưới `/api/v1/conversations/{conversationId}` và các path con, trên mọi HTTP method đã map. `/health` và `POST /api/v1/guest-sessions` vẫn public. `GuestConversationIT` dùng handler test-only để kiểm chứng luồng. BE-14 chưa có production handler gửi message hoặc đọc history.
+
+**Contract Guest REST Backend demo đã duyệt** ngày 29/11/2026 theo D02-01 và phần Guest của D02-11. Nhận một `Authorization: Guest <opaque-token>`, scheme không phân biệt hoa thường. Token thiếu hoặc sai trả `401 UNAUTHENTICATED`, token hết hạn trả `401 SESSION_EXPIRED`. Cả hai có `WWW-Authenticate: Guest`. Sai owner và conversation không tồn tại trả cùng `404 NOT_FOUND`. UUID sai trả `400 VALIDATION_ERROR` sau xác thực. Lookup DB không khả dụng trả `503 SERVICE_UNAVAILABLE`. Lỗi dùng `{code, message, requestId, details}` với `X-Request-ID` và `Cache-Control: no-store`. Staff authentication và CLOSED history thuộc quyết định riêng.
+
+### Tích hợp BE-15 và BE-17
+
+Handler nhận principal qua `@RequestAttribute(GuestPrincipal.REQUEST_ATTRIBUTE)` và dùng path variable `conversationId`. BE-15 phải gọi scoped lookup bằng principal và conversation ID trong cùng transaction với mutation. BE-17 cần scope truy vấn history theo conversation đã được kiểm quyền. Cả hai task kiểm thử lại guard trên endpoint thực tế. Rule theo state và nhánh Staff dùng chung history cần được xử lý theo contract của task tương ứng.
+
+### Ma trận kiểm thử BE-14
+
+| Cases | Kiểm chứng | Suite |
+| --- | --- | --- |
+| TC-01, TC-05 | Token hợp lệ lập đúng principal, gồm scheme viết hoa và trộn hoa thường. Token hợp lệ về format nhưng chưa lưu bị từ chối. | `GuestConversationIT` |
+| TC-02–04, TC-08–09 | Từ chối header thiếu/rỗng/sai scheme/sai format/trùng. Query, cookie, body và custom header không xác thực được. | `GuestConversationInterceptorTest`, `GuestConversationIT` |
+| TC-06–07 | Token hết hạn hoặc đúng ranh giới `now == expiresAt` trả `401 SESSION_EXPIRED`, dùng Clock cố định. | `GuestConversationIT` |
+| TC-10 | Lỗi lookup token hoặc conversation được mô phỏng. Trả `503` đã che nội dung và không cấp principal. | `GuestConversationInterceptorTest` |
+| TC-11–17, TC-25 | Hai owner truy cập đúng conversation trên PostgreSQL. GET, POST và PATCH chéo bị chặn. Sai owner trả cùng lỗi với UUID không tồn tại. | `GuestConversationIT` |
+| TC-18–20 | Client không thể đổi owner qua header/query/body. UUID sai trả 400. Request thiếu xác thực bị chặn trước handler. | `GuestConversationIT` |
+| TC-21–24 | Issuance anonymous, health, lifecycle principal giữa hai request, không trả token/digest/owner trong lỗi. CORS preflight không gọi handler. | `GuestConversationIT`, `GuestConversationInterceptorTest` |

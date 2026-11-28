@@ -3,9 +3,9 @@ jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
 info:
   title: AI Chatbot REST API — BE-03 draft contract
   version: 0.1.0-draft
-  description: Tài liệu thiết kế tiếng Việt; chưa có ứng dụng. Confirmed business rules từ SRS/BE-01/02; wire DTO
-    và endpoint Proposed vẫn cần review. Không phê duyệt Guest token/cookie/CSRF/TTL/P1 hoặc schema additions bằng
-    OpenAPI. Ví dụ chỉ là fixture, không phải credential hoặc kết quả đo.
+  description: Tài liệu thiết kế tiếng Việt với contract Guest REST Backend demo đã duyệt trong BE-14. Các DTO,
+    route và policy Proposed giữ trạng thái thiết kế. Staff authentication và CSRF theo quyết định riêng.
+    Ví dụ là fixture.
 servers:
 - url: http://localhost:8080/api/v1
   description: URL local tham khảo, port chưa là quyết định; public deployment phải HTTPS.
@@ -26,20 +26,33 @@ tags:
   description: Group G; P1 chỉ ở H, supporting endpoints Proposed không tạo FR/P0 mới.
 - name: Optional Features
   description: Group H; P1 chỉ ở H, supporting endpoints Proposed không tạo FR/P0 mới.
-x-contract-status: Proposed; business invariants Confirmed theo nguồn, policies Pending
-x-implementation-status: not-implemented
+x-contract-status: Guest REST demo confirmed by BE-14; other proposals and pending policies retain their status
+x-implementation-status: BE-13 implements Guest session creation; BE-14 validates the MVC guard with test-only handlers
 x-base-commit: 6c24a8e
+x-guest-demo-contract:
+  approved-on: '2026-11-29'
+  scope: Guest REST cho Backend demo. Staff authentication, CSRF, WebSocket và CLOSED history theo quyết định riêng.
+  confirmed-decisions:
+  - D02-01 Guest REST transport
+  - D02-11 Guest error semantics
+  transport: 'Authorization: Guest <opaque-token>'
+  scheme-case-insensitive: true
+  challenge: 'WWW-Authenticate: Guest'
+  responses:
+    '400': VALIDATION_ERROR cho UUID conversation không hợp lệ sau xác thực
+    '401': UNAUTHENTICATED khi thiếu hoặc sai token; SESSION_EXPIRED khi token hết hạn
+    '404': Cùng NOT_FOUND cho sai owner hoặc conversation không tồn tại
+    '503': SERVICE_UNAVAILABLE khi database lookup không khả dụng
 x-principal-selection: 'Với protected operation: Guest Authorization hiện diện thì chỉ dùng Guest, sai không fallback
   cookie; không cộng hai principal. Public operation không cấp quyền riêng từ credential; role/ownership theo từng
   operation.'
 x-pending-decisions:
-- D02-01
 - D02-02
 - D02-04
 - D02-07
 - D02-08
 - D02-09
-- D02-11
+- D02-11 # Staff assignment và CLOSED history còn mở
 - D02-12
 - D03-01
 - D03-02
@@ -58,10 +71,9 @@ paths:
       operationId: createGuestSession
       summary: Khởi tạo Guest Session và conversation
       description: 'Không nhận owner/conversationId của phiên cũ; không sử dụng token cũ để chuyển history. Preconditions:
-        Không cần account hoặc credential cũ. Validation: Không body hoặc {}; field khác/null body bị từ chối. TTL
-        không được suy từ ví dụ expiresAt. Side effects: Atomic insert customer_sessions + conversations; BOT_ACTIVE,
-        assignee NULL, last_message_seq=0; chỉ trả raw token tại đây. Status: Specified baseline; DTO Proposed.
-        Policies còn Pending; không có code đang chạy.'
+        Không cần account hoặc credential cũ. Validation: Không body hoặc {}; field khác/null body bị từ chối.
+        Demo TTL PT2H theo BE-12. Side effects: Atomic insert customer_sessions + conversations; BOT_ACTIVE,
+        assignee NULL, last_message_seq=0; chỉ trả raw token tại đây. BE-13 đã triển khai operation này.'
       parameters:
       - $ref: '#/components/parameters/RequestId'
       security: []
@@ -84,7 +96,7 @@ paths:
                     conversationId: 00000001-1111-4111-8111-000000000001
                     status: BOT_ACTIVE
                     createdAt: '2026-11-24T08:00:00Z'
-                    expiresAt: '2026-11-24T09:00:00Z'
+                    expiresAt: '2026-11-24T10:00:00Z'
         '400':
           $ref: '#/components/responses/Error400_VALIDATION_ERROR'
         '415':
@@ -112,7 +124,6 @@ paths:
       x-validation: Không body hoặc {}; field khác/null body bị từ chối. TTL không được suy từ ví dụ expiresAt.
       x-contract-status: Specified baseline; DTO Proposed
       x-pending-decisions:
-      - D02-01
       - D02-02
       requestBody:
         required: false
@@ -189,7 +200,7 @@ paths:
         '400':
           $ref: '#/components/responses/Error400_VALIDATION_ERROR'
         '401':
-          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+          $ref: '#/components/responses/Error401_GUEST'
         '403':
           $ref: '#/components/responses/Error403_FORBIDDEN'
         '404':
@@ -228,7 +239,6 @@ paths:
         same key/content/sender replay 200, khác payload/sender 409.
       x-contract-status: Specified baseline; DTO Proposed
       x-pending-decisions:
-      - D02-01
       - D02-04
       - D02-12
       - D03-02
@@ -293,7 +303,7 @@ paths:
         '400':
           $ref: '#/components/responses/Error400_VALIDATION_ERROR'
         '401':
-          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+          $ref: '#/components/responses/Error401_GUEST_OR_BROWSER'
         '403':
           $ref: '#/components/responses/Error403_FORBIDDEN'
         '404':
@@ -325,7 +335,7 @@ paths:
         trang hoặc echo afterSeq nếu rỗng; hasMore cho dữ liệu đã thấy lúc query.
       x-contract-status: Specified baseline; DTO Proposed
       x-pending-decisions:
-      - D02-11
+      - D02-11 # Staff assignment và CLOSED history còn mở
       - D03-02
       - D03-04
   /conversations/{conversationId}:
@@ -370,7 +380,7 @@ paths:
         '400':
           $ref: '#/components/responses/Error400_VALIDATION_ERROR'
         '401':
-          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+          $ref: '#/components/responses/Error401_GUEST_OR_BROWSER'
         '403':
           $ref: '#/components/responses/Error403_FORBIDDEN'
         '404':
@@ -404,7 +414,7 @@ paths:
         Admin có quyền đọc có thể reconcile claim của chính mình bằng boolean này, không tự cấp quyền reply.
       x-contract-status: Proposed support; không tạo FR/P0 mới
       x-pending-decisions:
-      - D02-11
+      - D02-11 # Staff assignment và CLOSED history còn mở
       - D03-01
       - D03-02
   /conversations/{conversationId}/handoff:
@@ -443,7 +453,7 @@ paths:
         '400':
           $ref: '#/components/responses/Error400_VALIDATION_ERROR'
         '401':
-          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+          $ref: '#/components/responses/Error401_GUEST'
         '403':
           $ref: '#/components/responses/Error403_FORBIDDEN'
         '404':
@@ -1057,7 +1067,6 @@ paths:
         same key/content/sender replay 200, khác payload/sender 409.
       x-contract-status: Specified baseline; DTO Proposed
       x-pending-decisions:
-      - D02-01
       - D02-04
       - D02-12
       - D03-02
@@ -1844,8 +1853,8 @@ components:
       type: apiKey
       in: header
       name: Authorization
-      description: 'Proposed/Pending D02-01: nhập toàn bộ Guest <opaque-token>. Không JWT/Bearer, không raw token
-        trong URL. API key notation chỉ mô tả custom header, không phê duyệt token mode.'
+      description: 'Confirmed D02-01 cho Guest REST Backend demo: gửi đúng một header chứa Guest <opaque-token>.
+        Scheme Guest không phân biệt hoa thường, opaque token giữ nguyên. HTTP 401 của Guest có WWW-Authenticate: Guest.'
     BrowserSession:
       type: apiKey
       in: cookie
@@ -1994,6 +2003,13 @@ components:
       schema:
         type: string
       example: no-store
+    GuestChallenge:
+      description: Challenge bắt buộc trên HTTP 401 của Guest REST demo.
+      required: true
+      schema:
+        type: string
+        const: Guest
+      example: Guest
     SessionCookie:
       description: Proposed cookie profile, name/path/flags Pending D02-04/07; logout phải xóa cùng name/path. Không
         trả session ID trong JSON.
@@ -2133,8 +2149,8 @@ components:
         sessionToken:
           type: string
           minLength: 1
-          description: Raw token chỉ được trả lúc tạo phiên; ví dụ không phải credential thật. Mode/TTL Pending
-            D02-01/02.
+          description: Raw token chỉ được trả lúc tạo phiên. Guest REST transport đã duyệt trong BE-14 và TTL demo PT2H
+            đã duyệt trong BE-12. Ví dụ là fixture.
         conversationId:
           $ref: '#/components/schemas/Uuid'
         status:
@@ -2824,6 +2840,35 @@ components:
                 message: Lỗi dịch vụ/DB trước khi request hoàn tất
                 requestId: 00000007-1111-4111-8111-000000000007
                 details: {}
+    Error401_GUEST:
+      description: Guest thiếu hoặc sai token trả UNAUTHENTICATED. Token hết hạn trả SESSION_EXPIRED.
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+        WWW-Authenticate:
+          $ref: '#/components/headers/GuestChallenge'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error401_GUEST_OR_BROWSER:
+      description: Nhánh Guest trả UNAUTHENTICATED hoặc SESSION_EXPIRED với challenge Guest. Nhánh BrowserSession giữ contract Staff/Admin hiện có.
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+        WWW-Authenticate:
+          description: Bắt buộc với lỗi xác thực nhánh Guest và có giá trị Guest.
+          schema:
+            type: string
+          example: Guest
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
     Error401_UNAUTHENTICATED_SESSION_EXPIRED:
       description: UNAUTHENTICATED; SESSION_EXPIRED
       headers:

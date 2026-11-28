@@ -66,16 +66,32 @@ public class GuestTokenService {
 
     /** Resolves a raw credential to a session ID while the stored session remains unexpired. */
     public Optional<UUID> validate(String rawToken) {
+        return validateWithStatus(rawToken).sessionId();
+    }
+
+    /** Uses the same lookup as validate while preserving the contract's expired-session outcome. */
+    public Validation validateWithStatus(String rawToken) {
         if (!isCanonicalToken(rawToken)) {
-            return Optional.empty();
+            return Validation.INVALID;
         }
         try {
             return sessions.findByPublicTokenHash(hashToken(rawToken))
-                    .filter(session -> session.getExpiresAt() != null && clock.instant().isBefore(session.getExpiresAt()))
-                    .map(CustomerSession::getId);
+                    .map(this::checkExpiry)
+                    .orElse(Validation.INVALID);
         } catch (DataAccessException failure) {
             throw new IllegalStateException("Guest token validation unavailable");
         }
+    }
+
+    private Validation checkExpiry(CustomerSession session) {
+        Instant expiresAt = session.getExpiresAt();
+        if (expiresAt == null) {
+            return Validation.INVALID;
+        }
+        if (!clock.instant().isBefore(expiresAt)) {
+            return Validation.EXPIRED;
+        }
+        return new Validation(Optional.ofNullable(session.getId()), false);
     }
 
     static String hashToken(String token) {
@@ -112,6 +128,11 @@ public class GuestTokenService {
             throw new IllegalArgumentException("chatbot.guest.ttl must be positive with whole-microsecond precision");
         }
         return duration;
+    }
+
+    public record Validation(Optional<UUID> sessionId, boolean expired) {
+        private static final Validation INVALID = new Validation(Optional.empty(), false);
+        private static final Validation EXPIRED = new Validation(Optional.empty(), true);
     }
 
     public record IssuedToken(@JsonIgnore String rawToken, @JsonIgnore String tokenHash,
