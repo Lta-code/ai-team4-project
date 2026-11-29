@@ -20,10 +20,7 @@ public record FaqMatchResult(Intent originalIntent, IntentCode mappedIntent, Lis
 
     public record Evidence(UUID id, IntentCode intent, FaqSubtopic subtopic, String answerTemplate) {
         public static boolean isUsableTemplate(String text) {
-            return CustomerText.valid(text) && text.indexOf('{') < 0 && text.indexOf('}') < 0
-                    && !text.contains("<%") && !text.contains("%>")
-                    && text.codePoints().noneMatch(cp -> Character.isISOControl(cp)
-                            && cp != '\t' && cp != '\r' && cp != '\n');
+            return CustomerText.usableLiteral(text);
         }
 
         @Override

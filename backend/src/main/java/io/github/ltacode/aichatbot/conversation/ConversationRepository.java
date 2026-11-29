@@ -23,6 +23,14 @@ public interface ConversationRepository extends JpaRepository<Conversation, UUID
             """, nativeQuery = true)
     Optional<SendState> lockOwnedForSend(@Param("id") UUID id, @Param("sessionId") UUID sessionId);
 
+    @Query(value = """
+            SELECT status, last_message_seq AS "lastMessageSeq", customer_session_id AS "sessionId"
+            FROM public.conversations
+            WHERE id = :id
+            FOR NO KEY UPDATE
+            """, nativeQuery = true)
+    Optional<BotSendState> lockForBotReply(@Param("id") UUID id);
+
     @Modifying
     @Query(value = """
             UPDATE public.conversations SET last_message_seq = :sequence
@@ -34,5 +42,9 @@ public interface ConversationRepository extends JpaRepository<Conversation, UUID
     interface SendState {
         String getStatus();
         long getLastMessageSeq();
+    }
+
+    interface BotSendState extends SendState {
+        UUID getSessionId();
     }
 }

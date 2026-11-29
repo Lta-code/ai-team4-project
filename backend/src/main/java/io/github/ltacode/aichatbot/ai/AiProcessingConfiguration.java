@@ -1,6 +1,8 @@
 package io.github.ltacode.aichatbot.ai;
 
 import io.github.ltacode.aichatbot.message.MessageRepository;
+import io.github.ltacode.aichatbot.message.BotReplyPersistence;
+import io.github.ltacode.aichatbot.decision.BotReplyRenderer;
 import io.github.ltacode.aichatbot.ml.MlHttpClient;
 import io.github.ltacode.aichatbot.prediction.IntentPredictionRepository;
 import io.github.ltacode.aichatbot.prediction.PredictionPersistenceService;
@@ -25,8 +27,10 @@ class AiProcessingConfiguration {
     @Bean(destroyMethod = "close")
     AiProcessingService aiProcessing(MessageRepository messages, IntentPredictionRepository predictions,
                                       MlHttpClient ml, PredictionPersistenceService persistence,
-                                      ObjectProvider<AiDecisionProvider> decisions, Settings settings) {
-        return new AiProcessingService(messages, predictions, ml, persistence, decisions.getIfUnique(), settings);
+                                      ObjectProvider<AiDecisionProvider> decisions, Settings settings,
+                                      BotReplyPersistence botReplies) {
+        return new AiProcessingService(messages, predictions, ml, persistence, decisions.getIfUnique(), settings,
+                new BotReplyRenderer(), botReplies);
     }
 
     @Validated

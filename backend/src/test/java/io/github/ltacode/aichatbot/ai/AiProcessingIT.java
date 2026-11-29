@@ -61,7 +61,8 @@ import static org.mockito.Mockito.when;
 })
 @ActiveProfiles("test")
 class AiProcessingIT {
-    private static final String DB = "ai_chatbot_be20_it";
+    private static final String BE25_URL = "jdbc:postgresql://127.0.0.1:5432/ai_chatbot_be25_it";
+    private static final String DB = BE25_URL.equals(System.getenv("DB_URL")) ? "ai_chatbot_be25_it" : "ai_chatbot_be20_it";
     private static final String URL = "jdbc:postgresql://127.0.0.1:5432/" + DB;
     private static final String MODEL = FALLBACK.modelVersion();
     private static final String OTHER_TEXT = "Synthetic BE20 alternate query";
@@ -81,7 +82,7 @@ class AiProcessingIT {
     static void protectTarget(DynamicPropertyRegistry registry) {
         assertThat(URL.equals(System.getenv("DB_URL")) && (DB + "_app").equals(System.getenv("DB_USERNAME"))
                 && (DB + "_fixture").equals(System.getenv("BE20_FIXTURE_USERNAME")))
-                .as("Use only the isolated BE-20 PostgreSQL database and named runtime/fixture roles").isTrue();
+                .as("Use only the isolated BE-20 or BE-25 PostgreSQL database and its matching runtime/fixture roles").isTrue();
         registry.add("spring.datasource.url", () -> URL);
         registry.add("spring.datasource.username", () -> DB + "_app");
         registry.add("spring.datasource.password", () -> System.getenv("DB_PASSWORD"));
@@ -141,7 +142,7 @@ class AiProcessingIT {
         } finally {
             release.countDown();
         }
-        awaitOutcome(processing, id, Outcome.SUCCEEDED);
+        awaitOutcome(processing, id, Outcome.CLARIFICATION_DEFERRED);
         assertThat(predictionCount(id)).isEqualTo(1);
         UUID modelId = fixture.queryForObject("SELECT id FROM public.model_versions WHERE version=?", UUID.class, MODEL);
         assertThat(fixture.queryForMap("""
@@ -260,8 +261,8 @@ class AiProcessingIT {
             release.countDown();
         }
         awaitOutcome(processing, queuedId, Outcome.INELIGIBLE);
-        awaitOutcome(processing, firstId, Outcome.SUCCEEDED);
-        awaitOutcome(processing, secondId, Outcome.SUCCEEDED);
+        awaitOutcome(processing, firstId, Outcome.CLARIFICATION_DEFERRED);
+        awaitOutcome(processing, secondId, Outcome.CLARIFICATION_DEFERRED);
         assertMessage(saturated, saturatedId, OTHER_TEXT);
         assertMessage(queued, queuedId, OTHER_TEXT);
         assertThat(predictionCount(saturatedId)).isZero();

@@ -11,6 +11,14 @@ public interface MessageRepository extends JpaRepository<Message, UUID> {
     @Query("select m.senderType from Message m where m.id = :id")
     Optional<SenderType> findSenderTypeById(@Param("id") UUID id);
 
+    @Query("select m.conversationId from Message m where m.id = :id and m.senderType = io.github.ltacode.aichatbot.message.SenderType.CUSTOMER")
+    Optional<UUID> findCustomerConversationId(@Param("id") UUID id);
+
+    boolean existsByIdAndConversationIdAndSenderType(UUID id, UUID conversationId, SenderType senderType);
+
+    List<Message> findFirst2ByConversationIdAndRepliedToMessageIdAndSenderType(UUID conversationId, UUID targetId,
+                                                                              SenderType senderType);
+
     @Query(value = """
             SELECT m.content
             FROM public.messages m

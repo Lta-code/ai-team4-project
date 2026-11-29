@@ -1,7 +1,9 @@
 package io.github.ltacode.aichatbot.ai;
 
 import io.github.ltacode.aichatbot.ai.AiProcessingConfiguration.Settings;
+import io.github.ltacode.aichatbot.decision.BotReplyRenderer;
 import io.github.ltacode.aichatbot.decision.DecisionResult;
+import io.github.ltacode.aichatbot.message.BotReplyPersistence;
 import io.github.ltacode.aichatbot.message.CustomerMessageCommitted;
 import io.github.ltacode.aichatbot.message.MessageRepository;
 import io.github.ltacode.aichatbot.ml.MlAnalysis;
@@ -35,6 +37,8 @@ final class AiProcessingService implements AutoCloseable {
     private final PredictionPersistenceService persistence;
     private final AiDecisionProvider decisions;
     private final Settings settings;
+    private final BotReplyRenderer renderer;
+    private final BotReplyPersistence botReplies;
     private final ThreadPoolExecutor workers;
     private final ScheduledThreadPoolExecutor retries;
     private final Object monitor = new Object();
@@ -43,13 +47,16 @@ final class AiProcessingService implements AutoCloseable {
     private boolean closed;
 
     AiProcessingService(MessageRepository messages, IntentPredictionRepository predictions, MlHttpClient ml,
-                        PredictionPersistenceService persistence, AiDecisionProvider decisions, Settings settings) {
+                        PredictionPersistenceService persistence, AiDecisionProvider decisions, Settings settings,
+                        BotReplyRenderer renderer, BotReplyPersistence botReplies) {
         this.messages = messages;
         this.predictions = predictions;
         this.ml = ml;
         this.persistence = persistence;
         this.decisions = decisions;
         this.settings = settings;
+        this.renderer = renderer;
+        this.botReplies = botReplies;
         workers = new ThreadPoolExecutor(settings.workers(), settings.workers(), 0, TimeUnit.NANOSECONDS,
                 new ArrayBlockingQueue<>(settings.queueCapacity()), namedThreads("ai-worker-"),
                 new ThreadPoolExecutor.AbortPolicy());
@@ -136,10 +143,10 @@ final class AiProcessingService implements AutoCloseable {
                 }
                 stage = Stage.PERSISTENCE;
             }
-            // The recheck precedes BE-19's audit write. A future BOT reply must check under lock.
+            // The audit write and BOT delivery have separate commit boundaries.
             if (canStart(work) && eligibleForPersistence(work) && startAttempt(work, stage)) {
                 persistence.persist(work.id, work.analysis, work.decision.decision());
-                finish(work, Outcome.SUCCEEDED, "prediction_persisted");
+                deliverAfterPrediction(work);
             }
         } catch (MlIntegrationException failure) {
             if (stage == Stage.INFERENCE && work.analysis == null && retryableMlFailure(failure)) {
@@ -156,6 +163,51 @@ final class AiProcessingService implements AutoCloseable {
             }
         } catch (RuntimeException failure) {
             finish(work, Outcome.FAILED, "unexpected_stage_failure");
+        }
+    }
+
+    private void deliverAfterPrediction(Work work) {
+        switch (work.decision.decision()) {
+            case CLARIFY -> finish(work, Outcome.CLARIFICATION_DEFERRED, "prediction_persisted");
+            case HANDOFF -> finish(work, Outcome.HANDOFF_DEFERRED, "prediction_persisted");
+            case AUTO_REPLY -> deliverBotReply(work);
+        }
+    }
+
+    private void deliverBotReply(Work work) {
+        try {
+            if (!canStart(work)) {
+                return;
+            }
+            if (work.analysis.intent() != work.decision.originalIntent()) {
+                finish(work, Outcome.BOT_INVALID_EVIDENCE, "prediction_intent_mismatch");
+                return;
+            }
+            var rendered = renderer.render(work.decision);
+            if (rendered.status() != BotReplyRenderer.Status.RENDERED) {
+                finish(work, rendered.status() == BotReplyRenderer.Status.INVALID_EVIDENCE
+                        ? Outcome.BOT_INVALID_EVIDENCE : Outcome.BOT_INVALID_CONTENT, rendered.status().name());
+                return;
+            }
+            var conversationId = messages.findCustomerConversationId(work.id);
+            if (conversationId.isEmpty()) {
+                finish(work, Outcome.BOT_INVALID_TARGET, "missing_customer_target");
+                return;
+            }
+            if (!canStart(work)) {
+                return;
+            }
+            var delivery = botReplies.persist(conversationId.get(), work.id, rendered.content());
+            finish(work, switch (delivery) {
+                case CREATED -> Outcome.BOT_CREATED;
+                case ALREADY_EXISTS -> Outcome.BOT_ALREADY_EXISTS;
+                case CONFLICT -> Outcome.BOT_CONFLICT;
+                case STATE_SUPPRESSED -> Outcome.BOT_STATE_SUPPRESSED;
+                case INVALID_TARGET -> Outcome.BOT_INVALID_TARGET;
+                case INVALID_CONTENT -> Outcome.BOT_INVALID_CONTENT;
+            }, delivery.name());
+        } catch (RuntimeException failure) {
+            finish(work, Outcome.BOT_DELIVERY_FAILED, "delivery_stage_failure");
         }
     }
 
@@ -290,7 +342,11 @@ final class AiProcessingService implements AutoCloseable {
         return task -> new Thread(task, prefix + number.incrementAndGet());
     }
 
-    enum Outcome { SUCCEEDED, ALREADY_PERSISTED, INELIGIBLE, FAILED, RETRY_EXHAUSTED, BUDGET_EXHAUSTED, SATURATED, SHUTDOWN }
+    enum Outcome {
+        CLARIFICATION_DEFERRED, HANDOFF_DEFERRED, ALREADY_PERSISTED, INELIGIBLE, FAILED, RETRY_EXHAUSTED,
+        BUDGET_EXHAUSTED, SATURATED, SHUTDOWN, BOT_CREATED, BOT_ALREADY_EXISTS, BOT_CONFLICT,
+        BOT_STATE_SUPPRESSED, BOT_INVALID_EVIDENCE, BOT_INVALID_TARGET, BOT_INVALID_CONTENT, BOT_DELIVERY_FAILED
+    }
     private enum Stage { INFERENCE, PERSISTENCE }
 
     private static final class Work {

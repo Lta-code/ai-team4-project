@@ -22,6 +22,13 @@ public final class CustomerText {
                 && text.codePoints().noneMatch(cp -> cp == 0 || cp >= Character.MIN_SURROGATE && cp <= Character.MAX_SURROGATE);
     }
 
+    public static boolean usableLiteral(String text) {
+        return valid(text) && text.indexOf('{') < 0 && text.indexOf('}') < 0
+                && !text.contains("<%") && !text.contains("%>")
+                && text.codePoints().noneMatch(cp -> Character.isISOControl(cp)
+                        && cp != '\t' && cp != '\r' && cp != '\n');
+    }
+
     /** Wraps a trusted rule expression in Unicode word boundaries. */
     public static String bounded(String expression) {
         return "(?<!" + WORD + ")(?:" + expression + ")(?!" + WORD + ")";

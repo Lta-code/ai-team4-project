@@ -2,7 +2,9 @@ package io.github.ltacode.aichatbot.ai;
 
 import io.github.ltacode.aichatbot.ai.AiProcessingConfiguration.Settings;
 import io.github.ltacode.aichatbot.ai.AiProcessingService.Outcome;
+import io.github.ltacode.aichatbot.decision.BotReplyRenderer;
 import io.github.ltacode.aichatbot.decision.DecisionResult;
+import io.github.ltacode.aichatbot.message.BotReplyPersistence;
 import io.github.ltacode.aichatbot.message.MessageRepository;
 import io.github.ltacode.aichatbot.ml.MlAnalysis;
 import io.github.ltacode.aichatbot.ml.MlHttpClient;
@@ -53,6 +55,8 @@ class AiProcessingServiceTest {
     private final MlHttpClient ml = mock(MlHttpClient.class);
     private final AiDecisionProvider decisions = mock(AiDecisionProvider.class);
     private final PredictionPersistenceService persistence = mock(PredictionPersistenceService.class);
+    private final BotReplyRenderer renderer = new BotReplyRenderer();
+    private final BotReplyPersistence botReplies = mock(BotReplyPersistence.class);
 
     @Test
     void disabledByDefaultAndMissingProviderNeverRunsInferenceWhenFlagIsSet() {
@@ -60,6 +64,7 @@ class AiProcessingServiceTest {
                 .withInitializer(ctx -> {
                     ctx.getEnvironment().setActiveProfiles("test");
                     ctx.getBeanFactory().registerSingleton("predictionPersistence", persistence);
+                    ctx.getBeanFactory().registerSingleton("botReplyPersistence", botReplies);
                 })
                 .withUserConfiguration(AiProcessingConfiguration.class)
                 .withBean(MessageRepository.class, () -> messages)
@@ -121,9 +126,9 @@ class AiProcessingServiceTest {
             } finally {
                 release.countDown();
             }
-            awaitOutcome(processor, first, Outcome.SUCCEEDED);
-            awaitOutcome(processor, second, Outcome.SUCCEEDED);
-            awaitOutcome(processor, queued, Outcome.SUCCEEDED);
+            awaitOutcome(processor, first, Outcome.CLARIFICATION_DEFERRED);
+            awaitOutcome(processor, second, Outcome.CLARIFICATION_DEFERRED);
+            awaitOutcome(processor, queued, Outcome.CLARIFICATION_DEFERRED);
             verify(ml, times(3)).analyze(TEXT);
             verifyNoInteractionsForRejected(rejected);
         }
@@ -157,11 +162,37 @@ class AiProcessingServiceTest {
         try (var processor = service(SETTINGS)) {
             worker.set(processor);
             processor.submit(id);
-            awaitOutcome(processor, id, Outcome.SUCCEEDED);
+            awaitOutcome(processor, id, Outcome.CLARIFICATION_DEFERRED);
             processor.submit(id);
             verify(ml, times(2)).analyze(TEXT);
             verify(decisions).decide(TEXT, FALLBACK);
             verify(persistence, times(2)).persist(id, FALLBACK, PredictionDecision.CLARIFY);
+        }
+    }
+
+    @Test
+    void retryReusesAutoReplyEvidenceAndDeliveryFailureDoesNotRetryEitherStage() {
+        UUID id = ready();
+        UUID conversation = UUID.randomUUID();
+        var analysis = new MlAnalysis(MlAnalysis.Intent.GREETING, new BigDecimal("0.90000"), "synthetic-be25", List.of());
+        String greeting = "Xin chào! Tôi là trợ lý tư vấn sản phẩm và hỗ trợ khách hàng. Tôi có thể giúp gì cho bạn?";
+        var decision = new DecisionResult(PredictionDecision.AUTO_REPLY, DecisionResult.ReasonCode.APPROVED_GREETING,
+                analysis.intent(), new DecisionResult.GreetingEvidence(greeting));
+        when(ml.analyze(TEXT)).thenReturn(analysis);
+        when(decisions.decide(TEXT, analysis)).thenReturn(decision);
+        var lockFailure = persistenceFailure(PredictionPersistenceException.Kind.DATABASE_FAILURE, true);
+        when(persistence.persist(id, analysis, PredictionDecision.AUTO_REPLY))
+                .thenThrow(lockFailure).thenReturn(null);
+        when(messages.findCustomerConversationId(id)).thenReturn(Optional.of(conversation));
+        when(botReplies.persist(conversation, id, greeting)).thenThrow(new IllegalStateException("Synthetic BOT failure"));
+
+        try (var processor = service(SETTINGS)) {
+            processor.submit(id);
+            awaitOutcome(processor, id, Outcome.BOT_DELIVERY_FAILED);
+            verify(ml).analyze(TEXT);
+            verify(decisions).decide(TEXT, analysis);
+            verify(persistence, times(2)).persist(id, analysis, PredictionDecision.AUTO_REPLY);
+            verify(botReplies).persist(conversation, id, greeting);
         }
     }
 
@@ -278,7 +309,7 @@ class AiProcessingServiceTest {
         when(ml.analyze(TEXT)).thenReturn(FALLBACK);
         try (var processor = service(new Settings(1, 2, 1, 2, Duration.ofMillis(100), Duration.ofSeconds(10)))) {
             processor.submit(id);
-            awaitOutcome(processor, id, Outcome.SUCCEEDED);
+            awaitOutcome(processor, id, Outcome.CLARIFICATION_DEFERRED);
             var other = UUID.randomUUID();
             processor.submit(other);
             awaitOutcome(processor, other, Outcome.INELIGIBLE);
@@ -315,7 +346,7 @@ class AiProcessingServiceTest {
     }
 
     private AiProcessingService service(Settings settings) {
-        return new AiProcessingService(messages, predictions, ml, persistence, decisions, settings);
+        return new AiProcessingService(messages, predictions, ml, persistence, decisions, settings, renderer, botReplies);
     }
 
     private static void assertSameJobDecision(AiProcessingService worker, UUID id) {

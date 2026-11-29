@@ -499,4 +499,10 @@ Phí giao, chọn khung giờ và thời lượng giao dùng ba khóa riêng. Se
 
 Decision Engine áp safety override trước score và chỉ cho `AUTO_REPLY` khi intent, thông tin khách yêu cầu và evidence phù hợp. Ngưỡng demo `AI_CONFIDENCE_THRESHOLD` mặc định `0.80`, hợp lệ trong `(0,1]`, dùng BigDecimal. Đây là giá trị vận hành demo đã duyệt. BE-20 nhận `DecisionResult` gồm reasonCode và evidence, giữ nguyên qua retry và chỉ truyền decision enum sang BE-19.
 
-`AI_PROCESSING_ENABLED` vẫn mặc định `false`. BE-25 phụ trách ghi BOT message và kiểm lại trạng thái dưới row lock. BE-26 phụ trách thực thi fallback khi ML lỗi trước provider. [Policy, decision table và kiểm chứng BE-24](../docs/backend/BE-24-decision-engine-decisions.md)
+`AI_PROCESSING_ENABLED` vẫn mặc định `false`. [Policy, decision table và kiểm chứng BE-24](../docs/backend/BE-24-decision-engine-decisions.md)
+
+## 31. BE-25 — Lưu BOT reply an toàn
+
+Sau khi prediction commit, worker render `AUTO_REPLY` từ evidence hiện có. BOT chỉ được lưu khi hội thoại vẫn `BOT_ACTIVE` dưới cùng row lock dùng cho CUSTOMER. BOT tham chiếu tin CUSTOMER cùng hội thoại, dùng chung `last_message_seq` và phát `BotMessageCommitted` nội bộ sau commit. `CLARIFY` và `HANDOFF` được ghi nhận riêng để BE-26 xử lý.
+
+BOT ghi một lần cho mỗi lần xử lý và giữ nguyên prediction nếu giao dịch ghi BOT thất bại. Replays trùng nội dung không tạo row hoặc event mới. Kiểm thử PostgreSQL cần database disposable riêng với V1/V2 và ba role giới hạn. Chi tiết policy, quyền và minh chứng nằm trong tài liệu BE-25. [Quyết định và kiểm chứng BE-25](../docs/backend/BE-25-bot-reply-decisions.md)

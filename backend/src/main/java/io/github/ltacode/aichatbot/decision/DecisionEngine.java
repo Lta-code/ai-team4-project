@@ -136,7 +136,7 @@ final class DecisionEngine {
         return result(AUTO_REPLY, VERIFIED_PRODUCT_FACTS, intent, context);
     }
 
-    private static ReasonCode identityProblem(Intent intent, ProductLookupResult lookup) {
+    static ReasonCode identityProblem(Intent intent, ProductLookupResult lookup) {
         boolean comparison = intent == Intent.PRODUCT_COMPARISON;
         ReasonCode incomplete = comparison ? PARTIAL_COMPARISON : AMBIGUOUS_PRODUCT;
         var ids = lookup.products().stream().map(ProductFacts::id).collect(Collectors.toSet());
@@ -169,7 +169,7 @@ final class DecisionEngine {
         };
     }
 
-    private static DecisionResult verifiedFaq(Intent intent, FaqEvidence context) {
+    static DecisionResult verifiedFaq(Intent intent, FaqEvidence context) {
         var match = context.match();
         var row = match.evidence();
         IntentCode expected = intent == Intent.SHIPPING_INFO ? IntentCode.SHIPPING_POLICY : IntentCode.RETURN_POLICY;
