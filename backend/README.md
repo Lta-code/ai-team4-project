@@ -494,3 +494,9 @@ Giá và tồn kho NULL giữ unknown. Kết quả tối đa 20 mỗi tập, có
 `FaqMatchingService.match(customerText, intent)` dùng mapping PhoBERT được duyệt cho shipping và return. Khi chỉ có một subtopic rõ, service tra đúng hàng active và trả template tĩnh nguyên văn. Nhiều topic, yêu cầu cá nhân và dữ liệu thiếu có outcome riêng để BE-24 xử lý.
 
 Phí giao, chọn khung giờ và thời lượng giao dùng ba khóa riêng. Seed canonical hiện thiếu FAQ active `SHIPPING_TIME`, nên câu hỏi thời lượng trả `FAQ_NOT_AVAILABLE`. Ca lookup thời lượng thành công trong PostgreSQL dùng fixture tổng hợp. [Policy, coverage và kiểm chứng BE-23](../docs/backend/BE-23-faq-matching-decisions.md)
+
+## 30. BE-24 — Decision Engine
+
+Decision Engine áp safety override trước score và chỉ cho `AUTO_REPLY` khi intent, thông tin khách yêu cầu và evidence phù hợp. Ngưỡng demo `AI_CONFIDENCE_THRESHOLD` mặc định `0.80`, hợp lệ trong `(0,1]`, dùng BigDecimal. Đây là giá trị vận hành demo đã duyệt. BE-20 nhận `DecisionResult` gồm reasonCode và evidence, giữ nguyên qua retry và chỉ truyền decision enum sang BE-19.
+
+`AI_PROCESSING_ENABLED` vẫn mặc định `false`. BE-25 phụ trách ghi BOT message và kiểm lại trạng thái dưới row lock. BE-26 phụ trách thực thi fallback khi ML lỗi trước provider. [Policy, decision table và kiểm chứng BE-24](../docs/backend/BE-24-decision-engine-decisions.md)

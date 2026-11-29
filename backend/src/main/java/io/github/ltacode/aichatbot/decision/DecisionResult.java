@@ -1,0 +1,54 @@
+package io.github.ltacode.aichatbot.decision;
+
+import io.github.ltacode.aichatbot.faq.FaqMatchResult;
+import io.github.ltacode.aichatbot.ml.MlAnalysis.Intent;
+import io.github.ltacode.aichatbot.prediction.PredictionDecision;
+import io.github.ltacode.aichatbot.product.ProductLookupResult;
+import java.util.List;
+import java.util.Objects;
+
+public record DecisionResult(PredictionDecision decision, ReasonCode reasonCode, Intent originalIntent,
+                             Evidence evidence) {
+    public DecisionResult {
+        Objects.requireNonNull(decision);
+        Objects.requireNonNull(reasonCode);
+    }
+
+    public enum ReasonCode {
+        INVALID_INPUT, HUMAN_SUPPORT_REQUESTED, COMPLAINT_DETECTED, PERSONAL_CASE,
+        ML_FAILURE, INVALID_ML_ANALYSIS, MODEL_FALLBACK, LOW_CONFIDENCE, UNSUPPORTED_INTENT,
+        MISSING_REQUIRED_SLOT, INVALID_CRITERIA, AMBIGUOUS_PRODUCT, PARTIAL_COMPARISON, DUPLICATE_COMPARISON,
+        UNCLEAR_REQUESTED_FACTS, UNSUPPORTED_CRITERIA, PRODUCT_NOT_FOUND,
+        REQUIRED_PRICE_UNKNOWN, REQUIRED_STOCK_UNKNOWN, REQUIRED_ATTRIBUTE_UNKNOWN,
+        MULTIPLE_FAQ_TOPICS, FAQ_UNCLEAR, UNSUPPORTED_FAQ_SUBTOPIC, FAQ_NOT_AVAILABLE, FAQ_CATALOG_INCONSISTENCY,
+        UNUSABLE_TEMPLATE, DATABASE_FAILURE,
+        VERIFIED_PRODUCT_FACTS, VERIFIED_FAQ_TEMPLATE, APPROVED_GREETING
+    }
+
+    public enum ProductFact { PRICE, STOCK, ACCESSORY_TYPE, CONNECTION, RAM_GB, STORAGE_GB, UNSUPPORTED_SPECIFICATION }
+
+    public sealed interface Evidence permits ProductEvidence, FaqEvidence, GreetingEvidence { }
+
+    public record ProductEvidence(ProductLookupResult lookup, List<ProductFact> requestedFacts,
+                                  List<ProductFact> missingFacts) implements Evidence {
+        public ProductEvidence {
+            requestedFacts = List.copyOf(requestedFacts);
+            missingFacts = List.copyOf(missingFacts);
+        }
+    }
+
+    public record FaqEvidence(FaqMatchResult match) implements Evidence { }
+
+    public record GreetingEvidence(String template) implements Evidence {
+        @Override
+        public String toString() {
+            return "GreetingEvidence[template=redacted]";
+        }
+    }
+
+    @Override
+    public String toString() {
+        return "DecisionResult[decision=" + decision + ", reasonCode=" + reasonCode + ", originalIntent="
+                + originalIntent + ", evidencePresent=" + (evidence != null) + "]";
+    }
+}

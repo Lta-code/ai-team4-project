@@ -64,7 +64,7 @@ public class FaqMatchingService {
                 return result(intent, mapped, topic, Outcome.CATALOG_INCONSISTENCY, null);
             }
             var row = rows.getFirst();
-            if (!usableTemplate(row.answerTemplate())) {
+            if (!Evidence.isUsableTemplate(row.answerTemplate())) {
                 return result(intent, mapped, topic, Outcome.UNUSABLE_TEMPLATE, null);
             }
             return result(intent, mapped, topic, Outcome.MATCHED,
@@ -84,9 +84,4 @@ public class FaqMatchingService {
         return row != null && row.id() != null && row.intentCode() == mapped && topic.name().equals(row.subtopic());
     }
 
-    private static boolean usableTemplate(String text) {
-        return CustomerText.valid(text) && text.indexOf('{') < 0 && text.indexOf('}') < 0
-                && !text.contains("<%") && !text.contains("%>")
-                && text.codePoints().noneMatch(cp -> Character.isISOControl(cp) && cp != '\t' && cp != '\r' && cp != '\n');
-    }
 }

@@ -1,13 +1,13 @@
 package io.github.ltacode.aichatbot.ai;
 
 import io.github.ltacode.aichatbot.ai.AiProcessingConfiguration.Settings;
+import io.github.ltacode.aichatbot.decision.DecisionResult;
 import io.github.ltacode.aichatbot.message.CustomerMessageCommitted;
 import io.github.ltacode.aichatbot.message.MessageRepository;
 import io.github.ltacode.aichatbot.ml.MlAnalysis;
 import io.github.ltacode.aichatbot.ml.MlHttpClient;
 import io.github.ltacode.aichatbot.ml.MlIntegrationException;
 import io.github.ltacode.aichatbot.prediction.IntentPredictionRepository;
-import io.github.ltacode.aichatbot.prediction.PredictionDecision;
 import io.github.ltacode.aichatbot.prediction.PredictionPersistenceException;
 import io.github.ltacode.aichatbot.prediction.PredictionPersistenceService;
 import java.util.HashMap;
@@ -129,7 +129,7 @@ final class AiProcessingService implements AutoCloseable {
                 if (!eligibleForPersistence(work)) {
                     return;
                 }
-                work.decision = decisions.decide(work.id, work.analysis);
+                work.decision = decisions.decide(content.get(), work.analysis);
                 if (work.decision == null) {
                     finish(work, Outcome.FAILED, "missing_decision");
                     return;
@@ -138,7 +138,7 @@ final class AiProcessingService implements AutoCloseable {
             }
             // The recheck precedes BE-19's audit write. A future BOT reply must check under lock.
             if (canStart(work) && eligibleForPersistence(work) && startAttempt(work, stage)) {
-                persistence.persist(work.id, work.analysis, work.decision);
+                persistence.persist(work.id, work.analysis, work.decision.decision());
                 finish(work, Outcome.SUCCEEDED, "prediction_persisted");
             }
         } catch (MlIntegrationException failure) {
@@ -299,7 +299,7 @@ final class AiProcessingService implements AutoCloseable {
         private int inferenceAttempts;
         private int persistenceAttempts;
         private MlAnalysis analysis;
-        private PredictionDecision decision;
+        private DecisionResult decision;
 
         private Work(UUID id) {
             this.id = id;

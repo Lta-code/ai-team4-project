@@ -1,5 +1,6 @@
 package io.github.ltacode.aichatbot.ai;
 
+import io.github.ltacode.aichatbot.decision.DecisionResult;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.ltacode.aichatbot.ai.AiProcessingService.Outcome;
@@ -31,6 +32,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.test.context.ActiveProfiles;
@@ -387,8 +389,10 @@ class AiProcessingIT {
     @TestConfiguration(proxyBeanMethods = false)
     static class SyntheticDecisions {
         @Bean
+        @Primary
         AiDecisionProvider testOnlyDecisionProvider() {
-            return (messageId, analysis) -> PredictionDecision.CLARIFY;
+            return (customerText, analysis) -> new DecisionResult(PredictionDecision.CLARIFY,
+                    DecisionResult.ReasonCode.MODEL_FALLBACK, analysis.intent(), null);
         }
     }
 }

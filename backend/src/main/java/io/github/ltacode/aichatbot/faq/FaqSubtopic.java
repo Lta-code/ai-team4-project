@@ -36,7 +36,7 @@ public enum FaqSubtopic {
         this.phrases = Pattern.compile(CustomerText.bounded(phrases));
     }
 
-    IntentCode legacyIntent() {
+    public IntentCode legacyIntent() {
         return legacyIntent;
     }
 

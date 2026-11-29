@@ -52,6 +52,8 @@ final class CatalogCriteria {
                     + "|(?<reverseAmount>" + QUANTITY + ") *(?<reverseUnit>" + MEMORY_UNITS + ") +(?<reverseKey>ram|ssd))"));
     private static final Pattern UNQUALIFIED_MEMORY = Pattern.compile(SlotText.bounded(QUANTITY + " *(?:" + MEMORY_UNITS + ")"));
     private static final Pattern MEMORY_LABEL = Pattern.compile(SlotText.bounded(MEMORY_KEY));
+    private static final Pattern MEMORY_FACT_QUESTION = Pattern.compile("^ (?:là )?(?:bao nhiêu|mấy gb)"
+            + "(?![\\p{L}\\p{M}\\p{N}_])");
     private static final Pattern INTEGER = Pattern.compile("[0-9]{1,10}");
     private static final Pattern MEMORY_COMPARISON_SUFFIX = Pattern.compile(
             "^ (?:trở lên|trở xuống|đến)(?=$|[^\\p{L}\\p{M}\\p{N}_])");
@@ -113,6 +115,7 @@ final class CatalogCriteria {
         });
         unqualifiedMemory(text, products, recognizedAttributes, issues, unresolved);
         MEMORY_LABEL.matcher(text).results().filter(match -> !recognizedAttributes[match.start()])
+                .filter(match -> !MEMORY_FACT_QUESTION.matcher(text).region(match.end(), text.length()).lookingAt())
                 .forEach(match -> report(match.group(), Criterion.ATTRIBUTE, Issue.ATTRIBUTE_NOT_SUPPORTED, issues, unresolved));
         UNSUPPORTED_ATTRIBUTE.matcher(text).results()
                 .filter(match -> !recognizedAttributes[match.start()] || match.group().startsWith("bluetooth "))

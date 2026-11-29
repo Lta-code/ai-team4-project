@@ -35,6 +35,8 @@ server:
     include-stacktrace: never
 
 chatbot:
+  decision:
+    confidence-threshold: ${AI_CONFIDENCE_THRESHOLD:0.80}
   ai-processing:
     enabled: ${AI_PROCESSING_ENABLED:false}
   ml:
