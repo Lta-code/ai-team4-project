@@ -476,3 +476,9 @@ Confidence phải biểu diễn chính xác dưới `NUMERIC(6,5)`. Retry trùng
 Tin CUSTOMER mới gửi trong `BOT_ACTIVE` chỉ được đưa vào executor sau khi PostgreSQL commit. REST trả ACK độc lập với ML. Worker kiểm tra state trước inference và trước khi lưu prediction qua BE-19. Retry theo từng stage, tối đa hai lần gọi mỗi stage, backoff 100 ms và ngân sách 10 giây để bắt đầu stage hoặc retry. Khi queue đầy hoặc ứng dụng shutdown, xử lý AI có thể kết thúc mà tin CUSTOMER đã commit vẫn đọc được.
 
 `AI_PROCESSING_ENABLED` mặc định `false`. Chỉ bật trên môi trường có một `AiDecisionProvider` thật, ML được xác nhận, registry đúng version, schema V2 và quyền runtime cần thiết. Hàng đợi nằm trong bộ nhớ của một tiến trình và mất khi tiến trình dừng. [Quyết định và kiểm chứng BE-20](../docs/backend/BE-20-async-processing-decisions.md)
+
+## 27. BE-21 — Trích xuất slot và chuẩn hóa entity
+
+`SlotExtractor.extract(customerText, analysis)` trả các ứng viên SKU/tên, danh mục, thuộc tính có kiểu, điều kiện giá VND và issues cho BE-22/BE-24. Với “tai nghe Bluetooth dưới 300k”, kết quả giữ yêu cầu tai nghe chưa có trong catalog, `connection=Bluetooth` và điều kiện `price < 300000.00`. BE-22 cần xử lý tiêu chí chưa hỗ trợ trước khi dùng các bộ lọc còn lại để tra catalog.
+
+Kiểm thử bằng `.\mvnw.cmd -o -B -ntp verify` với Java 21. Slot extraction dùng dữ liệu trong bộ nhớ. [Quyết định, grammar và kiểm chứng BE-21](../docs/backend/BE-21-slot-extraction-decisions.md)
