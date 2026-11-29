@@ -482,3 +482,9 @@ Tin CUSTOMER mới gửi trong `BOT_ACTIVE` chỉ được đưa vào executor s
 `SlotExtractor.extract(customerText, analysis)` trả các ứng viên SKU/tên, danh mục, thuộc tính có kiểu, điều kiện giá VND và issues cho BE-22/BE-24. Với “tai nghe Bluetooth dưới 300k”, kết quả giữ yêu cầu tai nghe chưa có trong catalog, `connection=Bluetooth` và điều kiện `price < 300000.00`. BE-22 cần xử lý tiêu chí chưa hỗ trợ trước khi dùng các bộ lọc còn lại để tra catalog.
 
 Kiểm thử bằng `.\mvnw.cmd -o -B -ntp verify` với Java 21. Slot extraction dùng dữ liệu trong bộ nhớ. [Quyết định, grammar và kiểm chứng BE-21](../docs/backend/BE-21-slot-extraction-decisions.md)
+
+## 28. BE-22 — Tra cứu sản phẩm active
+
+`ProductLookupService.lookup(intent, slots)` dùng output BE-21 để tra catalog active. Bộ lọc hợp lệ kết hợp AND. Kết quả phân biệt exact, candidate, ambiguous, partial và lỗi. “Tai nghe Bluetooth dưới 300k” giữ yêu cầu tai nghe và trả `UNSUPPORTED_CRITERIA`, kể cả khi có chuột Bluetooth dưới cùng giá trần.
+
+Giá và tồn kho NULL giữ unknown. Kết quả tối đa 20 mỗi tập, có cờ truncation. PostgreSQL integration dùng V1 và các role disposable riêng. [Policy, quyền và kiểm chứng BE-22](../docs/backend/BE-22-product-lookup-decisions.md)

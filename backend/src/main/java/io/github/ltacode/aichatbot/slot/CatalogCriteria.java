@@ -16,6 +16,9 @@ import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import static io.github.ltacode.aichatbot.slot.CatalogVocabulary.ACCESSORIES;
+import static io.github.ltacode.aichatbot.slot.CatalogVocabulary.CONNECTIONS;
+
 final class CatalogCriteria {
     private static final Map<String, Category> CATEGORIES = Map.ofEntries(
             Map.entry("điện thoại", Category.PHONE), Map.entry("dien_thoai", Category.PHONE),
@@ -25,10 +28,6 @@ final class CatalogCriteria {
             Map.entry("may_tinh_bang", Category.TABLET), Map.entry("màn hình", Category.MONITOR),
             Map.entry("man_hinh", Category.MONITOR), Map.entry("phụ kiện", Category.ACCESSORY),
             Map.entry("phu_kien", Category.ACCESSORY));
-    private static final Map<String, String> ACCESSORIES = Map.of(
-            "chuột", "Chuột", "bàn phím", "Bàn phím", "bộ sạc", "Bộ sạc", "hub", "Hub");
-    private static final Map<String, String> CONNECTIONS = Map.of(
-            "bluetooth", "Bluetooth", "usb có dây", "USB có dây", "usb-c sang hdmi", "USB-C sang HDMI");
     private static final Set<String> KNOWN_UNSUPPORTED_CATEGORIES = Set.of(
             "tai nghe", "loa", "máy ảnh", "máy in", "tivi", "ti vi", "đồng hồ thông minh",
             "máy giặt", "tủ lạnh", "điều hòa", "máy lạnh", "máy chiếu", "máy chơi game");

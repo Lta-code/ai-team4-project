@@ -1,0 +1,138 @@
+package io.github.ltacode.aichatbot.product;
+
+import io.github.ltacode.aichatbot.slot.SlotExtractionResult.Price;
+import java.math.BigDecimal;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.springframework.context.annotation.Profile;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Component;
+
+@Component
+@Profile("(local | test) & !migration")
+final class ProductCatalogQuery {
+    static final int MAX_RESULTS = 20;
+    private static final String SPACE_CHARS = "\t\n\013\f\r \u0085\u00a0\u1680"
+            + "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000";
+    private static final String NAME_FORM = """
+            (normalize(lower(normalize(btrim(regexp_replace(
+                translate(%s, :spaceChars, :replacements), ' +', ' ', 'g')), NFC)), NFC) COLLATE "C")
+            """.strip();
+    private static final String EXACT_NAME = NAME_FORM.formatted("p.name") + " = q.name";
+    private static final String NAME_CONDITION = """
+            AND (%s OR (
+                %s LIKE ('%%' || replace(replace(replace(q.name, '!', '!!'), '%%', '!%%'), '_', '!_') || '%%')
+                    ESCAPE '!'
+                AND NOT EXISTS (
+                    SELECT 1 FROM public.products n
+                    WHERE n.is_active IS TRUE AND %s = q.name
+                )
+            ))
+            """.formatted(EXACT_NAME, NAME_FORM.formatted("p.name"), NAME_FORM.formatted("n.name"));
+    private static final String FACTS = """
+            SELECT p.id, p.sku, p.name, p.category, p.price, p.stock_qty,
+              CASE WHEN jsonb_typeof(p.attributes_json -> 'accessory_type') = 'string'
+                THEN p.attributes_json ->> 'accessory_type' END AS accessory_type,
+              CASE WHEN jsonb_typeof(p.attributes_json -> 'connection') = 'string'
+                THEN p.attributes_json ->> 'connection' END AS connection,
+              CASE WHEN jsonb_typeof(p.attributes_json -> 'ram_gb') = 'number'
+                THEN CAST(p.attributes_json ->> 'ram_gb' AS numeric) END AS ram_gb,
+              CASE WHEN jsonb_typeof(p.attributes_json -> 'storage_gb') = 'number'
+                THEN CAST(p.attributes_json ->> 'storage_gb' AS numeric) END AS storage_gb
+            """.stripTrailing();
+
+    private final JdbcClient jdbc;
+
+    ProductCatalogQuery(JdbcClient jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    Rows find(ProductLookupCriteria criteria, String sku, String name) {
+        var sql = new StringBuilder(FACTS);
+        var parameters = new HashMap<String, Object>();
+        if (name != null) {
+            sql.append(", (").append(EXACT_NAME).append(") AS exact_name")
+                    .append("\nFROM public.products p CROSS JOIN (SELECT ")
+                    .append(NAME_FORM.formatted("CAST(:name AS text)")).append(" AS name) q");
+            parameters.put("name", name);
+            parameters.put("spaceChars", SPACE_CHARS);
+            parameters.put("replacements", " ".repeat(SPACE_CHARS.length()));
+        } else {
+            sql.append(", false AS exact_name\nFROM public.products p");
+        }
+        sql.append("\nWHERE p.is_active IS TRUE\n");
+        if (sku != null) {
+            add(sql, parameters, "AND p.sku = :sku", "sku", sku);
+        }
+        if (name != null) {
+            sql.append(sku == null ? NAME_CONDITION : "AND " + EXACT_NAME + "\n");
+        }
+        if (criteria.category() != null) {
+            add(sql, parameters, "AND p.category = :category", "category", criteria.category().catalogValue());
+        }
+        var attributes = criteria.attributes();
+        add(sql, parameters, "AND p.attributes_json -> 'accessory_type' = to_jsonb(CAST(:accessory AS text))",
+                "accessory", attributes.accessoryType());
+        add(sql, parameters, "AND p.attributes_json -> 'connection' = to_jsonb(CAST(:connection AS text))",
+                "connection", attributes.connection());
+        add(sql, parameters, "AND p.attributes_json -> 'ram_gb' = to_jsonb(CAST(:ram AS integer))", "ram", attributes.ramGb());
+        add(sql, parameters, "AND p.attributes_json -> 'storage_gb' = to_jsonb(CAST(:storage AS integer))",
+                "storage", attributes.storageGb());
+        addPrice(sql, parameters, criteria.price().lower(), "low");
+        addPrice(sql, parameters, criteria.price().upper(), "high");
+        sql.append("ORDER BY p.sku COLLATE \"C\", p.id LIMIT :limit");
+        parameters.put("limit", MAX_RESULTS + 1);
+
+        List<Row> rows = jdbc.sql(sql.toString()).params(parameters).query((rs, row) -> read(rs)).list();
+        return new Rows(rows.stream().limit(MAX_RESULTS).map(Row::product).toList(),
+                rows.size() > MAX_RESULTS, !rows.isEmpty() && (sku != null || rows.getFirst().exactName));
+    }
+
+    private static void addPrice(StringBuilder sql, Map<String, Object> params, Price price, String parameter) {
+        if (price == null) {
+            return;
+        }
+        String operator = switch (price.comparison()) {
+            case LT -> "<";
+            case LTE -> "<=";
+            case GT -> ">";
+            case GTE -> ">=";
+            case AMOUNT_ONLY -> throw new IllegalArgumentException("Expected price bound");
+        };
+        add(sql, params, "AND p.price " + operator + " :" + parameter, parameter, price.vnd());
+    }
+
+    private static void add(StringBuilder sql, Map<String, Object> params, String clause, String key, Object value) {
+        if (value != null) {
+            sql.append(clause).append('\n');
+            params.put(key, value);
+        }
+    }
+
+    private static Row read(ResultSet rs) throws SQLException {
+        var attributes = new ProductFacts.Attributes(rs.getString("accessory_type"), rs.getString("connection"),
+                positiveInteger(rs.getBigDecimal("ram_gb")), positiveInteger(rs.getBigDecimal("storage_gb")));
+        return new Row(new ProductFacts(rs.getObject("id", UUID.class), rs.getString("sku"), rs.getString("name"),
+                rs.getString("category"), rs.getBigDecimal("price"), rs.getObject("stock_qty", Integer.class), attributes),
+                rs.getBoolean("exact_name"));
+    }
+
+    private static Integer positiveInteger(BigDecimal value) {
+        if (value == null || value.signum() <= 0 || value.compareTo(BigDecimal.valueOf(Integer.MAX_VALUE)) > 0) {
+            return null;
+        }
+        try {
+            return value.intValueExact();
+        } catch (ArithmeticException invalidStoredValue) {
+            return null;
+        }
+    }
+
+    record Rows(List<ProductFacts> products, boolean truncated, boolean exact) { }
+
+    private record Row(ProductFacts product, boolean exactName) { }
+}
