@@ -53,10 +53,17 @@ Mở trình duyệt tại `http://127.0.0.1:5173`. Giao diện hỗ trợ chế 
 5. **Mất kết nối WebSocket `/ws/chat`** và tự động bù tin bằng `afterSeq`, cùng giả lập lỗi ML `503`.
 6. **Phân quyền RBAC** giữa `STAFF_01 (STAFF)` và `ADMIN_01 (ADMIN)` (`403 FORBIDDEN`).
 
-## 4. Kiểm tra TypeScript & Build
+## 4. Chuyển chế độ `VITE_API_MODE` (Tuần 2)
+
+- Copy `frontend/.env.example` thành `frontend/.env.local`.
+- `VITE_API_MODE=mock` (mặc định): Chat Widget chạy qua `mockBackendService` chuẩn hóa theo REST Mục 8 (`messageId`, `sequenceNo`, `status`, `nextSeq`, `hasMore`), không cần Backend.
+- `VITE_API_MODE=real`: Chat Widget gọi trực tiếp `/api/v1/...` (gắn header `Authorization: Guest <token>`) qua Vite proxy tới `VITE_PROXY_TARGET` (mặc định `http://127.0.0.1:8080`).
+
+## 5. Kiểm tra TypeScript, Vitest & Build (Tuần 2)
 
 ```powershell
 cd frontend
-npm run typecheck
+npx tsc --noEmit
+npm test
 npm run build
 ```
