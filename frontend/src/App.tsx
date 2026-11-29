@@ -16,12 +16,15 @@ import {
   resetAllMockData,
   updateFaultConfig
 } from './services/mockBackendService';
+import { getApiMode } from './services/chatApiClient';
 import { ChatWidget } from './components/ChatWidget';
 import { AdminDashboard } from './components/AdminDashboard';
 
 type ViewMode = 'SPLIT' | 'WIDGET_ONLY' | 'ADMIN_ONLY';
 
 export default function App() {
+  const apiMode = getApiMode();
+  const isRealMode = apiMode === 'real';
   const [viewMode, setViewMode] = useState<ViewMode>('SPLIT');
   const [faultConfig, setFaultConfig] = useState<MockNetworkFaultConfig>(() =>
     getFaultConfig()
@@ -63,10 +66,16 @@ export default function App() {
     <div className="app-shell">
       <header className="top-simulator-bar">
         <div className="brand-block">
-          <h1>AI Team 4 — Tuần 1 Mock Prototype (TV3: Lê Trí Anh)</h1>
+          <h1>
+            AI Team 4 — Tuần 2 Widget REST Client & Prototype (TV3: Lê Trí Anh){' '}
+            <span className={`mode-pill mode-pill-${apiMode}`}>
+              API: {apiMode.toUpperCase()}
+            </span>
+          </h1>
           <p>
-            Giả lập toàn bộ REST + WebSocket STOMP + State Machine + RBAC không cần chờ
-            Backend
+            {isRealMode
+              ? 'Chat Widget đang gọi REST thật (/api/v1/...) qua Vite proxy; Admin Console tạm dùng Mock W1 đến Tuần 4.'
+              : 'Chế độ Mock cục bộ (VITE_API_MODE=mock) chuẩn hóa theo REST Mục 8.'}
           </p>
         </div>
 
@@ -114,6 +123,7 @@ export default function App() {
 
           <button
             type="button"
+            disabled={isRealMode}
             className={`fault-btn ${faultConfig.simulateMlOutage ? 'fault-on' : ''}`}
             onClick={() => handleToggleFault('simulateMlOutage')}
           >
@@ -122,6 +132,7 @@ export default function App() {
 
           <button
             type="button"
+            disabled={isRealMode}
             className={`fault-btn ${
               faultConfig.simulateSessionExpired ? 'fault-on' : ''
             }`}
@@ -133,6 +144,7 @@ export default function App() {
 
           <button
             type="button"
+            disabled={isRealMode}
             className={`fault-btn ${
               faultConfig.simulateRateLimited ? 'fault-on' : ''
             }`}
@@ -145,6 +157,7 @@ export default function App() {
           <label className="latency-select">
             <Gauge size={13} /> Độ trễ:
             <select
+              disabled={isRealMode}
               value={faultConfig.artificialLatencyMs}
               onChange={(e) => handleLatencyChange(Number(e.target.value))}
             >
@@ -156,6 +169,7 @@ export default function App() {
 
           <button
             type="button"
+            disabled={isRealMode}
             className="btn-reset-all"
             onClick={handleResetMockData}
           >
