@@ -1,0 +1,265 @@
+export type IntentLabel =
+  | 'PRODUCT_SEARCH'
+  | 'PRODUCT_INFO'
+  | 'SHIPPING_POLICY'
+  | 'RETURN_POLICY'
+  | 'HUMAN_SUPPORT'
+  | 'OTHER';
+
+export type FaqSubtopic =
+  | 'SHIPPING_FEE'
+  | 'DELIVERY_TIME'
+  | 'COD_POLICY'
+  | 'RETURN_TIMEFRAME'
+  | 'RETURN_CONDITION'
+  | 'REFUND_METHOD'
+  | 'GENERAL';
+
+export type ConversationState =
+  | 'BOT_ACTIVE'
+  | 'WAITING_AGENT'
+  | 'AGENT_ACTIVE'
+  | 'CLOSED';
+
+export type SenderType = 'CUSTOMER' | 'BOT' | 'STAFF' | 'SYSTEM';
+
+export type PredictionDecision = 'AUTO_REPLY' | 'HANDOFF' | 'CLARIFY';
+
+export type HandoffEventType = 'REQUESTED' | 'CLAIMED' | 'RETURNED' | 'CLOSED';
+
+export type StaffRole = 'STAFF' | 'ADMIN';
+
+export type ProductCategory =
+  | 'ao_thun'
+  | 'so_mi'
+  | 'quan_jeans'
+  | 'ao_khoac'
+  | 'phu_kien';
+
+export type ApiErrorCode =
+  | 'VALIDATION_ERROR'
+  | 'SESSION_EXPIRED'
+  | 'FORBIDDEN'
+  | 'NOT_FOUND'
+  | 'CONFLICT'
+  | 'RATE_LIMITED'
+  | 'ML_UNAVAILABLE'
+  | 'WS_DISCONNECTED';
+
+export interface ApiErrorResponse {
+  code: ApiErrorCode;
+  message: string;
+  requestId: string;
+  details?: Record<string, string | number | boolean>;
+}
+
+export class MockApiException extends Error {
+  public readonly httpStatus: number;
+  public readonly payload: ApiErrorResponse;
+
+  constructor(httpStatus: number, payload: ApiErrorResponse) {
+    super(payload.message);
+    this.name = 'MockApiException';
+    this.httpStatus = httpStatus;
+    this.payload = payload;
+  }
+}
+
+export interface ExtractedSlotsDto {
+  category: ProductCategory | null;
+  maxPriceVnd: number | null;
+  size: string | null;
+  color: string | null;
+  productCode: string | null;
+}
+
+export interface ProductDto {
+  id: string;
+  code: string;
+  name: string;
+  category: ProductCategory;
+  priceVnd: number;
+  sizes: string[];
+  colors: string[];
+  material: string;
+  stockQty: number;
+  isActive: boolean;
+  description: string;
+}
+
+export interface FaqDto {
+  id: string;
+  intent: 'SHIPPING_POLICY' | 'RETURN_POLICY';
+  subtopic: FaqSubtopic;
+  title: string;
+  answerTemplate: string;
+  keywords: string[];
+  isActive: boolean;
+  updatedAt: string;
+}
+
+export interface StaffUserDto {
+  id: string;
+  fullName: string;
+  email: string;
+  role: StaffRole;
+}
+
+export interface CustomerSessionDto {
+  sessionId: string;
+  sessionToken: string;
+  conversationId: string;
+  guestDisplayName: string;
+  createdAt: string;
+}
+
+export interface IntentPredictionDto {
+  id: string;
+  messageId: string;
+  intent: IntentLabel;
+  subtopic: FaqSubtopic | null;
+  confidence: number;
+  decision: PredictionDecision;
+  safetyOverrideApplied: boolean;
+  safetyReason: string | null;
+  extractedSlots: ExtractedSlotsDto;
+  latencyMs: number;
+  modelVersion: string;
+  createdAt: string;
+}
+
+export interface HandoffEventDto {
+  id: string;
+  conversationId: string;
+  eventType: HandoffEventType;
+  actorType: SenderType;
+  actorId: string | null;
+  actorName: string;
+  reason: string;
+  createdAt: string;
+}
+
+export interface MessageDto {
+  id: string;
+  conversationId: string;
+  seq: number;
+  clientMessageId: string | null;
+  senderType: SenderType;
+  senderName: string;
+  content: string;
+  createdAt: string;
+  prediction: IntentPredictionDto | null;
+  suggestedProducts: ProductDto[];
+  quickReplies: string[];
+}
+
+export interface ConversationSummaryDto {
+  id: string;
+  customerSessionId: string;
+  guestDisplayName: string;
+  state: ConversationState;
+  assignedStaffId: string | null;
+  assignedStaffName: string | null;
+  lastSeq: number;
+  lastMessagePreview: string;
+  lastIntent: IntentLabel | null;
+  lastDecision: PredictionDecision | null;
+  unreadForStaff: number;
+  updatedAt: string;
+}
+
+export interface GuestSessionInitResponse {
+  session: CustomerSessionDto;
+  conversation: ConversationSummaryDto;
+  messages: MessageDto[];
+}
+
+export interface SendMessageRequest {
+  sessionToken: string;
+  clientMessageId: string;
+  content: string;
+}
+
+export interface SendMessageResponse {
+  conversation: ConversationSummaryDto;
+  customerMessage: MessageDto;
+  immediateReplyMessage: MessageDto | null;
+  isDuplicateReplay: boolean;
+  scheduledBotReplyPending: boolean;
+  mlFallbackError: ApiErrorResponse | null;
+}
+
+export interface BackfillMessagesResponse {
+  conversation: ConversationSummaryDto;
+  missedMessages: MessageDto[];
+  latestSeq: number;
+}
+
+export interface HandoffRequestPayload {
+  sessionToken: string;
+  reason: string;
+}
+
+export interface ClaimConversationRequest {
+  staffUserId: string;
+}
+
+export interface StaffReplyRequest {
+  staffUserId: string;
+  clientMessageId: string;
+  content: string;
+}
+
+export interface ReturnToBotRequest {
+  staffUserId: string;
+  reason: string;
+}
+
+export interface CloseConversationRequest {
+  staffUserId: string;
+  reason: string;
+}
+
+export interface ProductUpsertRequest {
+  id?: string;
+  code: string;
+  name: string;
+  category: ProductCategory;
+  priceVnd: number;
+  sizes: string[];
+  colors: string[];
+  material: string;
+  stockQty: number;
+  isActive: boolean;
+  description: string;
+}
+
+export interface FaqUpsertRequest {
+  id?: string;
+  intent: 'SHIPPING_POLICY' | 'RETURN_POLICY';
+  subtopic: FaqSubtopic;
+  title: string;
+  answerTemplate: string;
+  keywords: string[];
+  isActive: boolean;
+}
+
+export interface MockNetworkFaultConfig {
+  simulateWsDisconnected: boolean;
+  simulateMlOutage: boolean;
+  simulateSessionExpired: boolean;
+  simulateRateLimited: boolean;
+  artificialLatencyMs: number;
+}
+
+export interface RealtimeEventEnvelope {
+  type:
+    | 'MESSAGE_CREATED'
+    | 'CONVERSATION_UPDATED'
+    | 'FAULT_CONFIG_UPDATED'
+    | 'STORE_RESET';
+  conversationId: string;
+  conversation: ConversationSummaryDto | null;
+  message: MessageDto | null;
+  timestamp: string;
+}
