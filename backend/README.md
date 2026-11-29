@@ -450,3 +450,17 @@ Gửi `GET /api/v1/conversations/{conversationId}/messages?afterSeq=0&pageSize=5
 - Lưu `nextSeq` sau khi xử lý trang để tiếp tục phân trang hoặc recovery. Trang rỗng trả `messages: []`, giữ cursor đầu vào và `hasMore: false`. Tin commit sau truy vấn có thể xuất hiện ở request tiếp theo.
 
 Với 12 tin nhắn và `pageSize=5`, ba trang trả sequence `1..5`, `6..10`, `11..12` và cursor lần lượt `"5"`, `"10"`, `"12"`. [Contract và kiểm chứng G3 Guest REST](../docs/backend/BE-17-history-decisions.md)
+
+## 24. BE-18 — ML HTTP client nội bộ
+
+Client gọi `POST /v1/analyze` theo draft PhoBERT của BE-CR-01 và chỉ gửi field `text`. Bean được tạo khi startup và chỉ kết nối khi caller gọi `analyze`. Guest REST tiếp tục sử dụng các luồng BE-12–BE-17.
+
+| Property | Environment | Mặc định |
+| --- | --- | --- |
+| `chatbot.ml.base-url` | `ML_SERVICE_BASE_URL` | Bỏ trống. Khởi động bình thường, gọi client trả `INVALID_CONFIGURATION`. |
+| `chatbot.ml.connect-timeout` | `ML_CONNECT_TIMEOUT` | `200ms` |
+| `chatbot.ml.read-timeout` | `ML_READ_TIMEOUT` | `1200ms` cho cả thời gian đợi headers và đọc body |
+
+Cấu hình origin HTTP/HTTPS nội bộ đã được duyệt trong môi trường tương ứng, ví dụ loopback trong mock test. Origin chỉ gồm scheme, host và port tùy chọn. Giá trị đã cấu hình sai làm startup fail fast. Hai timeout là mặc định kỹ thuật cho demo. Client thực hiện một lượt gọi ở tầng ứng dụng, giới hạn response 64 KiB và phân loại lỗi riêng với prediction hợp lệ `FALLBACK`.
+
+Từ thư mục Backend, chạy `.\mvnw.cmd -o -B -ntp "-Dtest=MlHttpClientTest,MlClientConfigurationTest" verify` để kiểm HTTP mock loopback và configuration. Backend Owner duyệt nghiệm thu client bằng mock. Wire signoff và endpoint live vẫn chờ ML Owner. [Contract, lỗi và evidence BE-18](../docs/backend/BE-18-ml-client-decisions.md)

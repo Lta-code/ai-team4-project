@@ -33,3 +33,9 @@ server:
     include-message: never
     include-binding-errors: never
     include-stacktrace: never
+
+chatbot:
+  ml:
+    base-url: ${ML_SERVICE_BASE_URL:}
+    connect-timeout: ${ML_CONNECT_TIMEOUT:200ms}
+    read-timeout: ${ML_READ_TIMEOUT:1200ms}

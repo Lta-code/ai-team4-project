@@ -24,6 +24,8 @@ Backend gắn request đồng bộ với message ID và attempt nội bộ. Echo
 
 Fixtures: [nhiều sản phẩm](examples/ml/analyze-success.json), [array rỗng](examples/ml/analyze-empty-entities.json) và [nhãn ngoài wire dictionary](examples/ml/analyze-invalid-label.json). Xem phạm vi phê duyệt trong [change record](BE-CR-01-change-record.md).
 
+BE-18 triển khai và kiểm thử client Backend theo draft này. Backend Owner duyệt nghiệm thu bằng mock ngày 29/11/2026. Client bỏ qua field bổ sung và kiểm kiểu, giá trị của các field bắt buộc. ML Owner chưa xác nhận wire contract hoặc bàn giao endpoint live. [Quyết định và phạm vi kiểm chứng BE-18](BE-18-ml-client-decisions.md)
+
 ## 1. Purpose and Scope
 
 Định nghĩa hợp đồng nội bộ **GET /health** và **POST /predict**, ranh giới ML/Backend, validation, model registry, lỗi/fallback và yêu cầu chống duplicate/late prediction. Chỉ tạo tài liệu này cùng 10 fixture ở [examples/ml](examples/ml); không làm BE-05 hoặc BE-18–BE-26, không sửa các contract cũ hoặc migration.
