@@ -1,12 +1,9 @@
 package io.github.ltacode.aichatbot.slot;
 
-import java.text.Normalizer;
-import java.util.Locale;
+import io.github.ltacode.aichatbot.text.CustomerText;
 import java.util.regex.Pattern;
 
 final class SlotText {
-    static final int MAX_SCALARS = 4_000;
-    private static final Pattern SPACES = Pattern.compile("\\p{IsWhite_Space}+");
     private static final String WORD = "[\\p{L}\\p{M}\\p{N}_]";
     private static final Pattern NEGATED_OR_ALTERNATIVE = Pattern.compile("(?<!" + WORD + ")(?:"
             + "(?:không(?: (?:muốn|thích|dùng|lấy|chọn|phải|cần|có))?|trừ|ngoại trừ)"
@@ -16,19 +13,15 @@ final class SlotText {
     private SlotText() { }
 
     static String normalize(String text) {
-        return SPACES.matcher(Normalizer.normalize(text, Normalizer.Form.NFC).toLowerCase(Locale.ROOT))
-                .replaceAll(" ").strip();
+        return CustomerText.normalize(text);
     }
 
     static boolean valid(String text) {
-        return text != null && text.length() <= MAX_SCALARS * 2
-                && text.codePointCount(0, text.length()) <= MAX_SCALARS
-                && !SPACES.matcher(text).matches() && !text.isEmpty()
-                && text.codePoints().noneMatch(cp -> cp == 0 || cp >= Character.MIN_SURROGATE && cp <= Character.MAX_SURROGATE);
+        return CustomerText.valid(text);
     }
 
     static String bounded(String expression) {
-        return "(?<!" + WORD + ")(?:" + expression + ")(?!" + WORD + ")";
+        return CustomerText.bounded(expression);
     }
 
     static int nextMention(String text, String term, int from) {

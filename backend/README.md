@@ -488,3 +488,9 @@ Kiểm thử bằng `.\mvnw.cmd -o -B -ntp verify` với Java 21. Slot extractio
 `ProductLookupService.lookup(intent, slots)` dùng output BE-21 để tra catalog active. Bộ lọc hợp lệ kết hợp AND. Kết quả phân biệt exact, candidate, ambiguous, partial và lỗi. “Tai nghe Bluetooth dưới 300k” giữ yêu cầu tai nghe và trả `UNSUPPORTED_CRITERIA`, kể cả khi có chuột Bluetooth dưới cùng giá trần.
 
 Giá và tồn kho NULL giữ unknown. Kết quả tối đa 20 mỗi tập, có cờ truncation. PostgreSQL integration dùng V1 và các role disposable riêng. [Policy, quyền và kiểm chứng BE-22](../docs/backend/BE-22-product-lookup-decisions.md)
+
+## 29. BE-23 — FAQ matching theo intent và subtopic
+
+`FaqMatchingService.match(customerText, intent)` dùng mapping PhoBERT được duyệt cho shipping và return. Khi chỉ có một subtopic rõ, service tra đúng hàng active và trả template tĩnh nguyên văn. Nhiều topic, yêu cầu cá nhân và dữ liệu thiếu có outcome riêng để BE-24 xử lý.
+
+Phí giao, chọn khung giờ và thời lượng giao dùng ba khóa riêng. Seed canonical hiện thiếu FAQ active `SHIPPING_TIME`, nên câu hỏi thời lượng trả `FAQ_NOT_AVAILABLE`. Ca lookup thời lượng thành công trong PostgreSQL dùng fixture tổng hợp. [Policy, coverage và kiểm chứng BE-23](../docs/backend/BE-23-faq-matching-decisions.md)
