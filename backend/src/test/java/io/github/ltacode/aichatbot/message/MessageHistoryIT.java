@@ -36,8 +36,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
         properties = {"chatbot.guest.ttl=PT2H", "logging.level.org.hibernate.SQL=DEBUG"})
 @ActiveProfiles("test")
 class MessageHistoryIT {
-    private static final String DATABASE = "ai_chatbot_be17_it";
-    private static final String ROLE = "ai_chatbot_be17_it_app";
+    private static final boolean BE27 = "jdbc:postgresql://127.0.0.1:5432/ai_chatbot_be27_it".equals(System.getenv("DB_URL"));
+    private static final String DATABASE = BE27 ? "ai_chatbot_be27_it" : "ai_chatbot_be17_it";
+    private static final String ROLE = DATABASE + "_app";
     private static final String TEXT = "  Hỏi về tai nghe 🎧\n";
     private static final OffsetDateTime CREATED = OffsetDateTime.parse("2026-11-29T00:00:00Z");
 
@@ -48,6 +49,7 @@ class MessageHistoryIT {
     @LocalServerPort private int port;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
     private JdbcTemplate db;
+    private JdbcTemplate fixtures;
 
     @BeforeEach
     void guardDisposableFixtureTarget() {
@@ -58,9 +60,20 @@ class MessageHistoryIT {
         assertThat(db.queryForObject("""
                 SELECT current_database()=? AND current_user=? AND session_user=current_user
                     AND inet_server_addr()='127.0.0.1'::inet AND inet_server_port()=5432
-                    AND has_table_privilege(current_user,'public.messages','SELECT')
+                    AND has_column_privilege(current_user,'public.messages','id','SELECT')
                     AND NOT has_table_privilege(current_user,'public.messages','UPDATE')
                 """, Boolean.class, DATABASE, ROLE)).isTrue();
+        fixtures = db;
+        if (BE27) {
+            String fixtureRole = environment.getRequiredProperty("BE27_FIXTURE_USERNAME");
+            assertThat(fixtureRole).isEqualTo(DATABASE + "_fixture");
+            fixtures = new JdbcTemplate(new DriverManagerDataSource(url, fixtureRole,
+                    environment.getRequiredProperty("BE27_FIXTURE_PASSWORD")));
+            assertThat(fixtures.queryForObject("""
+                    SELECT current_database()=? AND current_user=? AND session_user=current_user
+                        AND inet_server_addr()='127.0.0.1'::inet AND inet_server_port()=5432
+                    """, Boolean.class, DATABASE, fixtureRole)).isTrue();
+        }
     }
 
     @Test
@@ -261,21 +274,21 @@ class MessageHistoryIT {
 
     private Guest fixture(ConversationStatus state, boolean expired) {
         var issued = tokens.issue();
-        UUID session = db.queryForObject("""
+        UUID session = fixtures.queryForObject("""
                 INSERT INTO public.customer_sessions(public_token_hash,created_at,expires_at) VALUES (?,?,?) RETURNING id
                 """, UUID.class, issued.tokenHash(), OffsetDateTime.ofInstant(issued.createdAt().minus(3, ChronoUnit.HOURS), CREATED.getOffset()),
                 OffsetDateTime.ofInstant(expired ? issued.createdAt().minus(1, ChronoUnit.HOURS) : issued.expiresAt(), CREATED.getOffset()));
-        UUID staff = state == ConversationStatus.AGENT_ACTIVE ? db.queryForObject("""
+        UUID staff = state == ConversationStatus.AGENT_ACTIVE ? fixtures.queryForObject("""
                 INSERT INTO public.staff_users(email,password_hash,role) VALUES (?,'fixture','STAFF') RETURNING id
                 """, UUID.class, UUID.randomUUID() + "@example.invalid") : null;
-        UUID conversation = db.queryForObject("""
+        UUID conversation = fixtures.queryForObject("""
                 INSERT INTO public.conversations(customer_session_id,assigned_staff_id,status) VALUES (?,?,?) RETURNING id
                 """, UUID.class, session, staff, state.name());
         return new Guest(conversation, session, issued.rawToken());
     }
 
     private UUID addMessage(Guest guest, long seq, SenderType type, UUID staff, UUID reply) {
-        return db.queryForObject("""
+        return fixtures.queryForObject("""
                 INSERT INTO public.messages (conversation_id,client_message_id,sequence_no,sender_type,sender_staff_user_id,
                     replied_to_message_id,content,created_at,request_payload_hash)
                 VALUES (?,?,?,?,?,?,?,?,?) RETURNING id

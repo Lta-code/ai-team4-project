@@ -52,8 +52,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
         properties = {"chatbot.guest.ttl=PT2H", "logging.level.org.hibernate.SQL=DEBUG"})
 @ActiveProfiles("test")
 class CustomerMessageIT {
-    private static final String DATABASE = "ai_chatbot_be17_it";
-    private static final String ROLE = "ai_chatbot_be17_it_app";
+    private static final boolean BE27 = "jdbc:postgresql://127.0.0.1:5432/ai_chatbot_be27_it".equals(System.getenv("DB_URL"));
+    private static final String DATABASE = BE27 ? "ai_chatbot_be27_it" : "ai_chatbot_be17_it";
+    private static final String ROLE = DATABASE + "_app";
     private static final String CONTENT = "  Tiếng Việt 😀\n";
     private static final String CONTENT_HASH = "621947e598bf02969482e7fd1afd5b7175c5d2ac1f77ff9215a4361dc8a8ea77";
     private static final String INSERT_FIXTURE = """
@@ -69,6 +70,7 @@ class CustomerMessageIT {
     @Autowired private ConversationRepository conversations;
     @Autowired private CustomerMessageService service;
     private JdbcTemplate independent;
+    private JdbcTemplate fixtures;
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
     @BeforeEach
@@ -85,6 +87,17 @@ class CustomerMessageIT {
                     AND has_column_privilege(current_user,'public.conversations','last_message_seq','UPDATE')
                     AND NOT has_table_privilege(current_user,'public.conversations','UPDATE')
                 """, Boolean.class, DATABASE, ROLE)).isTrue();
+        fixtures = independent;
+        if (BE27) {
+            String fixtureRole = environment.getRequiredProperty("BE27_FIXTURE_USERNAME");
+            assertThat(fixtureRole).isEqualTo(DATABASE + "_fixture");
+            fixtures = new JdbcTemplate(new DriverManagerDataSource(url, fixtureRole,
+                    environment.getRequiredProperty("BE27_FIXTURE_PASSWORD")));
+            assertThat(fixtures.queryForObject("""
+                    SELECT current_database()=? AND current_user=? AND session_user=current_user
+                        AND inet_server_addr()='127.0.0.1'::inet AND inet_server_port()=5432
+                    """, Boolean.class, DATABASE, fixtureRole)).isTrue();
+        }
     }
 
     @ParameterizedTest
@@ -516,7 +529,7 @@ class CustomerMessageIT {
         conversation.setCustomerSessionId(session.getId());
         conversation.setStatus(status);
         if (status == ConversationStatus.AGENT_ACTIVE) {
-            UUID staffId = independent.queryForObject("""
+            UUID staffId = fixtures.queryForObject("""
                     INSERT INTO public.staff_users (email,password_hash,role) VALUES (?, 'test-fixture', 'STAFF') RETURNING id
                     """, UUID.class, UUID.randomUUID() + "@example.invalid");
             conversation.setAssignedStaffId(staffId);

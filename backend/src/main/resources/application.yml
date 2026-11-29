@@ -1,6 +1,11 @@
 spring:
   application:
     name: chatbot-backend
+  # MVC slices import these independently. Full application profiles also exclude them on the main class.
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+      - org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
   # BE-07: connection only; BE-08/09 must review migration and ORM activation.
   flyway:
     enabled: false
@@ -28,6 +33,7 @@ logging:
 
 server:
   port: ${SERVER_PORT:8080}
+  forward-headers-strategy: none
   error:
     include-exception: false
     include-message: never

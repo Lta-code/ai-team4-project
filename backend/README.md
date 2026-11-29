@@ -512,3 +512,9 @@ BOT ghi một lần cho mỗi lần xử lý và giữ nguyên prediction nếu 
 Yêu cầu gặp nhân viên nhận diện rõ ràng được xử lý trước ML. Lỗi ML terminal hoặc prediction terminal có thể yêu cầu handoff một lần khi còn budget. CLARIFY dùng mẫu đã duyệt và giao dịch BOT của BE-25. Valid FALLBACK và low confidence giữ prediction thật với decision CLARIFY.
 
 Handoff chỉ chuyển `BOT_ACTIVE → WAITING_AGENT` và ghi audit `REQUESTED` trong một giao dịch. Logic dùng chung khóa hội thoại với CUSTOMER và BOT. Fault injection kiểm history qua REST, status và audit qua các kết nối PostgreSQL độc lập. `AI_PROCESSING_ENABLED` tiếp tục mặc định `false`. [Quyết định và kiểm chứng BE-26](../docs/backend/BE-26-ml-fallback-decisions.md) · [Ma trận G4](../docs/backend/G4-verification-summary.md)
+
+## 33. BE-27 — Staff login và RBAC
+
+`POST /api/v1/auth/login` nhận email và password của tài khoản Staff/Admin đã được cấp. Password được xác minh bằng Argon2id. Response trả Bearer opaque hạn 2 giờ. Gửi `Authorization: Bearer <token>` trên Staff hoặc Admin REST. `POST /api/v1/auth/logout` thu hồi token hiện tại. Guest tiếp tục dùng `Authorization: Guest <token>`.
+
+Chain Staff/Admin đọc lại active/role từ PostgreSQL ở mỗi request. Truy cập hội thoại cần assignment và `AGENT_ACTIVE`. Login giới hạn theo IP và account trong cửa sổ 5 phút, tối đa 4 xác minh Argon2 đồng thời. Phiên và throttle lưu trong một process. Cần quy trình cấp tài khoản riêng và HTTPS trước khi cung cấp dịch vụ công khai. [Hợp đồng, cấu hình và kiểm chứng BE-27](../docs/backend/BE-27-staff-auth-decisions.md)

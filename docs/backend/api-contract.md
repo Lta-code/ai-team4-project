@@ -1,6 +1,6 @@
 # BE-03 — REST API Contract và OpenAPI
 
-**Trạng thái.** Guest Chat REST gồm khởi tạo session, xác thực và ownership, gửi CUSTOMER message, semantic retry và history theo cursor. Các endpoint và policy ghi `Proposed` hoặc `Pending` giữ trạng thái riêng.
+**Trạng thái.** BE-27 triển khai Staff login/logout bằng Bearer. Guest Chat REST gồm khởi tạo session, xác thực và ownership, gửi CUSTOMER message, semantic retry và history theo cursor. Các endpoint và policy ghi `Proposed` hoặc `Pending` giữ trạng thái riêng.
 
 ## 1. Purpose and Scope
 
@@ -26,7 +26,7 @@ Quy ước **Confirmed** là nội dung business rule có căn cứ SRS/BE-01/02
 | Sequence/tiền | D03-02 xác nhận chuỗi thập phân cho CUSTOMER ACK và các trường sequence/cursor của Guest history. Các phạm vi wire type còn lại theo từng operation. |
 | Content negotiation | Accept: application/json; body có Content-Type: application/json; sai media type 415, JSON sai cấu trúc/duplicate key/unknown field 400. GET không body. JSON response kể cả lỗi; không dùng 204 trong profile này. |
 | Request ID | Proposed X-Request-ID UUID hợp lệ hoặc server sinh khi thiếu; response header và error body cùng requestId. Invalid ID 400 với ID server mới; ID không chứa payload/secret và không làm dedup key. |
-| Cache/security | Cache-Control: no-store cho profile demo; không raw token/hash/password trong log/DTO, ngoại lệ raw Guest token chỉ response tạo phiên, CSRF bootstrap trả token kỹ thuật. Public deployment HTTPS; secrets trong ví dụ đều vô hiệu. |
+| Cache/security | Cache-Control: no-store cho profile demo; không raw token/hash/password trong log/DTO, raw Guest token chỉ trong response tạo phiên và Staff Bearer chỉ trong response login. Public deployment HTTPS; secrets trong ví dụ đều vô hiệu. |
 | Null/PATCH | Field omitted PATCH giữ nguyên; null chỉ xóa category/price/stockQty. NULL price/stock nghĩa unknown, 0 là giá/stock thật bằng 0. Boolean/name/SKU/FAQ fields không null; object attributes không null; patch {} sai 400. |
 | Paging/filtering | Guest history dùng afterSeq exclusive và pageSize mặc định 50, tối đa 100. Phân trang các list khác tiếp tục theo D03-04. |
 | Defaults/normalization | Product create thiếu category/price/stockQty -> null, attributes -> {}, isActive -> true; FAQ isActive -> true theo SQL. Trim SKU/name/category/FAQ/email theo profile trước validation; giữ nguyên password và message content. SKU uniqueness case-sensitive theo DDL, email unique LOWER(email). |
@@ -39,9 +39,7 @@ Quy ước serialization dựa trên OpenAPI 3.1.0. Kiểu int64 có thể vư�
 
 **Guest REST demo đã duyệt trong BE-14:** Nhận một `Authorization: Guest <opaque-token>`. Chỉ scheme `Guest` không phân biệt hoa thường. OpenAPI dùng `apiKey` để mô tả custom header. TTL demo đã duyệt trong BE-12 là `PT2H`. `BrowserSession`, cookie name `chatSession` và `X-CSRF-TOKEN` của Staff/Admin tiếp tục thuộc D02-04/07.
 
-Một security object chứa BrowserSession + CsrfToken là **AND**; history có hai object GuestAuth hoặc BrowserSession là **OR**, nhưng OAS không biểu diễn được thứ tự credential: với protected operation, Guest header hiện diện thì chỉ dùng Guest, sai không fallback cookie, không cộng hai principal. Public operation không cấp quyền riêng vì credential đi kèm. Login dùng pre-auth cookie + matching CSRF, protected cookie operations phải có STAFF/ADMIN active chứ không chỉ cookie tồn tại. Login/logout/me không nhận Guest header để nâng quyền.
-
-Profile cookie: C-01 bootstrap cùng origin tạo/lấy CSRF-bound browser session; C-02 login rotate session/cookie; C-04 xác nhận identity hiện hành; C-03 invalidate cookie/server session. Khi session rotation đổi CSRF, FE bootstrap lại trước mutation. Cookie HttpOnly/Secure khi public/SameSite policy theo BE-02; FE dùng credentials include khi deployment cần, CORS allowlist/CSRF không tắt toàn cục. Đây là supporting endpoints Proposed, không thêm public registration/refresh JWT/reset-password.
+**Staff/Admin REST demo đã duyệt trong BE-27.** C-02 và C-03 dùng opaque Bearer trong header. Server kiểm account active và role hiện tại ở mỗi request. STAFF được phép trên namespace Staff, ADMIN trên namespace Admin. Quyền chat thường cần assignment và AGENT_ACTIVE. Các operation Staff/Admin chưa triển khai phải xác nhận scope riêng, gồm quyền STAFF/ADMIN cho queue BE-29. C-01, C-04, cookie profile và WebSocket giữ phạm vi thiết kế Pending. Guest tiếp tục dùng scheme Guest.
 
 Guest đọc/gửi/handoff chỉ khi `conversation.customer_session_id` khớp session ID đã xác thực. Contract lỗi Guest REST demo đã duyệt:
 
@@ -67,8 +65,8 @@ Không có browser role nào được quyền gọi ML worker/internal /predict.
 | B-03 | B | GET /conversations/{conversationId} | P0 | Guest, STAFF, ADMIN | Proposed support; không tạo FR/P0 mới |
 | B-04 | B | POST /conversations/{conversationId}/handoff | P0 | Guest | Specified baseline; DTO Proposed |
 | C-01 | C | GET /auth/csrf | P0 | Anonymous, STAFF, ADMIN | Proposed support, phụ thuộc D02-04/07 |
-| C-02 | C | POST /auth/login | P0 | Anonymous, STAFF, ADMIN | Proposed support; không chốt token policy |
-| C-03 | C | POST /auth/logout | P0 | STAFF, ADMIN | Proposed support |
+| C-02 | C | POST /auth/login | P0 | Anonymous | Triển khai BE-27, cấp Staff Bearer |
+| C-03 | C | POST /auth/logout | P0 | STAFF, ADMIN | Triển khai BE-27, thu hồi Bearer hiện tại |
 | C-04 | C | GET /auth/me | P0 | STAFF, ADMIN | Proposed support |
 | D-01 | D | GET /staff/queue | P0 | STAFF, ADMIN | Specified baseline; DTO Proposed |
 | D-02 | D | POST /staff/conversations/{conversationId}/claim | P0 | STAFF, ADMIN | Specified baseline; DTO Proposed |
@@ -418,90 +416,15 @@ F-03/G-03 nhận `{isActive:false}` để vô hiệu, không có endpoint DELETE
 ```
 
 
-### C-02 — Đăng nhập STAFF/ADMIN bằng profile server session
+### C-02 — Đăng nhập STAFF/ADMIN
 
-| Thuộc tính | Đặc tả |
-| --- | --- |
-| API ID / operationId | C-02 / loginStaff |
-| Requirement / priority | FR-11, FR-12, FR-14, FR-15 / P0 (priority của FR hỗ trợ, không FR mới) |
-| Mục đích | Đăng nhập STAFF/ADMIN bằng profile server session |
-| Method / URL | POST /api/v1/auth/login |
-| Trạng thái | Proposed support; không chốt token policy; toàn bộ DTO draft Proposed |
-| Actor / authentication | Anonymous, STAFF, ADMIN; security: [{"BrowserSession": [], "CsrfToken": []}] |
-| Authorization / ownership | Pre-login BrowserSession + CSRF matching hợp lệ; account active; không role/userId/Guest header trong request. |
-| Path parameters | Không có. |
-| Query parameters | Không có; unknown query bị từ chối. |
-| Request headers | Accept: application/json; X-Request-ID: 00000007-1111-4111-8111-000000000007; Content-Type: application/json; Cookie: chatSession=example-only-browser-session; X-CSRF-TOKEN: example-only-csrf-value; ví dụ credential vô hiệu, CSRF/cookie chỉ theo profile Pending; X-Request-ID optional |
-| Request body | LoginInput required |
-| Validation | Email <=255 và format email; password string không rỗng, không log/trim password; lỗi account/password/inactive cùng 401 AUTHENTICATION_FAILED. Các field schema và additionalProperties trong YAML áp dụng; unknown query/JSON duplicate key 400. |
-| Preconditions | Bootstrap C-01; chuẩn hóa email trim/lowercase; password verify bằng policy được duyệt. |
-| Response body / statuses | StaffIdentity; success 200; errors 400, 401, 403, 415, 429, 500, 503 |
-| Business rules | BR-07 |
-| Side effects DB/state | Rotate sessionId, gắn principal server; Set-Cookie mới. Không trả token JWT/name không có trong schema. Sau login bootstrap CSRF lại nếu session rotation đổi token. |
-| Error cases | 400: VALIDATION_ERROR; 401: AUTHENTICATION_FAILED; 403: FORBIDDEN/CSRF_INVALID; 415: UNSUPPORTED_MEDIA_TYPE; 429: RATE_LIMITED; 500: INTERNAL_ERROR; 503: SERVICE_UNAVAILABLE |
-| Pending | D02-04, D02-05, D02-07, D03-01 |
+`POST /api/v1/auth/login` nhận JSON với đúng hai trường `email`, `password`. Body tối đa 8192 byte. Chuẩn hóa email ASCII bằng trim và lowercase, giới hạn 255 ký tự. Password giữ nguyên và giới hạn 1024 byte UTF-8. Từ chối query, Authorization header, field dư và field trùng trong request login.
 
+HTTP 200 trả `StaffLoginResponse` gồm `staffId`, `email`, `role`, `accessToken`, `tokenType` có giá trị `Bearer` và `expiresAt` UTC. Header có `Cache-Control: no-store` và `X-Request-ID`. Phiên có TTL tuyệt đối PT2H. Sai mật khẩu, unknown email, account inactive và hash không hỗ trợ đều trả `401 AUTHENTICATION_FAILED` kèm `WWW-Authenticate: Bearer realm="staff"`. Throttle trả 429 kèm `Retry-After`. Body sai/quá giới hạn/sai loại trả 400/413/415 tương ứng. Dependency lỗi hoặc hết capacity trả 503.
 
-**JSON minh họa request:** body gửi trên wire bên dưới; headers/path/query như bảng. Không phải credential thật.
+### C-03 — Thu hồi phiên Staff/Admin hiện tại
 
-```json
-{
-  "email": "staff@example.invalid",
-  "password": "example-only-not-a-real-password"
-}
-```
-
-
-**JSON response 200 — StaffIdentity:**
-
-```json
-{
-  "staffId": "00000004-1111-4111-8111-000000000004",
-  "email": "staff@example.invalid",
-  "role": "STAFF"
-}
-```
-
-
-### C-03 — Vô hiệu phiên Staff/Admin hiện tại
-
-| Thuộc tính | Đặc tả |
-| --- | --- |
-| API ID / operationId | C-03 / logoutStaff |
-| Requirement / priority | FR-11, FR-12, FR-14, FR-15 / P0 (priority của FR hỗ trợ, không FR mới) |
-| Mục đích | Vô hiệu phiên Staff/Admin hiện tại |
-| Method / URL | POST /api/v1/auth/logout |
-| Trạng thái | Proposed support; toàn bộ DTO draft Proposed |
-| Actor / authentication | STAFF, ADMIN; security: [{"BrowserSession": [], "CsrfToken": []}] |
-| Authorization / ownership | Session authenticated, CSRF hợp lệ; không Guest principal. |
-| Path parameters | Không có. |
-| Query parameters | Không có; unknown query bị từ chối. |
-| Request headers | Accept: application/json; X-Request-ID: 00000007-1111-4111-8111-000000000007; Content-Type: application/json; Cookie: chatSession=example-only-browser-session; X-CSRF-TOKEN: example-only-csrf-value; ví dụ credential vô hiệu, CSRF/cookie chỉ theo profile Pending; X-Request-ID optional |
-| Request body | EmptyRequest optional (absent hoặc {}) |
-| Validation | Không body hoặc {}; không nhận target staffId để logout người khác. Các field schema và additionalProperties trong YAML áp dụng; unknown query/JSON duplicate key 400. |
-| Preconditions | Session hiện hành còn hợp lệ; session hết hạn trả 401, client vẫn xóa local UI state. |
-| Response body / statuses | Logout; success 200; errors 400, 401, 403, 415, 429, 500, 503 |
-| Business rules | BR-07 |
-| Side effects DB/state | Invalidate server session + expire cookie, ngừng socket liên quan; không tự close/return/reassign conversation. |
-| Error cases | 400: VALIDATION_ERROR; 401: UNAUTHENTICATED/SESSION_EXPIRED; 403: FORBIDDEN/CSRF_INVALID; 415: UNSUPPORTED_MEDIA_TYPE; 429: RATE_LIMITED; 500: INTERNAL_ERROR; 503: SERVICE_UNAVAILABLE |
-| Pending | D02-04, D02-07, D02-10, D03-01 |
-
-
-**JSON minh họa request:** body gửi trên wire bên dưới; headers/path/query như bảng. Không phải credential thật.
-
-```json
-{}
-```
-
-
-**JSON response 200 — Logout:**
-
-```json
-{
-  "loggedOut": true
-}
-```
-
+`POST /api/v1/auth/logout` chấp nhận đúng một Bearer đang hợp lệ. Body vắng hoặc object JSON rỗng. HTTP 200 trả `{"loggedOut":true}`. Chỉ token của request hiện tại bị thu hồi. Account khác, phiên khác và trạng thái hội thoại giữ nguyên. Token thiếu, sai, hết hạn hoặc đã thu hồi trả `401 UNAUTHENTICATED` với challenge Bearer.
 
 ### C-04 — Đọc principal Staff/Admin để khôi phục UI sau refresh
 
@@ -1264,7 +1187,7 @@ F-03/G-03 nhận `{isActive:false}` để vô hiệu, không có endpoint DELETE
 
 Các ví dụ success/request cho **từng operation** ở mục 5 và trong OpenAPI. GET không có request body; JSON request metadata ở Markdown chỉ để mô tả path/query/headers. Ví dụ UUID/token/password/timestamps/giá đều là fixture giả lập, không phải tài khoản, giá thật hoặc kết quả đo. Response error dùng chung mục 7; thông số candidate ở mục 10 chưa được phê duyệt.
 
-Các semantic boundary cần FE tuân thủ: A-01 raw sessionToken chỉ lúc tạo; C-02/C-04 chỉ StaffIdentity không JWT/name; B-01/D-03 201 và 200 replay cùng Message DTO; B-02 History có seq/cursor string; D-02 200 có Claim DTO; PATCH deactivate vẫn 200 có DTO isActive=false, không trả 204. Ví dụ unknown price/stock phải dùng null, không số 0 thay thế:
+FE nhận raw Guest sessionToken ở A-01 và Staff Bearer ở C-02. C-04 vẫn là draft đọc StaffIdentity. B-01/D-03 dùng cùng Message DTO cho 201 và 200 replay. B-02 History dùng seq/cursor string. D-02 200 có Claim DTO. PATCH deactivate trả 200 với DTO isActive=false. Giá hoặc tồn kho chưa biết dùng null.
 
 ```json
 {

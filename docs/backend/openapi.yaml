@@ -4,7 +4,7 @@ info:
   title: AI Chatbot REST API — BE-03 draft contract
   version: 0.1.0-draft
   description: Tài liệu thiết kế tiếng Việt với contract Guest REST Backend demo đã duyệt từ BE-14 đến BE-17. Các DTO,
-    route và policy Proposed giữ trạng thái thiết kế. Staff authentication và CSRF theo quyết định riêng.
+    route và policy Proposed giữ trạng thái thiết kế. C-02/C-03 sử dụng Staff Bearer theo BE-27.
     Ví dụ là fixture.
 servers:
 - url: http://localhost:8080/api/v1
@@ -26,8 +26,8 @@ tags:
   description: Group G; P1 chỉ ở H, supporting endpoints Proposed không tạo FR/P0 mới.
 - name: Optional Features
   description: Group H; P1 chỉ ở H, supporting endpoints Proposed không tạo FR/P0 mới.
-x-contract-status: Guest REST demo confirmed through BE-17
-x-implementation-status: Guest session creation, CUSTOMER message create/retry, and Guest history are implemented.
+x-contract-status: Guest REST demo through BE-17 and Staff REST authentication in BE-27
+x-implementation-status: Guest session creation, CUSTOMER create/retry, Guest history and Staff login/logout are implemented.
 x-base-commit: 6c24a8e
 x-guest-demo-contract:
   approved-on: '2026-11-29'
@@ -43,9 +43,8 @@ x-guest-demo-contract:
     '401': UNAUTHENTICATED khi thiếu hoặc sai token; SESSION_EXPIRED khi token hết hạn
     '404': Cùng NOT_FOUND cho sai owner hoặc conversation không tồn tại
     '503': SERVICE_UNAVAILABLE khi database lookup không khả dụng
-x-principal-selection: 'Với protected operation: Guest Authorization hiện diện thì chỉ dùng Guest, sai không fallback
-  cookie; không cộng hai principal. Public operation không cấp quyền riêng từ credential; role/ownership theo từng
-  operation.'
+x-principal-selection: 'Guest routes dùng Guest credential. Staff REST BE-27 dùng Staff Bearer. Mỗi request chỉ có
+  một principal theo scope của route. Role và ownership theo từng operation.'
 x-pending-decisions:
 - D02-02
 - D02-04
@@ -563,48 +562,38 @@ paths:
       - D03-01
   /auth/login:
     post:
-      tags:
-      - Staff Authentication
+      tags: [Staff Authentication]
       operationId: loginStaff
-      summary: Đăng nhập STAFF/ADMIN bằng profile server session
-      description: 'Pre-login BrowserSession + CSRF matching hợp lệ; account active; không role/userId/Guest header
-        trong request. Preconditions: Bootstrap C-01; chuẩn hóa email trim/lowercase; password verify bằng policy
-        được duyệt. Validation: Email <=255 và format email; password string không rỗng, không log/trim password;
-        lỗi account/password/inactive cùng 401 AUTHENTICATION_FAILED. Side effects: Rotate sessionId, gắn principal
-        server; Set-Cookie mới. Không trả token JWT/name không có trong schema. Sau login bootstrap CSRF lại nếu
-        session rotation đổi token. Status: Proposed support; không chốt token policy. Policies còn Pending; không
-        có code đang chạy.'
+      summary: Đăng nhập STAFF hoặc ADMIN
+      description: Xác minh email và mật khẩu. Cấp opaque Bearer trong 2 giờ, không tạo cookie xác thực.
       parameters:
       - $ref: '#/components/parameters/RequestId'
-      security:
-      - BrowserSession: []
-        CsrfToken: []
+      security: []
+      requestBody:
+        required: true
+        description: JSON tối đa 8192 byte. Từ chối field thừa, field trùng và query parameters.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginInput'
       responses:
         '200':
-          description: Thành công theo quyền và policy đã duyệt.
+          description: Phiên STAFF hoặc ADMIN đã được cấp.
           headers:
             X-Request-ID:
               $ref: '#/components/headers/RequestId'
             Cache-Control:
               $ref: '#/components/headers/NoStore'
-            Set-Cookie:
-              $ref: '#/components/headers/SessionCookie'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/StaffIdentity'
-              examples:
-                sample:
-                  value:
-                    staffId: 00000004-1111-4111-8111-000000000004
-                    email: staff@example.invalid
-                    role: STAFF
+                $ref: '#/components/schemas/StaffLoginResponse'
         '400':
           $ref: '#/components/responses/Error400_VALIDATION_ERROR'
         '401':
-          $ref: '#/components/responses/Error401_AUTHENTICATION_FAILED'
-        '403':
-          $ref: '#/components/responses/Error403_FORBIDDEN_CSRF_INVALID'
+          $ref: '#/components/responses/Error401StaffLogin'
+        '413':
+          $ref: '#/components/responses/Error413StaffBody'
         '415':
           $ref: '#/components/responses/Error415_UNSUPPORTED_MEDIA_TYPE'
         '429':
@@ -615,123 +604,53 @@ paths:
           $ref: '#/components/responses/Error503_SERVICE_UNAVAILABLE'
       x-api-id: C-02
       x-priority: P0
-      x-requirements:
-      - FR-11
-      - FR-12
-      - FR-14
-      - FR-15
-      x-business-rules:
-      - BR-07
-      x-roles:
-      - Anonymous
-      - STAFF
-      - ADMIN
-      x-authorization: Pre-login BrowserSession + CSRF matching hợp lệ; account active; không role/userId/Guest
-        header trong request.
-      x-preconditions: Bootstrap C-01; chuẩn hóa email trim/lowercase; password verify bằng policy được duyệt.
-      x-side-effects: Rotate sessionId, gắn principal server; Set-Cookie mới. Không trả token JWT/name không có
-        trong schema. Sau login bootstrap CSRF lại nếu session rotation đổi token.
-      x-validation: Email <=255 và format email; password string không rỗng, không log/trim password; lỗi account/password/inactive
-        cùng 401 AUTHENTICATION_FAILED.
-      x-contract-status: Proposed support; không chốt token policy
-      x-pending-decisions:
-      - D02-04
-      - D02-05
-      - D02-07
-      - D03-01
-      requestBody:
-        required: true
-        description: JSON DTO, reject unknown fields; không nhận role/owner/sender từ client.
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/LoginInput'
-            examples:
-              sample:
-                value:
-                  email: staff@example.invalid
-                  password: example-only-not-a-real-password
+      x-requirements: [FR-11, FR-12, FR-14, FR-15]
+      x-business-rules: [BR-07, BR-CT-07]
+      x-contract-status: Implemented BE-27 Staff REST
   /auth/logout:
     post:
-      tags:
-      - Staff Authentication
+      tags: [Staff Authentication]
       operationId: logoutStaff
-      summary: Vô hiệu phiên Staff/Admin hiện tại
-      description: 'Session authenticated, CSRF hợp lệ; không Guest principal. Preconditions: Session hiện hành
-        còn hợp lệ; session hết hạn trả 401, client vẫn xóa local UI state. Validation: Không body hoặc {}; không
-        nhận target staffId để logout người khác. Side effects: Invalidate server session + expire cookie, ngừng
-        socket liên quan; không tự close/return/reassign conversation. Status: Proposed support. Policies còn Pending;
-        không có code đang chạy.'
+      summary: Thu hồi token STAFF hoặc ADMIN hiện tại
+      description: Thu hồi riêng Bearer hiện tại. Không nhận staffId mục tiêu và không đổi trạng thái hội thoại.
       parameters:
       - $ref: '#/components/parameters/RequestId'
       security:
-      - BrowserSession: []
-        CsrfToken: []
+      - StaffBearer: []
+      requestBody:
+        required: false
+        description: Có thể bỏ body hoặc gửi object JSON rỗng.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmptyRequest'
       responses:
         '200':
-          description: Thành công theo quyền và policy đã duyệt.
+          description: Token hiện tại đã được thu hồi.
           headers:
             X-Request-ID:
               $ref: '#/components/headers/RequestId'
             Cache-Control:
               $ref: '#/components/headers/NoStore'
-            Set-Cookie:
-              $ref: '#/components/headers/ExpiredSessionCookie'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Logout'
-              examples:
-                sample:
-                  value:
-                    loggedOut: true
         '400':
           $ref: '#/components/responses/Error400_VALIDATION_ERROR'
         '401':
-          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
-        '403':
-          $ref: '#/components/responses/Error403_FORBIDDEN_CSRF_INVALID'
+          $ref: '#/components/responses/Error401StaffBearer'
+        '413':
+          $ref: '#/components/responses/Error413StaffBody'
         '415':
           $ref: '#/components/responses/Error415_UNSUPPORTED_MEDIA_TYPE'
-        '429':
-          $ref: '#/components/responses/Error429_RATE_LIMITED'
-        '500':
-          $ref: '#/components/responses/Error500_INTERNAL_ERROR'
         '503':
           $ref: '#/components/responses/Error503_SERVICE_UNAVAILABLE'
       x-api-id: C-03
       x-priority: P0
-      x-requirements:
-      - FR-11
-      - FR-12
-      - FR-14
-      - FR-15
-      x-business-rules:
-      - BR-07
-      x-roles:
-      - STAFF
-      - ADMIN
-      x-authorization: Session authenticated, CSRF hợp lệ; không Guest principal.
-      x-preconditions: Session hiện hành còn hợp lệ; session hết hạn trả 401, client vẫn xóa local UI state.
-      x-side-effects: Invalidate server session + expire cookie, ngừng socket liên quan; không tự close/return/reassign
-        conversation.
-      x-validation: Không body hoặc {}; không nhận target staffId để logout người khác.
-      x-contract-status: Proposed support
-      x-pending-decisions:
-      - D02-04
-      - D02-07
-      - D02-10
-      - D03-01
-      requestBody:
-        required: false
-        description: Không body hoặc {}; JSON DTO, reject unknown fields; không nhận role/owner/sender từ client.
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/EmptyRequest'
-            examples:
-              sample:
-                value: {}
+      x-requirements: [FR-11, FR-12, FR-14, FR-15]
+      x-business-rules: [BR-07, BR-CT-07]
+      x-contract-status: Implemented BE-27 Staff REST
   /auth/me:
     get:
       tags:
@@ -1848,6 +1767,11 @@ components:
       name: Authorization
       description: 'Confirmed D02-01 cho Guest REST Backend demo: gửi đúng một header chứa Guest <opaque-token>.
         Scheme Guest không phân biệt hoa thường, opaque token giữ nguyên. HTTP 401 của Guest có WWW-Authenticate: Guest.'
+    StaffBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: Opaque
+      description: Một Authorization Bearer của BE-27. Kiểm active và role hiện hành trên mỗi request.
     BrowserSession:
       type: apiKey
       in: cookie
@@ -2258,6 +2182,29 @@ components:
       - email
       - role
       additionalProperties: false
+    StaffLoginResponse:
+      type: object
+      properties:
+        staffId:
+          $ref: '#/components/schemas/Uuid'
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        role:
+          type: string
+          enum: [STAFF, ADMIN]
+        accessToken:
+          type: string
+          pattern: '^st_[A-Za-z0-9_-]{43}$'
+        tokenType:
+          type: string
+          const: Bearer
+        expiresAt:
+          type: string
+          format: date-time
+      required: [staffId, email, role, accessToken, tokenType, expiresAt]
+      additionalProperties: false
     LoginInput:
       type: object
       properties:
@@ -2269,8 +2216,8 @@ components:
           type: string
           minLength: 1
           writeOnly: true
-          description: Không log. Password policy/hash cost Pending D02-05; không đặt min/max password mới trong
-            BE-03.
+          maxLength: 1024
+          description: Tối đa 1024 byte UTF-8. Backend giữ nguyên nội dung, kể cả khoảng trắng.
       required:
       - email
       - password
@@ -2803,6 +2750,47 @@ components:
       - details
       additionalProperties: false
   responses:
+    Error401StaffLogin:
+      description: AUTHENTICATION_FAILED cho email không tồn tại, mật khẩu sai, account inactive hoặc hash không hỗ trợ.
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        WWW-Authenticate:
+          schema:
+            type: string
+            const: 'Bearer realm="staff"'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error401StaffBearer:
+      description: UNAUTHENTICATED cho Bearer thiếu, sai, hết hạn hoặc đã thu hồi.
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        WWW-Authenticate:
+          schema:
+            type: string
+            const: 'Bearer realm="staff"'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error413StaffBody:
+      description: PAYLOAD_TOO_LARGE khi body vượt 8192 byte.
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
     Error400_VALIDATION_ERROR:
       description: VALIDATION_ERROR
       headers:
