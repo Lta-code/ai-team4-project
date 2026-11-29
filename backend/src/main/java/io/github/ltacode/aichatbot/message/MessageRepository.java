@@ -11,6 +11,14 @@ public interface MessageRepository extends JpaRepository<Message, UUID> {
     @Query("select m.senderType from Message m where m.id = :id")
     Optional<SenderType> findSenderTypeById(@Param("id") UUID id);
 
+    @Query(value = """
+            SELECT m.content
+            FROM public.messages m
+            JOIN public.conversations c ON c.id = m.conversation_id
+            WHERE m.id = :id AND m.sender_type = 'CUSTOMER' AND c.status = 'BOT_ACTIVE'
+            """, nativeQuery = true)
+    Optional<String> findBotActiveCustomerContent(@Param("id") UUID id);
+
     Optional<Message> findByConversationIdAndClientMessageId(UUID conversationId, UUID clientMessageId);
     List<Message> findByConversationIdAndSequenceNoGreaterThanOrderBySequenceNoAsc(UUID conversationId, Long afterSequence);
 

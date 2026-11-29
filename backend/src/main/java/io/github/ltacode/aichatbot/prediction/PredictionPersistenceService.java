@@ -5,7 +5,11 @@ import io.github.ltacode.aichatbot.message.SenderType;
 import io.github.ltacode.aichatbot.ml.MlAnalysis;
 import io.github.ltacode.aichatbot.model.ModelVersionRepository;
 import java.math.BigDecimal;
+import java.sql.SQLException;
 import java.time.Instant;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import org.springframework.context.annotation.Profile;
@@ -24,6 +28,7 @@ public class PredictionPersistenceService {
     private static final int CONFIDENCE_SCALE = 5;
     private static final int MAX_MODEL_VERSION_SCALARS = 40;
     private static final Pattern BLANK = Pattern.compile("\\p{IsWhite_Space}*");
+    private static final Set<String> RETRYABLE_SQL_STATES = Set.of("40001", "40P01", "55P03");
 
     private final MessageRepository messages;
     private final ModelVersionRepository models;
@@ -57,8 +62,19 @@ public class PredictionPersistenceService {
         try {
             return transaction.execute(status -> persistPrediction(messageId, analysis.modelVersion(), intent, confidence, decision));
         } catch (DataAccessException | TransactionException failure) {
-            throw new PredictionPersistenceException(DATABASE_FAILURE);
+            throw new PredictionPersistenceException(DATABASE_FAILURE, retryableDatabaseFailure(failure));
         }
+    }
+
+    private static boolean retryableDatabaseFailure(Throwable failure) {
+        Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (Throwable cause = failure; cause != null && seen.add(cause); cause = cause.getCause()) {
+            if (cause instanceof SQLException sql && sql.getSQLState() != null
+                    && RETRYABLE_SQL_STATES.contains(sql.getSQLState())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private Result persistPrediction(UUID messageId, String version, StoredPredictionIntent intent,

@@ -35,6 +35,8 @@ server:
     include-stacktrace: never
 
 chatbot:
+  ai-processing:
+    enabled: ${AI_PROCESSING_ENABLED:false}
   ml:
     base-url: ${ML_SERVICE_BASE_URL:}
     connect-timeout: ${ML_CONNECT_TIMEOUT:200ms}

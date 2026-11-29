@@ -17,12 +17,15 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
@@ -37,6 +40,7 @@ class CustomerMessageServiceTest {
 
     @Mock private ConversationRepository conversations;
     @Mock private MessageRepository messages;
+    @Mock private ApplicationEventPublisher events;
 
     @ParameterizedTest
     @EnumSource(value = ConversationStatus.class, names = {"BOT_ACTIVE", "WAITING_AGENT", "AGENT_ACTIVE"})
@@ -46,7 +50,12 @@ class CustomerMessageServiceTest {
         when(locked.getLastMessageSeq()).thenReturn(0L);
         when(conversations.lockOwnedForSend(conversationId, principal.sessionId())).thenReturn(Optional.of(locked));
         when(conversations.updateOwnedMessageSequence(conversationId, principal.sessionId(), 1L)).thenReturn(1);
-        when(messages.save(any(Message.class))).thenAnswer(call -> call.getArgument(0));
+        UUID messageId = UUID.randomUUID();
+        when(messages.save(any(Message.class))).thenAnswer(call -> {
+            Message saved = call.getArgument(0);
+            ReflectionTestUtils.setField(saved, "id", messageId);
+            return saved;
+        });
 
         var response = service().send(conversationId, principal, request);
         var captured = ArgumentCaptor.forClass(Message.class);
@@ -66,6 +75,11 @@ class CustomerMessageServiceTest {
         assertThat(response.created()).isTrue();
         assertThat(response.message().sequenceNo()).isEqualTo("1");
         assertThat(response.toString()).doesNotContain(CONTENT);
+        if (status == ConversationStatus.BOT_ACTIVE) {
+            verify(events).publishEvent(new CustomerMessageCommitted(messageId));
+        } else {
+            verifyNoInteractions(events);
+        }
     }
 
     @Test
@@ -81,6 +95,7 @@ class CustomerMessageServiceTest {
         order.verify(conversations).lockOwnedForSend(conversationId, principal.sessionId());
         order.verify(messages).findByConversationIdAndClientMessageId(conversationId, request.clientMessageId());
         verifyNoMoreInteractions(conversations, messages);
+        verifyNoInteractions(events);
     }
 
     @ParameterizedTest
@@ -168,7 +183,7 @@ class CustomerMessageServiceTest {
     }
 
     private CustomerMessageService service() {
-        return new CustomerMessageService(conversations, messages, new ObjectMapper());
+        return new CustomerMessageService(conversations, messages, new ObjectMapper(), events);
     }
 
     private Message existingCustomer(String hash) {
@@ -193,5 +208,6 @@ class CustomerMessageServiceTest {
         org.mockito.Mockito.verify(conversations).lockOwnedForSend(conversationId, principal.sessionId());
         org.mockito.Mockito.verify(messages).findByConversationIdAndClientMessageId(conversationId, request.clientMessageId());
         verifyNoMoreInteractions(conversations, messages);
+        verifyNoInteractions(events);
     }
 }

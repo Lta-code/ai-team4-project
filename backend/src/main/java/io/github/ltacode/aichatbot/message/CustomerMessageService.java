@@ -14,6 +14,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -24,11 +25,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class CustomerMessageService {
     private final ConversationRepository conversations;
     private final MessageRepository messages;
+    private final ApplicationEventPublisher events;
     private final ObjectWriter canonicalJson;
 
-    public CustomerMessageService(ConversationRepository conversations, MessageRepository messages, ObjectMapper mapper) {
+    public CustomerMessageService(ConversationRepository conversations, MessageRepository messages, ObjectMapper mapper,
+                                  ApplicationEventPublisher events) {
         this.conversations = conversations;
         this.messages = messages;
+        this.events = events;
         this.canonicalJson = mapper.writer()
                 .without(SerializationFeature.INDENT_OUTPUT, SerializationFeature.WRAP_ROOT_VALUE)
                 .with(JsonWriteFeature.WRITE_HEX_UPPER_CASE)
@@ -47,7 +51,8 @@ public class CustomerMessageService {
         if (existing.isPresent()) {
             return replay(existing.get(), request.content(), hash);
         }
-        if (ConversationStatus.valueOf(locked.getStatus()) == ConversationStatus.CLOSED) {
+        ConversationStatus state = ConversationStatus.valueOf(locked.getStatus());
+        if (state == ConversationStatus.CLOSED) {
             throw new ConversationClosed();
         }
 
@@ -63,7 +68,11 @@ public class CustomerMessageService {
         message.setContent(request.content());
         message.setRequestPayloadHash(hash);
 
-        return new SendResult(CustomerMessageResponse.from(messages.save(message)), true);
+        CustomerMessageResponse response = CustomerMessageResponse.from(messages.save(message));
+        if (state == ConversationStatus.BOT_ACTIVE) {
+            events.publishEvent(new CustomerMessageCommitted(response.messageId()));
+        }
+        return new SendResult(response, true);
     }
 
     private SendResult replay(Message message, String content, String hash) {

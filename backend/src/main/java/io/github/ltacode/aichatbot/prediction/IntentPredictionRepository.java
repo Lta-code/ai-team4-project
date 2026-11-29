@@ -11,6 +11,8 @@ import org.springframework.data.repository.query.Param;
 public interface IntentPredictionRepository extends JpaRepository<IntentPrediction, UUID> {
     Optional<IntentPrediction> findByMessageId(UUID messageId);
 
+    boolean existsByMessageId(UUID messageId);
+
     @Modifying
     @Query(value = """
             INSERT INTO public.intent_predictions (message_id, model_version_id, intent_code, confidence, decision)

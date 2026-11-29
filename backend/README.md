@@ -470,3 +470,9 @@ Từ thư mục Backend, chạy `.\mvnw.cmd -o -B -ntp "-Dtest=MlHttpClientTest,
 `PredictionPersistenceService.persist(messageId, analysis, decision)` là service nội bộ cho CUSTOMER message đã commit. Caller truyền decision tường minh. Registry lookup dùng đúng version ML khai báo, gồm version đã đăng ký nhưng inactive. Version chưa đăng ký trả lỗi và cần xử lý qua quy trình bàn giao registry riêng.
 
 Confidence phải biểu diễn chính xác dưới `NUMERIC(6,5)`. Retry trùng message, model, intent, score và decision trả prediction đã lưu. Retry khác dữ liệu trả conflict. NER giữ transient. Service cần V2 để lưu 11 nhãn PhoBERT. Dev và shared test hiện ở V1, nên kiểm chứng ghi prediction chạy trên disposable V1→V2. [Schema, quyền và kết quả BE-19](../docs/backend/BE-19-prediction-decisions.md)
+
+## 26. BE-20 — Xử lý AI sau commit
+
+Tin CUSTOMER mới gửi trong `BOT_ACTIVE` chỉ được đưa vào executor sau khi PostgreSQL commit. REST trả ACK độc lập với ML. Worker kiểm tra state trước inference và trước khi lưu prediction qua BE-19. Retry theo từng stage, tối đa hai lần gọi mỗi stage, backoff 100 ms và ngân sách 10 giây để bắt đầu stage hoặc retry. Khi queue đầy hoặc ứng dụng shutdown, xử lý AI có thể kết thúc mà tin CUSTOMER đã commit vẫn đọc được.
+
+`AI_PROCESSING_ENABLED` mặc định `false`. Chỉ bật trên môi trường có một `AiDecisionProvider` thật, ML được xác nhận, registry đúng version, schema V2 và quyền runtime cần thiết. Hàng đợi nằm trong bộ nhớ của một tiến trình và mất khi tiến trình dừng. [Quyết định và kiểm chứng BE-20](../docs/backend/BE-20-async-processing-decisions.md)

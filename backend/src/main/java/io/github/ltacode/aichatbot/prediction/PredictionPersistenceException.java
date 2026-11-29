@@ -7,13 +7,23 @@ public final class PredictionPersistenceException extends RuntimeException {
     }
 
     private final Kind kind;
+    private final boolean retryable;
 
     PredictionPersistenceException(Kind kind) {
+        this(kind, false);
+    }
+
+    PredictionPersistenceException(Kind kind, boolean retryable) {
         super("Prediction persistence failed: " + kind);
         this.kind = kind;
+        this.retryable = retryable;
     }
 
     public Kind kind() {
         return kind;
+    }
+
+    public boolean retryable() {
+        return retryable;
     }
 }

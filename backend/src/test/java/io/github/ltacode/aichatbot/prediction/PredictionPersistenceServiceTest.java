@@ -5,6 +5,7 @@ import io.github.ltacode.aichatbot.message.SenderType;
 import io.github.ltacode.aichatbot.ml.MlAnalysis;
 import io.github.ltacode.aichatbot.model.ModelVersionRepository;
 import java.math.BigDecimal;
+import java.sql.SQLException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -16,6 +17,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -143,6 +145,23 @@ class PredictionPersistenceServiceTest {
         when(predictions.findByMessageId(messageId)).thenReturn(Optional.of(persisted()));
         doThrow(new TransactionSystemException("private fixture detail")).when(manager).commit(transaction);
         assertFailure(() -> service().persist(messageId, analysis(VERSION, STORED), PredictionDecision.CLARIFY), DATABASE_FAILURE);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"40001,true", "40P01,true", "55P03,true", "08006,false", "23505,false", "57014,false"})
+    void retriesOnlyAllowlistedSqlStatesWithoutExposingTheCause(String sqlState, boolean retryable) {
+        openTransaction();
+        stubMessageAndModel();
+        when(predictions.insertIfAbsent(messageId, modelId, "FALLBACK", STORED, "CLARIFY"))
+                .thenThrow(new DataIntegrityViolationException("private fixture detail", new SQLException("private SQL", sqlState)));
+
+        assertThatThrownBy(() -> service().persist(messageId, analysis(VERSION, STORED), PredictionDecision.CLARIFY))
+                .isInstanceOfSatisfying(PredictionPersistenceException.class, failure -> {
+                    assertThat(failure.kind()).isEqualTo(DATABASE_FAILURE);
+                    assertThat(failure.retryable()).isEqualTo(retryable);
+                    assertThat(failure.getCause()).isNull();
+                    assertThat(failure).hasMessageNotContaining("private");
+                });
     }
 
     private static MlAnalysis analysis(String version, BigDecimal confidence) {
