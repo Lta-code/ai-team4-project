@@ -39,7 +39,7 @@ Quy ước serialization dựa trên OpenAPI 3.1.0. Kiểu int64 có thể vư�
 
 **Guest REST demo đã duyệt trong BE-14:** Nhận một `Authorization: Guest <opaque-token>`. Chỉ scheme `Guest` không phân biệt hoa thường. OpenAPI dùng `apiKey` để mô tả custom header. TTL demo đã duyệt trong BE-12 là `PT2H`. `BrowserSession`, cookie name `chatSession` và `X-CSRF-TOKEN` của Staff/Admin tiếp tục thuộc D02-04/07.
 
-**Staff/Admin REST demo đã duyệt trong BE-27.** C-02 và C-03 dùng opaque Bearer trong header. Server kiểm account active và role hiện tại ở mỗi request. STAFF được phép trên namespace Staff, ADMIN trên namespace Admin. Quyền chat thường cần assignment và AGENT_ACTIVE. Các operation Staff/Admin chưa triển khai phải xác nhận scope riêng, gồm quyền STAFF/ADMIN cho queue BE-29. C-01, C-04, cookie profile và WebSocket giữ phạm vi thiết kế Pending. Guest tiếp tục dùng scheme Guest.
+**Staff/Admin REST demo.** C-02 và C-03 dùng opaque Bearer đã duyệt trong BE-27. D-01 tái sử dụng xác thực này theo BE-29. Server kiểm account active và role hiện tại ở mỗi request. STAFF được phép trên namespace Staff, ADMIN trên namespace Admin. D-01 cho phép cả hai role. Quyền chat cần assignment và AGENT_ACTIVE theo contract riêng. C-01, C-04, cookie profile và WebSocket giữ phạm vi thiết kế Pending. Guest tiếp tục dùng scheme Guest.
 
 Guest đọc/gửi/handoff chỉ khi `conversation.customer_session_id` khớp session ID đã xác thực. Contract lỗi Guest REST demo đã duyệt:
 
@@ -68,7 +68,7 @@ Không có browser role nào được quyền gọi ML worker/internal /predict.
 | C-02 | C | POST /auth/login | P0 | Anonymous | Triển khai BE-27, cấp Staff Bearer |
 | C-03 | C | POST /auth/logout | P0 | STAFF, ADMIN | Triển khai BE-27, thu hồi Bearer hiện tại |
 | C-04 | C | GET /auth/me | P0 | STAFF, ADMIN | Proposed support |
-| D-01 | D | GET /staff/queue | P0 | STAFF, ADMIN | Specified baseline; DTO Proposed |
+| D-01 | D | GET /staff/queue | P0 | STAFF, ADMIN | Triển khai BE-29 |
 | D-02 | D | POST /staff/conversations/{conversationId}/claim | P0 | STAFF, ADMIN | Specified baseline; DTO Proposed |
 | D-03 | D | POST /staff/conversations/{conversationId}/messages | P0 | STAFF | Specified baseline; DTO Proposed |
 | E-01 | E | GET /products | P0 | Anonymous, Guest, STAFF, ADMIN | Specified baseline; DTO Proposed |
@@ -484,20 +484,22 @@ HTTP 200 trả `StaffLoginResponse` gồm `staffId`, `email`, `role`, `accessTok
 | Requirement / priority | FR-11 / P0 (priority của FR hỗ trợ, không FR mới) |
 | Mục đích | Xem metadata hàng chờ hỗ trợ |
 | Method / URL | GET /api/v1/staff/queue |
-| Trạng thái | Specified baseline; DTO Proposed; toàn bộ DTO draft Proposed |
-| Actor / authentication | STAFF, ADMIN; security: [{"BrowserSession": []}] |
-| Authorization / ownership | Active role có queue permission; không cấp full history trước claim. |
+| Trạng thái | Triển khai BE-29 |
+| Actor / authentication | STAFF, ADMIN dùng StaffBearer. |
+| Authorization / ownership | Account active và role hiện tại được BE-27 xác minh trên mỗi request. Quyền xem queue không cấp quyền đọc nội dung hội thoại. |
 | Path parameters | Không có. |
-| Query parameters | page (optional) — {"type": "integer", "minimum": 0, "maximum": 2147483647, "default": 0}; pageSize (optional) — Proposed default 50/max 100, Pending D03-04. |
-| Request headers | Accept: application/json; X-Request-ID: 00000007-1111-4111-8111-000000000007; Cookie: chatSession=example-only-browser-session; ví dụ credential vô hiệu, CSRF/cookie chỉ theo profile Pending; X-Request-ID optional |
+| Query parameters | `page` mặc định 0, hợp lệ 0–999. `pageSize` mặc định 50, hợp lệ 1–100. |
+| Request headers | `Authorization: Bearer <opaque-token>`. `X-Request-ID` tùy chọn. |
 | Request body | Không body; GET không gửi JSON body |
-| Validation | page/pageSize hợp lệ; candidate order createdAt ASC, conversationId ASC; không cam kết FIFO theo thời điểm handoff. Các field schema và additionalProperties trong YAML áp dụng; unknown query/JSON duplicate key 400. |
+| Validation | Tham số sai, trùng hoặc lạ trả 400. Sắp xếp theo `createdAt ASC, conversationId ASC` là thứ tự tạo hội thoại. |
 | Preconditions | Queue ACL theo BE-02 A-07. |
-| Response body / statuses | QueuePage; success 200; errors 400, 401, 403, 429, 500, 503 |
+| Response body / statuses | QueuePage gồm `conversations`, `page`, `pageSize`, `hasMore`. Item gồm `conversationId`, `status`, `createdAt` UTC. HTTP 200, 400, 401, 403, 500, 503. |
 | Business rules | BR-07, BR-CT-07 |
-| Side effects DB/state | Read-only; chỉ WAITING_AGENT, metadata tối thiểu, không content/token. |
-| Error cases | 400: VALIDATION_ERROR; 401: UNAUTHENTICATED/SESSION_EXPIRED; 403: FORBIDDEN; 429: RATE_LIMITED; 500: INTERNAL_ERROR; 503: SERVICE_UNAVAILABLE |
-| Pending | D02-08, D03-04 |
+| Side effects DB/state | Chỉ đọc `WAITING_AGENT` có `assigned_staff_id IS NULL`. Giữ nguyên state, assignment, message counter và audit. |
+| Error cases | 400 `VALIDATION_ERROR`. 401 `UNAUTHENTICATED` với `WWW-Authenticate: Bearer realm="staff"`. 403 `FORBIDDEN`. 500 `INTERNAL_ERROR`. 503 `SERVICE_UNAVAILABLE`. |
+| Quyết định | D02-08 và D03-04 đã xác nhận riêng cho D-01. |
+
+Query đọc thêm một row để tính `hasMore`. Trang 999 luôn trả `false`. Trang rỗng trả `conversations: []` và giữ `page`, `pageSize` đã yêu cầu. Offset có thể lặp hoặc bỏ sót item khi queue thay đổi giữa hai lần đọc. Frontend có thể refresh từ trang 0. BE-30 kiểm lại state khi claim.
 
 
 **JSON minh họa request:** metadata HTTP để dễ review, không phải JSON body gửi lên server.
@@ -507,7 +509,7 @@ HTTP 200 trả `StaffLoginResponse` gồm `staffId`, `email`, `role`, `accessTok
   "headers": {
     "Accept": "application/json",
     "X-Request-ID": "00000007-1111-4111-8111-000000000007",
-    "Cookie": "chatSession=example-only-browser-session"
+    "Authorization": "Bearer example-only"
   },
   "path": {},
   "query": {
@@ -526,8 +528,7 @@ HTTP 200 trả `StaffLoginResponse` gồm `staffId`, `email`, `role`, `accessTok
     {
       "conversationId": "00000001-1111-4111-8111-000000000001",
       "status": "WAITING_AGENT",
-      "createdAt": "2026-11-24T08:00:00Z",
-      "updatedAt": "2026-11-24T08:00:00Z"
+      "createdAt": "2026-11-24T08:00:00Z"
     }
   ],
   "page": 0,
@@ -1252,7 +1253,7 @@ Một shape duy nhất cho lỗi HTTP. details là object map field/reason → s
 
 B-02 dùng afterSeq mặc định "0" và pageSize mặc định 50, tối đa 100. Query giới hạn theo owner và lấy sequence_no > cursor theo ASC, với LIMIT pageSize + 1. Khi có thêm row, hasMore=true và nextSeq vẫn là seq cuối đã trả. Trang rỗng, kể cả cursor vượt cuối, trả messages=[], nextSeq bằng afterSeq và hasMore=false. Mỗi request có snapshot riêng. Client lưu nextSeq sau khi xử lý trang và dùng lại khi reconnect để lấy tin commit mới. So sánh cursor bằng BigInt.
 
-Catalog/Admin/queue dùng page 0-based/pageSize thống nhất, collection key products/faqs/conversations; hasMore theo query, không total count chưa cần. Product/Admin sort createdAt ASC,id ASC; FAQ updatedAt ASC,id ASC; queue createdAt ASC,conversationId ASC candidate, không cam kết FIFO từ REQUESTED. Offset list không phải snapshot: claim/update có thể làm dịch trang, FE refresh queue thay vì coi scan phân trang là danh sách bất biến. Public active-only và q/category/minPrice/maxPrice; Admin products q/category/isActive; FAQ intentCode/subtopic/isActive; unsupported query/filter/sort 400. price NULL không qua price bounds; minPrice>maxPrice 400. Default/caps/order đều Proposed D03-04/06.
+D-01 dùng page 0-based từ 0 đến 999 và pageSize từ 1 đến 100, mặc định 50. Queue xếp theo createdAt ASC, conversationId ASC. Khi có thay đổi giữa hai request, Frontend có thể refresh từ trang 0. Catalog và Admin giữ đề xuất page/pageSize theo D03-04/06. Product/Admin đề xuất createdAt ASC, id ASC. FAQ đề xuất updatedAt ASC, id ASC. Public lọc active và q/category/minPrice/maxPrice. Admin products dùng q/category/isActive. FAQ dùng intentCode/subtopic/isActive. Tham số và filter ngoài danh sách trả 400. Giá NULL không qua price bounds và minPrice > maxPrice trả 400.
 
 ### 8.2. Request idempotency và concurrency
 
@@ -1276,7 +1277,7 @@ Giữ CUSTOMER sau commit, trả ACK không chờ ML; không giữ khóa DB qua 
 | FR-08 | P0 | G-01..G-03 hỗ trợ nguồn FAQ; internal BE-23 | Backend; Data | BR-CT-01 | Match FAQ unique/active, không thêm public /answer endpoint |
 | FR-09 | P0 | B-02 đọc BOT đã lưu; WS thuộc BE-05 | Internal Backend/FE | BR-05, BR-CT-04 | Lưu trước publish, đúng conversation, callback muộn bỏ |
 | FR-10 | P0 | B-04 | Guest/internal rule | BR-03/05/07 | WAITING_AGENT/REQUESTED commit, no Bot, retry waiting không lặp |
-| FR-11 | P0 | D-01, D-02; C-01..C-04 Proposed support | STAFF/ADMIN theo policy | BR-05/07, BR-CT-04 | Queue metadata, double claim một 200/một 409, Admin Pending gate |
+| FR-11 | P0 | D-01, D-02; C-01..C-04 hỗ trợ auth | STAFF/ADMIN theo từng operation | BR-05/07, BR-CT-04 | D-01 trả queue metadata cho STAFF/ADMIN. Double claim một 200/một 409 và quyền ADMIN trên D-02 thuộc BE-30. |
 | FR-12 | P0 | D-03, B-02; auth support C | Assigned STAFF | BR-05/07 | Sai assignee 403, AGENT_ACTIVE, không spoof sender |
 | FR-13 | P1 | H-01; close/cancel không route vì Pending | Assigned STAFF/ADMIN; close actor chưa chốt | BR-08 | Return null assignee/RETURNED; CLOSED không reopen; close chưa thiết kế đủ actor |
 | FR-14 | P0 | F-01..F-03 | ADMIN | BR-04/07 | Create/update/deactivate, SKU unique, role, active facts |
@@ -1327,7 +1328,7 @@ Priority khớp đủ 20 FR: 18 P0, 2 P1. Bảng thể hiện API hỗ trợ v�
 | D03-01 | Supporting endpoint routes/DTO | B-03 metadata, C-01..C-04 auth, F-01 admin product list, H-02 stats cần review; không FR/P0 mới | Dũng/Trí Anh | Pending |
 | D03-02 | BIGINT/NUMERIC wire type | CUSTOMER ACK và Guest B-02 dùng sequence/cursor chuỗi thập phân, giữ BIGINT nội bộ. | Backend Owner | Confirmed cho B-01/B-02 ngày 29/11/2026. Giá và các phạm vi khác còn mở. |
 | D03-03 | Message max length/canonicalization | Guest B-01 giới hạn 4.000 Unicode scalar values. Giữ content sau decode, SHA-256 hex thường của JSON gọn UTF-8. | Backend Owner | Confirmed cho Guest B-01 demo ngày 29/11/2026 |
-| D03-04 | Paging defaults/caps/order | Guest B-02 mặc định 50, cho phép 1..100, lấy seq lớn hơn cursor và xếp ASC. | Backend Owner | Confirmed cho Guest B-02 ngày 29/11/2026. Các list khác còn mở. |
+| D03-04 | Paging defaults/caps/order | Guest B-02 dùng cursor theo sequence. Staff D-01 dùng page 0–999, pageSize mặc định 50, hợp lệ 1–100, thứ tự createdAt và conversationId tăng dần. | Backend Owner | Confirmed cho B-02 và D-01. Các list khác còn mở. |
 | D03-05 | SQL additions/FAQ baseline | subtopic, uniqueness, payload hash và schema profile ZIP cần chọn nguồn chuẩn; không sửa migration | Dũng/Dương/Bảo | Pending |
 | D03-06 | Catalog public fields/filter scope | Public active projection, q/category/price filters là candidate; attributes chỉ thông tin đã được Data duyệt | Dũng/Trí Anh/Dương | Pending |
 | D03-07 | Admin patch/deactivate concurrency | isActive=false, omit vs null, duplicate conflicts; policy lost-update hoặc ETag nếu cần phải duyệt riêng | Dũng/Dương | Pending |

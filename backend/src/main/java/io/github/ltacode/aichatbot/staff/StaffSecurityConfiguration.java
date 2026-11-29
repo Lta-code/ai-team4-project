@@ -67,6 +67,7 @@ class StaffSecurityConfiguration {
         RequestMatcher admin = patterns.matcher("/api/v1/admin/**");
         RequestMatcher login = patterns.matcher(HttpMethod.POST, "/api/v1/auth/login");
         RequestMatcher logout = patterns.matcher(HttpMethod.POST, "/api/v1/auth/logout");
+        RequestMatcher staffQueue = patterns.matcher(HttpMethod.GET, StaffQueueController.PATH);
         return http.securityMatcher(new OrRequestMatcher(staff, admin,
                         patterns.matcher("/api/v1/auth/login"), patterns.matcher("/api/v1/auth/logout")))
                 // This chain only accepts explicitly supplied Authorization headers and creates no auth cookies.
@@ -79,6 +80,7 @@ class StaffSecurityConfiguration {
                 .authorizeHttpRequests(rules -> rules
                         .requestMatchers(login).permitAll()
                         .requestMatchers(logout).hasAnyRole("STAFF", "ADMIN")
+                        .requestMatchers(staffQueue).hasAnyRole("STAFF", "ADMIN")
                         .requestMatchers(staff).hasRole("STAFF")
                         .requestMatchers(admin).hasRole("ADMIN")
                         .anyRequest().denyAll())

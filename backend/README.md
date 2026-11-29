@@ -524,3 +524,9 @@ Chain Staff/Admin đọc lại active/role từ PostgreSQL ở mỗi request. Tr
 `POST /api/v1/conversations/{conversationId}/handoff` dùng `Authorization: Guest <token>` của owner. Request có thể bỏ body hoặc gửi `{}` với `Content-Type: application/json`. Giới hạn body là 1.024 byte thực nhận. Guest đang ở `BOT_ACTIVE` nhận HTTP 202 với `{"status":"WAITING_AGENT"}` sau khi chuyển trạng thái và ghi audit cùng commit. Guest đang ở `WAITING_AGENT` nhận lại cùng response mà không thêm audit hoặc đổi timestamp. `AGENT_ACTIVE` và `CLOSED` trả hai mã lỗi 409 riêng.
 
 Frontend có thể cập nhật trạng thái từ response khi Guest bấm yêu cầu nhân viên. Sau reconnect hoặc khi AI tự chuyển trạng thái, B-04 không cung cấp state hiện tại. B-03 và thông báo realtime cần triển khai riêng. `AI_PROCESSING_ENABLED` vẫn mặc định `false`. [Quyết định và kiểm chứng BE-28](../docs/backend/BE-28-handoff-decisions.md)
+
+## 35. BE-29 — Hàng chờ nhân viên
+
+`GET /api/v1/staff/queue` nhận Staff Bearer của tài khoản active có role STAFF hoặc ADMIN. Response chỉ trả `conversationId`, `status` và `createdAt` UTC cho hội thoại `WAITING_AGENT` chưa gán. Quyền xem hàng chờ không cấp quyền đọc nội dung hội thoại.
+
+`page` mặc định 0, tối đa 999. `pageSize` mặc định 50, hợp lệ 1–100. Hàng chờ xếp theo thời điểm tạo hội thoại rồi UUID tăng dần. Trang 999 trả `hasMore: false`. Khi dữ liệu thay đổi giữa hai lần đọc, offset có thể lặp hoặc bỏ qua item. Frontend có thể refresh từ trang 0. [Quyết định và kiểm chứng BE-29](../docs/backend/BE-29-staff-queue-decisions.md)

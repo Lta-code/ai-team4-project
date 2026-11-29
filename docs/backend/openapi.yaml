@@ -56,7 +56,7 @@ x-pending-decisions:
 - D03-01
 - D03-02 # B-01 ACK và B-02 history đã xác nhận. Các phạm vi wire type khác còn mở.
 - D03-03 # Guest B-01 đã xác nhận. Staff theo scope riêng.
-- D03-04 # Guest B-02 đã xác nhận. Các list khác còn mở.
+- D03-04 # Guest B-02 và Staff D-01 đã xác nhận. Các list khác còn mở.
 - D03-05
 - D03-06
 - D03-07
@@ -712,16 +712,16 @@ paths:
       - Staff Conversation Management
       operationId: listStaffQueue
       summary: Xem metadata hàng chờ hỗ trợ
-      description: 'Active role có queue permission; không cấp full history trước claim. Preconditions: Queue ACL
-        theo BE-02 A-07. Validation: page/pageSize hợp lệ; candidate order createdAt ASC, conversationId ASC; không
-        cam kết FIFO theo thời điểm handoff. Side effects: Read-only; chỉ WAITING_AGENT, metadata tối thiểu, không
-        content/token. Status: Specified baseline; DTO Proposed. Policies còn Pending; không có code đang chạy.'
+      description: >-
+        STAFF và ADMIN active dùng Staff Bearer. Trả metadata của hội thoại WAITING_AGENT chưa gán theo
+        createdAt ASC, conversationId ASC. Đây là thứ tự tạo hội thoại. Offset có thể lặp hoặc bỏ sót item khi
+        dữ liệu đổi giữa hai request. Frontend có thể refresh từ trang 0.
       parameters:
       - $ref: '#/components/parameters/RequestId'
-      - $ref: '#/components/parameters/Page'
-      - $ref: '#/components/parameters/PageSize'
+      - $ref: '#/components/parameters/QueuePageNumber'
+      - $ref: '#/components/parameters/QueuePageSize'
       security:
-      - BrowserSession: []
+      - StaffBearer: []
       responses:
         '200':
           description: Thành công theo quyền và policy đã duyệt.
@@ -741,18 +741,15 @@ paths:
                     - conversationId: 00000001-1111-4111-8111-000000000001
                       status: WAITING_AGENT
                       createdAt: '2026-11-24T08:00:00Z'
-                      updatedAt: '2026-11-24T08:00:00Z'
                     page: 0
                     pageSize: 50
                     hasMore: false
         '400':
           $ref: '#/components/responses/Error400_VALIDATION_ERROR'
         '401':
-          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+          $ref: '#/components/responses/Error401StaffBearer'
         '403':
           $ref: '#/components/responses/Error403_FORBIDDEN'
-        '429':
-          $ref: '#/components/responses/Error429_RATE_LIMITED'
         '500':
           $ref: '#/components/responses/Error500_INTERNAL_ERROR'
         '503':
@@ -767,15 +764,13 @@ paths:
       x-roles:
       - STAFF
       - ADMIN
-      x-authorization: Active role có queue permission; không cấp full history trước claim.
-      x-preconditions: Queue ACL theo BE-02 A-07.
-      x-side-effects: Read-only; chỉ WAITING_AGENT, metadata tối thiểu, không content/token.
-      x-validation: page/pageSize hợp lệ; candidate order createdAt ASC, conversationId ASC; không cam kết FIFO
-        theo thời điểm handoff.
-      x-contract-status: Specified baseline; DTO Proposed
-      x-pending-decisions:
-      - D02-08
-      - D03-04
+      x-authorization: Chỉ STAFF và ADMIN active theo BE-27. Quyền queue không cấp quyền đọc nội dung hội thoại.
+      x-side-effects: Read-only. Chỉ đọc hội thoại WAITING_AGENT có assigned_staff_id NULL.
+      x-validation: Từ chối tham số sai, trùng hoặc lạ. Trang 999 luôn trả hasMore false.
+      x-contract-status: Implemented BE-29
+      x-confirmed-decisions:
+      - D02-08 quyền STAFF và ADMIN trên D-01
+      - D03-04 phân trang và thứ tự D-01
   /staff/conversations/{conversationId}/claim:
     post:
       tags:
@@ -1839,6 +1834,24 @@ components:
         maximum: 100
         default: 50
       example: 50
+    QueuePageNumber:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 0
+        maximum: 999
+        default: 0
+    QueuePageSize:
+      name: pageSize
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 50
     Page:
       name: page
       in: query
@@ -2245,13 +2258,10 @@ components:
           const: WAITING_AGENT
         createdAt:
           $ref: '#/components/schemas/UtcTimestamp'
-        updatedAt:
-          $ref: '#/components/schemas/UtcTimestamp'
       required:
       - conversationId
       - status
       - createdAt
-      - updatedAt
       additionalProperties: false
     Claim:
       type: object
@@ -2556,12 +2566,14 @@ components:
         page:
           type: integer
           minimum: 0
+          maximum: 999
         pageSize:
           type: integer
           minimum: 1
           maximum: 100
         hasMore:
           type: boolean
+          description: Có ít nhất một item ở trang kế tiếp trong giới hạn. Trang 999 luôn trả false.
       required:
       - conversations
       - page
