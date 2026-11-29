@@ -464,3 +464,9 @@ Client gọi `POST /v1/analyze` theo draft PhoBERT của BE-CR-01 và chỉ gử
 Cấu hình origin HTTP/HTTPS nội bộ đã được duyệt trong môi trường tương ứng, ví dụ loopback trong mock test. Origin chỉ gồm scheme, host và port tùy chọn. Giá trị đã cấu hình sai làm startup fail fast. Hai timeout là mặc định kỹ thuật cho demo. Client thực hiện một lượt gọi ở tầng ứng dụng, giới hạn response 64 KiB và phân loại lỗi riêng với prediction hợp lệ `FALLBACK`.
 
 Từ thư mục Backend, chạy `.\mvnw.cmd -o -B -ntp "-Dtest=MlHttpClientTest,MlClientConfigurationTest" verify` để kiểm HTTP mock loopback và configuration. Backend Owner duyệt nghiệm thu client bằng mock. Wire signoff và endpoint live vẫn chờ ML Owner. [Contract, lỗi và evidence BE-18](../docs/backend/BE-18-ml-client-decisions.md)
+
+## 25. BE-19 — Prediction persistence và model registry
+
+`PredictionPersistenceService.persist(messageId, analysis, decision)` là service nội bộ cho CUSTOMER message đã commit. Caller truyền decision tường minh. Registry lookup dùng đúng version ML khai báo, gồm version đã đăng ký nhưng inactive. Version chưa đăng ký trả lỗi và cần xử lý qua quy trình bàn giao registry riêng.
+
+Confidence phải biểu diễn chính xác dưới `NUMERIC(6,5)`. Retry trùng message, model, intent, score và decision trả prediction đã lưu. Retry khác dữ liệu trả conflict. NER giữ transient. Service cần V2 để lưu 11 nhãn PhoBERT. Dev và shared test hiện ở V1, nên kiểm chứng ghi prediction chạy trên disposable V1→V2. [Schema, quyền và kết quả BE-19](../docs/backend/BE-19-prediction-decisions.md)

@@ -26,6 +26,8 @@ Fixtures: [nhiều sản phẩm](examples/ml/analyze-success.json), [array rỗn
 
 BE-18 triển khai và kiểm thử client Backend theo draft này. Backend Owner duyệt nghiệm thu bằng mock ngày 29/11/2026. Client bỏ qua field bổ sung và kiểm kiểu, giá trị của các field bắt buộc. ML Owner chưa xác nhận wire contract hoặc bàn giao endpoint live. [Quyết định và phạm vi kiểm chứng BE-18](BE-18-ml-client-decisions.md)
 
+BE-19 triển khai persistence độc lập cho CUSTOMER message đã commit và decision tường minh. Lưu chính xác confidence vào NUMERIC(6,5), resolve đúng registered version và tiếp tục giữ NER transient. [Quyết định và kiểm chứng PostgreSQL BE-19](BE-19-prediction-decisions.md)
+
 ## 1. Purpose and Scope
 
 Định nghĩa hợp đồng nội bộ **GET /health** và **POST /predict**, ranh giới ML/Backend, validation, model registry, lỗi/fallback và yêu cầu chống duplicate/late prediction. Chỉ tạo tài liệu này cùng 10 fixture ở [examples/ml](examples/ml); không làm BE-05 hoặc BE-18–BE-26, không sửa các contract cũ hoặc migration.

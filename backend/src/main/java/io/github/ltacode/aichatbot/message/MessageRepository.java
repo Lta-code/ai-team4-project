@@ -8,6 +8,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface MessageRepository extends JpaRepository<Message, UUID> {
+    @Query("select m.senderType from Message m where m.id = :id")
+    Optional<SenderType> findSenderTypeById(@Param("id") UUID id);
+
     Optional<Message> findByConversationIdAndClientMessageId(UUID conversationId, UUID clientMessageId);
     List<Message> findByConversationIdAndSequenceNoGreaterThanOrderBySequenceNoAsc(UUID conversationId, Long afterSequence);
 
