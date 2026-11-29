@@ -33,6 +33,14 @@ public interface ConversationRepository extends JpaRepository<Conversation, UUID
 
     @Modifying
     @Query(value = """
+            UPDATE public.conversations
+            SET status = 'WAITING_AGENT', updated_at = GREATEST(updated_at, statement_timestamp())
+            WHERE id = :id AND status = 'BOT_ACTIVE'
+            """, nativeQuery = true)
+    int moveBotActiveToWaiting(@Param("id") UUID id);
+
+    @Modifying
+    @Query(value = """
             UPDATE public.conversations SET last_message_seq = :sequence
             WHERE id = :id AND customer_session_id = :sessionId
             """, nativeQuery = true)

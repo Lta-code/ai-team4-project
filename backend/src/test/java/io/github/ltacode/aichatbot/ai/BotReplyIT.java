@@ -4,6 +4,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.ltacode.aichatbot.AiChatbotApplication;
 import io.github.ltacode.aichatbot.ai.AiProcessingService.Outcome;
 import io.github.ltacode.aichatbot.conversation.ConversationRepository;
+import io.github.ltacode.aichatbot.handoff.HandoffEvent;
+import io.github.ltacode.aichatbot.handoff.HandoffEventRepository;
 import io.github.ltacode.aichatbot.message.BotMessageCommitted;
 import io.github.ltacode.aichatbot.message.BotReplyPersistence;
 import io.github.ltacode.aichatbot.message.CustomerMessageRequest;
@@ -74,16 +76,18 @@ import static org.mockito.Mockito.when;
 }, classes = {AiChatbotApplication.class, BotReplyIT.Probes.class})
 @ActiveProfiles("test")
 class BotReplyIT {
-    private static final String DB = "ai_chatbot_be25_it";
+    private static final String DB = "ai_chatbot_be26_it";
     private static final String URL = "jdbc:postgresql://127.0.0.1:5432/" + DB;
     private static final String MODEL = "synthetic-be25";
     private static final String REPLY = "Phản hồi tổng hợp 📦";
     private static final String GREETING = "Xin chào! Tôi là trợ lý tư vấn sản phẩm và hỗ trợ khách hàng. Tôi có thể giúp gì cho bạn?";
     private static final String FAQ = "  Nội dung xác nhận phí giao hàng 📦.\n  ";
-    private static final AtomicReference<Consumer<UUID>> AFTER_LOCK = new AtomicReference<>();
+    static final AtomicReference<Consumer<UUID>> AFTER_LOCK = new AtomicReference<>();
     private static final AtomicReference<Consumer<UUID>> AFTER_PREDICTION = new AtomicReference<>();
-    private static final AtomicReference<Consumer<Message>> BEFORE_INSERT = new AtomicReference<>();
-    private static final AtomicReference<Consumer<BotMessageCommitted>> ON_EVENT = new AtomicReference<>();
+    static final AtomicReference<Consumer<Message>> BEFORE_INSERT = new AtomicReference<>();
+    static final AtomicReference<Consumer<BotMessageCommitted>> ON_EVENT = new AtomicReference<>();
+    static final AtomicReference<Consumer<HandoffEvent>> BEFORE_AUDIT = new AtomicReference<>();
+    static final AtomicReference<Runnable> AFTER_BOT_COMMIT = new AtomicReference<>();
 
     @Autowired private BotReplyPersistence replies;
     @Autowired private CustomerMessageService customers;
@@ -100,15 +104,15 @@ class BotReplyIT {
     static void protectTarget(DynamicPropertyRegistry registry) {
         assertThat(URL.equals(System.getenv("DB_URL"))
                 && (DB + "_app").equals(System.getenv("DB_USERNAME"))
-                && (DB + "_fixture").equals(System.getenv("BE20_FIXTURE_USERNAME")))
-                .as("Only exact BE-25 disposable target and scoped identities").isTrue();
+                && (DB + "_fixture").equals(System.getenv("BE26_FIXTURE_USERNAME")))
+                .as("Only exact BE-26 disposable target and scoped identities").isTrue();
         registry.add("spring.datasource.url", () -> URL);
         registry.add("spring.datasource.username", () -> DB + "_app");
     }
 
     @BeforeEach
     void verifyScope() {
-        fixtureSource = new DriverManagerDataSource(URL, DB + "_fixture", System.getenv("BE20_FIXTURE_PASSWORD"));
+        fixtureSource = new DriverManagerDataSource(URL, DB + "_fixture", System.getenv("BE26_FIXTURE_PASSWORD"));
         fixture = new JdbcTemplate(fixtureSource);
         String identity = """
                 SELECT current_database() || '/' || current_user || '/' || session_user || '/' ||
@@ -390,16 +394,16 @@ class BotReplyIT {
                 assertThat(bot.get(5, TimeUnit.SECONDS)).isEqualTo(CREATED);
                 var customerMessage = customer.get(5, TimeUnit.SECONDS).message();
                 assertThat(customerMessage.sequenceNo()).isEqualTo("4");
-                awaitOutcome(processing, customerMessage.messageId(), Outcome.CLARIFICATION_DEFERRED);
+                awaitOutcome(processing, customerMessage.messageId(), Outcome.CLARIFICATION_CREATED);
             } finally {
                 release.countDown();
             }
         }
         assertThat(replies.persist(guest.id(), second, REPLY)).isEqualTo(CREATED);
-        assertState(guest, 5, 2);
+        assertState(guest, 6, 3);
         assertState(other, 2, 1);
         assertThat(fixture.queryForList("SELECT sequence_no FROM public.messages WHERE conversation_id=? ORDER BY sequence_no",
-                Long.class, guest.id())).containsExactly(1L, 2L, 3L, 4L, 5L);
+                Long.class, guest.id())).containsExactly(1L, 2L, 3L, 4L, 5L, 6L);
         System.out.println("BE25 SHARED SEQUENCE PASS | CUSTOMER blocked behind BOT | independent conversation progressed");
     }
 
@@ -499,7 +503,7 @@ class BotReplyIT {
         when(ml.analyze("Unknown model")).thenReturn(new MlAnalysis(MlAnalysis.Intent.GREETING, new BigDecimal("0.95000"),
                 "unregistered-be25", List.of()));
         UUID invalidModel = id(post(unknown, UUID.randomUUID(), "Unknown model"));
-        awaitOutcome(processing, invalidModel, Outcome.FAILED);
+        awaitOutcome(processing, invalidModel, Outcome.HANDOFF_COMMITTED);
         assertState(unknown, 1, 0);
         assertThat(predictionCount(invalidModel)).isZero();
 
@@ -514,7 +518,7 @@ class BotReplyIT {
         });
         when(ml.analyze("Xin chào")).thenReturn(analysis(MlAnalysis.Intent.GREETING));
         UUID target = id(post(guest, UUID.randomUUID(), "Xin chào"));
-        awaitOutcome(processing, target, Outcome.BOT_DELIVERY_FAILED);
+        awaitOutcome(processing, target, Outcome.HANDOFF_COMMITTED);
         assertThat(sender(target)).isEqualTo("CUSTOMER");
         assertThat(prediction(target)).isEqualTo("AUTO_REPLY");
         assertState(guest, 1, 0);
@@ -525,14 +529,14 @@ class BotReplyIT {
     }
 
     @Test
-    void handoffIsDeferredWithNoStateMutationOrBotMessage() throws Exception {
+    void validPostMlHandoffCommitsStateWithoutBotMessage() throws Exception {
         Guest guest = guest(0);
-        when(ml.analyze("Tôi muốn gặp nhân viên")).thenReturn(analysis(MlAnalysis.Intent.GREETING));
-        UUID target = id(post(guest, UUID.randomUUID(), "Tôi muốn gặp nhân viên"));
-        awaitOutcome(processing, target, Outcome.HANDOFF_DEFERRED);
+        when(ml.analyze("Tôi muốn gửi khiếu nại")).thenReturn(analysis(MlAnalysis.Intent.GREETING));
+        UUID target = id(post(guest, UUID.randomUUID(), "Tôi muốn gửi khiếu nại"));
+        awaitOutcome(processing, target, Outcome.HANDOFF_COMMITTED);
         assertThat(prediction(target)).isEqualTo("HANDOFF");
         assertThat(fixture.queryForObject("SELECT status FROM public.conversations WHERE id=?", String.class, guest.id()))
-                .isEqualTo("BOT_ACTIVE");
+                .isEqualTo("WAITING_AGENT");
         assertState(guest, 1, 0);
     }
 
@@ -710,6 +714,25 @@ class BotReplyIT {
                             Consumer<UUID> probe = AFTER_PREDICTION.get();
                             if (probe != null && invocation.getMethod().getName().equals("persist")) {
                                 probe.accept((UUID) invocation.getArguments()[0]);
+                            }
+                            return value;
+                        });
+                    }
+                    if (bean instanceof HandoffEventRepository) {
+                        return observe(bean, false, invocation -> {
+                            var probe = BEFORE_AUDIT.get();
+                            if (probe != null && invocation.getMethod().getName().equals("saveAndFlush")) {
+                                probe.accept((HandoffEvent) invocation.getArguments()[0]);
+                            }
+                            return invocation.proceed();
+                        });
+                    }
+                    if (bean instanceof BotReplyPersistence) {
+                        return observe(bean, true, invocation -> {
+                            Object value = invocation.proceed();
+                            var probe = AFTER_BOT_COMMIT.get();
+                            if (probe != null && invocation.getMethod().getName().equals("persist")) {
+                                probe.run();
                             }
                             return value;
                         });

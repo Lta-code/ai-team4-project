@@ -5,7 +5,7 @@ import io.github.ltacode.aichatbot.ml.MlAnalysis.Intent;
 import io.github.ltacode.aichatbot.text.CustomerText;
 import java.util.regex.Pattern;
 
-final class SafetyOverrideRules {
+public final class SafetyOverrideRules {
     private static final String PRONOUN = "(?:tôi|mình|em|anh|chị|tớ)";
     private static final String PERSON = "(?:nhân viên|người thật|tư vấn viên)";
     private static final Pattern HUMAN = rule(
@@ -24,6 +24,10 @@ final class SafetyOverrideRules {
             + "(?:không(?: (?:muốn|cần|hỏi|phải|có nhu cầu))?|đừng|bỏ qua|khỏi)(?: *[:,])? $");
 
     private SafetyOverrideRules() { }
+
+    public static boolean explicitlyRequestsHuman(String text) {
+        return CustomerText.valid(text) && unnegated(HUMAN, unquotedText(text));
+    }
 
     static ReasonCode detect(String normalizedText, Intent intent) {
         if (unnegated(HUMAN, normalizedText)) {

@@ -506,3 +506,9 @@ Decision Engine áp safety override trước score và chỉ cho `AUTO_REPLY` kh
 Sau khi prediction commit, worker render `AUTO_REPLY` từ evidence hiện có. BOT chỉ được lưu khi hội thoại vẫn `BOT_ACTIVE` dưới cùng row lock dùng cho CUSTOMER. BOT tham chiếu tin CUSTOMER cùng hội thoại, dùng chung `last_message_seq` và phát `BotMessageCommitted` nội bộ sau commit. `CLARIFY` và `HANDOFF` được ghi nhận riêng để BE-26 xử lý.
 
 BOT ghi một lần cho mỗi lần xử lý và giữ nguyên prediction nếu giao dịch ghi BOT thất bại. Replays trùng nội dung không tạo row hoặc event mới. Kiểm thử PostgreSQL cần database disposable riêng với V1/V2 và ba role giới hạn. Chi tiết policy, quyền và minh chứng nằm trong tài liệu BE-25. [Quyết định và kiểm chứng BE-25](../docs/backend/BE-25-bot-reply-decisions.md)
+
+## 32. BE-26 — ML failure và fallback
+
+Yêu cầu gặp nhân viên nhận diện rõ ràng được xử lý trước ML. Lỗi ML terminal hoặc prediction terminal có thể yêu cầu handoff một lần khi còn budget. CLARIFY dùng mẫu đã duyệt và giao dịch BOT của BE-25. Valid FALLBACK và low confidence giữ prediction thật với decision CLARIFY.
+
+Handoff chỉ chuyển `BOT_ACTIVE → WAITING_AGENT` và ghi audit `REQUESTED` trong một giao dịch. Logic dùng chung khóa hội thoại với CUSTOMER và BOT. Fault injection kiểm history qua REST, status và audit qua các kết nối PostgreSQL độc lập. `AI_PROCESSING_ENABLED` tiếp tục mặc định `false`. [Quyết định và kiểm chứng BE-26](../docs/backend/BE-26-ml-fallback-decisions.md) · [Ma trận G4](../docs/backend/G4-verification-summary.md)

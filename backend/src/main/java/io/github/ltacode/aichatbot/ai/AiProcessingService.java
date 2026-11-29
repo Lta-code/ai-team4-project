@@ -3,6 +3,8 @@ package io.github.ltacode.aichatbot.ai;
 import io.github.ltacode.aichatbot.ai.AiProcessingConfiguration.Settings;
 import io.github.ltacode.aichatbot.decision.BotReplyRenderer;
 import io.github.ltacode.aichatbot.decision.DecisionResult;
+import io.github.ltacode.aichatbot.decision.SafetyOverrideRules;
+import io.github.ltacode.aichatbot.handoff.InternalHandoffService;
 import io.github.ltacode.aichatbot.message.BotReplyPersistence;
 import io.github.ltacode.aichatbot.message.CustomerMessageCommitted;
 import io.github.ltacode.aichatbot.message.MessageRepository;
@@ -10,8 +12,10 @@ import io.github.ltacode.aichatbot.ml.MlAnalysis;
 import io.github.ltacode.aichatbot.ml.MlHttpClient;
 import io.github.ltacode.aichatbot.ml.MlIntegrationException;
 import io.github.ltacode.aichatbot.prediction.IntentPredictionRepository;
+import io.github.ltacode.aichatbot.prediction.PredictionDecision;
 import io.github.ltacode.aichatbot.prediction.PredictionPersistenceException;
 import io.github.ltacode.aichatbot.prediction.PredictionPersistenceService;
+import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -26,6 +30,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.transaction.CannotCreateTransactionException;
+import org.springframework.transaction.UnexpectedRollbackException;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
@@ -39,6 +45,7 @@ final class AiProcessingService implements AutoCloseable {
     private final Settings settings;
     private final BotReplyRenderer renderer;
     private final BotReplyPersistence botReplies;
+    private final InternalHandoffService handoffs;
     private final ThreadPoolExecutor workers;
     private final ScheduledThreadPoolExecutor retries;
     private final Object monitor = new Object();
@@ -48,7 +55,7 @@ final class AiProcessingService implements AutoCloseable {
 
     AiProcessingService(MessageRepository messages, IntentPredictionRepository predictions, MlHttpClient ml,
                         PredictionPersistenceService persistence, AiDecisionProvider decisions, Settings settings,
-                        BotReplyRenderer renderer, BotReplyPersistence botReplies) {
+                        BotReplyRenderer renderer, BotReplyPersistence botReplies, InternalHandoffService handoffs) {
         this.messages = messages;
         this.predictions = predictions;
         this.ml = ml;
@@ -57,6 +64,7 @@ final class AiProcessingService implements AutoCloseable {
         this.settings = settings;
         this.renderer = renderer;
         this.botReplies = botReplies;
+        this.handoffs = handoffs;
         workers = new ThreadPoolExecutor(settings.workers(), settings.workers(), 0, TimeUnit.NANOSECONDS,
                 new ArrayBlockingQueue<>(settings.queueCapacity()), namedThreads("ai-worker-"),
                 new ThreadPoolExecutor.AbortPolicy());
@@ -126,6 +134,10 @@ final class AiProcessingService implements AutoCloseable {
                     finish(work, Outcome.ALREADY_PERSISTED, "durable_guard");
                     return;
                 }
+                if (SafetyOverrideRules.explicitlyRequestsHuman(content.get())) {
+                    requestHandoff(work, "PRE_ML_HUMAN_SUPPORT_REQUESTED");
+                    return;
+                }
                 if (!startAttempt(work, stage)) {
                     return;
                 }
@@ -149,17 +161,26 @@ final class AiProcessingService implements AutoCloseable {
                 deliverAfterPrediction(work);
             }
         } catch (MlIntegrationException failure) {
-            if (stage == Stage.INFERENCE && work.analysis == null && retryableMlFailure(failure)) {
-                retry(work, stage, failure.kind().name());
+            String reason = "ML_" + failure.kind().name() + (failure.httpStatus() == null ? "" : "_" + failure.httpStatus());
+            if (stage != Stage.INFERENCE || work.analysis != null) {
+                finish(work, Outcome.FAILED, reason);
+            } else if (retryableMlFailure(failure) && work.inferenceAttempts < settings.maxAttempts()) {
+                retry(work, stage, reason);
             } else {
-                finish(work, Outcome.FAILED, failure.kind().name());
+                switch (failure.kind()) {
+                    case INVALID_REQUEST, INVALID_CONFIGURATION, INTERRUPTED -> finish(work, Outcome.FAILED, reason);
+                    default -> requestHandoff(work, reason);
+                }
             }
         } catch (PredictionPersistenceException failure) {
+            String reason = "PREDICTION_" + failure.kind().name();
             if (stage == Stage.PERSISTENCE && failure.kind() == PredictionPersistenceException.Kind.DATABASE_FAILURE
-                    && failure.retryable()) {
-                retry(work, stage, failure.kind().name());
+                    && failure.retryable() && work.persistenceAttempts < settings.maxAttempts()) {
+                retry(work, stage, reason);
+            } else if (stage == Stage.PERSISTENCE) {
+                requestHandoff(work, reason);
             } else {
-                finish(work, Outcome.FAILED, failure.kind().name());
+                finish(work, Outcome.FAILED, reason);
             }
         } catch (RuntimeException failure) {
             finish(work, Outcome.FAILED, "unexpected_stage_failure");
@@ -168,47 +189,123 @@ final class AiProcessingService implements AutoCloseable {
 
     private void deliverAfterPrediction(Work work) {
         switch (work.decision.decision()) {
-            case CLARIFY -> finish(work, Outcome.CLARIFICATION_DEFERRED, "prediction_persisted");
-            case HANDOFF -> finish(work, Outcome.HANDOFF_DEFERRED, "prediction_persisted");
-            case AUTO_REPLY -> deliverBotReply(work);
+            case HANDOFF -> requestHandoff(work, "DECISION_" + work.decision.reasonCode().name());
+            case AUTO_REPLY, CLARIFY -> deliverBotReply(work);
         }
     }
 
     private void deliverBotReply(Work work) {
-        try {
-            if (!canStart(work)) {
-                return;
-            }
-            if (work.analysis.intent() != work.decision.originalIntent()) {
-                finish(work, Outcome.BOT_INVALID_EVIDENCE, "prediction_intent_mismatch");
-                return;
-            }
-            var rendered = renderer.render(work.decision);
-            if (rendered.status() != BotReplyRenderer.Status.RENDERED) {
-                finish(work, rendered.status() == BotReplyRenderer.Status.INVALID_EVIDENCE
-                        ? Outcome.BOT_INVALID_EVIDENCE : Outcome.BOT_INVALID_CONTENT, rendered.status().name());
-                return;
-            }
-            var conversationId = messages.findCustomerConversationId(work.id);
-            if (conversationId.isEmpty()) {
-                finish(work, Outcome.BOT_INVALID_TARGET, "missing_customer_target");
-                return;
-            }
-            if (!canStart(work)) {
-                return;
-            }
-            var delivery = botReplies.persist(conversationId.get(), work.id, rendered.content());
-            finish(work, switch (delivery) {
-                case CREATED -> Outcome.BOT_CREATED;
-                case ALREADY_EXISTS -> Outcome.BOT_ALREADY_EXISTS;
-                case CONFLICT -> Outcome.BOT_CONFLICT;
-                case STATE_SUPPRESSED -> Outcome.BOT_STATE_SUPPRESSED;
-                case INVALID_TARGET -> Outcome.BOT_INVALID_TARGET;
-                case INVALID_CONTENT -> Outcome.BOT_INVALID_CONTENT;
-            }, delivery.name());
-        } catch (RuntimeException failure) {
-            finish(work, Outcome.BOT_DELIVERY_FAILED, "delivery_stage_failure");
+        if (!canStart(work)) {
+            return;
         }
+        if (work.analysis.intent() != work.decision.originalIntent()) {
+            requestHandoff(work, "BOT_PREDICTION_INTENT_MISMATCH");
+            return;
+        }
+        BotReplyRenderer.Result rendered;
+        try {
+            rendered = renderer.render(work.decision);
+        } catch (RuntimeException failure) {
+            requestHandoff(work, "BOT_RENDERING_FAILURE");
+            return;
+        }
+        if (rendered.status() != BotReplyRenderer.Status.RENDERED) {
+            requestHandoff(work, "BOT_" + rendered.status().name());
+            return;
+        }
+        UUID conversationId;
+        try {
+            conversationId = messages.findCustomerConversationId(work.id).orElse(null);
+        } catch (RuntimeException failure) {
+            finish(work, Outcome.BOT_DELIVERY_FAILED, "bot_source_lookup_failed");
+            return;
+        }
+        if (conversationId == null) {
+            finish(work, Outcome.BOT_INVALID_TARGET, "missing_customer_target");
+            return;
+        }
+        if (!canStart(work)) {
+            return;
+        }
+        BotReplyPersistence.Outcome delivery;
+        try {
+            work.stage = Stage.BOT;
+            work.botAttempts++;
+            delivery = botReplies.persist(conversationId, work.id, rendered.content());
+        } catch (RuntimeException failure) {
+            if (confirmedRollback(failure)) {
+                requestHandoff(work, "BOT_WRITE_ROLLED_BACK");
+            } else {
+                finish(work, failure instanceof CannotCreateTransactionException ? Outcome.BOT_DELIVERY_FAILED
+                        : Outcome.BOT_COMMIT_UNKNOWN, "bot_write_exception");
+            }
+            return;
+        }
+        if (delivery == BotReplyPersistence.Outcome.INVALID_CONTENT) {
+            requestHandoff(work, "BOT_INVALID_CONTENT");
+            return;
+        }
+        finish(work, switch (delivery) {
+            case CREATED -> work.decision.decision() == PredictionDecision.CLARIFY ? Outcome.CLARIFICATION_CREATED : Outcome.BOT_CREATED;
+            case ALREADY_EXISTS -> Outcome.BOT_ALREADY_EXISTS;
+            case CONFLICT -> Outcome.BOT_CONFLICT;
+            case STATE_SUPPRESSED -> Outcome.BOT_STATE_SUPPRESSED;
+            case INVALID_TARGET -> Outcome.BOT_INVALID_TARGET;
+            case INVALID_CONTENT -> throw new IllegalStateException("Invalid content handled before mapping");
+        }, delivery.name());
+    }
+
+    private void requestHandoff(Work work, String reason) {
+        if (!canStart(work)) {
+            return;
+        }
+        work.stage = Stage.HANDOFF;
+        UUID conversationId;
+        try {
+            conversationId = messages.findCustomerConversationId(work.id).orElse(null);
+        } catch (RuntimeException failure) {
+            finish(work, Outcome.HANDOFF_FAILED, reason);
+            return;
+        }
+        if (conversationId == null) {
+            finish(work, Outcome.HANDOFF_INVALID_SOURCE, reason);
+            return;
+        }
+        if (!canStart(work)) {
+            return;
+        }
+        try {
+            work.handoffAttempts++;
+            var result = handoffs.request(conversationId, work.id, reason);
+            finish(work, switch (result) {
+                case COMMITTED -> Outcome.HANDOFF_COMMITTED;
+                case ALREADY_WAITING -> Outcome.HANDOFF_ALREADY_WAITING;
+                case STATE_SUPPRESSED -> Outcome.HANDOFF_STATE_SUPPRESSED;
+                case INVALID_SOURCE -> Outcome.HANDOFF_INVALID_SOURCE;
+            }, reason);
+        } catch (RuntimeException failure) {
+            finish(work, confirmedRollback(failure) || failure instanceof CannotCreateTransactionException
+                    ? Outcome.HANDOFF_FAILED : Outcome.HANDOFF_COMMIT_UNKNOWN, reason);
+        }
+    }
+
+    private static boolean confirmedRollback(RuntimeException failure) {
+        boolean rejected = false;
+        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
+            if (cause instanceof UnexpectedRollbackException) {
+                rejected = true;
+            }
+            if (cause instanceof SQLException sql) {
+                String state = sql.getSQLState();
+                if (state != null && (state.startsWith("08") || "40003".equals(state))) {
+                    return false;
+                }
+                if (state != null && (state.startsWith("23") || "40001".equals(state) || "40P01".equals(state))) {
+                    rejected = true;
+                }
+            }
+        }
+        return rejected;
     }
 
     private boolean eligibleForPersistence(Work work) {
@@ -251,6 +348,7 @@ final class AiProcessingService implements AutoCloseable {
             if (!canStart(work)) {
                 return false;
             }
+            work.stage = stage;
             if (stage == Stage.INFERENCE) {
                 work.inferenceAttempts++;
             } else {
@@ -267,9 +365,7 @@ final class AiProcessingService implements AutoCloseable {
             }
             int attempts = stage == Stage.INFERENCE ? work.inferenceAttempts : work.persistenceAttempts;
             long delay = settings.retryBackoff().toNanos();
-            if (attempts >= settings.maxAttempts()) {
-                finish(work, Outcome.RETRY_EXHAUSTED, reason);
-            } else if (remainingNanos(work) <= delay) {
+            if (remainingNanos(work) <= delay) {
                 finish(work, Outcome.BUDGET_EXHAUSTED, reason);
             } else {
                 try {
@@ -307,8 +403,10 @@ final class AiProcessingService implements AutoCloseable {
         if (terminal.size() > settings.terminalCapacity()) {
             terminal.pollFirstEntry();
         }
-        LOG.info("AI processing messageId={} outcome={} reason={} inferenceAttempts={} persistenceAttempts={} elapsedMs={}",
-                work.id, outcome, reason, work.inferenceAttempts, work.persistenceAttempts,
+        LOG.info("AI processing messageId={} stage={} outcome={} reason={} decision={} decisionReason={} inferenceAttempts={} persistenceAttempts={} botAttempts={} handoffAttempts={} elapsedMs={}",
+                work.id, work.stage, outcome, reason, work.decision == null ? null : work.decision.decision(),
+                work.decision == null ? null : work.decision.reasonCode(), work.inferenceAttempts, work.persistenceAttempts,
+                work.botAttempts, work.handoffAttempts,
                 TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - work.started));
     }
 
@@ -343,17 +441,22 @@ final class AiProcessingService implements AutoCloseable {
     }
 
     enum Outcome {
-        CLARIFICATION_DEFERRED, HANDOFF_DEFERRED, ALREADY_PERSISTED, INELIGIBLE, FAILED, RETRY_EXHAUSTED,
+        CLARIFICATION_CREATED, ALREADY_PERSISTED, INELIGIBLE, FAILED,
         BUDGET_EXHAUSTED, SATURATED, SHUTDOWN, BOT_CREATED, BOT_ALREADY_EXISTS, BOT_CONFLICT,
-        BOT_STATE_SUPPRESSED, BOT_INVALID_EVIDENCE, BOT_INVALID_TARGET, BOT_INVALID_CONTENT, BOT_DELIVERY_FAILED
+        BOT_STATE_SUPPRESSED, BOT_INVALID_TARGET, BOT_DELIVERY_FAILED, BOT_COMMIT_UNKNOWN,
+        HANDOFF_COMMITTED, HANDOFF_ALREADY_WAITING, HANDOFF_STATE_SUPPRESSED, HANDOFF_INVALID_SOURCE,
+        HANDOFF_FAILED, HANDOFF_COMMIT_UNKNOWN
     }
-    private enum Stage { INFERENCE, PERSISTENCE }
+    private enum Stage { ADMISSION, INFERENCE, PERSISTENCE, BOT, HANDOFF }
 
     private static final class Work {
         private final UUID id;
         private final long started = System.nanoTime();
         private int inferenceAttempts;
         private int persistenceAttempts;
+        private int botAttempts;
+        private int handoffAttempts;
+        private Stage stage = Stage.ADMISSION;
         private MlAnalysis analysis;
         private DecisionResult decision;
 

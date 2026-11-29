@@ -9,6 +9,7 @@ import io.github.ltacode.aichatbot.faq.FaqMatchingService;
 import io.github.ltacode.aichatbot.faq.FaqRepository;
 import io.github.ltacode.aichatbot.faq.FaqSubtopic;
 import io.github.ltacode.aichatbot.intent.IntentCode;
+import io.github.ltacode.aichatbot.handoff.InternalHandoffService;
 import io.github.ltacode.aichatbot.message.BotReplyPersistence;
 import io.github.ltacode.aichatbot.message.MessageRepository;
 import io.github.ltacode.aichatbot.ml.MlAnalysis;
@@ -221,6 +222,7 @@ class DecisionProviderCompositionTest {
                     context.getEnvironment().setActiveProfiles("test");
                     context.getBeanFactory().registerSingleton("predictionPersistence", mock(PredictionPersistenceService.class));
                     context.getBeanFactory().registerSingleton("botReplyPersistence", mock(BotReplyPersistence.class));
+                    context.getBeanFactory().registerSingleton("internalHandoffService", mock(InternalHandoffService.class));
                 }).withUserConfiguration(DecisionProviderConfiguration.class, CatalogWiring.class,
                         workerType("AiProcessingConfiguration"))
                 .withBean(JdbcClient.class, () -> jdbc)

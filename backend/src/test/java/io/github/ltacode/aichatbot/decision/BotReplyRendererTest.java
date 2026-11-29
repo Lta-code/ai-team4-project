@@ -20,6 +20,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static io.github.ltacode.aichatbot.decision.BotReplyRenderer.Status.*;
 import static io.github.ltacode.aichatbot.decision.DecisionResult.ReasonCode.APPROVED_GREETING;
@@ -32,6 +33,24 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class BotReplyRendererTest {
     private final BotReplyRenderer renderer = new BotReplyRenderer();
+
+    @ParameterizedTest
+    @CsvSource({
+            "LOW_CONFIDENCE,GREETING,Bạn có thể mô tả rõ hơn nội dung cần hỗ trợ không?",
+            "MODEL_FALLBACK,FALLBACK,Bạn có thể mô tả rõ hơn nội dung cần hỗ trợ không?",
+            "MISSING_REQUIRED_SLOT,PRODUCT_INFO,Bạn có thể cung cấp thêm thông tin về sản phẩm cần tư vấn không?",
+            "AMBIGUOUS_PRODUCT,PRODUCT_RECOMMENDATION,Bạn có thể cho biết tên hoặc mã sản phẩm chính xác không?",
+            "MULTIPLE_FAQ_TOPICS,RETURN_REFUND,Bạn muốn được hỗ trợ về nội dung nào trước?",
+            "MISSING_REQUIRED_SLOT,GREETING,Bạn có thể cung cấp thêm thông tin để tôi hiểu rõ yêu cầu của bạn không?",
+            "PARTIAL_COMPARISON,PRODUCT_COMPARISON,Bạn có thể cung cấp thêm thông tin để tôi hiểu rõ yêu cầu của bạn không?",
+            "FAQ_UNCLEAR,SHIPPING_INFO,Bạn có thể cung cấp thêm thông tin để tôi hiểu rõ yêu cầu của bạn không?"
+    })
+    void clarificationUsesOnlyApprovedReasonSpecificOrGenericTemplates(DecisionResult.ReasonCode reason,
+                                                                          Intent intent, String expected) {
+        var reply = renderer.render(new DecisionResult(CLARIFY, reason, intent, null));
+        assertThat(reply.status()).isEqualTo(RENDERED);
+        assertThat(reply.content()).isEqualTo(expected);
+    }
 
     @Test
     void greetingMustBeTheApprovedLiteralWithConsistentPolicy() {

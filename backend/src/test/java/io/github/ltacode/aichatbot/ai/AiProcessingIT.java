@@ -61,8 +61,7 @@ import static org.mockito.Mockito.when;
 })
 @ActiveProfiles("test")
 class AiProcessingIT {
-    private static final String BE25_URL = "jdbc:postgresql://127.0.0.1:5432/ai_chatbot_be25_it";
-    private static final String DB = BE25_URL.equals(System.getenv("DB_URL")) ? "ai_chatbot_be25_it" : "ai_chatbot_be20_it";
+    private static final String DB = "ai_chatbot_be26_it";
     private static final String URL = "jdbc:postgresql://127.0.0.1:5432/" + DB;
     private static final String MODEL = FALLBACK.modelVersion();
     private static final String OTHER_TEXT = "Synthetic BE20 alternate query";
@@ -81,8 +80,8 @@ class AiProcessingIT {
     @DynamicPropertySource
     static void protectTarget(DynamicPropertyRegistry registry) {
         assertThat(URL.equals(System.getenv("DB_URL")) && (DB + "_app").equals(System.getenv("DB_USERNAME"))
-                && (DB + "_fixture").equals(System.getenv("BE20_FIXTURE_USERNAME")))
-                .as("Use only the isolated BE-20 or BE-25 PostgreSQL database and its matching runtime/fixture roles").isTrue();
+                && (DB + "_fixture").equals(System.getenv("BE26_FIXTURE_USERNAME")))
+                .as("Use only the isolated BE-26 PostgreSQL database and its matching runtime/fixture roles").isTrue();
         registry.add("spring.datasource.url", () -> URL);
         registry.add("spring.datasource.username", () -> DB + "_app");
         registry.add("spring.datasource.password", () -> System.getenv("DB_PASSWORD"));
@@ -90,7 +89,7 @@ class AiProcessingIT {
 
     @BeforeEach
     void verifyDatabaseAndRoles() {
-        var source = new DriverManagerDataSource(URL, DB + "_fixture", System.getenv("BE20_FIXTURE_PASSWORD"));
+        var source = new DriverManagerDataSource(URL, DB + "_fixture", System.getenv("BE26_FIXTURE_PASSWORD"));
         fixture = new JdbcTemplate(source);
         String identity = """
                 SELECT current_database() || '/' || current_user || '/' || session_user || '/' ||
@@ -142,7 +141,7 @@ class AiProcessingIT {
         } finally {
             release.countDown();
         }
-        awaitOutcome(processing, id, Outcome.CLARIFICATION_DEFERRED);
+        awaitOutcome(processing, id, Outcome.CLARIFICATION_CREATED);
         assertThat(predictionCount(id)).isEqualTo(1);
         UUID modelId = fixture.queryForObject("SELECT id FROM public.model_versions WHERE version=?", UUID.class, MODEL);
         assertThat(fixture.queryForMap("""
@@ -261,8 +260,8 @@ class AiProcessingIT {
             release.countDown();
         }
         awaitOutcome(processing, queuedId, Outcome.INELIGIBLE);
-        awaitOutcome(processing, firstId, Outcome.CLARIFICATION_DEFERRED);
-        awaitOutcome(processing, secondId, Outcome.CLARIFICATION_DEFERRED);
+        awaitOutcome(processing, firstId, Outcome.CLARIFICATION_CREATED);
+        awaitOutcome(processing, secondId, Outcome.CLARIFICATION_CREATED);
         assertMessage(saturated, saturatedId, OTHER_TEXT);
         assertMessage(queued, queuedId, OTHER_TEXT);
         assertThat(predictionCount(saturatedId)).isZero();
@@ -303,8 +302,8 @@ class AiProcessingIT {
                 new BigDecimal("0.912345"), MODEL, List.of()));
         UUID missing = messageId(post(unknown, unknown, UUID.randomUUID(), TEXT));
         UUID precise = messageId(post(overprecision, overprecision, UUID.randomUUID(), OTHER_TEXT));
-        awaitOutcome(processing, missing, Outcome.FAILED);
-        awaitOutcome(processing, precise, Outcome.FAILED);
+        awaitOutcome(processing, missing, Outcome.HANDOFF_COMMITTED);
+        awaitOutcome(processing, precise, Outcome.HANDOFF_COMMITTED);
         assertThat(predictionCount(missing)).isZero();
         assertThat(predictionCount(precise)).isZero();
         assertMessage(unknown, missing, TEXT);

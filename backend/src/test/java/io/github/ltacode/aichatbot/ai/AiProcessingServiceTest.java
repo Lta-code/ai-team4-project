@@ -4,6 +4,7 @@ import io.github.ltacode.aichatbot.ai.AiProcessingConfiguration.Settings;
 import io.github.ltacode.aichatbot.ai.AiProcessingService.Outcome;
 import io.github.ltacode.aichatbot.decision.BotReplyRenderer;
 import io.github.ltacode.aichatbot.decision.DecisionResult;
+import io.github.ltacode.aichatbot.handoff.InternalHandoffService;
 import io.github.ltacode.aichatbot.message.BotReplyPersistence;
 import io.github.ltacode.aichatbot.message.MessageRepository;
 import io.github.ltacode.aichatbot.ml.MlAnalysis;
@@ -56,6 +57,8 @@ class AiProcessingServiceTest {
     private final AiDecisionProvider decisions = mock(AiDecisionProvider.class);
     private final PredictionPersistenceService persistence = mock(PredictionPersistenceService.class);
     private final BotReplyRenderer renderer = new BotReplyRenderer();
+    private final InternalHandoffService handoffs = mock(InternalHandoffService.class);
+    private final UUID replyConversation = UUID.randomUUID();
     private final BotReplyPersistence botReplies = mock(BotReplyPersistence.class);
 
     @Test
@@ -65,6 +68,7 @@ class AiProcessingServiceTest {
                     ctx.getEnvironment().setActiveProfiles("test");
                     ctx.getBeanFactory().registerSingleton("predictionPersistence", persistence);
                     ctx.getBeanFactory().registerSingleton("botReplyPersistence", botReplies);
+                    ctx.getBeanFactory().registerSingleton("internalHandoffService", handoffs);
                 })
                 .withUserConfiguration(AiProcessingConfiguration.class)
                 .withBean(MessageRepository.class, () -> messages)
@@ -97,6 +101,7 @@ class AiProcessingServiceTest {
         var bothStarted = new CountDownLatch(2);
         var release = new CountDownLatch(1);
         when(messages.findBotActiveCustomerContent(any())).thenReturn(Optional.of(TEXT));
+        stubDelivery();
         when(decisions.decide(any(), any())).thenReturn(FIXTURE_DECISION);
         when(ml.analyze(TEXT)).thenAnswer(call -> {
             assertThat(Thread.currentThread().getName()).startsWith("ai-worker-");
@@ -126,9 +131,9 @@ class AiProcessingServiceTest {
             } finally {
                 release.countDown();
             }
-            awaitOutcome(processor, first, Outcome.CLARIFICATION_DEFERRED);
-            awaitOutcome(processor, second, Outcome.CLARIFICATION_DEFERRED);
-            awaitOutcome(processor, queued, Outcome.CLARIFICATION_DEFERRED);
+            awaitOutcome(processor, first, Outcome.CLARIFICATION_CREATED);
+            awaitOutcome(processor, second, Outcome.CLARIFICATION_CREATED);
+            awaitOutcome(processor, queued, Outcome.CLARIFICATION_CREATED);
             verify(ml, times(3)).analyze(TEXT);
             verifyNoInteractionsForRejected(rejected);
         }
@@ -162,7 +167,7 @@ class AiProcessingServiceTest {
         try (var processor = service(SETTINGS)) {
             worker.set(processor);
             processor.submit(id);
-            awaitOutcome(processor, id, Outcome.CLARIFICATION_DEFERRED);
+            awaitOutcome(processor, id, Outcome.CLARIFICATION_CREATED);
             processor.submit(id);
             verify(ml, times(2)).analyze(TEXT);
             verify(decisions).decide(TEXT, FALLBACK);
@@ -188,11 +193,12 @@ class AiProcessingServiceTest {
 
         try (var processor = service(SETTINGS)) {
             processor.submit(id);
-            awaitOutcome(processor, id, Outcome.BOT_DELIVERY_FAILED);
+            awaitOutcome(processor, id, Outcome.BOT_COMMIT_UNKNOWN);
             verify(ml).analyze(TEXT);
             verify(decisions).decide(TEXT, analysis);
             verify(persistence, times(2)).persist(id, analysis, PredictionDecision.AUTO_REPLY);
             verify(botReplies).persist(conversation, id, greeting);
+            verifyNoInteractions(handoffs);
         }
     }
 
@@ -232,11 +238,15 @@ class AiProcessingServiceTest {
                                                                      Integer status, int attempts) {
         UUID id = UUID.randomUUID();
         when(messages.findBotActiveCustomerContent(id)).thenReturn(Optional.of(TEXT));
+        stubDelivery();
         var failure = mlFailure(category, status);
         when(ml.analyze(TEXT)).thenThrow(failure);
         try (var processor = service(SETTINGS)) {
             processor.submit(id);
-            awaitOutcome(processor, id, attempts == 2 ? Outcome.RETRY_EXHAUSTED : Outcome.FAILED);
+            boolean localFailure = category == MlIntegrationException.Kind.INVALID_CONFIGURATION
+                    || category == MlIntegrationException.Kind.INTERRUPTED;
+            awaitOutcome(processor, id, localFailure ? Outcome.FAILED : Outcome.HANDOFF_COMMITTED);
+            verify(handoffs, times(localFailure ? 0 : 1)).request(any(), any(), anyString());
             verify(ml, times(attempts)).analyze(TEXT);
             verifyNoInteractions(decisions, persistence);
         }
@@ -252,7 +262,8 @@ class AiProcessingServiceTest {
         when(persistence.persist(id, FALLBACK, PredictionDecision.CLARIFY)).thenThrow(failure);
         try (var processor = service(SETTINGS)) {
             processor.submit(id);
-            awaitOutcome(processor, id, retry ? Outcome.RETRY_EXHAUSTED : Outcome.FAILED);
+            awaitOutcome(processor, id, Outcome.HANDOFF_COMMITTED);
+            verify(handoffs).request(replyConversation, id, "PREDICTION_" + kind.name());
             verify(ml).analyze(TEXT);
             verify(decisions).decide(TEXT, FALLBACK);
             verify(persistence, times(retry ? 2 : 1)).persist(id, FALLBACK, PredictionDecision.CLARIFY);
@@ -309,7 +320,7 @@ class AiProcessingServiceTest {
         when(ml.analyze(TEXT)).thenReturn(FALLBACK);
         try (var processor = service(new Settings(1, 2, 1, 2, Duration.ofMillis(100), Duration.ofSeconds(10)))) {
             processor.submit(id);
-            awaitOutcome(processor, id, Outcome.CLARIFICATION_DEFERRED);
+            awaitOutcome(processor, id, Outcome.CLARIFICATION_CREATED);
             var other = UUID.randomUUID();
             processor.submit(other);
             awaitOutcome(processor, other, Outcome.INELIGIBLE);
@@ -330,7 +341,14 @@ class AiProcessingServiceTest {
         UUID id = UUID.randomUUID();
         when(messages.findBotActiveCustomerContent(id)).thenReturn(Optional.of(TEXT));
         when(decisions.decide(TEXT, FALLBACK)).thenReturn(FIXTURE_DECISION);
+        stubDelivery();
         return id;
+    }
+
+    private void stubDelivery() {
+        when(messages.findCustomerConversationId(any())).thenReturn(Optional.of(replyConversation));
+        when(botReplies.persist(any(), any(), anyString())).thenReturn(BotReplyPersistence.Outcome.CREATED);
+        when(handoffs.request(any(), any(), anyString())).thenReturn(InternalHandoffService.Outcome.COMMITTED);
     }
 
     static void await(CountDownLatch latch) throws InterruptedException {
@@ -346,7 +364,7 @@ class AiProcessingServiceTest {
     }
 
     private AiProcessingService service(Settings settings) {
-        return new AiProcessingService(messages, predictions, ml, persistence, decisions, settings, renderer, botReplies);
+        return new AiProcessingService(messages, predictions, ml, persistence, decisions, settings, renderer, botReplies, handoffs);
     }
 
     private static void assertSameJobDecision(AiProcessingService worker, UUID id) {

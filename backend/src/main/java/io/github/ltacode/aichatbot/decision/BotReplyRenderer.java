@@ -20,10 +20,23 @@ public final class BotReplyRenderer {
     private static final BigDecimal MAX_PRICE = new BigDecimal("9999999999.99");
 
     public Result render(DecisionResult decision) {
-        if (decision == null || decision.decision() != PredictionDecision.AUTO_REPLY || decision.originalIntent() == null) {
+        if (decision == null || decision.originalIntent() == null) {
             return new Result(Status.INVALID_EVIDENCE, null);
         }
-        String text = switch (decision.reasonCode()) {
+        String text = switch (decision.decision()) {
+            case AUTO_REPLY -> renderGrounded(decision);
+            case CLARIFY -> renderClarification(decision);
+            case HANDOFF -> null;
+        };
+        if (text == null) {
+            return new Result(Status.INVALID_EVIDENCE, null);
+        }
+        return CustomerText.usableLiteral(text)
+                ? new Result(Status.RENDERED, text) : new Result(Status.INVALID_CONTENT, null);
+    }
+
+    private static String renderGrounded(DecisionResult decision) {
+        return switch (decision.reasonCode()) {
             case APPROVED_GREETING -> decision.originalIntent() == Intent.GREETING
                     && decision.evidence() instanceof GreetingEvidence evidence
                     && DecisionEngine.GREETING.equals(evidence.template()) ? DecisionEngine.GREETING : null;
@@ -31,11 +44,26 @@ public final class BotReplyRenderer {
             case VERIFIED_PRODUCT_FACTS -> renderProducts(decision);
             default -> null;
         };
-        if (text == null) {
-            return new Result(Status.INVALID_EVIDENCE, null);
-        }
-        return CustomerText.usableLiteral(text)
-                ? new Result(Status.RENDERED, text) : new Result(Status.INVALID_CONTENT, null);
+    }
+
+    private static String renderClarification(DecisionResult decision) {
+        final String generic = "Bạn có thể cung cấp thêm thông tin để tôi hiểu rõ yêu cầu của bạn không?";
+        boolean product = switch (decision.originalIntent()) {
+            case PRODUCT_INFO, PRODUCT_COMPARISON, PRODUCT_RECOMMENDATION -> true;
+            default -> false;
+        };
+        return switch (decision.reasonCode()) {
+            case LOW_CONFIDENCE, MODEL_FALLBACK -> "Bạn có thể mô tả rõ hơn nội dung cần hỗ trợ không?";
+            case MISSING_REQUIRED_SLOT -> product ? "Bạn có thể cung cấp thêm thông tin về sản phẩm cần tư vấn không?" : generic;
+            case AMBIGUOUS_PRODUCT -> product ? "Bạn có thể cho biết tên hoặc mã sản phẩm chính xác không?" : generic;
+            case MULTIPLE_FAQ_TOPICS -> switch (decision.originalIntent()) {
+                case SHIPPING_INFO, RETURN_REFUND -> "Bạn muốn được hỗ trợ về nội dung nào trước?";
+                default -> generic;
+            };
+            case INVALID_INPUT, INVALID_CRITERIA, UNCLEAR_REQUESTED_FACTS, FAQ_UNCLEAR,
+                    PARTIAL_COMPARISON, DUPLICATE_COMPARISON -> generic;
+            default -> null;
+        };
     }
 
     private static String renderFaq(DecisionResult decision) {
