@@ -52,7 +52,7 @@ x-pending-decisions:
 - D02-08
 - D02-09
 - D02-11 # Guest B-02 CLOSED đã xác nhận. Staff còn mở.
-- D02-12 # Guest B-01 đã xác nhận. Handoff retry và worker dedup còn mở.
+- D02-12 # Guest B-01 và B-04 đã xác nhận. Worker dedup còn mở.
 - D03-01
 - D03-02 # B-01 ACK và B-02 history đã xác nhận. Các phạm vi wire type khác còn mở.
 - D03-03 # Guest B-01 đã xác nhận. Staff theo scope riêng.
@@ -414,13 +414,11 @@ paths:
       tags:
       - Conversation and Messaging
       operationId: requestHandoff
-      summary: Yêu cầu người thật, xác nhận xử lý hỗ trợ bất đồng bộ
-      description: 'Guest owner; BOT_ACTIVE chuyển WAITING_AGENT; WAITING_AGENT retry không tạo thêm event. Preconditions:
-        Không AGENT_ACTIVE/CLOSED; không cho client đặt reason/staffId/status. Validation: Không body hoặc {}; duplicate
-        waiting trả 202 cùng state, không lặp REQUESTED/notice; state khác 409. Side effects: State + REQUESTED/lý
-        do hệ thống cùng commit; assignee NULL; dừng auto-reply. 202 sau commit nghĩa là yêu cầu hỗ trợ chờ Agent,
-        không nghĩa DB chưa lưu. Status: Specified baseline; DTO Proposed. Policies còn Pending; không có code đang
-        chạy.'
+      summary: Guest yêu cầu nhân viên hỗ trợ
+      description: >-
+        Guest owner có thể chuyển BOT_ACTIVE sang WAITING_AGENT. State, timestamp và audit REQUESTED commit cùng nhau.
+        WAITING_AGENT trả lại 202, giữ nguyên timestamp và audit. AGENT_ACTIVE trả INVALID_TRANSITION.
+        CLOSED trả CONVERSATION_CLOSED. HTTP 503 có thể xảy ra khi chưa xác định giao dịch đã commit hay chưa.
       parameters:
       - $ref: '#/components/parameters/RequestId'
       - $ref: '#/components/parameters/ConversationId'
@@ -446,16 +444,12 @@ paths:
           $ref: '#/components/responses/Error400_VALIDATION_ERROR'
         '401':
           $ref: '#/components/responses/Error401_GUEST'
-        '403':
-          $ref: '#/components/responses/Error403_FORBIDDEN'
         '404':
           $ref: '#/components/responses/Error404_NOT_FOUND'
         '409':
           $ref: '#/components/responses/Error409_INVALID_TRANSITION_CONVERSATION_CLOSED'
         '415':
           $ref: '#/components/responses/Error415_UNSUPPORTED_MEDIA_TYPE'
-        '429':
-          $ref: '#/components/responses/Error429_RATE_LIMITED'
         '500':
           $ref: '#/components/responses/Error500_INTERNAL_ERROR'
         '503':
@@ -472,19 +466,16 @@ paths:
       - BR-CT-04
       x-roles:
       - Guest
-      x-authorization: Guest owner; BOT_ACTIVE chuyển WAITING_AGENT; WAITING_AGENT retry không tạo thêm event.
-      x-preconditions: Không AGENT_ACTIVE/CLOSED; không cho client đặt reason/staffId/status.
-      x-side-effects: State + REQUESTED/lý do hệ thống cùng commit; assignee NULL; dừng auto-reply. 202 sau commit
-        nghĩa là yêu cầu hỗ trợ chờ Agent, không nghĩa DB chưa lưu.
-      x-validation: Không body hoặc {}; duplicate waiting trả 202 cùng state, không lặp REQUESTED/notice; state
-        khác 409.
-      x-contract-status: Specified baseline; DTO Proposed
-      x-pending-decisions:
-      - D02-08
-      - D02-12
+      x-authorization: Guest đúng owner và token còn hiệu lực. Kiểm lại ownership và state dưới row lock.
+      x-preconditions: BOT_ACTIVE cho phép chuyển trạng thái và WAITING_AGENT cho phép replay.
+      x-side-effects: Commit state, updated_at và một REQUESTED với reason GUEST_REQUEST và staff_user_id NULL.
+      x-validation: Bỏ body hoặc gửi object rỗng. Tối đa 1024 byte thực nhận. Không nhận query hoặc field JSON.
+      x-contract-status: Contract đã duyệt trong BE-28
+      x-confirmed-decisions:
+      - D02-12 Guest B-04 replay khi WAITING_AGENT
       requestBody:
         required: false
-        description: Không body hoặc {}; JSON DTO, reject unknown fields; không nhận role/owner/sender từ client.
+        description: Bỏ body hoặc gửi JSON object rỗng, tối đa 1024 byte thực nhận kể cả chunked.
         content:
           application/json:
             schema:

@@ -63,7 +63,7 @@ Không có browser role nào được quyền gọi ML worker/internal /predict.
 | B-01 | B | POST /conversations/{conversationId}/messages | P0 | Guest | Specified baseline; DTO Proposed |
 | B-02 | B | GET /conversations/{conversationId}/messages | P0 | Guest owner | BE-17 triển khai. Staff/Admin chờ authentication và ACL. |
 | B-03 | B | GET /conversations/{conversationId} | P0 | Guest, STAFF, ADMIN | Proposed support; không tạo FR/P0 mới |
-| B-04 | B | POST /conversations/{conversationId}/handoff | P0 | Guest | Specified baseline; DTO Proposed |
+| B-04 | B | POST /conversations/{conversationId}/handoff | P0 | Guest | Contract đã duyệt trong BE-28 |
 | C-01 | C | GET /auth/csrf | P0 | Anonymous, STAFF, ADMIN | Proposed support, phụ thuộc D02-04/07 |
 | C-02 | C | POST /auth/login | P0 | Anonymous | Triển khai BE-27, cấp Staff Bearer |
 | C-03 | C | POST /auth/logout | P0 | STAFF, ADMIN | Triển khai BE-27, thu hồi Bearer hiện tại |
@@ -336,20 +336,20 @@ F-03/G-03 nhận `{isActive:false}` để vô hiệu, không có endpoint DELETE
 | Requirement / priority | FR-10 / P0 (priority của FR hỗ trợ, không FR mới) |
 | Mục đích | Yêu cầu người thật, xác nhận xử lý hỗ trợ bất đồng bộ |
 | Method / URL | POST /api/v1/conversations/{conversationId}/handoff |
-| Trạng thái | Specified baseline; DTO Proposed; toàn bộ DTO draft Proposed |
+| Trạng thái | Contract đã duyệt trong BE-28 |
 | Actor / authentication | Guest; security: [{"GuestAuth": []}] |
-| Authorization / ownership | Guest owner; BOT_ACTIVE chuyển WAITING_AGENT; WAITING_AGENT retry không tạo thêm event. |
+| Authorization / ownership | Guest có token còn hiệu lực và đúng owner. Backend kiểm lại owner và state dưới row lock. |
 | Path parameters | conversationId (required) — {"$ref": "#/components/schemas/Uuid"} |
-| Query parameters | Không có; unknown query bị từ chối. |
-| Request headers | Accept: application/json; X-Request-ID: 00000007-1111-4111-8111-000000000007; Content-Type: application/json; Authorization: Guest example-only-not-a-valid-guest-token; ví dụ credential vô hiệu, CSRF/cookie chỉ theo profile Pending; X-Request-ID optional |
-| Request body | EmptyRequest optional (absent hoặc {}) |
-| Validation | Không body hoặc {}; duplicate waiting trả 202 cùng state, không lặp REQUESTED/notice; state khác 409. Các field schema và additionalProperties trong YAML áp dụng; unknown query/JSON duplicate key 400. |
-| Preconditions | Không AGENT_ACTIVE/CLOSED; không cho client đặt reason/staffId/status. |
-| Response body / statuses | Handoff; success 202; errors 400, 401, 403, 404, 409, 415, 429, 500, 503 |
+| Query parameters | Không nhận tham số query. |
+| Request headers | Authorization theo Guest scheme. Content-Type application/json nếu gửi body. X-Request-ID tùy chọn. |
+| Request body | Bỏ body hoặc gửi JSON object rỗng `{}`. Tối đa 1.024 byte thực nhận, kể cả chunked. |
+| Validation | Trả 400 cho UUID/query sai, body quá giới hạn, JSON sai hoặc có bất kỳ field nào. Trả 415 cho kiểu nội dung không hỗ trợ. |
+| Preconditions | BOT_ACTIVE chuyển WAITING_AGENT. WAITING_AGENT trả lại kết quả 202. AGENT_ACTIVE trả 409 INVALID_TRANSITION. CLOSED trả 409 CONVERSATION_CLOSED. |
+| Response body / statuses | Handoff với HTTP 202. Các mã lỗi gồm 400, 401, 404, 409, 415, 500, 503. |
 | Business rules | BR-03, BR-05, BR-07, BR-CT-03, BR-CT-04 |
-| Side effects DB/state | State + REQUESTED/lý do hệ thống cùng commit; assignee NULL; dừng auto-reply. 202 sau commit nghĩa là yêu cầu hỗ trợ chờ Agent, không nghĩa DB chưa lưu. |
-| Error cases | 400: VALIDATION_ERROR; 401: UNAUTHENTICATED/SESSION_EXPIRED; 403: FORBIDDEN; 404: NOT_FOUND; 409: INVALID_TRANSITION/CONVERSATION_CLOSED; 415: UNSUPPORTED_MEDIA_TYPE; 429: RATE_LIMITED; 500: INTERNAL_ERROR; 503: SERVICE_UNAVAILABLE |
-| Pending | D02-08, D02-12 |
+| Side effects DB/state | Lần đầu commit state, updated_at và một REQUESTED với reason GUEST_REQUEST, staff_user_id NULL trong cùng giao dịch. Replay giữ nguyên timestamp và audit. HTTP 202 xác nhận đang chờ xử lý. |
+| Error cases | 400 `VALIDATION_ERROR`; 401 `UNAUTHENTICATED` hoặc `SESSION_EXPIRED`, có `WWW-Authenticate: Guest`; 404 `NOT_FOUND` cho thiếu hội thoại hoặc sai owner; 409 theo state; 415 `UNSUPPORTED_MEDIA_TYPE`; 500 `INTERNAL_ERROR` khi đã xác nhận rollback; 503 `SERVICE_UNAVAILABLE` khi DB không khả dụng hoặc chưa xác định kết quả commit. |
+| Quyết định | D02-12 Guest B-04 đã xác nhận. B-03 và D02-08 xử lý riêng. |
 
 
 **JSON minh họa request:** body gửi trên wire bên dưới; headers/path/query như bảng. Không phải credential thật.

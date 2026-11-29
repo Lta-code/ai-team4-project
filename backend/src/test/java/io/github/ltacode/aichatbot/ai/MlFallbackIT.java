@@ -62,7 +62,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @ActiveProfiles("test")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class MlFallbackIT {
-    private static final String DB = "ai_chatbot_be26_it";
+    private static final boolean BE28 = "jdbc:postgresql://127.0.0.1:5432/ai_chatbot_be28_it".equals(System.getenv("DB_URL"));
+    private static final String DB = BE28 ? "ai_chatbot_be28_it" : "ai_chatbot_be26_it";
+    private static final String FIXTURE_PREFIX = BE28 ? "BE28_FIXTURE_" : "BE26_FIXTURE_";
     private static final String URL = "jdbc:postgresql://127.0.0.1:5432/" + DB;
     private static final String MODEL = "synthetic-be26";
     private static final String TEXT = "Xin chào";
@@ -83,8 +85,8 @@ class MlFallbackIT {
     @DynamicPropertySource
     static void config(DynamicPropertyRegistry props) throws IOException {
         assertThat(URL.equals(System.getenv("DB_URL")) && (DB + "_app").equals(System.getenv("DB_USERNAME"))
-                && (DB + "_fixture").equals(System.getenv("BE26_FIXTURE_USERNAME")))
-                .as("Exact disposable BE-26 database and roles required").isTrue();
+                && (DB + "_fixture").equals(System.getenv(FIXTURE_PREFIX + "USERNAME")))
+                .as("Exact disposable BE-26 or BE-28 database and roles required").isTrue();
         SERVER.start();
         props.add("chatbot.ml.base-url", () -> "http://127.0.0.1:" + SERVER.port());
     }
@@ -96,7 +98,7 @@ class MlFallbackIT {
 
     @BeforeEach
     void proofTarget() {
-        fixture = new JdbcTemplate(new DriverManagerDataSource(URL, DB + "_fixture", System.getenv("BE26_FIXTURE_PASSWORD")));
+        fixture = new JdbcTemplate(new DriverManagerDataSource(URL, DB + "_fixture", System.getenv(FIXTURE_PREFIX + "PASSWORD")));
         String identity = "SELECT current_database() || '/' || current_user || '/' || session_user || '/' || host(inet_server_addr()) || ':' || inet_server_port()";
         assertThat(runtime.queryForObject(identity, String.class)).isEqualTo(DB + "/" + DB + "_app/" + DB + "_app/127.0.0.1:5432");
         assertThat(fixture.queryForObject(identity, String.class))

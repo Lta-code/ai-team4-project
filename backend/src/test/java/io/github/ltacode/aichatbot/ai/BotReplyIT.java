@@ -76,13 +76,16 @@ import static org.mockito.Mockito.when;
 }, classes = {AiChatbotApplication.class, BotReplyIT.Probes.class})
 @ActiveProfiles("test")
 class BotReplyIT {
-    private static final String DB = "ai_chatbot_be26_it";
+    private static final boolean BE28 = "jdbc:postgresql://127.0.0.1:5432/ai_chatbot_be28_it".equals(System.getenv("DB_URL"));
+    private static final String DB = BE28 ? "ai_chatbot_be28_it" : "ai_chatbot_be26_it";
+    private static final String FIXTURE_PREFIX = BE28 ? "BE28_FIXTURE_" : "BE26_FIXTURE_";
     private static final String URL = "jdbc:postgresql://127.0.0.1:5432/" + DB;
     private static final String MODEL = "synthetic-be25";
     private static final String REPLY = "Phản hồi tổng hợp 📦";
     private static final String GREETING = "Xin chào! Tôi là trợ lý tư vấn sản phẩm và hỗ trợ khách hàng. Tôi có thể giúp gì cho bạn?";
     private static final String FAQ = "  Nội dung xác nhận phí giao hàng 📦.\n  ";
     static final AtomicReference<Consumer<UUID>> AFTER_LOCK = new AtomicReference<>();
+    static final AtomicReference<Consumer<UUID>> AFTER_GUEST_LOCK = new AtomicReference<>();
     private static final AtomicReference<Consumer<UUID>> AFTER_PREDICTION = new AtomicReference<>();
     static final AtomicReference<Consumer<Message>> BEFORE_INSERT = new AtomicReference<>();
     static final AtomicReference<Consumer<BotMessageCommitted>> ON_EVENT = new AtomicReference<>();
@@ -104,15 +107,15 @@ class BotReplyIT {
     static void protectTarget(DynamicPropertyRegistry registry) {
         assertThat(URL.equals(System.getenv("DB_URL"))
                 && (DB + "_app").equals(System.getenv("DB_USERNAME"))
-                && (DB + "_fixture").equals(System.getenv("BE26_FIXTURE_USERNAME")))
-                .as("Only exact BE-26 disposable target and scoped identities").isTrue();
+                && (DB + "_fixture").equals(System.getenv(FIXTURE_PREFIX + "USERNAME")))
+                .as("Only exact BE-26 or BE-28 disposable target and scoped identities").isTrue();
         registry.add("spring.datasource.url", () -> URL);
         registry.add("spring.datasource.username", () -> DB + "_app");
     }
 
     @BeforeEach
     void verifyScope() {
-        fixtureSource = new DriverManagerDataSource(URL, DB + "_fixture", System.getenv("BE26_FIXTURE_PASSWORD"));
+        fixtureSource = new DriverManagerDataSource(URL, DB + "_fixture", System.getenv(FIXTURE_PREFIX + "PASSWORD"));
         fixture = new JdbcTemplate(fixtureSource);
         String identity = """
                 SELECT current_database() || '/' || current_user || '/' || session_user || '/' ||
@@ -691,8 +694,12 @@ class BotReplyIT {
                     if (bean instanceof ConversationRepository) {
                         return observe(bean, false, invocation -> {
                             Object value = invocation.proceed();
-                            Consumer<UUID> probe = AFTER_LOCK.get();
-                            if (probe != null && invocation.getMethod().getName().equals("lockForBotReply")) {
+                            Consumer<UUID> probe = switch (invocation.getMethod().getName()) {
+                                case "lockForBotReply" -> AFTER_LOCK.get();
+                                case "lockOwnedForSend" -> AFTER_GUEST_LOCK.get();
+                                default -> null;
+                            };
+                            if (probe != null) {
                                 probe.accept((UUID) invocation.getArguments()[0]);
                             }
                             return value;

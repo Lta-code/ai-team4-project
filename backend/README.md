@@ -518,3 +518,9 @@ Handoff chỉ chuyển `BOT_ACTIVE → WAITING_AGENT` và ghi audit `REQUESTED` 
 `POST /api/v1/auth/login` nhận email và password của tài khoản Staff/Admin đã được cấp. Password được xác minh bằng Argon2id. Response trả Bearer opaque hạn 2 giờ. Gửi `Authorization: Bearer <token>` trên Staff hoặc Admin REST. `POST /api/v1/auth/logout` thu hồi token hiện tại. Guest tiếp tục dùng `Authorization: Guest <token>`.
 
 Chain Staff/Admin đọc lại active/role từ PostgreSQL ở mỗi request. Truy cập hội thoại cần assignment và `AGENT_ACTIVE`. Login giới hạn theo IP và account trong cửa sổ 5 phút, tối đa 4 xác minh Argon2 đồng thời. Phiên và throttle lưu trong một process. Cần quy trình cấp tài khoản riêng và HTTPS trước khi cung cấp dịch vụ công khai. [Hợp đồng, cấu hình và kiểm chứng BE-27](../docs/backend/BE-27-staff-auth-decisions.md)
+
+## 34. BE-28 — Guest yêu cầu nhân viên
+
+`POST /api/v1/conversations/{conversationId}/handoff` dùng `Authorization: Guest <token>` của owner. Request có thể bỏ body hoặc gửi `{}` với `Content-Type: application/json`. Giới hạn body là 1.024 byte thực nhận. Guest đang ở `BOT_ACTIVE` nhận HTTP 202 với `{"status":"WAITING_AGENT"}` sau khi chuyển trạng thái và ghi audit cùng commit. Guest đang ở `WAITING_AGENT` nhận lại cùng response mà không thêm audit hoặc đổi timestamp. `AGENT_ACTIVE` và `CLOSED` trả hai mã lỗi 409 riêng.
+
+Frontend có thể cập nhật trạng thái từ response khi Guest bấm yêu cầu nhân viên. Sau reconnect hoặc khi AI tự chuyển trạng thái, B-04 không cung cấp state hiện tại. B-03 và thông báo realtime cần triển khai riêng. `AI_PROCESSING_ENABLED` vẫn mặc định `false`. [Quyết định và kiểm chứng BE-28](../docs/backend/BE-28-handoff-decisions.md)

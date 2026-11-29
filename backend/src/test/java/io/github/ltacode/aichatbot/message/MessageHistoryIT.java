@@ -37,7 +37,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @ActiveProfiles("test")
 class MessageHistoryIT {
     private static final boolean BE27 = "jdbc:postgresql://127.0.0.1:5432/ai_chatbot_be27_it".equals(System.getenv("DB_URL"));
-    private static final String DATABASE = BE27 ? "ai_chatbot_be27_it" : "ai_chatbot_be17_it";
+    private static final boolean BE28 = "jdbc:postgresql://127.0.0.1:5432/ai_chatbot_be28_it".equals(System.getenv("DB_URL"));
+    private static final String DATABASE = BE28 ? "ai_chatbot_be28_it" : BE27 ? "ai_chatbot_be27_it" : "ai_chatbot_be17_it";
     private static final String ROLE = DATABASE + "_app";
     private static final String TEXT = "  Hỏi về tai nghe 🎧\n";
     private static final OffsetDateTime CREATED = OffsetDateTime.parse("2026-11-29T00:00:00Z");
@@ -64,11 +65,12 @@ class MessageHistoryIT {
                     AND NOT has_table_privilege(current_user,'public.messages','UPDATE')
                 """, Boolean.class, DATABASE, ROLE)).isTrue();
         fixtures = db;
-        if (BE27) {
-            String fixtureRole = environment.getRequiredProperty("BE27_FIXTURE_USERNAME");
+        if (BE27 || BE28) {
+            String fixturePrefix = BE28 ? "BE28_FIXTURE_" : "BE27_FIXTURE_";
+            String fixtureRole = environment.getRequiredProperty(fixturePrefix + "USERNAME");
             assertThat(fixtureRole).isEqualTo(DATABASE + "_fixture");
             fixtures = new JdbcTemplate(new DriverManagerDataSource(url, fixtureRole,
-                    environment.getRequiredProperty("BE27_FIXTURE_PASSWORD")));
+                    environment.getRequiredProperty(fixturePrefix + "PASSWORD")));
             assertThat(fixtures.queryForObject("""
                     SELECT current_database()=? AND current_user=? AND session_user=current_user
                         AND inet_server_addr()='127.0.0.1'::inet AND inet_server_port()=5432

@@ -61,7 +61,9 @@ import static org.mockito.Mockito.when;
 })
 @ActiveProfiles("test")
 class AiProcessingIT {
-    private static final String DB = "ai_chatbot_be26_it";
+    private static final boolean BE28 = "jdbc:postgresql://127.0.0.1:5432/ai_chatbot_be28_it".equals(System.getenv("DB_URL"));
+    private static final String DB = BE28 ? "ai_chatbot_be28_it" : "ai_chatbot_be26_it";
+    private static final String FIXTURE_PREFIX = BE28 ? "BE28_FIXTURE_" : "BE26_FIXTURE_";
     private static final String URL = "jdbc:postgresql://127.0.0.1:5432/" + DB;
     private static final String MODEL = FALLBACK.modelVersion();
     private static final String OTHER_TEXT = "Synthetic BE20 alternate query";
@@ -80,8 +82,8 @@ class AiProcessingIT {
     @DynamicPropertySource
     static void protectTarget(DynamicPropertyRegistry registry) {
         assertThat(URL.equals(System.getenv("DB_URL")) && (DB + "_app").equals(System.getenv("DB_USERNAME"))
-                && (DB + "_fixture").equals(System.getenv("BE26_FIXTURE_USERNAME")))
-                .as("Use only the isolated BE-26 PostgreSQL database and its matching runtime/fixture roles").isTrue();
+                && (DB + "_fixture").equals(System.getenv(FIXTURE_PREFIX + "USERNAME")))
+                .as("Use only the isolated BE-26 or BE-28 PostgreSQL database and its matching runtime/fixture roles").isTrue();
         registry.add("spring.datasource.url", () -> URL);
         registry.add("spring.datasource.username", () -> DB + "_app");
         registry.add("spring.datasource.password", () -> System.getenv("DB_PASSWORD"));
@@ -89,7 +91,7 @@ class AiProcessingIT {
 
     @BeforeEach
     void verifyDatabaseAndRoles() {
-        var source = new DriverManagerDataSource(URL, DB + "_fixture", System.getenv("BE26_FIXTURE_PASSWORD"));
+        var source = new DriverManagerDataSource(URL, DB + "_fixture", System.getenv(FIXTURE_PREFIX + "PASSWORD"));
         fixture = new JdbcTemplate(source);
         String identity = """
                 SELECT current_database() || '/' || current_user || '/' || session_user || '/' ||
