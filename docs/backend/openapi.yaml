@@ -777,18 +777,15 @@ paths:
       - Staff Conversation Management
       operationId: claimConversation
       summary: Nhận hội thoại bằng transition nguyên tử
-      description: 'Staff active có claim permission; Admin claim phải qua Pending D02-08 trước khi bật, không tự
-        có Admin reply. Preconditions: WAITING_AGENT; role/queue scope hợp lệ. Validation: Không nhận staffId/status
-        từ client; hai agent chỉ một 200, bên kia 409 CLAIM_CONFLICT; retry winner cũng 409, dùng B-03/history reconcile.
-        Side effects: Atomic state AGENT_ACTIVE + assigned principal.staffId + CLAIMED; không chỉ đổi state thiếu
-        audit; không phát event trước commit. Status: Specified baseline; DTO Proposed. Policies còn Pending; không
-        có code đang chạy.'
+      description: >-
+        Chỉ STAFF active dùng Staff Bearer. Backend khóa và kiểm lại quyền tài khoản, sau đó khóa hội thoại.
+        WAITING_AGENT chưa gán chuyển sang AGENT_ACTIVE, gán chính caller và ghi CLAIMED trong một giao dịch.
+        HTTP 200 chỉ trả sau commit. Hội thoại hiện có ngoài điều kiện claim và mọi lần lặp trả CLAIM_CONFLICT.
       parameters:
       - $ref: '#/components/parameters/RequestId'
       - $ref: '#/components/parameters/ConversationId'
       security:
-      - BrowserSession: []
-        CsrfToken: []
+      - StaffBearer: []
       responses:
         '200':
           description: Thành công theo quyền và policy đã duyệt.
@@ -814,17 +811,15 @@ paths:
         '400':
           $ref: '#/components/responses/Error400_VALIDATION_ERROR'
         '401':
-          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+          $ref: '#/components/responses/Error401StaffBearer'
         '403':
-          $ref: '#/components/responses/Error403_FORBIDDEN_CSRF_INVALID'
+          $ref: '#/components/responses/Error403_FORBIDDEN'
         '404':
           $ref: '#/components/responses/Error404_NOT_FOUND'
         '409':
           $ref: '#/components/responses/Error409_CLAIM_CONFLICT'
         '415':
           $ref: '#/components/responses/Error415_UNSUPPORTED_MEDIA_TYPE'
-        '429':
-          $ref: '#/components/responses/Error429_RATE_LIMITED'
         '500':
           $ref: '#/components/responses/Error500_INTERNAL_ERROR'
         '503':
@@ -839,22 +834,18 @@ paths:
       - BR-CT-04
       x-roles:
       - STAFF
-      - ADMIN
-      x-authorization: Staff active có claim permission; Admin claim phải qua Pending D02-08 trước khi bật, không
-        tự có Admin reply.
-      x-preconditions: WAITING_AGENT; role/queue scope hợp lệ.
-      x-side-effects: Atomic state AGENT_ACTIVE + assigned principal.staffId + CLAIMED; không chỉ đổi state thiếu
-        audit; không phát event trước commit.
-      x-validation: Không nhận staffId/status từ client; hai agent chỉ một 200, bên kia 409 CLAIM_CONFLICT; retry
-        winner cũng 409, dùng B-03/history reconcile.
-      x-contract-status: Specified baseline; DTO Proposed
-      x-pending-decisions:
-      - D02-04
-      - D02-08
-      - D02-13
+      x-authorization: STAFF active theo Staff Bearer và DB recheck trong giao dịch. ADMIN bị từ chối.
+      x-preconditions: WAITING_AGENT có assigned_staff_id NULL.
+      x-side-effects: State, assignment, timestamp và CLAIMED với reason STAFF_CLAIM được ghi cùng nhau.
+      x-validation: Tối đa 1024 byte thực nhận. Từ chối tham số query và field JSON. Replay trả 409.
+      x-contract-status: Implemented BE-30
+      x-confirmed-decisions:
+      - D02-04 Staff Bearer cho D-02
+      - D02-08 STAFF active có quyền claim trong phạm vi D-02
+      - D02-13 khóa và transaction của D-02
       requestBody:
         required: false
-        description: Không body hoặc {}; JSON DTO, reject unknown fields; không nhận role/owner/sender từ client.
+        description: Bỏ body hoặc gửi JSON object rỗng. Tối đa 1024 byte thực nhận, kể cả chunked.
         content:
           application/json:
             schema:

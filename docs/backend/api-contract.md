@@ -69,7 +69,7 @@ Không có browser role nào được quyền gọi ML worker/internal /predict.
 | C-03 | C | POST /auth/logout | P0 | STAFF, ADMIN | Triển khai BE-27, thu hồi Bearer hiện tại |
 | C-04 | C | GET /auth/me | P0 | STAFF, ADMIN | Proposed support |
 | D-01 | D | GET /staff/queue | P0 | STAFF, ADMIN | Triển khai BE-29 |
-| D-02 | D | POST /staff/conversations/{conversationId}/claim | P0 | STAFF, ADMIN | Specified baseline; DTO Proposed |
+| D-02 | D | POST /staff/conversations/{conversationId}/claim | P0 | STAFF | Triển khai BE-30 |
 | D-03 | D | POST /staff/conversations/{conversationId}/messages | P0 | STAFF | Specified baseline; DTO Proposed |
 | E-01 | E | GET /products | P0 | Anonymous, Guest, STAFF, ADMIN | Specified baseline; DTO Proposed |
 | F-01 | F | GET /admin/products | P0 | ADMIN | Proposed route/projection supporting FR-14 |
@@ -546,20 +546,20 @@ Query đọc thêm một row để tính `hasMore`. Trang 999 luôn trả `false
 | Requirement / priority | FR-11 / P0 (priority của FR hỗ trợ, không FR mới) |
 | Mục đích | Nhận hội thoại bằng transition nguyên tử |
 | Method / URL | POST /api/v1/staff/conversations/{conversationId}/claim |
-| Trạng thái | Specified baseline; DTO Proposed; toàn bộ DTO draft Proposed |
-| Actor / authentication | STAFF, ADMIN; security: [{"BrowserSession": [], "CsrfToken": []}] |
-| Authorization / ownership | Staff active có claim permission; Admin claim phải qua Pending D02-08 trước khi bật, không tự có Admin reply. |
+| Trạng thái | Triển khai BE-30 |
+| Actor / authentication | STAFF active dùng Staff Bearer theo BE-27. |
+| Authorization / ownership | Backend lấy staff ID từ principal và kiểm lại role, active trong giao dịch. ADMIN giữ quyền xem queue D-01 và nhận 403 khi gọi D-02. |
 | Path parameters | conversationId (required) — {"$ref": "#/components/schemas/Uuid"} |
 | Query parameters | Không có; unknown query bị từ chối. |
-| Request headers | Accept: application/json; X-Request-ID: 00000007-1111-4111-8111-000000000007; Content-Type: application/json; Cookie: chatSession=example-only-browser-session; X-CSRF-TOKEN: example-only-csrf-value; ví dụ credential vô hiệu, CSRF/cookie chỉ theo profile Pending; X-Request-ID optional |
-| Request body | EmptyRequest optional (absent hoặc {}) |
-| Validation | Không nhận staffId/status từ client; hai agent chỉ một 200, bên kia 409 CLAIM_CONFLICT; retry winner cũng 409, dùng B-03/history reconcile. Các field schema và additionalProperties trong YAML áp dụng; unknown query/JSON duplicate key 400. |
-| Preconditions | WAITING_AGENT; role/queue scope hợp lệ. |
-| Response body / statuses | Claim; success 200; errors 400, 401, 403, 404, 409, 415, 429, 500, 503 |
+| Request headers | `Authorization: Bearer <opaque-token>`. `Content-Type: application/json` khi có body. `X-Request-ID` tùy chọn. |
+| Request body | Bỏ body hoặc gửi object JSON rỗng `{}`. Tối đa 1.024 byte thực nhận, kể cả chunked. |
+| Validation | UUID, request ID, query, body sai hoặc field JSON bất kỳ trả 400. Mọi lần claim lặp và các state ngoài điều kiện đều trả 409. |
+| Preconditions | Hội thoại `WAITING_AGENT` và `assigned_staff_id IS NULL` tại thời điểm giữ khóa. |
+| Response body / statuses | Claim với đúng bảy trường. HTTP 200, 400, 401, 403, 404, 409, 415, 500, 503. |
 | Business rules | BR-05, BR-07, BR-CT-04 |
-| Side effects DB/state | Atomic state AGENT_ACTIVE + assigned principal.staffId + CLAIMED; không chỉ đổi state thiếu audit; không phát event trước commit. |
-| Error cases | 400: VALIDATION_ERROR; 401: UNAUTHENTICATED/SESSION_EXPIRED; 403: FORBIDDEN/CSRF_INVALID; 404: NOT_FOUND; 409: CLAIM_CONFLICT; 415: UNSUPPORTED_MEDIA_TYPE; 429: RATE_LIMITED; 500: INTERNAL_ERROR; 503: SERVICE_UNAVAILABLE |
-| Pending | D02-04, D02-08, D02-13 |
+| Side effects DB/state | Commit cùng lúc `AGENT_ACTIVE`, chính caller làm assignee, `updated_at`, và một `CLAIMED` với actor là caller và reason `STAFF_CLAIM`. Counter và messages giữ nguyên. |
+| Error cases | 400 `VALIDATION_ERROR`, 401 `UNAUTHENTICATED` với Staff Bearer challenge, 403 `FORBIDDEN`, 404 `NOT_FOUND`, 409 `CLAIM_CONFLICT`, 415 `UNSUPPORTED_MEDIA_TYPE`, 500 `INTERNAL_ERROR`, 503 `SERVICE_UNAVAILABLE`. Với commit chưa rõ kết quả, 503 không xác nhận rollback. |
+| Quyết định | D02-04, D02-08 và D02-13 đã xác nhận cho D-02. |
 
 
 **JSON minh họa request:** body gửi trên wire bên dưới; headers/path/query như bảng. Không phải credential thật.
@@ -1277,7 +1277,7 @@ Giữ CUSTOMER sau commit, trả ACK không chờ ML; không giữ khóa DB qua 
 | FR-08 | P0 | G-01..G-03 hỗ trợ nguồn FAQ; internal BE-23 | Backend; Data | BR-CT-01 | Match FAQ unique/active, không thêm public /answer endpoint |
 | FR-09 | P0 | B-02 đọc BOT đã lưu; WS thuộc BE-05 | Internal Backend/FE | BR-05, BR-CT-04 | Lưu trước publish, đúng conversation, callback muộn bỏ |
 | FR-10 | P0 | B-04 | Guest/internal rule | BR-03/05/07 | WAITING_AGENT/REQUESTED commit, no Bot, retry waiting không lặp |
-| FR-11 | P0 | D-01, D-02; C-01..C-04 hỗ trợ auth | STAFF/ADMIN theo từng operation | BR-05/07, BR-CT-04 | D-01 trả queue metadata cho STAFF/ADMIN. Double claim một 200/một 409 và quyền ADMIN trên D-02 thuộc BE-30. |
+| FR-11 | P0 | D-01, D-02; C-01..C-04 hỗ trợ auth | STAFF/ADMIN xem queue, chỉ STAFF active claim | BR-05/07, BR-CT-04 | D-02 ghi assignment và audit atomic. Double claim cho đúng một 200, một 409. |
 | FR-12 | P0 | D-03, B-02; auth support C | Assigned STAFF | BR-05/07 | Sai assignee 403, AGENT_ACTIVE, không spoof sender |
 | FR-13 | P1 | H-01; close/cancel không route vì Pending | Assigned STAFF/ADMIN; close actor chưa chốt | BR-08 | Return null assignee/RETURNED; CLOSED không reopen; close chưa thiết kế đủ actor |
 | FR-14 | P0 | F-01..F-03 | ADMIN | BR-04/07 | Create/update/deactivate, SKU unique, role, active facts |

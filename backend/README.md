@@ -530,3 +530,9 @@ Frontend có thể cập nhật trạng thái từ response khi Guest bấm yêu
 `GET /api/v1/staff/queue` nhận Staff Bearer của tài khoản active có role STAFF hoặc ADMIN. Response chỉ trả `conversationId`, `status` và `createdAt` UTC cho hội thoại `WAITING_AGENT` chưa gán. Quyền xem hàng chờ không cấp quyền đọc nội dung hội thoại.
 
 `page` mặc định 0, tối đa 999. `pageSize` mặc định 50, hợp lệ 1–100. Hàng chờ xếp theo thời điểm tạo hội thoại rồi UUID tăng dần. Trang 999 trả `hasMore: false`. Khi dữ liệu thay đổi giữa hai lần đọc, offset có thể lặp hoặc bỏ qua item. Frontend có thể refresh từ trang 0. [Quyết định và kiểm chứng BE-29](../docs/backend/BE-29-staff-queue-decisions.md)
+
+## 36. BE-30 — Nhân viên nhận hội thoại
+
+`POST /api/v1/staff/conversations/{conversationId}/claim` chỉ cho STAFF active dùng Staff Bearer. Gửi request không body hoặc `{}` với JSON, tối đa 1.024 byte thực nhận. Backend gán hội thoại `WAITING_AGENT` chưa có người nhận cho chính caller, chuyển `AGENT_ACTIVE` và ghi một audit `CLAIMED` trước khi trả 200. Claim lặp trả `409 CLAIM_CONFLICT`. ADMIN tiếp tục xem queue theo BE-29.
+
+Frontend refresh queue khi nhận 200 hoặc 409. Một yêu cầu đã commit làm item rời queue. Mã 503 có thể biểu thị commit chưa rõ kết quả. Transaction claim giữ nguyên message counter và history. [Quyết định và kiểm chứng BE-30](../docs/backend/BE-30-staff-claim-decisions.md)

@@ -1,5 +1,6 @@
 package io.github.ltacode.aichatbot.conversation;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -33,6 +34,15 @@ public interface ConversationRepository extends JpaRepository<Conversation, UUID
             """, nativeQuery = true)
     Optional<BotSendState> lockForBotReply(@Param("id") UUID id);
 
+    @Query(value = """
+            SELECT status, assigned_staff_id AS "assignedStaffId", last_message_seq AS "lastMessageSeq",
+                   created_at AS "createdAt"
+            FROM public.conversations
+            WHERE id = :id
+            FOR NO KEY UPDATE
+            """, nativeQuery = true)
+    Optional<ClaimState> lockForStaffClaim(@Param("id") UUID id);
+
     @Modifying
     @Query(value = """
             UPDATE public.conversations
@@ -56,5 +66,10 @@ public interface ConversationRepository extends JpaRepository<Conversation, UUID
 
     interface BotSendState extends SendState {
         UUID getSessionId();
+    }
+
+    interface ClaimState extends SendState {
+        UUID getAssignedStaffId();
+        Instant getCreatedAt();
     }
 }
