@@ -193,6 +193,8 @@ export interface BackfillMessagesResponse {
   conversation: ConversationSummaryDto;
   missedMessages: MessageDto[];
   latestSeq: number;
+  nextSeq: number;
+  hasMore: boolean;
 }
 
 export interface HandoffRequestPayload {
@@ -262,4 +264,62 @@ export interface RealtimeEventEnvelope {
   conversation: ConversationSummaryDto | null;
   message: MessageDto | null;
   timestamp: string;
+}
+
+export const MAX_MESSAGE_LENGTH = 1000;
+
+export { MockApiException as ApiException };
+
+export type ChatDeliveryStatus = 'pending' | 'acked' | 'failed';
+
+export interface RestGuestSessionResponse {
+  sessionId?: string;
+  sessionToken: string;
+  conversationId: string;
+  status: ConversationState;
+  expiresAt?: string;
+}
+
+export interface RestMessageDto {
+  messageId: string;
+  conversationId: string;
+  sequenceNo: number;
+  clientMessageId?: string | null;
+  senderType: SenderType;
+  senderName?: string;
+  content: string;
+  createdAt: string;
+  suggestedProducts?: ProductDto[];
+  quickReplies?: string[];
+}
+
+export interface RestMessagesPageResponse {
+  conversationId: string;
+  status?: ConversationState;
+  messages: RestMessageDto[];
+  nextSeq: number;
+  hasMore: boolean;
+}
+
+export interface RestSendMessageRequest {
+  clientMessageId: string;
+  content: string;
+}
+
+export interface RestSendMessageResponse extends RestMessageDto {
+  isReplay?: boolean;
+  conversationStatus?: ConversationState;
+  immediateReply?: RestMessageDto | null;
+  mlFallbackError?: ApiErrorResponse | null;
+}
+
+export interface RestHandoffResponse {
+  conversationId: string;
+  status: ConversationState;
+}
+
+export interface WidgetMessageItem extends RestMessageDto {
+  deliveryStatus: ChatDeliveryStatus;
+  errorCode?: ApiErrorCode;
+  errorMessage?: string;
 }

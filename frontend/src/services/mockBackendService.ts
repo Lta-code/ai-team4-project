@@ -400,20 +400,28 @@ function verifyCustomerConversationAccess(
 export async function getMessagesAfterSeq(
   conversationId: string,
   sessionToken: string,
-  afterSeq: number
+  afterSeq: number,
+  limit?: number
 ): Promise<BackfillMessagesResponse> {
   await delayWithLatency();
   const conversation = verifyCustomerConversationAccess(conversationId, sessionToken);
   const allMsgs = messagesStore[conversationId] || [];
-  const missed = allMsgs
+  const allMissed = allMsgs
     .filter((m) => m.seq > afterSeq)
-    .sort((a, b) => a.seq - b.seq)
-    .map(cloneMessage);
+    .sort((a, b) => a.seq - b.seq);
+
+  const hasLimit = typeof limit === 'number' && limit > 0;
+  const pageRaw = hasLimit ? allMissed.slice(0, limit) : allMissed;
+  const missed = pageRaw.map(cloneMessage);
+  const nextSeq = missed.length > 0 ? missed[missed.length - 1].seq : afterSeq;
+  const hasMore = hasLimit && allMissed.length > limit;
 
   return {
     conversation: cloneConversation(conversation),
     missedMessages: missed,
-    latestSeq: conversation.lastSeq
+    latestSeq: conversation.lastSeq,
+    nextSeq,
+    hasMore
   };
 }
 
