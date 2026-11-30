@@ -21,27 +21,24 @@ class StaffClaimService {
     private final JdbcClient db;
     private final ConversationRepository conversations;
     private final HandoffEventRepository audit;
+    private final StaffAccountLock accounts;
 
-    StaffClaimService(JdbcClient db, ConversationRepository conversations, HandoffEventRepository audit) {
+    StaffClaimService(JdbcClient db, ConversationRepository conversations, HandoffEventRepository audit,
+                      StaffAccountLock accounts) {
         this.db = db;
         this.conversations = conversations;
         this.audit = audit;
+        this.accounts = accounts;
     }
 
     @Transactional(timeout = 5, isolation = Isolation.READ_COMMITTED, propagation = Propagation.REQUIRES_NEW)
     public Result claim(UUID conversationId, StaffPrincipal principal) {
-        // Bound PostgreSQL lock waits below the transaction deadline. SET LOCAL ends with the transaction.
-        db.sql("SET LOCAL lock_timeout = '4s'").update();
         UUID staffId = principal.staffId();
-        var account = db.sql("""
-                SELECT role, is_active FROM public.staff_users WHERE id = :id FOR SHARE
-                """).param("id", staffId)
-                .query((row, index) -> new Account(row.getString("role"), row.getBoolean("is_active")))
-                .optional().orElse(null);
-        if (account == null || !account.active()) {
+        var access = accounts.lock(staffId);
+        if (access == StaffAccountLock.Access.UNAUTHENTICATED) {
             return new Result(Outcome.UNAUTHENTICATED, null);
         }
-        if (!StaffRole.STAFF.name().equals(account.role())) {
+        if (access == StaffAccountLock.Access.FORBIDDEN) {
             return new Result(Outcome.FORBIDDEN, null);
         }
 
@@ -80,5 +77,4 @@ class StaffClaimService {
     record Claim(UUID conversationId, ConversationStatus status, String lastMessageSeq, boolean assignedToMe,
                  Instant createdAt, Instant updatedAt, UUID assignedStaffId) { }
 
-    private record Account(String role, boolean active) { }
 }

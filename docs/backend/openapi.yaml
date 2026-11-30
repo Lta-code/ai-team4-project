@@ -52,10 +52,10 @@ x-pending-decisions:
 - D02-08
 - D02-09
 - D02-11 # Guest B-02 CLOSED đã xác nhận. Staff còn mở.
-- D02-12 # Guest B-01 và B-04 đã xác nhận. Worker dedup còn mở.
+- D02-12 # Guest B-01, B-04 và Staff D-03 đã xác nhận. Worker dedup còn mở.
 - D03-01
 - D03-02 # B-01 ACK và B-02 history đã xác nhận. Các phạm vi wire type khác còn mở.
-- D03-03 # Guest B-01 đã xác nhận. Staff theo scope riêng.
+- D03-03 # Guest B-01 và Staff D-03 đã xác nhận.
 - D03-04 # Guest B-02 và Staff D-01 đã xác nhận. Các list khác còn mở.
 - D03-05
 - D03-06
@@ -859,18 +859,16 @@ paths:
       - Staff Conversation Management
       operationId: sendStaffMessage
       summary: Lưu STAFF message và ACK bền vững
-      description: 'Active STAFF đúng assigned_staff_id, AGENT_ACTIVE; ADMIN reply vẫn Pending và bị từ chối. Preconditions:
-        ACL/state được kiểm lại trong transaction; không client senderType/role/owner. Validation: UUID clientMessageId;
-        content raw nonblank, candidate 4000 Unicode scalars; reject unknown fields; same key/content/sender replay
-        200, khác payload/sender 409. Side effects: Atomic conversation counter + message; event/dispatch sau commit.
-        Replay không tăng seq hoặc dispatch ML lại. Server gắn sender_staff_user_id từ principal; không tự đổi assignment.
-        Status: Specified baseline; DTO Proposed. Policies còn Pending; không có code đang chạy.'
+      description: >-
+        Chỉ STAFF active đang được gán với hội thoại AGENT_ACTIVE. Backend kiểm quyền và state trong transaction ngay trước
+        lookup idempotency. Tin mới trả 201 sau commit. Replay cùng key, nội dung và người gửi trả 200 với ACK đã lưu.
+        D-03 trả 403 cho hội thoại ngoài assignment và 404 cho ID không tồn tại. Sự khác biệt có thể tiết lộ sự tồn tại
+        của hội thoại cho Staff đã xác thực. STAFF message chỉ phát event nội bộ sau commit, không kích hoạt ML.
       parameters:
       - $ref: '#/components/parameters/RequestId'
       - $ref: '#/components/parameters/ConversationId'
       security:
-      - BrowserSession: []
-        CsrfToken: []
+      - StaffBearer: []
       responses:
         '201':
           description: Đã commit resource/ACK trước response.
@@ -882,7 +880,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Message'
+                $ref: '#/components/schemas/StaffMessageAck'
               examples:
                 sample:
                   value:
@@ -904,7 +902,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Message'
+                $ref: '#/components/schemas/StaffMessageAck'
               examples:
                 sample:
                   value:
@@ -919,17 +917,15 @@ paths:
         '400':
           $ref: '#/components/responses/Error400_VALIDATION_ERROR'
         '401':
-          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+          $ref: '#/components/responses/Error401StaffBearer'
         '403':
-          $ref: '#/components/responses/Error403_FORBIDDEN_CSRF_INVALID'
+          $ref: '#/components/responses/Error403_FORBIDDEN'
         '404':
           $ref: '#/components/responses/Error404_NOT_FOUND'
         '409':
           $ref: '#/components/responses/Error409_IDEMPOTENCY_CONFLICT_CONVERSATION_CLOSED'
         '415':
           $ref: '#/components/responses/Error415_UNSUPPORTED_MEDIA_TYPE'
-        '429':
-          $ref: '#/components/responses/Error429_RATE_LIMITED'
         '500':
           $ref: '#/components/responses/Error500_INTERNAL_ERROR'
         '503':
@@ -948,25 +944,23 @@ paths:
       - BR-CT-07
       x-roles:
       - STAFF
-      x-authorization: Active STAFF đúng assigned_staff_id, AGENT_ACTIVE; ADMIN reply vẫn Pending và bị từ chối.
-      x-preconditions: ACL/state được kiểm lại trong transaction; không client senderType/role/owner.
-      x-side-effects: Atomic conversation counter + message; event/dispatch sau commit. Replay không tăng seq hoặc
-        dispatch ML lại. Server gắn sender_staff_user_id từ principal; không tự đổi assignment.
-      x-validation: UUID clientMessageId; content raw nonblank, candidate 4000 Unicode scalars; reject unknown fields;
-        same key/content/sender replay 200, khác payload/sender 409.
-      x-contract-status: Specified baseline; DTO Proposed
-      x-pending-decisions:
-      - D02-04
-      - D02-12
-      - D03-02
-      - D03-03
+      x-authorization: STAFF active đúng assignee và AGENT_ACTIVE. ADMIN bị từ chối.
+      x-preconditions: Quyền và state hiện tại được kiểm lại trước ghi hoặc replay.
+      x-side-effects: Counter và STAFF message commit cùng nhau. Event chỉ phát sau commit tin mới.
+      x-validation: Tối đa 65536 byte thực nhận và 4000 Unicode scalar values sau JSON decode.
+      x-contract-status: Implemented BE-31
+      x-confirmed-decisions:
+      - D02-04 Staff Bearer cho D-03
+      - D02-12 Replay chỉ khi vẫn active, đúng assignee và AGENT_ACTIVE
+      - D03-02 ACK Staff với sequenceNo dạng chuỗi decimal
+      - D03-03 Giữ nguyên nội dung hợp lệ và giới hạn byte của riêng D-03
       requestBody:
         required: true
-        description: JSON DTO, reject unknown fields; không nhận role/owner/sender từ client.
+        description: Chỉ clientMessageId và content. Tối đa 65536 byte thực nhận, kể cả chunked.
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/MessageInput'
+              $ref: '#/components/schemas/CustomerMessageInput'
             examples:
               sample:
                 value:
@@ -2066,6 +2060,37 @@ components:
           description: 'D03-02: chuỗi thập phân từ 1 đến 9223372036854775807. PostgreSQL giữ BIGINT.'
         senderType:
           const: CUSTOMER
+        content:
+          $ref: '#/components/schemas/CustomerMessageContent'
+        repliedToMessageId:
+          type: 'null'
+        createdAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+      required:
+      - messageId
+      - conversationId
+      - clientMessageId
+      - sequenceNo
+      - senderType
+      - content
+      - repliedToMessageId
+      - createdAt
+      additionalProperties: false
+    StaffMessageAck:
+      type: object
+      properties:
+        messageId:
+          $ref: '#/components/schemas/Uuid'
+        conversationId:
+          $ref: '#/components/schemas/Uuid'
+        clientMessageId:
+          $ref: '#/components/schemas/Uuid'
+        sequenceNo:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+          description: Chuỗi thập phân dương trong miền PostgreSQL BIGINT.
+        senderType:
+          const: STAFF
         content:
           $ref: '#/components/schemas/CustomerMessageContent'
         repliedToMessageId:

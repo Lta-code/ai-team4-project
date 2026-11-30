@@ -70,7 +70,7 @@ Không có browser role nào được quyền gọi ML worker/internal /predict.
 | C-04 | C | GET /auth/me | P0 | STAFF, ADMIN | Proposed support |
 | D-01 | D | GET /staff/queue | P0 | STAFF, ADMIN | Triển khai BE-29 |
 | D-02 | D | POST /staff/conversations/{conversationId}/claim | P0 | STAFF | Triển khai BE-30 |
-| D-03 | D | POST /staff/conversations/{conversationId}/messages | P0 | STAFF | Specified baseline; DTO Proposed |
+| D-03 | D | POST /staff/conversations/{conversationId}/messages | P0 | STAFF | Triển khai BE-31 |
 | E-01 | E | GET /products | P0 | Anonymous, Guest, STAFF, ADMIN | Specified baseline; DTO Proposed |
 | F-01 | F | GET /admin/products | P0 | ADMIN | Proposed route/projection supporting FR-14 |
 | F-02 | F | POST /admin/products | P0 | ADMIN | Specified baseline; DTO Proposed |
@@ -592,20 +592,22 @@ Query đọc thêm một row để tính `hasMore`. Trang 999 luôn trả `false
 | Requirement / priority | FR-12, FR-03, FR-17 / P0 (priority của FR hỗ trợ, không FR mới) |
 | Mục đích | Lưu STAFF message và ACK bền vững |
 | Method / URL | POST /api/v1/staff/conversations/{conversationId}/messages |
-| Trạng thái | Specified baseline; DTO Proposed; toàn bộ DTO draft Proposed |
-| Actor / authentication | STAFF; security: [{"BrowserSession": [], "CsrfToken": []}] |
-| Authorization / ownership | Active STAFF đúng assigned_staff_id, AGENT_ACTIVE; ADMIN reply vẫn Pending và bị từ chối. |
+| Trạng thái | Triển khai BE-31 |
+| Actor / authentication | STAFF active dùng Staff Bearer theo BE-27. |
+| Authorization / ownership | Đúng assigned_staff_id và AGENT_ACTIVE ở thời điểm giữ khóa. ADMIN bị từ chối. |
 | Path parameters | conversationId (required) — {"$ref": "#/components/schemas/Uuid"} |
 | Query parameters | Không có; unknown query bị từ chối. |
-| Request headers | Accept: application/json; X-Request-ID: 00000007-1111-4111-8111-000000000007; Content-Type: application/json; Cookie: chatSession=example-only-browser-session; X-CSRF-TOKEN: example-only-csrf-value; ví dụ credential vô hiệu, CSRF/cookie chỉ theo profile Pending; X-Request-ID optional |
-| Request body | MessageInput required |
-| Validation | UUID clientMessageId; content raw nonblank, candidate 4000 Unicode scalars; reject unknown fields; same key/content/sender replay 200, khác payload/sender 409. Các field schema và additionalProperties trong YAML áp dụng; unknown query/JSON duplicate key 400. |
-| Preconditions | ACL/state được kiểm lại trong transaction; không client senderType/role/owner. |
-| Response body / statuses | Message; success 201, 200; errors 400, 401, 403, 404, 409, 415, 429, 500, 503 |
+| Request headers | `Authorization: Bearer <opaque-token>`, `Content-Type: application/json`, `X-Request-ID` tùy chọn. |
+| Request body | Object chỉ gồm UUID `clientMessageId` và string `content`. |
+| Validation | Tối đa 65.536 byte thực nhận, kể cả chunked. Nội dung sau decode có tối đa 4.000 Unicode scalar values. Từ chối Unicode whitespace-only, NUL, surrogate đơn lẻ, UTF-8 lỗi, field lạ hoặc trùng, query và JSON nối đuôi. Giữ nguyên nội dung hợp lệ. |
+| Preconditions | Kiểm account, assignment và state trước lookup key, kể cả replay. |
+| Response body / statuses | StaffMessageAck gồm `messageId`, `conversationId`, `clientMessageId`, `sequenceNo` dạng chuỗi, `senderType=STAFF`, `content`, `repliedToMessageId=null`, `createdAt` UTC. HTTP 201 hoặc replay 200. |
 | Business rules | BR-06, BR-07, BR-08, BR-CT-05, BR-CT-07 |
-| Side effects DB/state | Atomic conversation counter + message; event/dispatch sau commit. Replay không tăng seq hoặc dispatch ML lại. Server gắn sender_staff_user_id từ principal; không tự đổi assignment. |
-| Error cases | 400: VALIDATION_ERROR; 401: UNAUTHENTICATED/SESSION_EXPIRED; 403: FORBIDDEN/CSRF_INVALID; 404: NOT_FOUND; 409: IDEMPOTENCY_CONFLICT/CONVERSATION_CLOSED; 415: UNSUPPORTED_MEDIA_TYPE; 429: RATE_LIMITED; 500: INTERNAL_ERROR; 503: SERVICE_UNAVAILABLE |
-| Pending | D02-04, D02-12, D03-02, D03-03 |
+| Side effects DB/state | Counter và message commit cùng nhau, actor lấy từ principal. Chỉ tin mới phát `StaffMessageCommitted` sau commit. Replay giữ nguyên dữ liệu. Staff reply không kích hoạt ML. |
+| Error cases | 400 `VALIDATION_ERROR`, 401 `UNAUTHENTICATED` với Staff Bearer challenge, 403 `FORBIDDEN` cho sai role hoặc ngoài assignment, 404 `NOT_FOUND` khi ID không tồn tại, 409 `CONVERSATION_CLOSED` khi caller còn assignment trên CLOSED hoặc `IDEMPOTENCY_CONFLICT` khi key xung đột, 415 `UNSUPPORTED_MEDIA_TYPE`, 500 `INTERNAL_ERROR`, 503 `SERVICE_UNAVAILABLE`. |
+| Quyết định | D02-04, D02-12, D03-02 và D03-03 đã xác nhận riêng cho D-03. |
+
+Sự khác biệt giữa 403 và 404 trên D-03 có thể tiết lộ sự tồn tại của hội thoại cho Staff đã xác thực. Khi mất assignment hoặc rời AGENT_ACTIVE, caller mất quyền replay. B-02 vẫn là Guest history. Frontend Staff còn cần endpoint đọc lịch sử theo assignment để khôi phục sau refresh.
 
 
 **JSON minh họa request:** body gửi trên wire bên dưới; headers/path/query như bảng. Không phải credential thật.
@@ -1327,7 +1329,7 @@ Priority khớp đủ 20 FR: 18 P0, 2 P1. Bảng thể hiện API hỗ trợ v�
 | D02-11 | Guest ownership và error semantics | Cùng `404 NOT_FOUND` cho sai owner hoặc không tồn tại. Guest owner có token hợp lệ đọc được B-02 trên CLOSED. | Backend Owner | BE-14 xác nhận lỗi Guest. BE-17 xác nhận CLOSED history ngày 29/11/2026. Staff giữ scope riêng. |
 | D03-01 | Supporting endpoint routes/DTO | B-03 metadata, C-01..C-04 auth, F-01 admin product list, H-02 stats cần review; không FR/P0 mới | Dũng/Trí Anh | Pending |
 | D03-02 | BIGINT/NUMERIC wire type | CUSTOMER ACK và Guest B-02 dùng sequence/cursor chuỗi thập phân, giữ BIGINT nội bộ. | Backend Owner | Confirmed cho B-01/B-02 ngày 29/11/2026. Giá và các phạm vi khác còn mở. |
-| D03-03 | Message max length/canonicalization | Guest B-01 giới hạn 4.000 Unicode scalar values. Giữ content sau decode, SHA-256 hex thường của JSON gọn UTF-8. | Backend Owner | Confirmed cho Guest B-01 demo ngày 29/11/2026 |
+| D03-03 | Message max length/canonicalization | B-01 và D-03 giới hạn 4.000 Unicode scalar values, giữ content sau decode và dùng SHA-256 hex thường của JSON gọn UTF-8. D-03 giới hạn thêm 65.536 byte thực nhận. | Backend Owner | Confirmed cho B-01 và D-03. |
 | D03-04 | Paging defaults/caps/order | Guest B-02 dùng cursor theo sequence. Staff D-01 dùng page 0–999, pageSize mặc định 50, hợp lệ 1–100, thứ tự createdAt và conversationId tăng dần. | Backend Owner | Confirmed cho B-02 và D-01. Các list khác còn mở. |
 | D03-05 | SQL additions/FAQ baseline | subtopic, uniqueness, payload hash và schema profile ZIP cần chọn nguồn chuẩn; không sửa migration | Dũng/Dương/Bảo | Pending |
 | D03-06 | Catalog public fields/filter scope | Public active projection, q/category/price filters là candidate; attributes chỉ thông tin đã được Data duyệt | Dũng/Trí Anh/Dương | Pending |

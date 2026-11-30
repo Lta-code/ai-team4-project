@@ -536,3 +536,9 @@ Frontend có thể cập nhật trạng thái từ response khi Guest bấm yêu
 `POST /api/v1/staff/conversations/{conversationId}/claim` chỉ cho STAFF active dùng Staff Bearer. Gửi request không body hoặc `{}` với JSON, tối đa 1.024 byte thực nhận. Backend gán hội thoại `WAITING_AGENT` chưa có người nhận cho chính caller, chuyển `AGENT_ACTIVE` và ghi một audit `CLAIMED` trước khi trả 200. Claim lặp trả `409 CLAIM_CONFLICT`. ADMIN tiếp tục xem queue theo BE-29.
 
 Frontend refresh queue khi nhận 200 hoặc 409. Một yêu cầu đã commit làm item rời queue. Mã 503 có thể biểu thị commit chưa rõ kết quả. Transaction claim giữ nguyên message counter và history. [Quyết định và kiểm chứng BE-30](../docs/backend/BE-30-staff-claim-decisions.md)
+
+## 37. BE-31 — Staff Reply
+
+`POST /api/v1/staff/conversations/{conversationId}/messages` nhận `clientMessageId` và `content` từ STAFF active đang được gán ở `AGENT_ACTIVE`. Tin mới trả 201 sau commit, replay hợp lệ trả lại ACK với 200. Counter dùng chung với CUSTOMER và BOT. Sender Staff lấy từ Bearer principal. Nội dung hợp lệ được giữ nguyên, tối đa 4.000 Unicode scalar values và body 65.536 byte thực nhận.
+
+Guest owner đọc được tin STAFF đã commit qua B-02. UI Staff có thể hiển thị ACK, còn đọc lại lịch sử sau refresh cần API Staff History được phê duyệt riêng. [Quyết định và kiểm chứng BE-31](../docs/backend/BE-31-staff-reply-decisions.md)

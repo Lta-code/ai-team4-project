@@ -43,6 +43,14 @@ public interface ConversationRepository extends JpaRepository<Conversation, UUID
             """, nativeQuery = true)
     Optional<ClaimState> lockForStaffClaim(@Param("id") UUID id);
 
+    @Query(value = """
+            SELECT status, assigned_staff_id AS "assignedStaffId", last_message_seq AS "lastMessageSeq"
+            FROM public.conversations
+            WHERE id = :id
+            FOR NO KEY UPDATE
+            """, nativeQuery = true)
+    Optional<StaffSendState> lockForStaffSend(@Param("id") UUID id);
+
     @Modifying
     @Query(value = """
             UPDATE public.conversations
@@ -59,6 +67,14 @@ public interface ConversationRepository extends JpaRepository<Conversation, UUID
     int updateOwnedMessageSequence(@Param("id") UUID id, @Param("sessionId") UUID sessionId,
                                    @Param("sequence") long sequence);
 
+    @Modifying
+    @Query(value = """
+            UPDATE public.conversations SET last_message_seq = :sequence
+            WHERE id = :id AND assigned_staff_id = :staffId AND status = 'AGENT_ACTIVE'
+            """, nativeQuery = true)
+    int updateStaffMessageSequence(@Param("id") UUID id, @Param("staffId") UUID staffId,
+                                   @Param("sequence") long sequence);
+
     interface SendState {
         String getStatus();
         long getLastMessageSeq();
@@ -68,8 +84,11 @@ public interface ConversationRepository extends JpaRepository<Conversation, UUID
         UUID getSessionId();
     }
 
-    interface ClaimState extends SendState {
+    interface StaffSendState extends SendState {
         UUID getAssignedStaffId();
+    }
+
+    interface ClaimState extends StaffSendState {
         Instant getCreatedAt();
     }
 }
