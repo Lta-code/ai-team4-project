@@ -103,11 +103,11 @@ F-03/G-03 nhận `{isActive:false}` để vô hiệu. F-01 cung cấp danh sách
 | Request body | EmptyRequest optional (absent hoặc {}) |
 | Validation | Không body hoặc {}; field khác/null body bị từ chối. TTL không được suy từ ví dụ expiresAt. Các field schema và additionalProperties trong YAML áp dụng; unknown query/JSON duplicate key 400. |
 | Preconditions | Không cần account hoặc credential cũ. |
-| Response body / statuses | GuestSession; success 201; errors 400, 415, 429, 500, 503 |
+| Response body / statuses | GuestSession; success 201; errors 400, 415, 500, 503 |
 | Business rules | BR-07, BR-CT-07 |
 | Side effects DB/state | Atomic insert customer_sessions + conversations; BOT_ACTIVE, assignee NULL, last_message_seq=0; chỉ trả raw token tại đây. |
-| Error cases | 400: VALIDATION_ERROR; 415: UNSUPPORTED_MEDIA_TYPE; 429: RATE_LIMITED; 500: INTERNAL_ERROR; 503: SERVICE_UNAVAILABLE |
-| Pending | D02-02 client storage/renew. TTL demo đã duyệt trong BE-12. |
+| Error cases | 400: VALIDATION_ERROR; 415: UNSUPPORTED_MEDIA_TYPE; 500: INTERNAL_ERROR; 503: SERVICE_UNAVAILABLE |
+| Pending | D02-02 client storage/renew. TTL demo đã duyệt trong BE-12. Rate limit Guest session chưa triển khai. |
 
 
 **JSON minh họa request:** body gửi trên wire bên dưới; headers/path/query như bảng. Không phải credential thật.
@@ -420,7 +420,7 @@ F-03/G-03 nhận `{isActive:false}` để vô hiệu. F-01 cung cấp danh sách
 
 `POST /api/v1/auth/login` nhận JSON với đúng hai trường `email`, `password`. Body tối đa 8192 byte. Chuẩn hóa email ASCII bằng trim và lowercase, giới hạn 255 ký tự. Password giữ nguyên và giới hạn 1024 byte UTF-8. Từ chối query, Authorization header, field dư và field trùng trong request login.
 
-HTTP 200 trả `StaffLoginResponse` gồm `staffId`, `email`, `role`, `accessToken`, `tokenType` có giá trị `Bearer` và `expiresAt` UTC. Header có `Cache-Control: no-store` và `X-Request-ID`. Phiên có TTL tuyệt đối PT2H. Sai mật khẩu, unknown email, account inactive và hash không hỗ trợ đều trả `401 AUTHENTICATION_FAILED` kèm `WWW-Authenticate: Bearer realm="staff"`. Throttle trả 429 kèm `Retry-After`. Body sai/quá giới hạn/sai loại trả 400/413/415 tương ứng. Dependency lỗi hoặc hết capacity trả 503.
+HTTP 200 trả `StaffLoginResponse` gồm `staffId`, `email`, `role`, `accessToken`, `tokenType` có giá trị `Bearer` và `expiresAt` UTC. Header có `Cache-Control: no-store` và `X-Request-ID`. Phiên có TTL tuyệt đối PT2H. Sai mật khẩu, unknown email, account inactive và hash không hỗ trợ đều trả `401 AUTHENTICATION_FAILED` kèm `WWW-Authenticate: Bearer realm="staff"`. Throttle BE-27 trả `429 RATE_LIMITED` với `Retry-After` tính bằng giây. Body sai/quá 8.192 byte/sai media type trả 400/413/415 tương ứng. Lỗi dependency hoặc hết chỗ cấp phiên trả 503.
 
 ### C-03 — Thu hồi phiên Staff/Admin hiện tại
 
@@ -997,7 +997,7 @@ FE nhận raw Guest sessionToken ở A-01 và Staff Bearer ở C-02. C-04 vẫn 
 
 ## 7. Error Contract
 
-Một shape duy nhất cho lỗi HTTP. details là object map field/reason → string (có thể {}), không chứa secret/raw SQL/stack trace. Request ID header và body khớp. Mỗi endpoint chỉ khai báo statuses có ý nghĩa; bổ sung 415 cho sai media type, không ép 202 cho mọi POST:
+Các lỗi HTTP của endpoint đã triển khai dùng JSON gồm `code`, `message`, `requestId` và `details`. `details` là object map field/reason → string, thường là `{}`. Response có một giá trị `X-Request-ID` khớp `requestId` trong body và `Cache-Control: no-store`. Lỗi công khai không chứa secret, raw SQL hoặc stack trace. Mỗi endpoint khai báo mã theo phạm vi của nó.
 
 ```json
 {
@@ -1026,8 +1026,9 @@ Một shape duy nhất cho lỗi HTTP. details là object map field/reason → s
 | CLAIM_CONFLICT | 409 | Không còn WAITING_AGENT, kể cả replay của winner | Refresh queue; không reassign. |
 | DUPLICATE_SKU | 409 | SKU trùng theo unique hiện tại | Sửa SKU hoặc update đúng resource. |
 | FAQ_ACTIVE_CONFLICT | 409 | Trùng active intent+subtopic theo partial unique index của V1 | Chọn mục khác hoặc vô hiệu bản cũ theo quy trình duyệt. |
-| RATE_LIMITED | 429 | Vượt rate policy chưa chốt thông số | Theo Retry-After nếu có. |
+| PAYLOAD_TOO_LARGE | 413 | Body Staff login/logout vượt giới hạn 8.192 byte | Giảm body theo contract Staff auth. |
 | UNSUPPORTED_MEDIA_TYPE | 415 | Body không phải application/json | Gửi đúng Content-Type. |
+| RATE_LIMITED | 429 | Staff login bị throttle theo BE-27 | Chờ số giây trong Retry-After. Guest session chưa triển khai rate limit. |
 | INTERNAL_ERROR | 500 | Lỗi nội bộ đã che chi tiết | Dùng requestId hỗ trợ; mutation chưa rõ kết quả cần reconcile trước retry. |
 | SERVICE_UNAVAILABLE | 503 | Lỗi dịch vụ/DB trước khi request hoàn tất | Retry GET; mutation có key giữ nguyên; login/create/claim reconcile nếu kết quả chưa rõ. |
 

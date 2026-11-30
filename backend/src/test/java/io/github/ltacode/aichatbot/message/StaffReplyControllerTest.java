@@ -95,19 +95,21 @@ class StaffReplyControllerTest {
     @Test
     void enforcesScalarAndUtf8RulesWithoutNormalizingAcceptedText() throws Exception {
         String supplementary = "🎧".repeat(4000);
-        var request = new CustomerMessageRequest(KEY, supplementary);
-        when(replies.send(ID, STAFF, request)).thenReturn(new StaffReplyService.Result(ack(request), true));
-        mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"clientMessageId\":\"" + KEY + "\",\"content\":\"" + supplementary + "\"}"))
-                .andExpect(status().isCreated()).andExpect(jsonPath("$.content").value(supplementary));
-        for (String value : new String[]{supplementary + "a", "　\t", "\\u0000", "\\uD800"}) {
+        for (String accepted : new String[]{"🎧".repeat(3999), supplementary}) {
+            var request = new CustomerMessageRequest(KEY, accepted);
+            when(replies.send(ID, STAFF, request)).thenReturn(new StaffReplyService.Result(ack(request), true));
+            mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"clientMessageId\":\"" + KEY + "\",\"content\":\"" + accepted + "\"}"))
+                    .andExpect(status().isCreated()).andExpect(jsonPath("$.content").value(accepted));
+            verify(replies).send(ID, STAFF, request);
+        }
+        for (String value : new String[]{supplementary + "a", "", "　\t", "\\u0000", "\\uD800"}) {
             mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON)
                             .content("{\"clientMessageId\":\"" + KEY + "\",\"content\":\"" + value + "\"}"))
                     .andExpect(status().isBadRequest());
         }
         var invalidUtf8 = new byte[]{'{', '"', (byte) 0xC3, '"', '}'};
         mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(invalidUtf8)).andExpect(status().isBadRequest());
-        verify(replies).send(ID, STAFF, request);
         verifyNoMoreInteractions(replies);
     }
 

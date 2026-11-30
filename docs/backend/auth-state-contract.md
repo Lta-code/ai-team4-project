@@ -134,7 +134,7 @@ Các endpoint bên dưới lấy từ contract sơ bộ R2 §8 hoặc nhóm acti
 
 | ID | Actor hoặc Role | REST endpoint / nhóm endpoint | Method / action | Điều kiện được phép | Điều kiện từ chối / mã lỗi dự kiến | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- |
-| A-01 | Anonymous/Guest | /api/v1/guest-sessions | POST | Khởi tạo phiên mới độc lập; kiểm input/rate/origin theo policy | Invalid input 400, rate 429; không gán history cũ từ ID client | C/P |
+| A-01 | Anonymous/Guest | /api/v1/guest-sessions | POST | Khởi tạo phiên mới độc lập và kiểm input | Invalid input 400. Rate limit chưa triển khai. Không gán history cũ từ ID client. | BE-13 triển khai tạo phiên |
 | A-02 | Guest | /api/v1/conversations/{id}/messages | POST | Token hợp lệ, đúng owner; BOT_ACTIVE/WAITING_AGENT/AGENT_ACTIVE; payload hợp lệ | Credential 401; khác owner 404; CLOSED 409; validation 400; key khác payload 409 | C/P |
 | A-03 | Guest | /api/v1/conversations/{id}/messages | GET/history | Đúng owner và token còn hiệu lực; đề xuất đọc được cả history CLOSED theo retention | Credential 401; khác owner/not found 404; không lấy token mới gắn history cũ | C quyền; P closed-read |
 | A-04 | STAFF | /api/v1/conversations/{id}/messages | GET/history | Assigned cho chính Staff; account/session hợp lệ; CLOSED chỉ theo chính sách giữ former assignee | 401/403 role; ngoài assignment 404; quyền history sau release còn Pending | C/P |
@@ -144,12 +144,12 @@ Các endpoint bên dưới lấy từ contract sơ bộ R2 §8 hoặc nhóm acti
 | A-08 | STAFF | /api/v1/staff/conversations/{id}/claim | POST | Staff Bearer, account active và hiện giữ role STAFF. Kiểm lại trong transaction trước khi khóa hội thoại. | 401 cho credential hoặc account không còn hợp lệ, 403 cho ADMIN, 404 nếu thiếu hội thoại, 409 nếu không đủ điều kiện claim. | Confirmed BE-30 |
 | A-09 | STAFF | /api/v1/staff/conversations/{id}/messages | POST | Staff Bearer, active, đúng assignment và AGENT_ACTIVE. Server gắn sender từ principal. Kiểm quyền và state trước replay. | 401 cho auth lỗi. Sai role/assignee 403. Thiếu hội thoại 404. CLOSED còn assignment trả 409. | Confirmed BE-31 |
 | A-10 | ADMIN | Nhóm Staff reply/override | SEND_STAFF_MESSAGE | Chưa có policy Admin reply rõ; không mặc định role hierarchy | Pending; không bật quyền bổ sung, nếu thử action chưa được cấp → 403 | Pending |
-| A-11 | Guest | Nhóm /api/v1/staff/** | GET/POST/action | Không được phép dùng quyền Guest | Guest hợp lệ 403; không credential 401 | C/P |
+| A-11 | Guest | Nhóm /api/v1/staff/** | GET/POST/action | Staff routes yêu cầu Staff Bearer | Guest credential hoặc thiếu Staff Bearer trả `401 UNAUTHENTICATED` kèm `WWW-Authenticate: Bearer realm="staff"`. | Confirmed BE-27 |
 | A-12 | ADMIN | /api/v1/admin/products, /api/v1/admin/products/{productId} | GET list, POST, PATCH | Staff Bearer BE-27 và ADMIN active. POST/PATCH tái kiểm role và active dưới khóa account trong transaction. GET list gồm cả inactive theo mặc định. | 401 cho phiên thiếu/sai/hết hạn/thu hồi hoặc account inactive. 403 cho STAFF hợp lệ. POST trả 409 khi trùng SKU. | Confirmed F-01–F-03 trong BE-33 |
 | A-13 | ADMIN | /api/v1/admin/faqs, /api/v1/admin/faqs/{faqId} | GET list, POST, PATCH | Staff Bearer BE-27 và ADMIN active. POST/PATCH tái kiểm role và active dưới khóa account. GET list mặc định gồm cả inactive. | 401 cho phiên thiếu/sai/hết hạn/thu hồi hoặc account inactive. 403 cho STAFF hợp lệ. 409 cho cặp active trùng. | Confirmed G-01–G-03 trong BE-34 |
 | A-14 | Guest, STAFF | Nhóm /api/v1/admin/** | GET/POST/PATCH/action | Không được phép dùng các role này | Credential thiếu/sai 401; credential hợp lệ sai role 403 | C/P |
 | A-15 | Anonymous/Guest/STAFF/ADMIN | /api/v1/products | GET/public catalog | Public theo E-01. Mọi caller nhận cùng projection bảy trường của sản phẩm active. Header Authorization không tham gia xử lý. | `400 VALIDATION_ERROR`, `503 SERVICE_UNAVAILABLE`, `500 INTERNAL_ERROR`. | Confirmed trong BE-32 |
-| A-16 | Người dùng đăng nhập STAFF/ADMIN | Nhóm authentication, route TBD | LOGIN/LOGOUT/CSRF bootstrap | Login bằng credential tài khoản; logout đúng phiên; chống fixation/CSRF | Login fail 401 chung; CSRF/origin 403; rate 429; chưa chốt route | Proposed |
+| A-16 | Người dùng đăng nhập STAFF/ADMIN | /api/v1/auth/login, /api/v1/auth/logout | POST | Login bằng credential tài khoản. Logout thu hồi đúng Staff Bearer. | Login fail `401 AUTHENTICATION_FAILED`. Throttle login `429 RATE_LIMITED` với `Retry-After` tính bằng giây. | Confirmed BE-27 cho login/logout. CSRF bootstrap vẫn Proposed. |
 | A-17 | ADMIN | Nhóm metrics/dashboard | READ_METRICS | FR-16 P1; chỉ sau scope/API được duyệt, read-only | Chưa tạo/bật route; sai role 403 khi feature được hỗ trợ | C role; Pending P1 |
 | A-18 | Assigned STAFF/ADMIN | Nhóm return-to-bot | RETURN_TO_BOT | FR-13 P1; policy duyệt, AGENT_ACTIVE; theo T-11 | Chưa bật P1; khi hỗ trợ: 401/403/404, invalid state 409 | C guard; Pending P1 |
 | A-19 | Actor chưa chốt | Nhóm close/cancel | CLOSE/CANCEL | Không cấp quyền close/cancel cho Guest/Staff/Admin khi chưa có policy | Chưa có action/route được bật; không tự thêm quyền | Pending |
@@ -203,7 +203,7 @@ Error 409 bên dưới chỉ áp dụng sau khi qua authentication và quyền t
 
 | ID | Current State | Event | Actor | Guard Condition | Next State | Side Effect | Error khi không hợp lệ / trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T-01 | Chưa có conversation | CREATE | Anonymous mở Guest Session | Tạo session hợp lệ, input/rate policy đạt | BOT_ACTIVE | Session + conversation atomic, assignee NULL, seq=0 | 400/429/lỗi lưu không để bản ghi dở; C/P |
+| T-01 | Chưa có conversation | CREATE | Anonymous mở Guest Session | Input hợp lệ | BOT_ACTIVE | Session + conversation atomic, assignee NULL, seq=0 | 400 cho input sai. Lỗi lưu không để bản ghi dở. Rate limit chưa triển khai. |
 | T-02 | BOT_ACTIVE | CUSTOMER_MESSAGE | Guest owner | Token hợp lệ, ACL/payload/idempotency đạt | BOT_ACTIVE | Lưu CUSTOMER/seq; commit ACK; dispatch ML sau commit | 401/404/400/409 theo lỗi; C/P |
 | T-03 | WAITING_AGENT hoặc AGENT_ACTIVE | CUSTOMER_MESSAGE | Guest owner | Token hợp lệ, đúng owner/payload | Giữ state hiện tại | Lưu CUSTOMER/seq, không auto-dispatch Bot cho luồng Agent/waiting | 401/404/400/409 idempotency; C/P |
 | T-04 | BOT_ACTIVE | BOT_REPLY_READY | Internal Bot/Worker | Message nguồn hợp lệ; BR-02/03/facts đạt; không duplicate; khóa/recheck BOT_ACTIVE ngay trước insert | BOT_ACTIVE | Ghi BOT + replyTo/seq trong transaction; event sau commit | Internal SKIPPED nếu guard đổi, không insert/event/seq increment; C/P |
@@ -284,7 +284,7 @@ Tất cả **NOT RUN**: chưa có ứng dụng, không yêu cầu test tự đ�
 | AS-02 | Guest token có now >= expires_at | Request bảo vệ bị chặn; history không chuyển cho phiên mới | 401 SESSION_EXPIRED | D02-02, I-10 |
 | AS-03 | Revoke Guest theo hash replacement đã duyệt, thử token/socket cũ | Token cũ không lookup; socket ngừng delivery; history/assignment giữ nguyên | REST 401; STOMP ERROR/disconnect | D02-03, RC-07 |
 | AS-04 | Guest A GET/POST messages hoặc handoff của B | Không payload/insert/ML dispatch/state change | 404 giống not found | BR-07/BR-CT-07 |
-| AS-05 | Guest hợp lệ gọi staff queue/claim/reply | Không được dùng quyền Guest để xử lý Staff | 403; không credential thì 401 | A-11 |
+| AS-05 | Guest hợp lệ gọi staff queue/claim/reply | Không cấp Staff principal từ Guest token | `401 UNAUTHENTICATED` kèm `WWW-Authenticate: Bearer realm="staff"` | A-11, BE-27 |
 | AS-06 | STAFF gọi admin product/FAQ GET hoặc mutation | Không lộ dữ liệu quản trị hoặc thay đổi DB | 403 | A-14 |
 | AS-07 | Hai active Staff A/B claim đồng thời một WAITING_AGENT | Một winner/assignee/CLAIMED; loser không ghi | Một 200, một 409 | T-07, RC-01 |
 | AS-08 | Staff B gửi vào AGENT_ACTIVE assigned A | Không message/seq increment/event | 403 | A-09, T-09 |

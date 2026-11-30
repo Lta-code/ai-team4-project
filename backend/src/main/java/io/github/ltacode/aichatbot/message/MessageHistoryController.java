@@ -50,11 +50,21 @@ public class MessageHistoryController {
             return invalidPagination(requestId);
         }
 
+        long afterSeq;
+        int pageSize;
         try {
-            var page = history.read(conversationId, principal, Long.parseLong(after), Integer.parseInt(size));
-            return ApiResponses.response(HttpStatus.OK, requestId).body(page);
-        } catch (IllegalArgumentException failure) {
+            afterSeq = Long.parseLong(after);
+            pageSize = Integer.parseInt(size);
+        } catch (NumberFormatException failure) {
             return invalidPagination(requestId);
+        }
+        if (pageSize < 1 || pageSize > MessageHistoryService.MAX_PAGE_SIZE) {
+            return invalidPagination(requestId);
+        }
+
+        try {
+            var page = history.read(conversationId, principal, afterSeq, pageSize);
+            return ApiResponses.response(HttpStatus.OK, requestId).body(page);
         } catch (MessageHistoryService.ConversationNotFound failure) {
             return error(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy conversation", requestId);
         } catch (DataAccessException | TransactionException failure) {

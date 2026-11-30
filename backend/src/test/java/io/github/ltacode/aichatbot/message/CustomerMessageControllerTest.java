@@ -16,6 +16,7 @@ import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrint;
@@ -70,7 +71,7 @@ class CustomerMessageControllerTest {
 
         var result = mvc.perform(request().content(json(content)))
                 .andExpect(status().isCreated())
-                .andExpect(header().string("X-Request-ID", REQUEST_ID))
+                .andExpect(header().stringValues("X-Request-ID", REQUEST_ID))
                 .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-store"))
                 .andExpect(jsonPath("$.sequenceNo").value("1"))
                 .andExpect(jsonPath("$.senderType").value("CUSTOMER"))
@@ -88,7 +89,9 @@ class CustomerMessageControllerTest {
     void malformedBlankInvalidAndMassAssignmentInputsNeverReachTheWriteService(String body) throws Exception {
         ownConversation();
         mvc.perform(request().content(body)).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+                .andExpect(header().stringValues("X-Request-ID", REQUEST_ID))
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.requestId").value(REQUEST_ID));
         verifyNoInteractions(messages);
     }
 
@@ -96,6 +99,7 @@ class CustomerMessageControllerTest {
         String key = "\"clientMessageId\":\"" + CLIENT_ID + "\"";
         return Stream.of("", "{", "null", "[]", "{}", "{\"content\":\"a\"}", "{" + key + "}",
                 "{" + key + ",\"content\":null}", "{" + key + ",\"content\":\"\"}",
+                "{" + key + ",\"content\":42}",
                 "{" + key + ",\"content\":\" \\n\\t\\u0085\\u00A0\"}", "{\"clientMessageId\":\"abc\",\"content\":\"a\"}",
                 "{" + key + ",\"content\":\"\\u0000\"}", "{" + key + ",\"content\":\"\\uD800\"}",
                 "{" + key + ",\"content\":\"\\uDC00\"}",
@@ -103,15 +107,24 @@ class CustomerMessageControllerTest {
                 BODY.replace("}", ",\"senderType\":\"BOT\",\"sequenceNo\":77,\"sessionId\":\"forged\"}"));
     }
 
-    @Test
-    void approvedLimitCountsUnicodeScalarsAndAcceptsExactlyFourThousand() throws Exception {
+    @ParameterizedTest
+    @ValueSource(ints = {3999, 4000})
+    void approvedLimitCountsUnicodeScalars(int length) throws Exception {
         ownConversation();
-        String atLimit = "😀".repeat(4_000);
-        var accepted = new CustomerMessageRequest(CLIENT_ID, atLimit);
-        when(messages.send(CONVERSATION_ID, PRINCIPAL, accepted)).thenReturn(success(atLimit, true));
-        mvc.perform(request().content(json(atLimit))).andExpect(status().isCreated());
-        mvc.perform(request().content(json(atLimit + "a"))).andExpect(status().isBadRequest());
+        String content = "😀".repeat(length);
+        var accepted = new CustomerMessageRequest(CLIENT_ID, content);
+        when(messages.send(CONVERSATION_ID, PRINCIPAL, accepted)).thenReturn(success(content, true));
+        mvc.perform(request().content(json(content))).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.content").value(content));
         verify(messages).send(CONVERSATION_ID, PRINCIPAL, accepted);
+    }
+
+    @Test
+    void rejectsMoreThanFourThousandScalarsBeforeWrite() throws Exception {
+        ownConversation();
+        mvc.perform(request().content(json("😀".repeat(4_001)))).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+        verifyNoInteractions(messages);
     }
 
     @Test
@@ -138,7 +151,10 @@ class CustomerMessageControllerTest {
                 .andExpect(status().isUnauthorized()).andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, "Guest"));
         authenticate();
         when(ownership.findOwned(CONVERSATION_ID, PRINCIPAL)).thenReturn(Optional.empty());
-        mvc.perform(request().content(BODY)).andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("NOT_FOUND"));
+        mvc.perform(request().content(BODY)).andExpect(status().isNotFound())
+                .andExpect(header().stringValues("X-Request-ID", REQUEST_ID))
+                .andExpect(jsonPath("$.code").value("NOT_FOUND"))
+                .andExpect(jsonPath("$.requestId").value(REQUEST_ID));
         verifyNoInteractions(messages);
     }
 
@@ -173,7 +189,7 @@ class CustomerMessageControllerTest {
 
         var result = mvc.perform(request().content(BODY)).andExpect(status().isOk())
                 .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-store"))
-                .andExpect(header().string("X-Request-ID", REQUEST_ID)).andReturn().getResponse();
+                .andExpect(header().stringValues("X-Request-ID", REQUEST_ID)).andReturn().getResponse();
         assertThat(mapper.readTree(result.getContentAsByteArray())).isEqualTo(mapper.valueToTree(replay.message()));
         verify(messages).send(CONVERSATION_ID, PRINCIPAL, command);
     }

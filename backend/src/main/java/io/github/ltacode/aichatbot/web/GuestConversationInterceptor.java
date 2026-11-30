@@ -67,8 +67,6 @@ public class GuestConversationInterceptor implements HandlerInterceptor {
             }
             request.setAttribute(GuestPrincipal.REQUEST_ATTRIBUTE, principal);
             request.setAttribute(ApiResponses.REQUEST_ID_ATTRIBUTE, requestId);
-            response.setHeader(ApiResponses.REQUEST_ID, requestId.toString());
-            response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
             return true;
         } catch (DataAccessException | TransactionException | IllegalStateException failure) {
             return deny(response, HttpStatus.SERVICE_UNAVAILABLE, "SERVICE_UNAVAILABLE", "Dịch vụ tạm thời không khả dụng", requestId);

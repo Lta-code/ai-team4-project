@@ -613,3 +613,15 @@ $be37 = 'MessageCreatedIT#queuedRecipientIsRecheckedAndControlSocketStillReceive
 $selection = "ChatWebSocketIT,$be37,ReconnectBackfillIT,RealtimeSecurityLoadIT"
 .\mvnw.cmd -o -B -ntp -Ppostgres-it "-Dit.test=$selection" failsafe:integration-test failsafe:verify
 ```
+
+## 45. BE-40 — Validation và xử lý lỗi REST
+
+Frontend dùng `code` để xử lý lỗi và giữ `requestId` để đối chiếu log. Lỗi REST có JSON `{code, message, requestId, details}`, một `X-Request-ID` khớp body và `Cache-Control: no-store`. Guest History trả 400 cho cursor/page size sai, 500 cho lỗi nội bộ bất ngờ. Guest token gọi route Staff trả 401 với Staff Bearer challenge. Staff login bị throttle trả 429 và `Retry-After` tính bằng giây. Giới hạn body 8.192 byte của login/logout dùng `413 PAYLOAD_TOO_LARGE`. Rate limit Guest session chưa triển khai.
+
+Giữ nguyên `clientMessageId` khi retry gửi tin sau lỗi mạng hoặc 5xx và đối chiếu History nếu chưa rõ kết quả commit. Lỗi ML sau khi CUSTOMER đã commit đi qua fallback bất đồng bộ. [Bảng mã lỗi và cách xử lý](../docs/backend/api-contract.md#7-error-contract) · [Báo cáo kiểm chứng BE-40](../docs/backend/BE-40-validation-error-verification.md)
+
+Chạy từ `backend/` bằng Java 21. Bộ kiểm thử mặc định không cần PostgreSQL.
+
+```powershell
+.\mvnw.cmd -o -B -ntp verify
+```

@@ -9,12 +9,15 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrint;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.HttpHeaders;
@@ -37,6 +40,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import(GuestConversationMvcConfiguration.class)
 @AutoConfigureMockMvc(print = MockMvcPrint.NONE)
 @ActiveProfiles("test")
+@ExtendWith(OutputCaptureExtension.class)
 class MessageHistoryControllerTest {
     private static final UUID ID = UUID.randomUUID();
     private static final UUID REQUEST_ID = UUID.randomUUID();
@@ -55,8 +59,8 @@ class MessageHistoryControllerTest {
 
         mvc.perform(request()).andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-store"))
-                .andExpect(header().string("X-Request-ID", REQUEST_ID.toString()))
+                .andExpect(header().stringValues(HttpHeaders.CACHE_CONTROL, "no-store"))
+                .andExpect(header().stringValues("X-Request-ID", REQUEST_ID.toString()))
                 .andExpect(content().json("{\"messages\":[],\"nextSeq\":\"0\",\"hasMore\":false}", true));
     }
 
@@ -64,12 +68,16 @@ class MessageHistoryControllerTest {
     @CsvSource(value = {
             "afterSeq|''", "afterSeq|-1", "afterSeq|1.5", "afterSeq|01", "afterSeq|+1",
             "afterSeq|9223372036854775808", "afterSeq|abc", "pageSize|''", "pageSize|2147483648",
-            "pageSize|-1", "pageSize|1.1", "pageSize|abc", "role|STAFF", "sessionId|forged"
+            "pageSize|-1", "pageSize|0", "pageSize|101", "pageSize|1.1", "pageSize|abc",
+            "role|STAFF", "sessionId|forged"
     }, delimiter = '|')
     void rejectsMalformedOverflowingOrUnexpectedQueryFields(String name, String value) throws Exception {
         ownConversation();
         mvc.perform(request().queryParam(name, value)).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(header().stringValues("X-Request-ID", REQUEST_ID.toString()))
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.requestId").value(REQUEST_ID.toString()));
         verifyNoInteractions(history);
     }
 
@@ -85,7 +93,9 @@ class MessageHistoryControllerTest {
     void ownershipGuardAndUuidValidationRunBeforeHistory() throws Exception {
         authenticate();
         when(ownership.findOwned(ID, PRINCIPAL)).thenReturn(Optional.empty());
-        mvc.perform(request()).andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("NOT_FOUND"));
+        mvc.perform(request()).andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("NOT_FOUND"))
+                .andExpect(header().stringValues("X-Request-ID", REQUEST_ID.toString()))
+                .andExpect(jsonPath("$.requestId").value(REQUEST_ID.toString()));
         mvc.perform(get("/api/v1/conversations/invalid/messages").header(HttpHeaders.AUTHORIZATION, "Guest " + TOKEN))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
         mvc.perform(get(path()).header(HttpHeaders.AUTHORIZATION, "Bearer fixture"))
@@ -106,6 +116,29 @@ class MessageHistoryControllerTest {
                 .andExpect(jsonPath("$.code").value("SERVICE_UNAVAILABLE"))
                 .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-store")).andReturn().getResponse();
         assertThat(response.getContentAsString()).doesNotContain("private details", TOKEN);
+    }
+
+    @Test
+    void unexpectedServiceArgumentErrorIsInternalAndSanitized(CapturedOutput output) throws Exception {
+        ownConversation();
+        String marker = "BE40-private-SQL-parameter";
+        when(history.read(ID, PRINCIPAL, 0, 1)).thenThrow(new IllegalArgumentException(marker));
+
+        var response = mvc.perform(get(path()).queryParam("pageSize", "1")
+                        .header(HttpHeaders.AUTHORIZATION, "Guest " + TOKEN))
+                .andExpect(status().isInternalServerError())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(header().stringValues(HttpHeaders.CACHE_CONTROL, "no-store"))
+                .andReturn().getResponse();
+        String generatedId = response.getHeader("X-Request-ID");
+        assertThat(generatedId).isNotNull();
+        assertThat(UUID.fromString(generatedId).toString()).isEqualTo(generatedId);
+        assertThat(response.getHeaders("X-Request-ID")).containsExactly(generatedId);
+        String body = response.getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(body).contains("\"code\":\"INTERNAL_ERROR\"", "\"requestId\":\"" + generatedId + "\"", "\"details\":{}")
+                .doesNotContain(marker, TOKEN, "IllegalArgumentException");
+        assertThat(output.getAll()).contains("Message history failed requestId=" + generatedId)
+                .doesNotContain(marker, TOKEN);
     }
 
     private void ownConversation() {

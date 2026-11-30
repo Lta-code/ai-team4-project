@@ -72,7 +72,8 @@ paths:
       description: 'Không nhận owner/conversationId của phiên cũ; không sử dụng token cũ để chuyển history. Preconditions:
         Không cần account hoặc credential cũ. Validation: Không body hoặc {}; field khác/null body bị từ chối.
         Demo TTL PT2H theo BE-12. Side effects: Atomic insert customer_sessions + conversations; BOT_ACTIVE,
-        assignee NULL, last_message_seq=0; chỉ trả raw token tại đây. BE-13 đã triển khai operation này.'
+        assignee NULL, last_message_seq=0; chỉ trả raw token tại đây. BE-13 đã triển khai operation này.
+        Rate limit Guest session chưa triển khai.'
       parameters:
       - $ref: '#/components/parameters/RequestId'
       security: []
@@ -100,8 +101,6 @@ paths:
           $ref: '#/components/responses/Error400_VALIDATION_ERROR'
         '415':
           $ref: '#/components/responses/Error415_UNSUPPORTED_MEDIA_TYPE'
-        '429':
-          $ref: '#/components/responses/Error429_RATE_LIMITED'
         '500':
           $ref: '#/components/responses/Error500_INTERNAL_ERROR'
         '503':
@@ -557,6 +556,7 @@ paths:
       operationId: loginStaff
       summary: Đăng nhập STAFF hoặc ADMIN
       description: Xác minh email và mật khẩu. Cấp opaque Bearer trong 2 giờ, không tạo cookie xác thực.
+        Throttle BE-27 trả 429 RATE_LIMITED với Retry-After tính bằng giây.
       parameters:
       - $ref: '#/components/parameters/RequestId'
       security: []
@@ -2694,6 +2694,7 @@ components:
           - CLAIM_CONFLICT
           - DUPLICATE_SKU
           - FAQ_ACTIVE_CONFLICT
+          - PAYLOAD_TOO_LARGE
           - RATE_LIMITED
           - UNSUPPORTED_MEDIA_TYPE
           - INTERNAL_ERROR
@@ -2808,7 +2809,7 @@ components:
             RATE_LIMITED:
               value:
                 code: RATE_LIMITED
-                message: Vượt rate policy chưa chốt thông số
+                message: Vui lòng thử lại sau
                 requestId: 00000007-1111-4111-8111-000000000007
                 details: {}
     Error500_INTERNAL_ERROR:

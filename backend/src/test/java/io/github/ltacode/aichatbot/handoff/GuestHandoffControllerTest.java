@@ -78,7 +78,9 @@ class GuestHandoffControllerTest {
     void invalidPayloadCannotReachWriteService(String body) throws Exception {
         ownConversation();
         mvc.perform(request().content(body)).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+                .andExpect(header().stringValues("X-Request-ID", REQUEST_ID))
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.requestId").value(REQUEST_ID));
         verifyNoInteractions(handoffs);
     }
 
@@ -129,7 +131,10 @@ class GuestHandoffControllerTest {
         mvc.perform(post(PATH).header(HttpHeaders.AUTHORIZATION, "Bearer fixture"))
                 .andExpect(status().isUnauthorized()).andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, "Guest"));
         when(authentication.authenticate(TOKEN)).thenReturn(new GuestAuthenticationService.Authentication(Optional.empty(), true));
-        mvc.perform(request()).andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("SESSION_EXPIRED"));
+        mvc.perform(request()).andExpect(status().isUnauthorized())
+                .andExpect(header().stringValues("X-Request-ID", REQUEST_ID))
+                .andExpect(jsonPath("$.code").value("SESSION_EXPIRED"))
+                .andExpect(jsonPath("$.requestId").value(REQUEST_ID));
         when(authentication.authenticate(TOKEN)).thenReturn(new GuestAuthenticationService.Authentication(Optional.of(OWNER), false));
         when(ownership.findOwned(CONVERSATION, OWNER)).thenReturn(Optional.empty());
         mvc.perform(request()).andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("NOT_FOUND"));
@@ -148,8 +153,8 @@ class GuestHandoffControllerTest {
 
     private static void success(ResultActions response) throws Exception {
         response.andExpect(status().isAccepted())
-                .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-store"))
-                .andExpect(header().string("X-Request-ID", REQUEST_ID))
+                .andExpect(header().stringValues(HttpHeaders.CACHE_CONTROL, "no-store"))
+                .andExpect(header().stringValues("X-Request-ID", REQUEST_ID))
                 .andExpect(content().json("{\"status\":\"WAITING_AGENT\"}", org.springframework.test.json.JsonCompareMode.STRICT));
     }
 }
