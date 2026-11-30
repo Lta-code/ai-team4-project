@@ -46,6 +46,12 @@ export type ApiErrorCode =
   | 'ML_UNAVAILABLE'
   | 'WS_DISCONNECTED';
 
+export type WsConnectionState =
+  | 'CONNECTING'
+  | 'CONNECTED'
+  | 'RECONNECTING'
+  | 'DISCONNECTED';
+
 export interface ApiErrorResponse {
   code: ApiErrorCode;
   message: string;
@@ -73,18 +79,69 @@ export interface ExtractedSlotsDto {
   productCode: string | null;
 }
 
+export interface ProductAttributesDto {
+  sizes?: string[];
+  colors?: string[];
+  material?: string;
+  description?: string;
+  [key: string]: unknown;
+}
+
 export interface ProductDto {
   id: string;
   code: string;
+  sku?: string;
   name: string;
   category: ProductCategory;
   priceVnd: number;
+  price?: number;
   sizes: string[];
   colors: string[];
   material: string;
+  attributes?: ProductAttributesDto;
   stockQty: number;
   isActive: boolean;
   description: string;
+}
+
+export interface CatalogProductDto {
+  id: string;
+  sku: string;
+  code: string;
+  name: string;
+  category: ProductCategory | string;
+  price: number | null;
+  priceVnd: number | null;
+  stockQty: number | null;
+  attributes: ProductAttributesDto;
+  sizes: string[];
+  colors: string[];
+  material: string;
+  isActive: boolean;
+  description: string;
+}
+
+export interface SuggestedProductDto {
+  id?: string;
+  sku?: string;
+  code?: string;
+  name?: string;
+  category?: ProductCategory | string;
+  price?: number | null;
+  priceVnd?: number | null;
+  stockQty?: number | null;
+  attributes?: ProductAttributesDto | null;
+  sizes?: string[];
+  colors?: string[];
+  material?: string;
+  isActive?: boolean;
+  description?: string;
+}
+
+export interface ProductListQuery {
+  category?: ProductCategory | 'ALL';
+  search?: string;
+  activeOnly?: boolean;
 }
 
 export interface FaqDto {
@@ -103,6 +160,17 @@ export interface StaffUserDto {
   fullName: string;
   email: string;
   role: StaffRole;
+}
+
+export interface StaffLoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface StaffAuthSession {
+  token: string;
+  user: StaffUserDto;
+  expiresAt?: string;
 }
 
 export interface CustomerSessionDto {
@@ -272,6 +340,8 @@ export { MockApiException as ApiException };
 
 export type ChatDeliveryStatus = 'pending' | 'acked' | 'failed';
 
+export type BotReplyKind = 'PRODUCT' | 'FAQ' | 'CLARIFY' | 'FALLBACK' | 'GENERAL';
+
 export interface RestGuestSessionResponse {
   sessionId?: string;
   sessionToken: string;
@@ -289,8 +359,11 @@ export interface RestMessageDto {
   senderName?: string;
   content: string;
   createdAt: string;
-  suggestedProducts?: ProductDto[];
+  suggestedProducts?: SuggestedProductDto[];
   quickReplies?: string[];
+  replyKind?: BotReplyKind;
+  faqTitle?: string | null;
+  decision?: PredictionDecision | null;
 }
 
 export interface RestMessagesPageResponse {

@@ -9,6 +9,11 @@ import {
   type WidgetMessageItem
 } from '../types/contracts';
 import type { ChatApiClient } from '../services/chatApiClient';
+import {
+  createNoopStompHandle,
+  type StompConnectionHandle,
+  type StompSubscribeOptions
+} from '../services/stompClient';
 
 const DEFAULT_FAULT_CONFIG: MockNetworkFaultConfig = {
   simulateWsDisconnected: false,
@@ -17,6 +22,11 @@ const DEFAULT_FAULT_CONFIG: MockNetworkFaultConfig = {
   simulateRateLimited: false,
   artificialLatencyMs: 0
 };
+
+function noopStompConnect(opts: StompSubscribeOptions): StompConnectionHandle {
+  opts.onStateChange('CONNECTED');
+  return createNoopStompHandle('CONNECTED');
+}
 
 function createDeferred<T>() {
   let resolveFn!: (value: T) => void;
@@ -53,12 +63,13 @@ function createFakeClient(overrides: Partial<ChatApiClient> = {}): ChatApiClient
     requestHandoff: vi.fn().mockResolvedValue({
       conversationId: 'conv_test_1',
       status: 'WAITING_AGENT'
-    })
+    }),
+    getProducts: vi.fn().mockResolvedValue([])
   };
   return Object.assign({}, base, overrides);
 }
 
-describe('ChatWidget W2 (REST Mục 8, Optimistic UI, Retry, Backfill, 401)', () => {
+describe('ChatWidget W2 + W3 (REST Mục 8, Optimistic UI, Bot Replies, Fallback 503)', () => {
   it('hiển thị trạng thái pending khi đang gửi và chuyển sang acked sau khi server xác nhận', async () => {
     const deferred = createDeferred<RestSendMessageResponse>();
     const sendMessage = vi.fn().mockReturnValue(deferred.promise);
@@ -69,6 +80,7 @@ describe('ChatWidget W2 (REST Mục 8, Optimistic UI, Retry, Backfill, 401)', ()
         faultConfig={DEFAULT_FAULT_CONFIG}
         syncRevision={0}
         apiClient={client}
+        stompConnect={noopStompConnect}
       />
     );
 
@@ -128,6 +140,7 @@ describe('ChatWidget W2 (REST Mục 8, Optimistic UI, Retry, Backfill, 401)', ()
         faultConfig={DEFAULT_FAULT_CONFIG}
         syncRevision={0}
         apiClient={client}
+        stompConnect={noopStompConnect}
       />
     );
 
@@ -232,6 +245,7 @@ describe('ChatWidget W2 (REST Mục 8, Optimistic UI, Retry, Backfill, 401)', ()
         faultConfig={DEFAULT_FAULT_CONFIG}
         syncRevision={0}
         apiClient={client}
+        stompConnect={noopStompConnect}
       />
     );
 
@@ -259,6 +273,7 @@ describe('ChatWidget W2 (REST Mục 8, Optimistic UI, Retry, Backfill, 401)', ()
         faultConfig={DEFAULT_FAULT_CONFIG}
         syncRevision={0}
         apiClient={client}
+        stompConnect={noopStompConnect}
       />
     );
 
@@ -344,6 +359,7 @@ describe('ChatWidget W2 (REST Mục 8, Optimistic UI, Retry, Backfill, 401)', ()
         faultConfig={DEFAULT_FAULT_CONFIG}
         syncRevision={0}
         apiClient={client}
+        stompConnect={noopStompConnect}
       />
     );
 
@@ -406,5 +422,220 @@ describe('ChatWidget W2 (REST Mục 8, Optimistic UI, Retry, Backfill, 401)', ()
     expect(merged[0].messageId).toBe('srv_1');
     expect(merged[0].deliveryStatus).toBe('acked');
     expect(merged[0].sequenceNo).toBe(5);
+  });
+
+  it('hiển thị thẻ sản phẩm gợi ý và hiển thị an toàn khi thiếu dữ liệu giá/tồn kho', async () => {
+    const getMessages = vi.fn().mockResolvedValue({
+      conversationId: 'conv_test_1',
+      status: 'BOT_ACTIVE',
+      messages: [
+        {
+          messageId: 'bot_prod_1',
+          conversationId: 'conv_test_1',
+          sequenceNo: 1,
+          senderType: 'BOT',
+          content: 'Mình tìm thấy 2 mẫu phù hợp:',
+          createdAt: '2026-11-08T09:00:00.000Z',
+          suggestedProducts: [
+            {
+              id: 'prod_01',
+              sku: 'SP001',
+              name: 'Áo Thun Cotton Basic',
+              price: 199000,
+              stockQty: 24,
+              sizes: ['M', 'L'],
+              colors: ['đen']
+            },
+            {
+              id: 'prod_missing',
+              sku: 'SP999',
+              name: 'Mẫu chưa cập nhật giá tồn',
+              price: null,
+              stockQty: null
+            }
+          ],
+          quickReplies: []
+        },
+        {
+          messageId: 'bot_empty_1',
+          conversationId: 'conv_test_1',
+          sequenceNo: 2,
+          senderType: 'BOT',
+          content: '   ',
+          createdAt: '2026-11-08T09:00:05.000Z',
+          suggestedProducts: [],
+          quickReplies: []
+        }
+      ],
+      nextSeq: 2,
+      hasMore: false
+    });
+    const client = createFakeClient({ getMessages });
+
+    render(
+      <ChatWidget
+        faultConfig={DEFAULT_FAULT_CONFIG}
+        syncRevision={0}
+        apiClient={client}
+        stompConnect={noopStompConnect}
+      />
+    );
+
+    const cardFull = await screen.findByTestId('suggested-product-SP001');
+    expect(cardFull).toHaveTextContent(/199[.,]000đ/);
+    expect(cardFull).toHaveTextContent('Còn 24');
+
+    const cardMissing = screen.getByTestId('suggested-product-SP999');
+    expect(cardMissing).toHaveTextContent('Chưa có dữ liệu giá');
+    expect(cardMissing).toHaveTextContent('Chưa có dữ liệu tồn kho');
+
+    expect(screen.getByTestId('bot-safe-fallback')).toBeInTheDocument();
+  });
+
+  it('hiển thị thẻ FAQ chuẩn và nút quick-reply CLARIFY bấm để gửi tiếp', async () => {
+    const getMessages = vi.fn().mockResolvedValue({
+      conversationId: 'conv_test_1',
+      status: 'BOT_ACTIVE',
+      messages: [
+        {
+          messageId: 'bot_faq_1',
+          conversationId: 'conv_test_1',
+          sequenceNo: 1,
+          senderType: 'BOT',
+          content:
+            '[Phí giao hàng tiêu chuẩn] Phí giao hàng đồng giá 25.000đ nội thành.',
+          createdAt: '2026-11-08T09:05:00.000Z',
+          replyKind: 'FAQ',
+          faqTitle: 'Phí giao hàng tiêu chuẩn',
+          suggestedProducts: [],
+          quickReplies: []
+        },
+        {
+          messageId: 'bot_clarify_1',
+          conversationId: 'conv_test_1',
+          sequenceNo: 2,
+          senderType: 'BOT',
+          content: 'Bạn muốn hỏi cụ thể mục nào về giao hàng?',
+          createdAt: '2026-11-08T09:05:02.000Z',
+          replyKind: 'CLARIFY',
+          decision: 'CLARIFY',
+          suggestedProducts: [],
+          quickReplies: ['Phí giao hàng bao nhiêu?', 'Giao hàng mất bao lâu?']
+        }
+      ],
+      nextSeq: 2,
+      hasMore: false
+    });
+    const sendMessage = vi.fn().mockResolvedValue({
+      messageId: 'cust_qr_1',
+      conversationId: 'conv_test_1',
+      sequenceNo: 3,
+      senderType: 'CUSTOMER',
+      content: 'Phí giao hàng bao nhiêu?',
+      createdAt: '2026-11-08T09:05:10.000Z'
+    });
+    const client = createFakeClient({ getMessages, sendMessage });
+
+    render(
+      <ChatWidget
+        faultConfig={DEFAULT_FAULT_CONFIG}
+        syncRevision={0}
+        apiClient={client}
+        stompConnect={noopStompConnect}
+      />
+    );
+
+    const faqBlock = await screen.findByTestId('bot-faq-answer');
+    expect(faqBlock).toHaveTextContent('Phí giao hàng tiêu chuẩn');
+    expect(faqBlock).toHaveTextContent('25.000đ nội thành');
+
+    expect(screen.getByTestId('bot-clarify-hint')).toBeInTheDocument();
+    const qrButtons = screen.getAllByTestId('quick-reply-btn');
+    expect(qrButtons).toHaveLength(2);
+
+    fireEvent.click(qrButtons[0]);
+
+    await waitFor(() => {
+      expect(sendMessage).toHaveBeenCalledTimes(1);
+    });
+    const payload = sendMessage.mock.calls[0][2] as { content: string };
+    expect(payload.content).toBe('Phí giao hàng bao nhiêu?');
+  });
+
+  it('hiển thị an toàn khi 503 ML_UNAVAILABLE: không mất tin khách và cho phép chuyển nhân viên', async () => {
+    const sendMessage = vi.fn().mockRejectedValueOnce(
+      new ApiException(503, {
+        code: 'ML_UNAVAILABLE',
+        message: 'Dịch vụ AI tạm thời không phản hồi (503).',
+        requestId: 'req_503'
+      })
+    );
+    const requestHandoff = vi.fn().mockResolvedValue({
+      conversationId: 'conv_test_1',
+      status: 'WAITING_AGENT'
+    });
+    const client = createFakeClient({ sendMessage, requestHandoff });
+
+    render(
+      <ChatWidget
+        faultConfig={DEFAULT_FAULT_CONFIG}
+        syncRevision={0}
+        apiClient={client}
+        stompConnect={noopStompConnect}
+      />
+    );
+
+    const input = await screen.findByLabelText('Nội dung tin nhắn');
+    await waitFor(() => {
+      expect(input).not.toBeDisabled();
+    });
+
+    fireEvent.change(input, { target: { value: 'Tư vấn áo khoác chống nước' } });
+    fireEvent.click(screen.getByRole('button', { name: /Gửi/i }));
+
+    expect(await screen.findByTestId('ml-unavailable-fallback')).toBeInTheDocument();
+    expect(screen.getByText('Tư vấn áo khoác chống nước')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Thử lại/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('btn-fallback-handoff'));
+
+    await waitFor(() => {
+      expect(requestHandoff).toHaveBeenCalledTimes(1);
+    });
+    expect(screen.getByText('CHỜ NHÂN VIÊN')).toBeInTheDocument();
+  });
+
+  it('tự động gửi câu hỏi kèm SKU đúng 1 lần khi nhận pendingPrompt từ Storefront', async () => {
+    const sendMessage = vi.fn().mockResolvedValue({
+      messageId: 'msg_from_store_1',
+      conversationId: 'conv_test_1',
+      sequenceNo: 1,
+      senderType: 'CUSTOMER',
+      content: 'Hỏi thông tin chi tiết sản phẩm SP004 (Áo Sơ Mi Oxford Tay Dài)',
+      createdAt: '2026-11-08T10:15:00.000Z'
+    });
+    const onConsumed = vi.fn();
+    const client = createFakeClient({ sendMessage });
+
+    render(
+      <ChatWidget
+        faultConfig={DEFAULT_FAULT_CONFIG}
+        syncRevision={0}
+        apiClient={client}
+        stompConnect={noopStompConnect}
+        pendingPrompt={{
+          id: 42,
+          text: 'Hỏi thông tin chi tiết sản phẩm SP004 (Áo Sơ Mi Oxford Tay Dài)'
+        }}
+        onPendingPromptConsumed={onConsumed}
+      />
+    );
+
+    await waitFor(() => {
+      expect(sendMessage).toHaveBeenCalledTimes(1);
+    });
+    const sent = sendMessage.mock.calls[0][2] as { content: string };
+    expect(sent.content).toContain('SP004');
+    expect(onConsumed).toHaveBeenCalledWith(42);
   });
 });

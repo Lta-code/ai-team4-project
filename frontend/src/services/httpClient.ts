@@ -4,6 +4,7 @@ import { ApiException } from '../types/contracts';
 export interface ApiFetchOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
   guestToken?: string;
+  staffToken?: string;
   body?: unknown;
   timeoutMs?: number;
 }
@@ -20,6 +21,8 @@ const VALID_ERROR_CODES: readonly ApiErrorCode[] = [
 ];
 
 const SENSITIVE_KEY_PATTERN = /stack|trace|token|secret|password|authorization/i;
+const SAFE_NOT_FOUND_MESSAGE =
+  'Không tìm thấy cuộc hội thoại hoặc bạn không có quyền truy cập.';
 
 function isValidErrorCode(value: unknown): value is ApiErrorCode {
   return (
@@ -61,6 +64,24 @@ function sanitizeDetails(
   return hasEntries ? safe : undefined;
 }
 
+export function sanitizeSafeErrorForDisplay(
+  payload: ApiErrorResponse
+): ApiErrorResponse {
+  if (payload.code === 'NOT_FOUND') {
+    return {
+      code: 'NOT_FOUND',
+      message: SAFE_NOT_FOUND_MESSAGE,
+      requestId: payload.requestId
+    };
+  }
+  return {
+    code: payload.code,
+    message: payload.message,
+    requestId: payload.requestId,
+    details: sanitizeDetails(payload.details)
+  };
+}
+
 function defaultErrorByHttpStatus(httpStatus: number): {
   code: ApiErrorCode;
   message: string;
@@ -74,17 +95,17 @@ function defaultErrorByHttpStatus(httpStatus: number): {
     case 401:
       return {
         code: 'SESSION_EXPIRED',
-        message: 'Phiên làm việc đã hết hạn. Vui lòng bắt đầu phiên chat mới.'
+        message: 'Phiên làm việc đã hết hạn. Vui lòng đăng nhập hoặc bắt đầu phiên mới.'
       };
     case 403:
       return {
         code: 'FORBIDDEN',
-        message: 'Bạn không có quyền truy cập vào cuộc hội thoại này.'
+        message: 'Bạn không có quyền thực hiện thao tác này.'
       };
     case 404:
       return {
         code: 'NOT_FOUND',
-        message: 'Không tìm thấy cuộc hội thoại hoặc bạn không có quyền xem.'
+        message: SAFE_NOT_FOUND_MESSAGE
       };
     case 409:
       return {
@@ -94,7 +115,7 @@ function defaultErrorByHttpStatus(httpStatus: number): {
     case 429:
       return {
         code: 'RATE_LIMITED',
-        message: 'Bạn gửi tin nhắn quá nhanh. Vui lòng chờ giây lát trước khi thử lại.'
+        message: 'Bạn gửi yêu cầu quá nhanh. Vui lòng chờ giây lát trước khi thử lại.'
       };
     case 503:
     case 504:
@@ -116,8 +137,12 @@ export function normalizeHttpError(
 ): ApiException {
   if (rawBody && typeof rawBody === 'object' && !Array.isArray(rawBody)) {
     const obj = rawBody as Record<string, unknown>;
-    if (isValidErrorCode(obj.code) && typeof obj.message === 'string' && obj.message.trim().length > 0) {
-      const payload: ApiErrorResponse = {
+    if (
+      isValidErrorCode(obj.code) &&
+      typeof obj.message === 'string' &&
+      obj.message.trim().length > 0
+    ) {
+      const payload = sanitizeSafeErrorForDisplay({
         code: obj.code,
         message: obj.message.trim(),
         requestId:
@@ -125,7 +150,7 @@ export function normalizeHttpError(
             ? obj.requestId.trim()
             : createClientRequestId(),
         details: sanitizeDetails(obj.details)
-      };
+      });
       return new ApiException(httpStatus, payload);
     }
   }
@@ -158,6 +183,8 @@ export async function apiFetch<T>(
   }
   if (options.guestToken && options.guestToken.trim().length > 0) {
     headers.Authorization = `Guest ${options.guestToken.trim()}`;
+  } else if (options.staffToken && options.staffToken.trim().length > 0) {
+    headers.Authorization = `Bearer ${options.staffToken.trim()}`;
   }
 
   try {

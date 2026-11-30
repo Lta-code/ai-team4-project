@@ -1,6 +1,10 @@
 import type {
+  BotReplyKind,
+  CatalogProductDto,
   ConversationState,
   MessageDto,
+  PredictionDecision,
+  ProductListQuery,
   RestGuestSessionResponse,
   RestHandoffResponse,
   RestMessageDto,
@@ -8,15 +12,18 @@ import type {
   RestSendMessageRequest,
   RestSendMessageResponse
 } from '../types/contracts';
-import { ApiException } from '../types/contracts';
-import { apiFetch } from './httpClient';
 import {
   createNewGuestSession,
   getMessagesAfterSeq,
+  listProducts,
   requestHumanHandoff,
   sendCustomerMessage,
   subscribeRealtime
 } from './mockBackendService';
+import {
+  createRealChatApiClient,
+  normalizeCatalogProduct
+} from './realChatApiClient';
 
 export type ApiMode = 'mock' | 'real';
 
@@ -45,6 +52,7 @@ export interface ChatApiClient {
     token: string,
     reason: string
   ): Promise<RestHandoffResponse>;
+  getProducts(query?: ProductListQuery): Promise<CatalogProductDto[]>;
   subscribeEvents?(
     conversationId: string,
     onUpdate: (update: ChatRealtimeUpdate) => void
@@ -56,7 +64,48 @@ export function getApiMode(): ApiMode {
   return raw === 'real' ? 'real' : 'mock';
 }
 
+function inferBotReplyMeta(msg: MessageDto): {
+  replyKind?: BotReplyKind;
+  faqTitle?: string | null;
+  decision?: PredictionDecision | null;
+} {
+  if (msg.senderType !== 'BOT') {
+    return {};
+  }
+  const hasProducts = msg.suggestedProducts.length > 0;
+  const hasQuickReplies = msg.quickReplies.length > 0;
+  const faqMatch = msg.content.match(/^\[([^\]]+)\]\s+([\s\S]+)$/);
+
+  if (faqMatch && !hasProducts) {
+    return {
+      replyKind: 'FAQ',
+      faqTitle: faqMatch[1].trim(),
+      decision: 'AUTO_REPLY'
+    };
+  }
+  if (hasProducts) {
+    return {
+      replyKind: 'PRODUCT',
+      faqTitle: null,
+      decision: 'AUTO_REPLY'
+    };
+  }
+  if (hasQuickReplies) {
+    return {
+      replyKind: 'CLARIFY',
+      faqTitle: null,
+      decision: 'CLARIFY'
+    };
+  }
+  return {
+    replyKind: 'GENERAL',
+    faqTitle: null,
+    decision: null
+  };
+}
+
 export function toRestMessage(msg: MessageDto): RestMessageDto {
+  const botMeta = inferBotReplyMeta(msg);
   return {
     messageId: msg.id,
     conversationId: msg.conversationId,
@@ -67,7 +116,10 @@ export function toRestMessage(msg: MessageDto): RestMessageDto {
     content: msg.content,
     createdAt: msg.createdAt,
     suggestedProducts: msg.suggestedProducts,
-    quickReplies: msg.quickReplies
+    quickReplies: msg.quickReplies,
+    replyKind: botMeta.replyKind,
+    faqTitle: botMeta.faqTitle,
+    decision: botMeta.decision
   };
 }
 
@@ -138,6 +190,33 @@ function createMockChatApiClient(): ChatApiClient {
       };
     },
 
+    async getProducts(query?: ProductListQuery): Promise<CatalogProductDto[]> {
+      const rawProducts = await listProducts(Boolean(query?.activeOnly));
+      const normalized: CatalogProductDto[] = [];
+      for (let i = 0; i < rawProducts.length; i += 1) {
+        const item = normalizeCatalogProduct(rawProducts[i], i);
+        if (item) {
+          normalized.push(item);
+        }
+      }
+
+      const categoryFilter = query?.category;
+      const keyword = (query?.search || '').trim().toLowerCase();
+
+      return normalized.filter((item) => {
+        if (categoryFilter && categoryFilter !== 'ALL' && item.category !== categoryFilter) {
+          return false;
+        }
+        if (keyword.length > 0) {
+          const text = `${item.sku} ${item.name} ${item.material} ${item.description}`.toLowerCase();
+          if (!text.includes(keyword)) {
+            return false;
+          }
+        }
+        return true;
+      });
+    },
+
     subscribeEvents(
       conversationId: string,
       onUpdate: (update: ChatRealtimeUpdate) => void
@@ -161,101 +240,6 @@ function createMockChatApiClient(): ChatApiClient {
           onUpdate(update);
         }
       });
-    }
-  };
-}
-
-function createRealChatApiClient(): ChatApiClient {
-  return {
-    mode: 'real',
-
-    async createGuestSession(): Promise<RestGuestSessionResponse> {
-      const raw = await apiFetch<Partial<RestGuestSessionResponse>>(
-        '/api/v1/guest-sessions',
-        { method: 'POST' }
-      );
-      if (
-        !raw ||
-        typeof raw.sessionToken !== 'string' ||
-        typeof raw.conversationId !== 'string'
-      ) {
-        throw new ApiException(503, {
-          code: 'ML_UNAVAILABLE',
-          message: 'Phản hồi khởi tạo phiên từ máy chủ không đúng định dạng.',
-          requestId: `req_fe_${Date.now()}`
-        });
-      }
-      return {
-        sessionId: raw.sessionId,
-        sessionToken: raw.sessionToken,
-        conversationId: raw.conversationId,
-        status: raw.status || 'BOT_ACTIVE',
-        expiresAt: raw.expiresAt
-      };
-    },
-
-    async getMessages(
-      conversationId: string,
-      token: string,
-      afterSeq: number,
-      limit = 50
-    ): Promise<RestMessagesPageResponse> {
-      const encodedId = encodeURIComponent(conversationId);
-      const raw = await apiFetch<Partial<RestMessagesPageResponse>>(
-        `/api/v1/conversations/${encodedId}/messages?afterSeq=${afterSeq}&limit=${limit}`,
-        {
-          method: 'GET',
-          guestToken: token
-        }
-      );
-      const messages = Array.isArray(raw?.messages) ? raw.messages : [];
-      const maxSeq = messages.reduce(
-        (acc, item) => (item.sequenceNo > acc ? item.sequenceNo : acc),
-        afterSeq
-      );
-      return {
-        conversationId: raw?.conversationId || conversationId,
-        status: raw?.status,
-        messages,
-        nextSeq: typeof raw?.nextSeq === 'number' ? raw.nextSeq : maxSeq,
-        hasMore: Boolean(raw?.hasMore)
-      };
-    },
-
-    async sendMessage(
-      conversationId: string,
-      token: string,
-      payload: RestSendMessageRequest
-    ): Promise<RestSendMessageResponse> {
-      const encodedId = encodeURIComponent(conversationId);
-      return apiFetch<RestSendMessageResponse>(
-        `/api/v1/conversations/${encodedId}/messages`,
-        {
-          method: 'POST',
-          guestToken: token,
-          body: payload
-        }
-      );
-    },
-
-    async requestHandoff(
-      conversationId: string,
-      token: string,
-      reason: string
-    ): Promise<RestHandoffResponse> {
-      const encodedId = encodeURIComponent(conversationId);
-      const raw = await apiFetch<Partial<RestHandoffResponse>>(
-        `/api/v1/conversations/${encodedId}/handoff`,
-        {
-          method: 'POST',
-          guestToken: token,
-          body: { reason }
-        }
-      );
-      return {
-        conversationId: raw?.conversationId || conversationId,
-        status: raw?.status || 'WAITING_AGENT'
-      };
     }
   };
 }
