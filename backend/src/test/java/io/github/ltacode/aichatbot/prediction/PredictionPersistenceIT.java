@@ -1,5 +1,6 @@
 package io.github.ltacode.aichatbot.prediction;
 
+import io.github.ltacode.aichatbot.database.Be43PostgresTarget;
 import io.github.ltacode.aichatbot.ml.MlAnalysis;
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -29,6 +30,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 
 import static io.github.ltacode.aichatbot.prediction.PredictionPersistenceException.Kind.*;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -38,9 +41,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @ActiveProfiles("test")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class PredictionPersistenceIT {
-    private static final String DB = "ai_chatbot_be19_it";
-    private static final String APP = "ai_chatbot_be19_it_app";
-    private static final String FIXTURE = "ai_chatbot_be19_it_fixture";
+    private static final String DB = Be43PostgresTarget.database("ai_chatbot_be19_it");
+    private static final String APP = DB + "_app";
+    private static final String FIXTURE = DB + "_fixture";
     private static final String URL = "jdbc:postgresql://127.0.0.1:5432/" + DB;
     private static final String ACTIVE_MODEL = "be19-active-fixture";
     private static final String PREDICTION_SQL = """
@@ -59,13 +62,18 @@ class PredictionPersistenceIT {
     private JdbcTemplate fixture;
     private UUID activeId;
 
+    @DynamicPropertySource
+    static void be43Target(DynamicPropertyRegistry registry) {
+        if (Be43PostgresTarget.enabled()) Be43PostgresTarget.register(registry);
+    }
+
     @BeforeAll
     void verifyIsolatedDatabaseThenProvisionSyntheticActiveFixture() {
         assertThat(environment.getRequiredProperty("DB_URL")).isEqualTo(URL);
         assertThat(environment.getRequiredProperty("DB_USERNAME")).isEqualTo(APP);
-        assertThat(environment.getRequiredProperty("BE19_FIXTURE_USERNAME")).isEqualTo(FIXTURE);
+        assertThat(environment.getRequiredProperty(Be43PostgresTarget.fixturePrefix("BE19_FIXTURE_") + "USERNAME")).isEqualTo(FIXTURE);
         var app = new JdbcTemplate(new DriverManagerDataSource(URL, APP, environment.getRequiredProperty("DB_PASSWORD")));
-        fixture = new JdbcTemplate(new DriverManagerDataSource(URL, FIXTURE, environment.getRequiredProperty("BE19_FIXTURE_PASSWORD")));
+        fixture = new JdbcTemplate(new DriverManagerDataSource(URL, FIXTURE, environment.getRequiredProperty(Be43PostgresTarget.fixturePrefix("BE19_FIXTURE_") + "PASSWORD")));
         for (var identity : Map.of(APP, app, FIXTURE, fixture).entrySet()) {
             assertThat(identity.getValue().queryForObject("""
                     SELECT current_database()=? AND current_user=? AND current_user=session_user
@@ -79,6 +87,7 @@ class PredictionPersistenceIT {
                    AND NOT has_any_column_privilege(current_user, 'public.messages', 'UPDATE')
                    AND NOT has_column_privilege(current_user, 'public.messages', 'content', 'SELECT')
                 """, Boolean.class)).isTrue();
+        if (Be43PostgresTarget.enabled()) Be43PostgresTarget.requireV2(app);
         assertThat(activeCount()).isZero();
         activeId = model(ACTIVE_MODEL, true);
         assertThat(activeCount()).isEqualTo(1);

@@ -1,5 +1,6 @@
 package io.github.ltacode.aichatbot.realtime;
 
+import io.github.ltacode.aichatbot.database.Be43PostgresTarget;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -16,6 +17,10 @@ final class RealtimeTestTarget {
     }
 
     static RealtimeTestTarget forSuite(String dedicatedScope) {
+        if ("BE37".equals(dedicatedScope) && Be43PostgresTarget.enabled()) {
+            assertThat(System.getenv("BE39_REALTIME_TEST_TARGET")).isNotEqualTo("true");
+            return new RealtimeTestTarget("BE43");
+        }
         if ("true".equals(System.getenv("BE39_REALTIME_TEST_TARGET"))) {
             return new RealtimeTestTarget("BE39");
         }

@@ -1,5 +1,6 @@
 package io.github.ltacode.aichatbot.staff;
 
+import io.github.ltacode.aichatbot.database.Be43PostgresTarget;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.ltacode.aichatbot.AiChatbotApplication;
@@ -59,7 +60,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
         properties = {"chatbot.guest.ttl=PT2H", "chatbot.ai-processing.enabled=false", "spring.flyway.enabled=false"})
 @ActiveProfiles("test")
 class StaffClaimIT {
-    private static final String DB = "ai_chatbot_be30_it";
+    private static final String DB = Be43PostgresTarget.database("ai_chatbot_be30_it");
     private static final String URL = "jdbc:postgresql://127.0.0.1:5432/" + DB;
     private static final String APP = DB + "_app";
     private static final String FIXTURE = DB + "_fixture";
@@ -78,29 +79,38 @@ class StaffClaimIT {
     @Autowired private GuestTokenService tokens;
     @Autowired private StaffCredentialPolicyTest.MutableClock clock;
     @Autowired private StaffClaimService claims;
+    @Autowired private BotReplyPersistence runtimeBot;
     private JdbcTemplate fixture;
     private DriverManagerDataSource fixtureSource;
 
     @DynamicPropertySource
     static void exactDisposable(DynamicPropertyRegistry registry) {
+        if (Be43PostgresTarget.enabled()) {
+            Be43PostgresTarget.register(registry);
+            return;
+        }
         assertThat(URL.equals(System.getenv("DB_URL")) && APP.equals(System.getenv("DB_USERNAME"))
-                && FIXTURE.equals(System.getenv("BE30_FIXTURE_USERNAME"))).as("Exact disposable BE-30 target").isTrue();
+                && FIXTURE.equals(System.getenv(Be43PostgresTarget.fixturePrefix("BE30_FIXTURE_") + "USERNAME"))).as("Exact disposable BE-30 target").isTrue();
         registry.add("spring.datasource.url", () -> URL);
         registry.add("spring.datasource.username", () -> APP);
     }
 
     @BeforeEach
     void setup() {
-        fixtureSource = new DriverManagerDataSource(URL, FIXTURE, System.getenv("BE30_FIXTURE_PASSWORD"));
+        fixtureSource = new DriverManagerDataSource(URL, FIXTURE, System.getenv(Be43PostgresTarget.fixturePrefix("BE30_FIXTURE_") + "PASSWORD"));
         fixture = new JdbcTemplate(fixtureSource);
         checkIdentity(runtime, APP);
         checkIdentity(fixture, FIXTURE);
         clock.now = clock.now.plus(Duration.ofHours(3));
-        assertThat(runtime.queryForObject("""
-                SELECT position('GREETING' in pg_get_constraintdef(oid))=0
-                FROM pg_constraint WHERE conname='ck_intent_predictions_intent'
-                  AND conrelid='public.intent_predictions'::regclass
-                """, Boolean.class)).isTrue();
+        if (Be43PostgresTarget.enabled()) {
+            Be43PostgresTarget.requireV2(runtime);
+        } else {
+            assertThat(runtime.queryForObject("""
+                    SELECT position('GREETING' in pg_get_constraintdef(oid))=0
+                    FROM pg_constraint WHERE conname='ck_intent_predictions_intent'
+                      AND conrelid='public.intent_predictions'::regclass
+                    """, Boolean.class)).isTrue();
+        }
     }
 
     @AfterEach
@@ -224,6 +234,17 @@ class StaffClaimIT {
             error(claim(id, aWon ? bAuth : aAuth), 409, "CLAIM_CONFLICT");
             assertThat(snapshot(id)).isEqualTo(committed).containsEntry("assigned_staff_id", winner);
             assertClaimedAudit(id, winner);
+            if (Be43PostgresTarget.enabled()) {
+                var beforeReply = messages(id);
+                var beforeAudits = audits(id);
+                var reply = json.writeValueAsString(Map.of("clientMessageId", UUID.randomUUID(), "content", "Synthetic reply"));
+                error(send(port, "POST", "/api/v1/staff/conversations/" + id + "/messages", reply,
+                        aWon ? bAuth : aAuth), 403, "FORBIDDEN");
+                assertThat(snapshot(id)).isEqualTo(committed);
+                assertThat(messages(id)).isEqualTo(beforeReply);
+                assertThat(audits(id)).isEqualTo(beforeAudits);
+                System.out.println("BE43 CLAIM PASS | PostgreSQL observed two waiters | losing reply 403 | no state change");
+            }
         }
         System.out.println("BE30 RACE PASS | two real lock waiters | exactly 200/409 | one assignment and CLAIMED");
     }
@@ -350,24 +371,33 @@ class StaffClaimIT {
         String auth = login(staff);
         UUID id = conversation(guest, "BOT_ACTIVE", null, 1);
         UUID source = customer(id);
-        try (var context = fixtureApplication().run()) {
-            checkIdentity(context.getBean(JdbcTemplate.class), FIXTURE);
-            var bot = context.getBean(BotReplyPersistence.class);
-            assertThat(bot.persist(id, source, "Synthetic earlier reply")).isEqualTo(BotReplyPersistence.Outcome.CREATED);
-            var history = messages(id);
-            assertThat(history).hasSize(2);
-            int writerPort = ((WebServerApplicationContext) context).getWebServer().getPort();
-            assertThat(send(writerPort, "POST", "/api/v1/conversations/" + id + "/handoff", null,
-                    "Guest " + guest.token()).statusCode()).isEqualTo(202);
-            assertThat(queueContains(id, auth)).isTrue();
-            verifyClaim(claim(id, auth), id, staff.id(), snapshot(id));
-            assertThat(queueContains(id, auth)).isFalse();
-            assertThat(bot.persist(id, source, "Synthetic late reply")).isEqualTo(BotReplyPersistence.Outcome.STATE_SUPPRESSED);
-            assertThat(messages(id)).isEqualTo(history);
-            assertThat(snapshot(id)).containsEntry("last_message_seq", 2L);
-            assertThat(audits(id)).extracting(row -> row.get("event_type")).containsExactlyInAnyOrder("REQUESTED", "CLAIMED");
+        if (Be43PostgresTarget.enabled()) {
+            verifyBotTakeover(staff, guest, auth, id, source, runtimeBot, port);
+        } else {
+            try (var context = fixtureApplication().run()) {
+                checkIdentity(context.getBean(JdbcTemplate.class), FIXTURE);
+                var bot = context.getBean(BotReplyPersistence.class);
+                int writerPort = ((WebServerApplicationContext) context).getWebServer().getPort();
+                verifyBotTakeover(staff, guest, auth, id, source, bot, writerPort);
+            }
         }
         System.out.println("BE30 BOT PASS | real BOT, BE-28 and claim paths | earlier BOT preserved and late BOT suppressed");
+    }
+
+    private void verifyBotTakeover(Account staff, Guest guest, String auth, UUID id, UUID source,
+                                   BotReplyPersistence bot, int writerPort) throws Exception {
+        assertThat(bot.persist(id, source, "Synthetic earlier reply")).isEqualTo(BotReplyPersistence.Outcome.CREATED);
+        var history = messages(id);
+        assertThat(history).hasSize(2);
+        assertThat(send(writerPort, "POST", "/api/v1/conversations/" + id + "/handoff", null,
+                "Guest " + guest.token()).statusCode()).isEqualTo(202);
+        assertThat(queueContains(id, auth)).isTrue();
+        verifyClaim(claim(id, auth), id, staff.id(), snapshot(id));
+        assertThat(queueContains(id, auth)).isFalse();
+        assertThat(bot.persist(id, source, "Synthetic late reply")).isEqualTo(BotReplyPersistence.Outcome.STATE_SUPPRESSED);
+        assertThat(messages(id)).isEqualTo(history);
+        assertThat(snapshot(id)).containsEntry("last_message_seq", 2L);
+        assertThat(audits(id)).extracting(row -> row.get("event_type")).containsExactlyInAnyOrder("REQUESTED", "CLAIMED");
     }
 
     @Test
@@ -436,7 +466,7 @@ class StaffClaimIT {
         app.setAdditionalProfiles("test");
         app.addInitializers(context -> context.getEnvironment().getPropertySources().addFirst(new MapPropertySource(
                 "be30FixtureOnly", Map.of("DB_URL", URL, "DB_USERNAME", FIXTURE,
-                        "DB_PASSWORD", System.getenv("BE30_FIXTURE_PASSWORD"), "spring.flyway.enabled", "false",
+                        "DB_PASSWORD", System.getenv(Be43PostgresTarget.fixturePrefix("BE30_FIXTURE_") + "PASSWORD"), "spring.flyway.enabled", "false",
                         "chatbot.guest.ttl", "PT2H", "chatbot.ai-processing.enabled", "false",
                         "server.address", "127.0.0.1", "server.port", "0"))));
         return app;

@@ -1,5 +1,6 @@
 package io.github.ltacode.aichatbot.realtime;
 
+import io.github.ltacode.aichatbot.database.Be43PostgresTarget;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.ltacode.aichatbot.message.BotReplyPersistence;
@@ -130,10 +131,14 @@ class MessageCreatedIT {
     @BeforeEach
     void checkIdentities() {
         fixture = TARGET.verifiedFixture(app);
-        assertThat(app.queryForObject("""
-                SELECT position('GREETING' in pg_get_constraintdef(oid))=0 FROM pg_constraint
-                WHERE conrelid='public.intent_predictions'::regclass AND conname='ck_intent_predictions_intent'
-                """, Boolean.class)).isTrue();
+        if (Be43PostgresTarget.enabled()) {
+            Be43PostgresTarget.requireV2(app);
+        } else {
+            assertThat(app.queryForObject("""
+                    SELECT position('GREETING' in pg_get_constraintdef(oid))=0 FROM pg_constraint
+                    WHERE conrelid='public.intent_predictions'::regclass AND conname='ck_intent_predictions_intent'
+                    """, Boolean.class)).isTrue();
+        }
         events.clear();
     }
 

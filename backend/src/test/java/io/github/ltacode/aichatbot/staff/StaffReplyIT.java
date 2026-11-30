@@ -1,5 +1,6 @@
 package io.github.ltacode.aichatbot.staff;
 
+import io.github.ltacode.aichatbot.database.Be43PostgresTarget;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.ltacode.aichatbot.AiChatbotApplication;
@@ -71,7 +72,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @ActiveProfiles("test")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class StaffReplyIT {
-    private static final String DB = "ai_chatbot_be31_it";
+    private static final String DB = Be43PostgresTarget.database("ai_chatbot_be31_it");
     private static final String URL = "jdbc:postgresql://127.0.0.1:5432/" + DB;
     private static final String APP = DB + "_app";
     private static final String FIXTURE = DB + "_fixture";
@@ -91,6 +92,7 @@ class StaffReplyIT {
     @Autowired private GuestTokenService tokens;
     @Autowired private StaffCredentialPolicyTest.MutableClock clock;
     @Autowired private Events events;
+    @Autowired private StaffClaimService runtimeClaim;
     private JdbcTemplate fixture;
     private DriverManagerDataSource fixtureSource;
     private ConfigurableApplicationContext writer;
@@ -98,23 +100,31 @@ class StaffReplyIT {
 
     @DynamicPropertySource
     static void exactDisposable(DynamicPropertyRegistry registry) {
+        if (Be43PostgresTarget.enabled()) {
+            Be43PostgresTarget.register(registry);
+            return;
+        }
         assertThat(URL.equals(System.getenv("DB_URL")) && APP.equals(System.getenv("DB_USERNAME"))
-                && FIXTURE.equals(System.getenv("BE31_FIXTURE_USERNAME"))).as("Exact BE-31 disposable target").isTrue();
+                && FIXTURE.equals(System.getenv(Be43PostgresTarget.fixturePrefix("BE31_FIXTURE_") + "USERNAME"))).as("Exact BE-31 disposable target").isTrue();
         registry.add("spring.datasource.url", () -> URL);
         registry.add("spring.datasource.username", () -> APP);
     }
 
     @BeforeAll
     void openFixtureContext() {
-        fixtureSource = new DriverManagerDataSource(URL, FIXTURE, System.getenv("BE31_FIXTURE_PASSWORD"));
+        fixtureSource = new DriverManagerDataSource(URL, FIXTURE, System.getenv(Be43PostgresTarget.fixturePrefix("BE31_FIXTURE_") + "PASSWORD"));
         fixture = new JdbcTemplate(fixtureSource);
         checkIdentity(runtime, APP);
         checkIdentity(fixture, FIXTURE);
+        if (Be43PostgresTarget.enabled()) {
+            writerPort = port;
+            return;
+        }
         var app = new SpringApplication(AiChatbotApplication.class);
         app.setAdditionalProfiles("test");
         app.addInitializers(context -> context.getEnvironment().getPropertySources().addFirst(new MapPropertySource(
                 "be31FixtureOnly", Map.of("DB_URL", URL, "DB_USERNAME", FIXTURE,
-                        "DB_PASSWORD", System.getenv("BE31_FIXTURE_PASSWORD"), "spring.flyway.enabled", "false",
+                        "DB_PASSWORD", System.getenv(Be43PostgresTarget.fixturePrefix("BE31_FIXTURE_") + "PASSWORD"), "spring.flyway.enabled", "false",
                         "chatbot.guest.ttl", "PT2H", "chatbot.ai-processing.enabled", "false",
                         "server.address", "127.0.0.1", "server.port", "0"))));
         writer = app.run();
@@ -125,11 +135,15 @@ class StaffReplyIT {
     @BeforeEach
     void resetAuthClock() {
         clock.now = clock.now.plus(Duration.ofHours(3));
-        assertThat(runtime.queryForObject("""
-                SELECT position('GREETING' in pg_get_constraintdef(oid))=0
-                FROM pg_constraint WHERE conname='ck_intent_predictions_intent'
-                  AND conrelid='public.intent_predictions'::regclass
-                """, Boolean.class)).isTrue();
+        if (Be43PostgresTarget.enabled()) {
+            Be43PostgresTarget.requireV2(runtime);
+        } else {
+            assertThat(runtime.queryForObject("""
+                    SELECT position('GREETING' in pg_get_constraintdef(oid))=0
+                    FROM pg_constraint WHERE conname='ck_intent_predictions_intent'
+                      AND conrelid='public.intent_predictions'::regclass
+                    """, Boolean.class)).isTrue();
+        }
     }
 
     @AfterEach
@@ -153,7 +167,8 @@ class StaffReplyIT {
         var owner = guest();
         var otherGuest = guest();
         UUID id = conversation(owner, "WAITING_AGENT", null, 0);
-        assertThat(writer.getBean(StaffClaimService.class).claim(id, staff.principal()).outcome())
+        var claim = Be43PostgresTarget.enabled() ? runtimeClaim : writer.getBean(StaffClaimService.class);
+        assertThat(claim.claim(id, staff.principal()).outcome())
                 .isEqualTo(StaffClaimService.Outcome.CLAIMED);
         assertThat(fixture.queryForObject("""
                 SELECT count(id) FROM public.handoff_events

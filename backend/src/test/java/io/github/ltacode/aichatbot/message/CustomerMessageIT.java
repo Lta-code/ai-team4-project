@@ -9,6 +9,8 @@ import io.github.ltacode.aichatbot.session.CustomerSession;
 import io.github.ltacode.aichatbot.session.CustomerSessionRepository;
 import io.github.ltacode.aichatbot.session.GuestPrincipal;
 import io.github.ltacode.aichatbot.session.GuestTokenService;
+import io.github.ltacode.aichatbot.database.Be43PostgresTarget;
+import java.io.ByteArrayInputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -32,6 +34,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.LockSupport;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -40,9 +43,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpHeaders;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -51,10 +57,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {"chatbot.guest.ttl=PT2H", "logging.level.org.hibernate.SQL=DEBUG"})
 @ActiveProfiles("test")
+@Import(Be43PostgresTarget.Events.class)
 class CustomerMessageIT {
     private static final boolean BE27 = "jdbc:postgresql://127.0.0.1:5432/ai_chatbot_be27_it".equals(System.getenv("DB_URL"));
     private static final boolean BE28 = "jdbc:postgresql://127.0.0.1:5432/ai_chatbot_be28_it".equals(System.getenv("DB_URL"));
-    private static final String DATABASE = BE28 ? "ai_chatbot_be28_it" : BE27 ? "ai_chatbot_be27_it" : "ai_chatbot_be17_it";
+    private static final String DATABASE = Be43PostgresTarget.database(
+            BE28 ? "ai_chatbot_be28_it" : BE27 ? "ai_chatbot_be27_it" : "ai_chatbot_be17_it");
     private static final String ROLE = DATABASE + "_app";
     private static final String CONTENT = "  Tiếng Việt 😀\n";
     private static final String CONTENT_HASH = "621947e598bf02969482e7fd1afd5b7175c5d2ac1f77ff9215a4361dc8a8ea77";
@@ -70,9 +78,15 @@ class CustomerMessageIT {
     @Autowired private CustomerSessionRepository sessions;
     @Autowired private ConversationRepository conversations;
     @Autowired private CustomerMessageService service;
+    @Autowired private Be43PostgresTarget.Events events;
     private JdbcTemplate independent;
     private JdbcTemplate fixtures;
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+
+    @DynamicPropertySource
+    static void be43Target(DynamicPropertyRegistry registry) {
+        if (Be43PostgresTarget.enabled()) Be43PostgresTarget.register(registry);
+    }
 
     @BeforeEach
     void refuseAnyTargetOtherThanTheApprovedDisposableDatabase() {
@@ -89,8 +103,8 @@ class CustomerMessageIT {
                     AND NOT has_table_privilege(current_user,'public.conversations','UPDATE')
                 """, Boolean.class, DATABASE, ROLE)).isTrue();
         fixtures = independent;
-        if (BE27 || BE28) {
-            String fixturePrefix = BE28 ? "BE28_FIXTURE_" : "BE27_FIXTURE_";
+        if (BE27 || BE28 || Be43PostgresTarget.enabled()) {
+            String fixturePrefix = Be43PostgresTarget.fixturePrefix(BE28 ? "BE28_FIXTURE_" : "BE27_FIXTURE_");
             String fixtureRole = environment.getRequiredProperty(fixturePrefix + "USERNAME");
             assertThat(fixtureRole).isEqualTo(DATABASE + "_fixture");
             fixtures = new JdbcTemplate(new DriverManagerDataSource(url, fixtureRole,
@@ -100,6 +114,7 @@ class CustomerMessageIT {
                         AND inet_server_addr()='127.0.0.1'::inet AND inet_server_port()=5432
                     """, Boolean.class, DATABASE, fixtureRole)).isTrue();
         }
+        if (Be43PostgresTarget.enabled()) Be43PostgresTarget.requireV2(independent);
     }
 
     @ParameterizedTest
@@ -302,7 +317,9 @@ class CustomerMessageIT {
         UUID key = UUID.randomUUID();
         CountDownLatch ready = new CountDownLatch(3);
         CountDownLatch start = new CountDownLatch(1);
-        try (var pool = Executors.newFixedThreadPool(3)) {
+        try (var pool = Executors.newFixedThreadPool(3);
+             var holder = Be43PostgresTarget.enabled() ? fixtures.getDataSource().getConnection() : null) {
+            int holderPid = holder == null ? -1 : holdConversation(holder, fixture.conversationId());
             List<Future<HttpResponse<byte[]>>> requests = new ArrayList<>();
             for (int i = 0; i < 10; i++) {
                 String content = varyPayload && i % 2 == 0 ? "Competing payload" : CONTENT;
@@ -312,6 +329,13 @@ class CustomerMessageIT {
             boolean allWorkersReady = ready.await(10, TimeUnit.SECONDS);
             start.countDown();
             assertThat(allWorkersReady).isTrue();
+            if (holder != null) {
+                try {
+                    awaitBlockedRequests(holderPid, 2);
+                } finally {
+                    holder.rollback();
+                }
+            }
             List<HttpResponse<byte[]>> responses = new ArrayList<>();
             for (var request : requests) responses.add(request.get(15, TimeUnit.SECONDS));
             var statuses = responses.stream().map(HttpResponse::statusCode).toList();
@@ -332,11 +356,98 @@ class CustomerMessageIT {
             assertThat(winningAck.path("sequenceNo").asText()).isEqualTo("1");
             assertThat(independent.queryForObject("SELECT id FROM public.messages WHERE conversation_id=? AND client_message_id=?",
                     UUID.class, fixture.conversationId(), key).toString()).isEqualTo(winningAck.path("messageId").asText());
+            if (Be43PostgresTarget.enabled()) {
+                assertThat(events.customers(fixture.conversationId())).singleElement().satisfies(event -> {
+                    assertThat(event.messageId().toString()).isEqualTo(winningAck.path("messageId").asText());
+                    assertThat(event.sequenceNo()).isEqualTo(1);
+                });
+                System.out.println("BE43 KEY RACE PASS | observable PostgreSQL contention | exactly one stored event");
+            }
         }
         assertThat(counter(fixture)).isEqualTo(1);
         assertThat(sequences(fixture)).containsExactly(1L);
         System.out.printf("BE16 KEY RACE PASS | %s | one committed CUSTOMER row and counter 1%n",
                 varyPayload ? "201x1 200x4 409x5" : "201x1 200x9");
+    }
+
+    @Test
+    @EnabledIfEnvironmentVariable(named = Be43PostgresTarget.OPT_IN, matches = "true")
+    void boundedGuestRequestsPreserveCommittedStateAndRequestId() throws Exception {
+        String sessionsPath = "/api/v1/guest-sessions";
+        long previousSessions = rowCount("SELECT count(id) FROM public.customer_sessions");
+        long previousConversations = rowCount("SELECT count(id) FROM public.conversations");
+        var opened = chunkedPost(sessionsPath, null, "{}", 1_024);
+        assertThat(opened.statusCode()).isEqualTo(201);
+        var session = mapper.readTree(opened.body());
+        var conversation = UUID.fromString(session.path("conversationId").asText());
+        String auth = "Guest " + session.path("sessionToken").asText();
+        assertThat(fixtures.queryForMap("""
+                SELECT c.status, c.last_message_seq, s.created_at AS session_created_at, s.expires_at
+                FROM public.conversations c JOIN public.customer_sessions s ON s.id=c.customer_session_id
+                WHERE c.id=?
+                """, conversation)).containsEntry("status", "BOT_ACTIVE").containsEntry("last_message_seq", 0L)
+                .containsEntry("session_created_at", java.sql.Timestamp.from(java.time.Instant.parse(session.path("createdAt").asText())))
+                .containsEntry("expires_at", java.sql.Timestamp.from(java.time.Instant.parse(session.path("expiresAt").asText())));
+
+        assertOversized(chunkedPost(sessionsPath, null, "{}", 1_025));
+        assertThat(rowCount("SELECT count(id) FROM public.customer_sessions")).isEqualTo(previousSessions + 1);
+        assertThat(rowCount("SELECT count(id) FROM public.conversations")).isEqualTo(previousConversations + 1);
+
+        String messagesPath = "/api/v1/conversations/" + conversation + "/messages";
+        UUID key = UUID.randomUUID();
+        var created = chunkedPost(messagesPath, auth,
+                mapper.writeValueAsString(Map.of("clientMessageId", key, "content", "Synthetic chunked fixture")), 65_536);
+        assertThat(created.statusCode()).isEqualTo(201);
+        var ack = mapper.readTree(created.body());
+        assertThat(ack.path("sequenceNo").asText()).isEqualTo("1");
+        assertOversized(chunkedPost(messagesPath, auth, mapper.writeValueAsString(Map.of(
+                "clientMessageId", UUID.randomUUID(), "content", "Synthetic oversized fixture")), 65_537));
+        assertThat(fixtures.queryForList("""
+                SELECT id,client_message_id,sequence_no,sender_type,content
+                FROM public.messages WHERE conversation_id=?
+                """, conversation)).singleElement().satisfies(row -> assertThat(row)
+                .containsEntry("id", UUID.fromString(ack.path("messageId").asText()))
+                .containsEntry("client_message_id", key).containsEntry("sequence_no", 1L)
+                .containsEntry("sender_type", "CUSTOMER").containsEntry("content", "Synthetic chunked fixture"));
+        assertThat(fixtures.queryForObject("SELECT last_message_seq FROM public.conversations WHERE id=?",
+                Long.class, conversation)).isEqualTo(1);
+        assertThat(events.customers(conversation)).hasSize(1);
+
+        var history = client.send(HttpRequest.newBuilder(uri(messagesPath + "?afterSeq=0&pageSize=1"))
+                .timeout(Duration.ofSeconds(12)).header(HttpHeaders.AUTHORIZATION, auth).GET().build(),
+                HttpResponse.BodyHandlers.ofByteArray());
+        assertThat(history.statusCode()).isEqualTo(200);
+        assertThat(mapper.readTree(history.body()).path("messages").get(0)).isEqualTo(ack);
+        System.out.println("BE43 HTTP PASS | chunked 1024/1025 and 65536/65537 | one request ID | committed history unchanged");
+    }
+
+    private long rowCount(String query) {
+        return fixtures.queryForObject(query, Long.class);
+    }
+
+    private HttpResponse<byte[]> chunkedPost(String path, String auth, String json, int size) throws Exception {
+        int jsonSize = json.getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
+        var bytes = (json + " ".repeat(size - jsonSize)).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        var body = HttpRequest.BodyPublishers.ofInputStream(() -> new ByteArrayInputStream(bytes));
+        assertThat(body.contentLength()).isEqualTo(-1);
+        var request = HttpRequest.newBuilder(uri(path)).timeout(Duration.ofSeconds(12))
+                .version(HttpClient.Version.HTTP_1_1).header(HttpHeaders.CONTENT_TYPE, "application/json")
+                .header("X-Request-ID", UUID.randomUUID().toString()).POST(body);
+        if (auth != null) request.header(HttpHeaders.AUTHORIZATION, auth);
+        return client.send(request.build(), HttpResponse.BodyHandlers.ofByteArray());
+    }
+
+    private void assertOversized(HttpResponse<byte[]> response) throws Exception {
+        assertThat(response.statusCode()).isEqualTo(400);
+        var error = mapper.readTree(response.body());
+        assertThat(error.path("code").asText()).isEqualTo("VALIDATION_ERROR");
+        var requestId = response.request().headers().firstValue("X-Request-ID").orElseThrow();
+        assertThat(response.headers().allValues("X-Request-ID")).containsExactly(requestId);
+        assertThat(error.path("requestId").asText()).isEqualTo(requestId);
+    }
+
+    private URI uri(String path) {
+        return URI.create("http://127.0.0.1:" + port + path);
     }
 
     @Test
@@ -398,14 +509,31 @@ class CustomerMessageIT {
                 commit ? "committed" : "rolled back after 23505", commit ? "replayed 200" : "created 201");
     }
 
+    private static int holdConversation(Connection holder, UUID conversationId) throws SQLException {
+        holder.setAutoCommit(false);
+        try (var statement = holder.prepareStatement("SELECT pg_backend_pid() FROM public.conversations WHERE id=? FOR NO KEY UPDATE")) {
+            statement.setObject(1, conversationId);
+            try (var result = statement.executeQuery()) {
+                assertThat(result.next()).isTrue();
+                return result.getInt(1);
+            }
+        }
+    }
+
     private void awaitBlockedBy(int holderPid) {
+        awaitBlockedRequests(holderPid, 1);
+    }
+
+    private void awaitBlockedRequests(int holderPid, int minimumWaiters) {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
         while (System.nanoTime() < deadline) {
             if (Boolean.TRUE.equals(independent.queryForObject("""
-                    SELECT EXISTS (SELECT 1 FROM pg_stat_activity
-                                   WHERE datname=current_database() AND usename=current_user
-                                     AND ?=ANY(pg_blocking_pids(pid)))
-                    """, Boolean.class, holderPid))) {
+                    SELECT count(*) >= ? AND coalesce(bool_or(?=ANY(blockers)),false)
+                    FROM (
+                        SELECT pg_blocking_pids(pid) AS blockers
+                        FROM pg_stat_activity WHERE datname=current_database() AND usename=current_user
+                    ) waiting WHERE cardinality(blockers)>0
+                    """, Boolean.class, minimumWaiters, holderPid))) {
                 return;
             }
             LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(10));

@@ -82,7 +82,7 @@ import static org.mockito.Mockito.reset;
 @Import(AdminKnowledgeConsistencyIT.Fixtures.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class AdminKnowledgeConsistencyIT {
-    private static final String DB = "ai_chatbot_be35_it";
+    private static final String DB = Be43PostgresTarget.database("ai_chatbot_be35_it");
     private static final String URL = "jdbc:postgresql://127.0.0.1:5432/" + DB;
     private static final String APP = DB + "_app";
     private static final String FIXTURE = DB + "_fixture";
@@ -118,8 +118,12 @@ class AdminKnowledgeConsistencyIT {
 
     @DynamicPropertySource
     static void guardTarget(DynamicPropertyRegistry registry) {
+        if (Be43PostgresTarget.enabled()) {
+            Be43PostgresTarget.register(registry);
+            return;
+        }
         if (!URL.equals(System.getenv("DB_URL")) || !APP.equals(System.getenv("DB_USERNAME"))
-                || !FIXTURE.equals(System.getenv("BE35_FIXTURE_USERNAME"))) {
+                || !FIXTURE.equals(System.getenv(Be43PostgresTarget.fixturePrefix("BE35_FIXTURE_") + "USERNAME"))) {
             throw new IllegalStateException("Use the exact approved BE-35 disposable identities");
         }
         registry.add("spring.datasource.url", () -> URL);
@@ -129,7 +133,7 @@ class AdminKnowledgeConsistencyIT {
     @BeforeAll
     void verifyTargetAndFixture() {
         fixtureConnection = new DriverManagerDataSource(URL, FIXTURE,
-                Objects.requireNonNull(System.getenv("BE35_FIXTURE_PASSWORD"), "Fixture credential required"));
+                Objects.requireNonNull(System.getenv(Be43PostgresTarget.fixturePrefix("BE35_FIXTURE_") + "PASSWORD"), "Fixture credential required"));
         fixture = new JdbcTemplate(fixtureConnection);
         independent = new JdbcTemplate(new DriverManagerDataSource(URL, APP,
                 Objects.requireNonNull(System.getenv("DB_PASSWORD"), "Application credential required")));
@@ -140,10 +144,14 @@ class AdminKnowledgeConsistencyIT {
         assertThat(runtime.queryForObject("SELECT count(id) FROM public.products", Integer.class)).isZero();
         assertThat(runtime.queryForObject("SELECT count(id) FROM public.faqs", Integer.class)).isZero();
         assertThat(runtime.queryForObject("SELECT count(id) FROM public.staff_users", Integer.class)).isZero();
-        assertThat(runtime.queryForObject("""
-                SELECT position('GREETING' in pg_get_constraintdef(oid))=0 FROM pg_constraint
-                WHERE conname='ck_intent_predictions_intent' AND conrelid='public.intent_predictions'::regclass
-                """, Boolean.class)).isTrue();
+        if (Be43PostgresTarget.enabled()) {
+            Be43PostgresTarget.requireV2(runtime);
+        } else {
+            assertThat(runtime.queryForObject("""
+                    SELECT position('GREETING' in pg_get_constraintdef(oid))=0 FROM pg_constraint
+                    WHERE conname='ck_intent_predictions_intent' AND conrelid='public.intent_predictions'::regclass
+                    """, Boolean.class)).isTrue();
+        }
     }
 
 
@@ -151,7 +159,7 @@ class AdminKnowledgeConsistencyIT {
     @AfterAll
     void writeStaffTimestampExpectationsForIndependentOwnerCheck() throws Exception {
         assertThat(createdAt).isNotEmpty();
-        var evidence = Path.of("target", "be35-final", "staff-created-at.expected");
+        var evidence = Path.of("target", Be43PostgresTarget.enabled() ? "be43-final" : "be35-final", "staff-created-at.expected");
         Files.createDirectories(evidence.getParent());
         Files.write(evidence, createdAt.entrySet().stream().map(e -> e.getKey() + "|" + e.getValue()).toList());
     }

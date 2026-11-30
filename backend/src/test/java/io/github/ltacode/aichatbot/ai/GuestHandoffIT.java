@@ -1,5 +1,6 @@
 package io.github.ltacode.aichatbot.ai;
 
+import io.github.ltacode.aichatbot.database.Be43PostgresTarget;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.ltacode.aichatbot.AiChatbotApplication;
 import io.github.ltacode.aichatbot.handoff.HandoffEventType;
@@ -33,14 +34,17 @@ import java.util.function.Consumer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -60,8 +64,9 @@ import static org.mockito.Mockito.when;
         classes = {AiChatbotApplication.class, BotReplyIT.Probes.class},
         properties = {"chatbot.guest.ttl=PT2H", "chatbot.ai-processing.enabled=true", "spring.flyway.enabled=false"})
 @ActiveProfiles("test")
+@Import(Be43PostgresTarget.Events.class)
 class GuestHandoffIT {
-    private static final String DB = "ai_chatbot_be28_it";
+    private static final String DB = Be43PostgresTarget.database("ai_chatbot_be28_it");
     private static final String URL = "jdbc:postgresql://127.0.0.1:5432/" + DB;
     private static final String CUSTOMER = "Xin chào";
     private static final String REPLY = "Phản hồi tổng hợp BE-28";
@@ -73,19 +78,24 @@ class GuestHandoffIT {
     @Autowired private BotReplyPersistence bot;
     @Autowired private AiProcessingService processing;
     @Autowired private ObjectMapper json;
+    @Autowired private Be43PostgresTarget.Events events;
     @MockitoBean private MlHttpClient ml;
     private JdbcTemplate fixture;
 
     @DynamicPropertySource
     static void onlyExactDisposable(DynamicPropertyRegistry registry) {
+        if (Be43PostgresTarget.enabled()) {
+            Be43PostgresTarget.register(registry);
+            return;
+        }
         assertThat(URL.equals(System.getenv("DB_URL")) && (DB + "_app").equals(System.getenv("DB_USERNAME"))
-                && (DB + "_fixture").equals(System.getenv("BE28_FIXTURE_USERNAME")))
+                && (DB + "_fixture").equals(System.getenv(Be43PostgresTarget.fixturePrefix("BE28_FIXTURE_") + "USERNAME")))
                 .as("Exact BE-28 disposable database and roles").isTrue();
     }
 
     @BeforeEach
     void setup() {
-        fixture = new JdbcTemplate(new DriverManagerDataSource(URL, DB + "_fixture", System.getenv("BE28_FIXTURE_PASSWORD")));
+        fixture = new JdbcTemplate(new DriverManagerDataSource(URL, DB + "_fixture", System.getenv(Be43PostgresTarget.fixturePrefix("BE28_FIXTURE_") + "PASSWORD")));
         String id = "SELECT current_database() || '/' || current_user || '/' || session_user || '/' || host(inet_server_addr()) || ':' || inet_server_port()";
         assertThat(runtime.queryForObject(id, String.class)).isEqualTo(identity("_app"));
         assertThat(fixture.queryForObject(id, String.class)).isEqualTo(identity("_fixture"));
@@ -296,6 +306,69 @@ class GuestHandoffIT {
         assertThat(fixture.queryForObject("SELECT count(message_id) FROM public.intent_predictions WHERE message_id=?",
                 Integer.class, id)).isZero();
         System.out.println("BE28 DELAYED AI PASS | CUSTOMER committed before handoff | resumed ML result suppressed");
+    }
+
+    @Test
+    @EnabledIfEnvironmentVariable(named = Be43PostgresTarget.OPT_IN, matches = "true")
+    void delayedInferenceAfterStaffClaimPreservesHumanTakeover() throws Exception {
+        Guest guest = guestFromHttp();
+        String email = "be43-" + UUID.randomUUID() + "@example.invalid";
+        String password = UUID.randomUUID().toString();
+        var encoder = new Argon2PasswordEncoder(16, 32, 1, 19_456, 2);
+        UUID assignee = fixture.queryForObject("""
+                INSERT INTO public.staff_users(email,password_hash,role) VALUES (?,?,'STAFF') RETURNING id
+                """, UUID.class, email, encoder.encode(password));
+        String model = "be43-" + UUID.randomUUID().toString().substring(0, 30);
+        assertThat(fixture.update("INSERT INTO public.model_versions(version) VALUES (?)", model)).isOne();
+        var login = post("/api/v1/auth/login", json.writeValueAsString(Map.of("email", email, "password", password)));
+        assertThat(login.statusCode()).isEqualTo(200);
+        String bearer = "Bearer " + json.readTree(login.body()).path("accessToken").asText();
+
+        var entered = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        when(ml.analyze(CUSTOMER)).thenAnswer(call -> {
+            entered.countDown();
+            await(release);
+            return new MlAnalysis(MlAnalysis.Intent.GREETING, new BigDecimal("0.95"), model, List.of());
+        });
+
+        UUID messageId;
+        Map<String, Object> takeover;
+        try {
+            var response = post(guest.path().replace("/handoff", "/messages"), json.writeValueAsString(Map.of(
+                    "clientMessageId", UUID.randomUUID(), "content", CUSTOMER)), guest.auth());
+            assertThat(response.statusCode()).isEqualTo(201);
+            messageId = UUID.fromString(json.readTree(response.body()).path("messageId").asText());
+            await(entered);
+            assertThat(fixture.queryForObject("""
+                    SELECT sender_type FROM public.messages WHERE id=? AND conversation_id=?
+                    """, String.class, messageId, guest.id())).isEqualTo("CUSTOMER");
+            accepted(handoff(guest, null));
+            var claim = post("/api/v1/staff/conversations/" + guest.id() + "/claim", null, bearer);
+            assertThat(claim.statusCode()).isEqualTo(200);
+            takeover = snapshot(guest);
+            assertThat(takeover).containsEntry("status", "AGENT_ACTIVE").containsEntry("assigned_staff_id", assignee)
+                    .containsEntry("last_message_seq", 1L);
+            var audits = audit(guest);
+            assertThat(audits).extracting(row -> row.get("event_type")).containsExactlyInAnyOrder("REQUESTED", "CLAIMED");
+            assertThat(audits).anySatisfy(row -> assertThat(row).containsEntry("event_type", "REQUESTED")
+                    .containsEntry("reason", "GUEST_REQUEST").containsEntry("staff_user_id", null));
+            assertThat(audits).anySatisfy(row -> assertThat(row).containsEntry("event_type", "CLAIMED")
+                    .containsEntry("reason", "STAFF_CLAIM").containsEntry("staff_user_id", assignee));
+        } finally {
+            release.countDown();
+        }
+
+        awaitOutcome(processing, messageId, AiProcessingService.Outcome.INELIGIBLE);
+        assertThat(snapshot(guest)).isEqualTo(takeover);
+        assertThat(fixture.queryForList("""
+                SELECT id FROM public.messages WHERE conversation_id=?
+                """, UUID.class, guest.id())).containsExactly(messageId);
+        assertThat(audit(guest)).hasSize(2);
+        assertThat(fixture.queryForObject("SELECT count(message_id) FROM public.intent_predictions WHERE message_id=?",
+                Integer.class, messageId)).isZero();
+        assertThat(events.bots(guest.id())).isEmpty();
+        System.out.println("BE43 ML PASS | CUSTOMER committed | inference held until CLAIMED commit | INELIGIBLE | no prediction, BOT or BOT event");
     }
 
     @Test
