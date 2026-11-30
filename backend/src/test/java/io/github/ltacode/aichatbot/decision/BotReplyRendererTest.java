@@ -24,6 +24,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import static io.github.ltacode.aichatbot.decision.BotReplyRenderer.Status.*;
 import static io.github.ltacode.aichatbot.decision.DecisionResult.ReasonCode.APPROVED_GREETING;
+import static io.github.ltacode.aichatbot.decision.DecisionResult.ReasonCode.HUMAN_SUPPORT_REQUESTED;
 import static io.github.ltacode.aichatbot.decision.DecisionResult.ReasonCode.VERIFIED_FAQ_TEMPLATE;
 import static io.github.ltacode.aichatbot.decision.DecisionResult.ReasonCode.VERIFIED_PRODUCT_FACTS;
 import static io.github.ltacode.aichatbot.decision.DecisionResult.ProductFact.*;
@@ -33,6 +34,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class BotReplyRendererTest {
     private final BotReplyRenderer renderer = new BotReplyRenderer();
+
+    @Test
+    void handoffDoesNotRenderBotReplyContent() {
+        var decision = new DecisionResult(HANDOFF, HUMAN_SUPPORT_REQUESTED, Intent.SHIPPING_INFO, null);
+
+        var result = renderer.render(decision);
+
+        assertThat(result.status()).isNotEqualTo(RENDERED);
+        assertThat(result.content()).isNull();
+    }
 
     @ParameterizedTest
     @CsvSource({

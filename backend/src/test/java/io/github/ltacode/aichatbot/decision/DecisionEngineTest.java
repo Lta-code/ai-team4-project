@@ -78,6 +78,18 @@ class DecisionEngineTest {
     }
 
     @ParameterizedTest
+    @CsvSource({",0.90", "GREETING,"})
+    void incompleteTypedAnalysisHandsOffWithoutEvidence(Intent intent, String confidence) {
+        var analysis = new MlAnalysis(intent, confidence == null ? null : new BigDecimal(confidence),
+                "fixture-v1", List.of());
+
+        var result = engine.beforeLookup("Xin chào", analysis).orElseThrow();
+
+        assertDecision(result, HANDOFF, INVALID_ML_ANALYSIS);
+        assertThat(result.evidence()).isNull();
+    }
+
+    @ParameterizedTest
     @EnumSource(Intent.class)
     void handlesAllElevenIntentsExplicitly(Intent intent) {
         var result = engine.beforeLookup("Câu hỏi tổng hợp", analysis(intent, "1.0"));

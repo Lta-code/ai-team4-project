@@ -203,6 +203,23 @@ class AiProcessingServiceTest {
     }
 
     @Test
+    void explicitHumanRequestHandsOffBeforeInferenceWithoutPredictionOrBotReply() {
+        UUID id = UUID.fromString("00000001-1111-4111-8111-000000000001");
+        when(messages.findBotActiveCustomerContent(id)).thenReturn(Optional.of("Cho tôi gặp nhân viên."));
+        when(messages.findCustomerConversationId(id)).thenReturn(Optional.of(replyConversation));
+        when(handoffs.request(replyConversation, id, "PRE_ML_HUMAN_SUPPORT_REQUESTED"))
+                .thenReturn(InternalHandoffService.Outcome.COMMITTED);
+
+        try (var processor = service(SETTINGS)) {
+            processor.submit(id);
+
+            awaitOutcome(processor, id, Outcome.HANDOFF_COMMITTED);
+            verify(handoffs).request(replyConversation, id, "PRE_ML_HUMAN_SUPPORT_REQUESTED");
+            verifyNoInteractions(ml, decisions, persistence, botReplies);
+        }
+    }
+
+    @Test
     void stateChangeAfterInferenceSuppressesDecisionAndPrediction() {
         UUID id = UUID.randomUUID();
         when(messages.findBotActiveCustomerContent(id)).thenReturn(Optional.of(TEXT), Optional.empty());

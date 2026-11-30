@@ -5,6 +5,7 @@ import io.github.ltacode.aichatbot.decision.DecisionResult.FaqEvidence;
 import io.github.ltacode.aichatbot.decision.DecisionResult.ProductEvidence;
 import io.github.ltacode.aichatbot.decision.DecisionResult.ProductFact;
 import io.github.ltacode.aichatbot.decision.DecisionResult.ReasonCode;
+import io.github.ltacode.aichatbot.faq.FaqMatchResult;
 import io.github.ltacode.aichatbot.faq.FaqMatchingService;
 import io.github.ltacode.aichatbot.faq.FaqRepository;
 import io.github.ltacode.aichatbot.faq.FaqSubtopic;
@@ -52,6 +53,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -121,6 +123,58 @@ class DecisionProviderCompositionTest {
             verifyNoInteractions(jdbc, faqs, transactions);
             System.out.println("BE24 OVERRIDE PASS | high-confidence greeting yields HANDOFF | low score and safety skip reads");
         });
+    }
+
+    @Test
+    void highConfidenceDoesNotReplaceAMissingProductReference() {
+        configured().run(context -> {
+            var provider = context.getBean(AiDecisionProvider.class);
+
+            var result = provider.decide("Cho hỏi giá bao nhiêu?", analysis(PRODUCT_INFO, "0.99"));
+
+            assertDecision(result, CLARIFY, MISSING_REQUIRED_SLOT);
+            verifyNoInteractions(jdbc, faqs, transactions);
+        });
+    }
+
+    @Test
+    void humanOverrideBypassesAnOtherwiseAnswerableFaq() {
+        var productLookup = mock(ProductLookupService.class);
+        var faqMatcher = mock(FaqMatchingService.class);
+        var engine = new DecisionEngine(new DecisionThreshold(new BigDecimal("0.80")));
+        var provider = new BusinessAiDecisionProvider(engine, productLookup, faqMatcher);
+        var subtopic = FaqSubtopic.SHIPPING_FEE;
+        var evidence = new FaqMatchResult.Evidence(
+                UUID.fromString("00000001-1111-4111-8111-000000000001"),
+                IntentCode.SHIPPING_POLICY, subtopic, "Phí giao hàng được xác nhận khi tư vấn.");
+        when(faqMatcher.match(anyString(), eq(SHIPPING_INFO))).thenReturn(new FaqMatchResult(
+                SHIPPING_INFO, IntentCode.SHIPPING_POLICY, List.of(subtopic), FaqMatchResult.Outcome.MATCHED, evidence));
+        String question = "Phí ship bao nhiêu?";
+        var highConfidence = analysis(SHIPPING_INFO, "0.99");
+
+        var answerable = provider.decide(question, highConfidence);
+        var override = provider.decide(question + " Cho tôi gặp nhân viên.", highConfidence);
+
+        assertDecision(answerable, AUTO_REPLY, VERIFIED_FAQ_TEMPLATE);
+        assertDecision(override, HANDOFF, HUMAN_SUPPORT_REQUESTED);
+        assertThat(override.evidence()).isNull();
+        verify(faqMatcher).match(question, SHIPPING_INFO);
+        verifyNoMoreInteractions(faqMatcher);
+        verifyNoInteractions(productLookup);
+    }
+
+    @Test
+    void lowConfidenceBypassesCatalogEvenWithARecognizedSku() {
+        var productLookup = mock(ProductLookupService.class);
+        var faqMatcher = mock(FaqMatchingService.class);
+        var engine = new DecisionEngine(new DecisionThreshold(new BigDecimal("0.80")));
+        var provider = new BusinessAiDecisionProvider(engine, productLookup, faqMatcher);
+
+        var result = provider.decide("RT-LT-001 giá bao nhiêu?", analysis(PRODUCT_INFO, "0.79999"));
+
+        assertDecision(result, CLARIFY, LOW_CONFIDENCE);
+        assertThat(result.evidence()).isNull();
+        verifyNoInteractions(productLookup, faqMatcher);
     }
 
     @Test
