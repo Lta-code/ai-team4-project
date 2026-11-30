@@ -35,7 +35,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;
 import org.springframework.messaging.MessageHandler;
@@ -63,10 +62,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @ActiveProfiles("test")
 @Import(ReconnectBackfillIT.Probes.class)
 class ReconnectBackfillIT {
-    private static final String DB = "ai_chatbot_be38_it";
-    private static final String URL = "jdbc:postgresql://127.0.0.1:5432/" + DB;
-    private static final String APP = DB + "_app";
-    private static final String FIXTURE = DB + "_fixture";
+    private static final RealtimeTestTarget TARGET = RealtimeTestTarget.forSuite("BE38");
     private static final long LARGE_COUNTER = 9_007_199_254_740_992L;
     private static final int WAIT_SECONDS = 6;
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
@@ -85,19 +81,12 @@ class ReconnectBackfillIT {
 
     @DynamicPropertySource
     static void requireDisposableDatabase(DynamicPropertyRegistry properties) {
-        if (!URL.equals(System.getenv("DB_URL")) || !APP.equals(System.getenv("DB_USERNAME"))
-                || !FIXTURE.equals(System.getenv("BE38_FIXTURE_USERNAME"))) {
-            throw new IllegalStateException("Use only the approved BE-38 disposable database and roles");
-        }
-        properties.add("spring.datasource.url", () -> URL);
-        properties.add("spring.datasource.username", () -> APP);
+        TARGET.register(properties);
     }
 
     @BeforeEach
     void verifyTarget() {
-        fixture = new JdbcTemplate(new DriverManagerDataSource(URL, FIXTURE, System.getenv("BE38_FIXTURE_PASSWORD")));
-        assertIdentity(app, APP);
-        assertIdentity(fixture, FIXTURE);
+        fixture = TARGET.verifiedFixture(app);
         assertThat(app.queryForObject("""
                 SELECT position('GREETING' in pg_get_constraintdef(oid))=0 FROM pg_constraint
                 WHERE conrelid='public.intent_predictions'::regclass AND conname='ck_intent_predictions_intent'
@@ -423,12 +412,6 @@ class ReconnectBackfillIT {
 
     private static String stream(UUID conversation) {
         return "/user/queue/conversations/" + conversation + "/messages";
-    }
-
-    private static void assertIdentity(JdbcTemplate connection, String role) {
-        assertThat(connection.queryForObject("""
-                SELECT current_database()||'/'||current_user||'/'||session_user||'/'||host(inet_server_addr())||':'||inet_server_port()
-                """, String.class)).isEqualTo(DB + "/" + role + "/" + role + "/127.0.0.1:5432");
     }
 
     private static void await(CountDownLatch latch) {

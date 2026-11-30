@@ -56,7 +56,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.context.event.EventListener;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.messaging.MessageChannel;
 import org.springframework.messaging.MessageHandler;
 import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
@@ -102,10 +101,7 @@ import static org.mockito.Mockito.when;
 @ActiveProfiles("test")
 @Import(MessageCreatedIT.TestProbes.class)
 class MessageCreatedIT {
-    private static final String DB = "ai_chatbot_be37_it";
-    private static final String URL = "jdbc:postgresql://127.0.0.1:5432/" + DB;
-    private static final String APP = DB + "_app";
-    private static final String FIXTURE = DB + "_fixture";
+    private static final RealtimeTestTarget TARGET = RealtimeTestTarget.forSuite("BE37");
     private static final long LARGE_SEQUENCE_SEED = 9_007_199_254_740_992L;
     private static final int WAIT_SECONDS = 6;
     private static final String CONTENT = "Synthetic BE-37 evidence – not for WebSocket";
@@ -128,19 +124,12 @@ class MessageCreatedIT {
 
     @DynamicPropertySource
     static void requireDisposable(DynamicPropertyRegistry properties) {
-        if (!URL.equals(System.getenv("DB_URL")) || !APP.equals(System.getenv("DB_USERNAME"))
-                || !FIXTURE.equals(System.getenv("BE37_FIXTURE_USERNAME"))) {
-            throw new IllegalStateException("Use only the approved BE-37 database and identities");
-        }
-        properties.add("spring.datasource.url", () -> URL);
-        properties.add("spring.datasource.username", () -> APP);
+        TARGET.register(properties);
     }
 
     @BeforeEach
     void checkIdentities() {
-        fixture = new JdbcTemplate(new DriverManagerDataSource(URL, FIXTURE, System.getenv("BE37_FIXTURE_PASSWORD")));
-        assertIdentity(app, APP);
-        assertIdentity(fixture, FIXTURE);
+        fixture = TARGET.verifiedFixture(app);
         assertThat(app.queryForObject("""
                 SELECT position('GREETING' in pg_get_constraintdef(oid))=0 FROM pg_constraint
                 WHERE conrelid='public.intent_predictions'::regclass AND conname='ck_intent_predictions_intent'
@@ -158,7 +147,7 @@ class MessageCreatedIT {
 
     @AfterAll
     static void recordExpectedStaffTimestamps() throws Exception {
-        var evidence = Path.of("target", "be37-final", "staff-created-at.expected");
+        var evidence = Path.of("target", TARGET.evidenceDirectory(), "staff-created-at.expected");
         Files.createDirectories(evidence.getParent());
         Files.write(evidence, STAFF_TIMESTAMPS.entrySet().stream().map(entry -> entry.getKey() + "|" + entry.getValue()).toList());
     }
@@ -576,12 +565,6 @@ class MessageCreatedIT {
         if (body != null) request.header("Content-Type", "application/json");
         return HTTP.send(request.method(method, body == null ? HttpRequest.BodyPublishers.noBody()
                 : HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString());
-    }
-
-    private static void assertIdentity(JdbcTemplate connection, String role) {
-        assertThat(connection.queryForObject("""
-                SELECT current_database()||'/'||current_user||'/'||session_user||'/'||host(inet_server_addr())||':'||inet_server_port()
-                """, String.class)).isEqualTo(DB + "/" + role + "/" + role + "/127.0.0.1:5432");
     }
 
     private static void await(CountDownLatch latch) {

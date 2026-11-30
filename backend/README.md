@@ -599,3 +599,17 @@ Guest reconnect `/ws/chat`, chờ `CONNECTED`, gửi SUBSCRIBE cho cùng hội t
 ```
 
 Staff History, Conversation State REST và React E2E cần xác minh riêng. Guest recovery phụ thuộc vào quyền hiện tại và REST hoạt động.
+
+## 44. BE-39 — Kiểm chứng realtime security và tải demo
+
+BE-39 dùng production code hiện có. Bộ kiểm thử đọc cấu hình transport thật, tách lỗi vượt giới hạn STOMP 64 KiB khỏi lỗi chính sách SEND, và đo ba lượt tải local. Mỗi lượt có 10 socket, 5 hội thoại, 5 Guest gửi đồng thời, 50 POST và 100 cặp socket–message kỳ vọng. [Phạm vi, số đo và giới hạn](../docs/backend/BE-39-realtime-verification.md)
+
+Chạy từ `backend/` bằng Java 21. Chuẩn bị `ai_chatbot_be39_it` canonical V1-only với quyền đã duyệt. Cấp `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `BE39_FIXTURE_USERNAME` và `BE39_FIXTURE_PASSWORD` qua environment. Đặt `BE39_REALTIME_TEST_TARGET=true` cho lượt tích hợp này. Các suite cũ giữ database riêng khi chạy theo cấu hình gốc.
+
+```powershell
+.\mvnw.cmd -o -B -ntp verify
+.\mvnw.cmd -o -B -ntp -Ppostgres-it test-compile dependency:tree
+$be37 = 'MessageCreatedIT#queuedRecipientIsRecheckedAndControlSocketStillReceives+rechecksAfterSpringBufferDequeuesTheSecondFrame+waitsForCommitAndDropsRollbackOrCheckFailure+invalidServerFramesFailClosedWhileControlFramesPass+botCommitReplaySuppressionAndRollbackUseExistingWritePath+publicationFailurePreservesRestAckAndStoredRow'
+$selection = "ChatWebSocketIT,$be37,ReconnectBackfillIT,RealtimeSecurityLoadIT"
+.\mvnw.cmd -o -B -ntp -Ppostgres-it "-Dit.test=$selection" failsafe:integration-test failsafe:verify
+```

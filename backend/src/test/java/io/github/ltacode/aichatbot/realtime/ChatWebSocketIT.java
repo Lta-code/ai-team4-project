@@ -36,7 +36,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
@@ -57,10 +56,7 @@ import static org.assertj.core.api.Assertions.catchThrowableOfType;
 @Import(ChatWebSocketIT.Probes.class)
 @ExtendWith(OutputCaptureExtension.class)
 class ChatWebSocketIT {
-    private static final String DATABASE = "ai_chatbot_be36_it";
-    private static final String URL = "jdbc:postgresql://127.0.0.1:5432/" + DATABASE;
-    private static final String APP = DATABASE + "_app";
-    private static final String FIXTURE = DATABASE + "_fixture";
+    private static final RealtimeTestTarget TARGET = RealtimeTestTarget.forSuite("BE36");
     private static final String ORIGIN = "http://localhost:5173";
     private static final String QUEUE = "/user/queue/staff-events";
     private static final String PREFIX = "/user/queue/conversations/";
@@ -78,19 +74,12 @@ class ChatWebSocketIT {
 
     @DynamicPropertySource
     static void requireDisposableTarget(DynamicPropertyRegistry properties) {
-        if (!URL.equals(System.getenv("DB_URL")) || !APP.equals(System.getenv("DB_USERNAME"))
-                || !FIXTURE.equals(System.getenv("BE36_FIXTURE_USERNAME"))) {
-            throw new IllegalStateException("Use the approved dedicated BE-36 database and identities");
-        }
-        properties.add("spring.datasource.url", () -> URL);
-        properties.add("spring.datasource.username", () -> APP);
+        TARGET.register(properties);
     }
 
     @BeforeEach
     void verifyTarget() {
-        fixture = new JdbcTemplate(new DriverManagerDataSource(URL, FIXTURE, System.getenv("BE36_FIXTURE_PASSWORD")));
-        assertIdentity(app, APP);
-        assertIdentity(fixture, FIXTURE);
+        fixture = TARGET.verifiedFixture(app);
         assertThat(app.queryForObject("""
                 SELECT position('GREETING' in pg_get_constraintdef(oid))=0 FROM pg_constraint
                 WHERE conrelid='public.intent_predictions'::regclass AND conname='ck_intent_predictions_intent'
@@ -339,16 +328,7 @@ class ChatWebSocketIT {
     }
 
     private Socket open(String origin, String path, String protocol) {
-        var socket = new Socket();
-        var builder = HTTP.newWebSocketBuilder().connectTimeout(Duration.ofSeconds(4));
-        if (protocol != null) {
-            builder.subprotocols(protocol);
-        }
-        if (origin != null) {
-            builder.header("Origin", origin);
-        }
-        socket.websocket = builder.buildAsync(URI.create("ws://127.0.0.1:" + port + path), socket).join();
-        return socket;
+        return Socket.open(HTTP, URI.create("ws://127.0.0.1:" + port + path), origin, protocol);
     }
 
     private Guest guest(boolean expired) {
@@ -392,12 +372,6 @@ class ChatWebSocketIT {
         return at.atOffset(ZoneOffset.UTC);
     }
 
-    private static void assertIdentity(JdbcTemplate connection, String role) {
-        assertThat(connection.queryForObject("""
-                SELECT current_database()||'/'||current_user||'/'||session_user||'/'||host(inet_server_addr())||':'||inet_server_port()
-                """, String.class)).isEqualTo(DATABASE + "/" + role + "/" + role + "/127.0.0.1:5432");
-    }
-
     private record Guest(UUID id, String header) { }
     private record Staff(UUID id, String header, Instant expiresAt) { }
     private record Subscription(String user, String session, String destination) { }
@@ -437,11 +411,24 @@ class ChatWebSocketIT {
         }
     }
 
-    private static final class Socket implements WebSocket.Listener, AutoCloseable {
-        private final BlockingQueue<String> frames = new LinkedBlockingQueue<>();
+    static final class Socket implements WebSocket.Listener, AutoCloseable {
+        private final BlockingQueue<ReceivedFrame> frames = new LinkedBlockingQueue<>();
         private final CompletableFuture<Integer> closed = new CompletableFuture<>();
         private final StringBuilder partial = new StringBuilder();
         private WebSocket websocket;
+
+        static Socket open(HttpClient http, URI url, String origin, String protocol) {
+            var socket = new Socket();
+            var builder = http.newWebSocketBuilder().connectTimeout(Duration.ofSeconds(4));
+            if (protocol != null) {
+                builder.subprotocols(protocol);
+            }
+            if (origin != null) {
+                builder.header("Origin", origin);
+            }
+            socket.websocket = builder.buildAsync(url, socket).orTimeout(5, TimeUnit.SECONDS).join();
+            return socket;
+        }
 
         @Override public void onOpen(WebSocket socket) { socket.request(1); }
 
@@ -449,7 +436,7 @@ class ChatWebSocketIT {
         public java.util.concurrent.CompletionStage<?> onText(WebSocket socket, CharSequence fragment, boolean last) {
             partial.append(fragment);
             if (last) {
-                if (!partial.toString().isBlank()) frames.add(partial.toString());
+                if (!partial.toString().isBlank()) frames.add(new ReceivedFrame(partial.toString(), System.nanoTime()));
                 partial.setLength(0);
             }
             socket.request(1);
@@ -464,24 +451,31 @@ class ChatWebSocketIT {
 
         @Override public void onError(WebSocket socket, Throwable error) { closed.completeExceptionally(error); }
 
-        void send(String frame) { websocket.sendText(frame + '\0', true).orTimeout(4, TimeUnit.SECONDS).join(); }
+        void send(String frame) { sendChunk(frame + '\0'); }
+
+        void sendChunk(String chunk) { websocket.sendText(chunk, true).orTimeout(4, TimeUnit.SECONDS).join(); }
 
         void subscribe(String id, String path) { send("SUBSCRIBE\nid:" + id + "\ndestination:" + path + "\nack:auto\n\n"); }
 
         String frame() throws InterruptedException {
-            String frame = frames.poll(4, TimeUnit.SECONDS);
+            var frame = receive(4, TimeUnit.SECONDS);
             assertThat(frame != null).as("STOMP response received").isTrue();
-            return frame;
+            return frame.text();
         }
 
-        void error(String code) throws Exception {
+        ReceivedFrame receive(long timeout, TimeUnit unit) throws InterruptedException { return frames.poll(timeout, unit); }
+
+        String error(String code) throws Exception {
             String error = frame();
             assertThat(error.startsWith("ERROR\n")).isTrue();
             assertThat(error.contains("\"code\":\"" + code + "\"")).as("safe ERROR code %s", code).isTrue();
             assertThat(error.contains("Authorization:") || error.contains("senderType") || error.contains("INVALID-")).isFalse();
             assertThat(closed.get(4, TimeUnit.SECONDS)).isEqualTo(1002);
+            return error;
         }
 
         @Override public void close() { websocket.abort(); }
     }
+
+    record ReceivedFrame(String text, long receivedAt) { }
 }
