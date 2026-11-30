@@ -18,6 +18,7 @@ final class ProductCatalogQuery {
     static final int MAX_RESULTS = 20;
     private static final String SPACE_CHARS = "\t\n\013\f\r \u0085\u00a0\u1680"
             + "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000";
+    private static final String ACTIVE_ONLY = "\nWHERE p.is_active IS TRUE\n";
     private static final String NAME_FORM = """
             (normalize(lower(normalize(btrim(regexp_replace(
                 translate(%s, :spaceChars, :replacements), ' +', ' ', 'g')), NFC)), NFC) COLLATE "C")
@@ -59,12 +60,11 @@ final class ProductCatalogQuery {
                     .append("\nFROM public.products p CROSS JOIN (SELECT ")
                     .append(NAME_FORM.formatted("CAST(:name AS text)")).append(" AS name) q");
             parameters.put("name", name);
-            parameters.put("spaceChars", SPACE_CHARS);
-            parameters.put("replacements", " ".repeat(SPACE_CHARS.length()));
+            bindSpaces(parameters);
         } else {
             sql.append(", false AS exact_name\nFROM public.products p");
         }
-        sql.append("\nWHERE p.is_active IS TRUE\n");
+        sql.append(ACTIVE_ONLY);
         if (sku != null) {
             add(sql, parameters, "AND p.sku = :sku", "sku", sku);
         }
@@ -87,9 +87,39 @@ final class ProductCatalogQuery {
         sql.append("ORDER BY p.sku COLLATE \"C\", p.id LIMIT :limit");
         parameters.put("limit", MAX_RESULTS + 1);
 
-        List<Row> rows = jdbc.sql(sql.toString()).params(parameters).query((rs, row) -> read(rs)).list();
+        List<Row> rows = jdbc.sql(sql.toString()).params(parameters)
+                .query((rs, row) -> new Row(readFacts(rs), rs.getBoolean("exact_name"))).list();
         return new Rows(rows.stream().limit(MAX_RESULTS).map(Row::product).toList(),
                 rows.size() > MAX_RESULTS, !rows.isEmpty() && (sku != null || rows.getFirst().exactName));
+    }
+
+    List<ProductFacts> browse(ProductCatalogService.Filters filters, int limit, long offset) {
+        var sql = new StringBuilder(FACTS).append("\nFROM public.products p");
+        var parameters = new HashMap<String, Object>();
+        if (filters.q() != null) {
+            sql.append(" CROSS JOIN (SELECT ").append(NAME_FORM.formatted("CAST(:search AS text)"))
+                    .append(" AS needle) q");
+            parameters.put("search", filters.q());
+            bindSpaces(parameters);
+        }
+        sql.append(ACTIVE_ONLY);
+        if (filters.q() != null) {
+            sql.append("""
+                    AND (strpos(%s, q.needle) > 0 OR strpos(%s, q.needle) > 0)
+                    """.formatted(NAME_FORM.formatted("p.name"), NAME_FORM.formatted("p.sku")));
+        }
+        add(sql, parameters, "AND p.category = :category", "category", filters.category());
+        add(sql, parameters, "AND p.price >= :minPrice", "minPrice", filters.minPrice());
+        add(sql, parameters, "AND p.price <= :maxPrice", "maxPrice", filters.maxPrice());
+        sql.append("ORDER BY p.created_at ASC, p.id ASC LIMIT :limit OFFSET :offset");
+        parameters.put("limit", limit);
+        parameters.put("offset", offset);
+        return jdbc.sql(sql.toString()).params(parameters).query((rs, row) -> readFacts(rs)).list();
+    }
+
+    private static void bindSpaces(Map<String, Object> parameters) {
+        parameters.put("spaceChars", SPACE_CHARS);
+        parameters.put("replacements", " ".repeat(SPACE_CHARS.length()));
     }
 
     private static void addPrice(StringBuilder sql, Map<String, Object> params, Price price, String parameter) {
@@ -113,12 +143,11 @@ final class ProductCatalogQuery {
         }
     }
 
-    private static Row read(ResultSet rs) throws SQLException {
+    private static ProductFacts readFacts(ResultSet rs) throws SQLException {
         var attributes = new ProductFacts.Attributes(rs.getString("accessory_type"), rs.getString("connection"),
                 positiveInteger(rs.getBigDecimal("ram_gb")), positiveInteger(rs.getBigDecimal("storage_gb")));
-        return new Row(new ProductFacts(rs.getObject("id", UUID.class), rs.getString("sku"), rs.getString("name"),
-                rs.getString("category"), rs.getBigDecimal("price"), rs.getObject("stock_qty", Integer.class), attributes),
-                rs.getBoolean("exact_name"));
+        return new ProductFacts(rs.getObject("id", UUID.class), rs.getString("sku"), rs.getString("name"),
+                rs.getString("category"), rs.getBigDecimal("price"), rs.getObject("stock_qty", Integer.class), attributes);
     }
 
     private static Integer positiveInteger(BigDecimal value) {

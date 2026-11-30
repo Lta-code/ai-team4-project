@@ -26,8 +26,8 @@ tags:
   description: Group G; P1 chỉ ở H, supporting endpoints Proposed không tạo FR/P0 mới.
 - name: Optional Features
   description: Group H; P1 chỉ ở H, supporting endpoints Proposed không tạo FR/P0 mới.
-x-contract-status: Guest REST demo through BE-17 and Staff REST authentication in BE-27
-x-implementation-status: Guest session creation, CUSTOMER create/retry, Guest history and Staff login/logout are implemented.
+x-contract-status: Guest REST demo through BE-17, Staff REST authentication in BE-27 and public catalog in BE-32
+x-implementation-status: Guest session creation, CUSTOMER create/retry, Guest history, Staff login/logout and public catalog are implemented.
 x-base-commit: 6c24a8e
 x-guest-demo-contract:
   approved-on: '2026-11-29'
@@ -972,19 +972,48 @@ paths:
       - Product Catalog
       operationId: listPublicProducts
       summary: Tra cứu catalog sản phẩm active
-      description: 'Proposed public active-only projection theo BE-02 A-15; không có admin filter isActive. Preconditions:
-        Policy public fields/Data được duyệt. Validation: q literal substring SKU/name; exact category; minPrice
-        <= maxPrice; price NULL bị loại khi có price filter; không query active=false. Side effects: Read-only products;
-        không ảnh hưởng conversation. Status: Specified baseline; DTO Proposed. Policies còn Pending; không có code
-        đang chạy.'
+      description: >-
+        API public theo BE-32 và BE-02 A-15. Authorization không ảnh hưởng kết quả. Các filter áp dụng đồng thời.
+        Chỉ trả sản phẩm active, theo created_at ASC, id ASC. Trang rỗng giữ nguyên page và pageSize, trả products rỗng
+        và hasMore false. hasMore dựa vào một hàng đọc thêm và luôn false ở trang 999. Rate limit riêng hoãn đến BE-41.
       parameters:
       - $ref: '#/components/parameters/RequestId'
-      - $ref: '#/components/parameters/Q'
-      - $ref: '#/components/parameters/Category'
+      - name: q
+        in: query
+        description: >-
+          Chuỗi con literal trong tên hoặc SKU. Chuẩn hóa NFC, trim và gộp khoảng trắng Unicode, so sánh không phân biệt
+          hoa thường, giữ dấu tiếng Việt và dấu câu. Giá trị rỗng sau chuẩn hóa, NUL và surrogate không ghép cặp bị từ chối.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+        example: chuột
+      - name: category
+        in: query
+        description: >-
+          So khớp chính xác, phân biệt hoa thường sau trim khoảng trắng Unicode ở hai đầu. Giá trị sau trim
+          thuộc danh sách danh mục demo được duyệt.
+        schema:
+          type: string
+          minLength: 1
+          pattern: '^[\u0009-\u000d\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]*(?:dien_thoai|laptop|may_tinh_de_ban|may_tinh_bang|man_hinh|phu_kien)[\u0009-\u000d\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]*(?![\s\S])'
+        example: phu_kien
       - $ref: '#/components/parameters/MinPrice'
       - $ref: '#/components/parameters/MaxPrice'
-      - $ref: '#/components/parameters/Page'
-      - $ref: '#/components/parameters/PageSize'
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 999
+          default: 0
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
       security: []
       responses:
         '200':
@@ -1003,23 +1032,19 @@ paths:
                   value:
                     products:
                     - id: 00000005-1111-4111-8111-000000000005
-                      sku: DEMO-HEADPHONE-01
-                      name: Tai nghe Bluetooth Demo A
-                      category: tai_nghe
+                      sku: RT-PK-001
+                      name: Chuột Bluetooth Demo A
+                      category: phu_kien
                       price: '249000.00'
-                      stockQty: 12
+                      stockQty: null
                       attributes:
-                        connection: bluetooth
-                      isActive: true
-                      createdAt: '2026-11-24T08:00:00Z'
-                      updatedAt: '2026-11-24T08:00:00Z'
+                        accessory_type: Chuột
+                        connection: Bluetooth
                     page: 0
                     pageSize: 50
                     hasMore: false
         '400':
           $ref: '#/components/responses/Error400_VALIDATION_ERROR'
-        '429':
-          $ref: '#/components/responses/Error429_RATE_LIMITED'
         '500':
           $ref: '#/components/responses/Error500_INTERNAL_ERROR'
         '503':
@@ -1035,13 +1060,13 @@ paths:
       - Guest
       - STAFF
       - ADMIN
-      x-authorization: Proposed public active-only projection theo BE-02 A-15; không có admin filter isActive.
-      x-preconditions: Policy public fields/Data được duyệt.
-      x-side-effects: Read-only products; không ảnh hưởng conversation.
-      x-validation: q literal substring SKU/name; exact category; minPrice <= maxPrice; price NULL bị loại khi có
-        price filter; không query active=false.
-      x-contract-status: Specified baseline; DTO Proposed
-      x-pending-decisions:
+      x-authorization: Public active-only theo BE-02 A-15.
+      x-side-effects: Chỉ đọc sản phẩm.
+      x-validation: >-
+        Tham số trùng, ngoài danh sách hoặc sai giá trị trả 400. minPrice và maxPrice inclusive.
+        minPrice lớn hơn maxPrice trả 400. Giá null bị loại khi có cận giá.
+      x-contract-status: Confirmed and implemented in BE-32
+      x-confirmed-decisions:
       - D03-02
       - D03-04
       - D03-06
@@ -1873,15 +1898,17 @@ components:
       name: minPrice
       in: query
       required: false
+      description: Cận dưới inclusive bằng VND, chuỗi canonical có đúng hai chữ số thập phân.
       schema:
-        $ref: '#/components/schemas/Money'
+        $ref: '#/components/schemas/CatalogMoney'
       example: '100000.00'
     MaxPrice:
       name: maxPrice
       in: query
       required: false
+      description: Cận trên inclusive bằng VND, chuỗi canonical có đúng hai chữ số thập phân.
       schema:
-        $ref: '#/components/schemas/Money'
+        $ref: '#/components/schemas/CatalogMoney'
       example: '300000.00'
     IsActive:
       name: isActive
@@ -1961,6 +1988,10 @@ components:
       type: string
       pattern: ^(0|[1-9][0-9]{0,9})\.[0-9]{2}$
       description: Proposed VND decimal string, 0.00..9999999999.99 theo NUMERIC(12,2); Pending D03-02.
+    CatalogMoney:
+      type: string
+      pattern: ^(0|[1-9][0-9]{0,9})\.[0-9]{2}$
+      description: Chuỗi VND được duyệt cho E-01, từ 0.00 đến 9999999999.99.
     ConversationStatus:
       type: string
       enum:
@@ -2402,11 +2433,45 @@ components:
       - updatedAt
       additionalProperties: false
     PublicProduct:
-      allOf:
-      - $ref: '#/components/schemas/Product'
-      - properties:
-          isActive:
-            const: true
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        sku:
+          type: string
+          maxLength: 80
+        name:
+          type: string
+          maxLength: 255
+        category:
+          type: [string, 'null']
+          maxLength: 120
+        price:
+          anyOf:
+          - $ref: '#/components/schemas/CatalogMoney'
+          - type: 'null'
+        stockQty:
+          type: [integer, 'null']
+          minimum: 0
+          maximum: 2147483647
+        attributes:
+          type: object
+          properties:
+            accessory_type:
+              type: string
+            connection:
+              type: string
+            ram_gb:
+              type: integer
+              minimum: 1
+              maximum: 2147483647
+            storage_gb:
+              type: integer
+              minimum: 1
+              maximum: 2147483647
+          additionalProperties: false
+      required: [id, sku, name, category, price, stockQty, attributes]
+      additionalProperties: false
     ProductCreate:
       type: object
       properties:
@@ -2623,11 +2688,13 @@ components:
       properties:
         products:
           type: array
+          maxItems: 100
           items:
             $ref: '#/components/schemas/PublicProduct'
         page:
           type: integer
           minimum: 0
+          maximum: 999
         pageSize:
           type: integer
           minimum: 1

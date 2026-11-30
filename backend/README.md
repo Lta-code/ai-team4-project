@@ -542,3 +542,9 @@ Frontend refresh queue khi nhận 200 hoặc 409. Một yêu cầu đã commit l
 `POST /api/v1/staff/conversations/{conversationId}/messages` nhận `clientMessageId` và `content` từ STAFF active đang được gán ở `AGENT_ACTIVE`. Tin mới trả 201 sau commit, replay hợp lệ trả lại ACK với 200. Counter dùng chung với CUSTOMER và BOT. Sender Staff lấy từ Bearer principal. Nội dung hợp lệ được giữ nguyên, tối đa 4.000 Unicode scalar values và body 65.536 byte thực nhận.
 
 Guest owner đọc được tin STAFF đã commit qua B-02. UI Staff có thể hiển thị ACK, còn đọc lại lịch sử sau refresh cần API Staff History được phê duyệt riêng. [Quyết định và kiểm chứng BE-31](../docs/backend/BE-31-staff-reply-decisions.md)
+
+## 38. BE-32 — Product Catalog API
+
+`GET /api/v1/products` là endpoint public chỉ đọc sản phẩm active. Nhận `q` (chuỗi con literal trong tên/SKU), `category`, `minPrice`, `maxPrice`, `page` và `pageSize`. Cận giá VND inclusive. `page` mặc định `0`, hợp lệ `0–999`. `pageSize` mặc định `50`, hợp lệ `1–100`. Kết quả xếp theo `created_at ASC, id ASC`. Tải trang tiếp theo khi `hasMore` là `true`.
+
+Danh mục demo gồm `dien_thoai`, `laptop`, `may_tinh_de_ban`, `may_tinh_bang`, `man_hinh`, `phu_kien`. Giá và tồn kho chưa biết trả `null`. Route chỉ công khai `id`, `sku`, `name`, `category`, `price`, `stockQty`, `attributes` với bốn key đã duyệt. Rate limit riêng của E-01 được hoãn đến BE-41. [Contract E-01](../docs/backend/api-contract.md#e-01--tra-cứu-catalog-sản-phẩm-active) · [Quyết định và kiểm chứng BE-32](../docs/backend/BE-32-product-catalog-decisions.md)

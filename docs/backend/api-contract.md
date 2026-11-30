@@ -71,7 +71,7 @@ Không có browser role nào được quyền gọi ML worker/internal /predict.
 | D-01 | D | GET /staff/queue | P0 | STAFF, ADMIN | Triển khai BE-29 |
 | D-02 | D | POST /staff/conversations/{conversationId}/claim | P0 | STAFF | Triển khai BE-30 |
 | D-03 | D | POST /staff/conversations/{conversationId}/messages | P0 | STAFF | Triển khai BE-31 |
-| E-01 | E | GET /products | P0 | Anonymous, Guest, STAFF, ADMIN | Specified baseline; DTO Proposed |
+| E-01 | E | GET /products | P0 | Anonymous, Guest, STAFF, ADMIN | Confirmed và triển khai trong BE-32 |
 | F-01 | F | GET /admin/products | P0 | ADMIN | Proposed route/projection supporting FR-14 |
 | F-02 | F | POST /admin/products | P0 | ADMIN | Specified baseline; DTO Proposed |
 | F-03 | F | PATCH /admin/products/{productId} | P0 | ADMIN | Specified baseline; DTO Proposed |
@@ -660,20 +660,27 @@ Sự khác biệt giữa 403 và 404 trên D-03 có thể tiết lộ sự tồn
 | Requirement / priority | FR-07 / P0 (priority của FR hỗ trợ, không FR mới) |
 | Mục đích | Tra cứu catalog sản phẩm active |
 | Method / URL | GET /api/v1/products |
-| Trạng thái | Specified baseline; DTO Proposed; toàn bộ DTO draft Proposed |
+| Trạng thái | Confirmed và triển khai trong BE-32. |
 | Actor / authentication | Anonymous, Guest, STAFF, ADMIN; security: [] |
-| Authorization / ownership | Proposed public active-only projection theo BE-02 A-15; không có admin filter isActive. |
+| Authorization / ownership | Public theo BE-02 A-15. Header Authorization không ảnh hưởng quyền truy cập hoặc dữ liệu trả về. |
 | Path parameters | Không có. |
-| Query parameters | q (optional) — Proposed substring literal, case-insensitive trong SKU/name; không diễn giải ký tự SQL wildcard.; category (optional) — Proposed exact category sau trim, vocabulary do Data duyệt.; minPrice (optional) — {"$ref": "#/components/schemas/Money"}; maxPrice (optional) — {"$ref": "#/components/schemas/Money"}; page (optional) — {"type": "integer", "minimum": 0, "maximum": 2147483647, "default": 0}; pageSize (optional) — Proposed default 50/max 100, Pending D03-04. |
-| Request headers | Accept: application/json; X-Request-ID: 00000007-1111-4111-8111-000000000007; ví dụ credential vô hiệu, CSRF/cookie chỉ theo profile Pending; X-Request-ID optional |
+| Query parameters | Sáu tham số tùy chọn `q`, `category`, `minPrice`, `maxPrice`, `page`, `pageSize`. |
+| Request headers | `Accept: application/json`. `X-Request-ID` tùy chọn, dạng UUID canonical. |
 | Request body | Không body; GET không gửi JSON body |
-| Validation | q literal substring SKU/name; exact category; minPrice <= maxPrice; price NULL bị loại khi có price filter; không query active=false. Các field schema và additionalProperties trong YAML áp dụng; unknown query/JSON duplicate key 400. |
-| Preconditions | Policy public fields/Data được duyệt. |
-| Response body / statuses | PublicProductPage; success 200; errors 400, 429, 500, 503 |
+| Validation | Tham số trùng, ngoài danh sách hoặc sai giá trị trả `400`. |
+| Response body / statuses | `200 PublicProductPage`, gồm `products`, `page`, `pageSize`, `hasMore`. Response có `X-Request-ID` và `Cache-Control: no-store`. |
 | Business rules | BR-04 |
-| Side effects DB/state | Read-only products; không ảnh hưởng conversation. |
-| Error cases | 400: VALIDATION_ERROR; 429: RATE_LIMITED; 500: INTERNAL_ERROR; 503: SERVICE_UNAVAILABLE |
-| Pending | D03-02, D03-04, D03-06 |
+| Side effects DB/state | Chỉ đọc sản phẩm active. |
+| Error cases | `400 VALIDATION_ERROR`, `503 SERVICE_UNAVAILABLE`, `500 INTERNAL_ERROR`. Rate limit riêng của route hoãn đến BE-41. |
+| Quyết định | D03-02, D03-04, D03-06 đã duyệt cho E-01. |
+
+`q` dài 1–255 Unicode scalar values sau URL decode. Tìm chuỗi con literal trong tên hoặc SKU bằng chuẩn hóa NFC, trim và gộp khoảng trắng Unicode, so sánh không phân biệt hoa thường và giữ dấu tiếng Việt, dấu câu. Chuỗi rỗng sau chuẩn hóa, NUL và surrogate không ghép cặp bị từ chối. `category` so khớp chính xác sau trim khoảng trắng Unicode ở hai đầu. Các danh mục demo được duyệt gồm `dien_thoai`, `laptop`, `may_tinh_de_ban`, `may_tinh_bang`, `man_hinh`, `phu_kien`.
+
+`minPrice` và `maxPrice` nhận chuỗi VND canonical từ `0.00` đến `9999999999.99` với đúng hai chữ số thập phân. Hai cận inclusive. `minPrice > maxPrice` trả `400`. Giá `null` chỉ bị loại khi có cận giá. Các filter được áp dụng đồng thời.
+
+`page` mặc định `0`, hợp lệ `0–999`. `pageSize` mặc định `50`, hợp lệ `1–100`. Giá trị do client gửi gồm chữ số ASCII. Thứ tự là `created_at ASC, id ASC`, với offset tối đa `99.900`. `hasMore` dựa vào một hàng đọc thêm và luôn `false` ở trang `999`. Trang rỗng giữ `page`, `pageSize` và trả `products: []`, `hasMore: false`. Khi catalog thay đổi giữa các request, Frontend có thể tải lại từ trang `0`.
+
+Mỗi phần tử gồm đúng `id`, `sku`, `name`, `category`, `price`, `stockQty`, `attributes`. `category`, `price`, `stockQty` giữ `null` khi thiếu dữ liệu. Giá là chuỗi VND hai chữ số thập phân. `stockQty` là số nguyên. `attributes` chỉ chứa `accessory_type`, `connection` kiểu chuỗi và `ram_gb`, `storage_gb` kiểu số nguyên dương tối đa `2147483647`. Key thiếu hoặc có giá trị sai kiểu được bỏ qua. `attributes` là `{}` nếu không còn key hợp lệ.
 
 
 **JSON minh họa request:** metadata HTTP để dễ review, không phải JSON body gửi lên server.
@@ -686,8 +693,8 @@ Sự khác biệt giữa 403 và 404 trên D-03 có thể tiết lộ sự tồn
   },
   "path": {},
   "query": {
-    "q": "tai nghe",
-    "category": "tai_nghe",
+    "q": "chuột",
+    "category": "phu_kien",
     "minPrice": "100000.00",
     "maxPrice": "300000.00",
     "page": 0,
@@ -704,17 +711,15 @@ Sự khác biệt giữa 403 và 404 trên D-03 có thể tiết lộ sự tồn
   "products": [
     {
       "id": "00000005-1111-4111-8111-000000000005",
-      "sku": "DEMO-HEADPHONE-01",
-      "name": "Tai nghe Bluetooth Demo A",
-      "category": "tai_nghe",
+      "sku": "RT-PK-001",
+      "name": "Chuột Bluetooth Demo A",
+      "category": "phu_kien",
       "price": "249000.00",
-      "stockQty": 12,
+      "stockQty": null,
       "attributes": {
-        "connection": "bluetooth"
-      },
-      "isActive": true,
-      "createdAt": "2026-11-24T08:00:00Z",
-      "updatedAt": "2026-11-24T08:00:00Z"
+        "accessory_type": "Chuột",
+        "connection": "Bluetooth"
+      }
     }
   ],
   "page": 0,
@@ -1255,7 +1260,7 @@ Một shape duy nhất cho lỗi HTTP. details là object map field/reason → s
 
 B-02 dùng afterSeq mặc định "0" và pageSize mặc định 50, tối đa 100. Query giới hạn theo owner và lấy sequence_no > cursor theo ASC, với LIMIT pageSize + 1. Khi có thêm row, hasMore=true và nextSeq vẫn là seq cuối đã trả. Trang rỗng, kể cả cursor vượt cuối, trả messages=[], nextSeq bằng afterSeq và hasMore=false. Mỗi request có snapshot riêng. Client lưu nextSeq sau khi xử lý trang và dùng lại khi reconnect để lấy tin commit mới. So sánh cursor bằng BigInt.
 
-D-01 dùng page 0-based từ 0 đến 999 và pageSize từ 1 đến 100, mặc định 50. Queue xếp theo createdAt ASC, conversationId ASC. Khi có thay đổi giữa hai request, Frontend có thể refresh từ trang 0. Catalog và Admin giữ đề xuất page/pageSize theo D03-04/06. Product/Admin đề xuất createdAt ASC, id ASC. FAQ đề xuất updatedAt ASC, id ASC. Public lọc active và q/category/minPrice/maxPrice. Admin products dùng q/category/isActive. FAQ dùng intentCode/subtopic/isActive. Tham số và filter ngoài danh sách trả 400. Giá NULL không qua price bounds và minPrice > maxPrice trả 400.
+D-01 và E-01 dùng `page` từ 0 đến 999 và `pageSize` từ 1 đến 100, mặc định 50. Queue xếp theo `createdAt ASC, conversationId ASC`. E-01 xếp theo `created_at ASC, id ASC`, giới hạn sản phẩm active và hỗ trợ `q`, `category`, `minPrice`, `maxPrice`. Hai route trả `hasMore: false` ở trang 999. Khi dữ liệu thay đổi giữa hai request, Frontend có thể refresh từ trang 0. Admin products giữ đề xuất `q`, `category`, `isActive` và sort `createdAt ASC, id ASC`. FAQ giữ đề xuất `intentCode`, `subtopic`, `isActive` và sort `updatedAt ASC, id ASC`.
 
 ### 8.2. Request idempotency và concurrency
 
@@ -1328,11 +1333,11 @@ Priority khớp đủ 20 FR: 18 P0, 2 P1. Bảng thể hiện API hỗ trợ v�
 | D02-01 | Guest REST transport | Một `Authorization: Guest <opaque-token>`, scheme không phân biệt hoa thường. HTTP `401` có `WWW-Authenticate: Guest`. | Backend Owner | Confirmed cho Guest Backend demo, BE-14 ngày 29/11/2026 |
 | D02-11 | Guest ownership và error semantics | Cùng `404 NOT_FOUND` cho sai owner hoặc không tồn tại. Guest owner có token hợp lệ đọc được B-02 trên CLOSED. | Backend Owner | BE-14 xác nhận lỗi Guest. BE-17 xác nhận CLOSED history ngày 29/11/2026. Staff giữ scope riêng. |
 | D03-01 | Supporting endpoint routes/DTO | B-03 metadata, C-01..C-04 auth, F-01 admin product list, H-02 stats cần review; không FR/P0 mới | Dũng/Trí Anh | Pending |
-| D03-02 | BIGINT/NUMERIC wire type | CUSTOMER ACK và Guest B-02 dùng sequence/cursor chuỗi thập phân, giữ BIGINT nội bộ. | Backend Owner | Confirmed cho B-01/B-02 ngày 29/11/2026. Giá và các phạm vi khác còn mở. |
+| D03-02 | BIGINT/NUMERIC wire type | CUSTOMER ACK và Guest B-02 dùng sequence/cursor chuỗi thập phân, giữ BIGINT nội bộ. E-01 dùng chuỗi VND hai chữ số thập phân và giữ `null` cho giá chưa biết. | Backend Owner | Confirmed cho B-01/B-02 và giá E-01. Các phạm vi khác còn mở. |
 | D03-03 | Message max length/canonicalization | B-01 và D-03 giới hạn 4.000 Unicode scalar values, giữ content sau decode và dùng SHA-256 hex thường của JSON gọn UTF-8. D-03 giới hạn thêm 65.536 byte thực nhận. | Backend Owner | Confirmed cho B-01 và D-03. |
-| D03-04 | Paging defaults/caps/order | Guest B-02 dùng cursor theo sequence. Staff D-01 dùng page 0–999, pageSize mặc định 50, hợp lệ 1–100, thứ tự createdAt và conversationId tăng dần. | Backend Owner | Confirmed cho B-02 và D-01. Các list khác còn mở. |
+| D03-04 | Paging defaults/caps/order | Guest B-02 dùng cursor theo sequence. D-01 và E-01 dùng page 0–999, pageSize mặc định 50 và hợp lệ 1–100, với thứ tự ổn định riêng từng route. | Backend Owner | Confirmed cho B-02, D-01 và E-01. Các list khác còn mở. |
 | D03-05 | SQL additions/FAQ baseline | subtopic, uniqueness, payload hash và schema profile ZIP cần chọn nguồn chuẩn; không sửa migration | Dũng/Dương/Bảo | Pending |
-| D03-06 | Catalog public fields/filter scope | Public active projection, q/category/price filters là candidate; attributes chỉ thông tin đã được Data duyệt | Dũng/Trí Anh/Dương | Pending |
+| D03-06 | Catalog public fields/filter scope | E-01 public, active-only, projection 7 trường, attribute allowlist và filter `q`, `category`, `minPrice`, `maxPrice`. | Backend Owner | Confirmed cho E-01 trong BE-32. |
 | D03-07 | Admin patch/deactivate concurrency | isActive=false, omit vs null, duplicate conflicts; policy lost-update hoặc ETag nếu cần phải duyệt riêng | Dũng/Dương | Pending |
 | D03-08 | Dashboard P1 | Candidate aggregate definitions, chưa có date filters hoặc ML quality API; số thật sau triển khai | Nhóm | Pending |
 | D03-09 | Close/cancel coverage FR-13 | Không route vì actor/policy chưa chốt; return P1 không thay toàn bộ close/cancel | Nhóm | Pending |
