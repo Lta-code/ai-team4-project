@@ -625,3 +625,9 @@ Chạy từ `backend/` bằng Java 21. Bộ kiểm thử mặc định không c�
 ```powershell
 .\mvnw.cmd -o -B -ntp verify
 ```
+
+## 46. BE-41 — Security hardening cho demo local
+
+Backend dùng embedded Tomcat 10.1.62 trên Java 21 và Spring Boot 3.5.16. Tạo Guest session nhận body vắng hoặc object JSON rỗng tối đa 1.024 byte. Gửi CUSTOMER message nhận tối đa 65.536 byte và 4.000 Unicode scalar sau decode. Hai route đếm byte thực nhận, kể cả chunked, và trả `400 VALIDATION_ERROR` khi quá cap. Body có media type sai tiếp tục trả 415.
+
+Staff login giữ throttle của BE-27. Guest session chưa có quota riêng trong demo loopback. Trước khi triển khai public cần duyệt rate-limit policy và xác minh REST HTTPS, WebSocket WSS, Origin allowlist và proxy trust. [Checklist, advisory và bằng chứng BE-41](../docs/backend/BE-41-security-verification.md)

@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.ObjectReader;
 import io.github.ltacode.aichatbot.session.GuestPrincipal;
 import io.github.ltacode.aichatbot.web.ApiResponses;
 import jakarta.servlet.http.HttpServletRequest;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PushbackInputStream;
@@ -36,6 +37,7 @@ import static io.github.ltacode.aichatbot.web.ApiResponses.error;
 @Profile("(local | test) & !migration")
 public class CustomerMessageController {
     private static final Logger log = LoggerFactory.getLogger(CustomerMessageController.class);
+    private static final int MAX_BODY_BYTES = 65_536;
     private final CustomerMessageService messages;
     private final ObjectReader strictJson;
 
@@ -64,7 +66,12 @@ public class CustomerMessageController {
                 return unsupportedMediaType(requestId);
             }
             body.unread(first);
-            JsonNode json = strictJson.readTree(new InputStreamReader(body, StandardCharsets.UTF_8.newDecoder()));
+            byte[] bytes = body.readNBytes(MAX_BODY_BYTES + 1);
+            if (bytes.length > MAX_BODY_BYTES) {
+                return invalidRequest(requestId);
+            }
+            JsonNode json = strictJson.readTree(new InputStreamReader(
+                    new ByteArrayInputStream(bytes), StandardCharsets.UTF_8.newDecoder()));
             if (!json.isObject() || json.size() != 2 || !json.path("clientMessageId").isTextual() || !json.path("content").isTextual()) {
                 return invalidRequest(requestId);
             }

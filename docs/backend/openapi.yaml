@@ -119,13 +119,14 @@ paths:
       x-preconditions: Không cần account hoặc credential cũ.
       x-side-effects: Atomic insert customer_sessions + conversations; BOT_ACTIVE, assignee NULL, last_message_seq=0;
         chỉ trả raw token tại đây.
-      x-validation: Không body hoặc {}; field khác/null body bị từ chối. TTL không được suy từ ví dụ expiresAt.
+      x-validation: Không body hoặc object JSON rỗng. Quá 1.024 byte thực nhận trả 400 VALIDATION_ERROR.
+        Field khác hoặc null body bị từ chối. TTL không được suy từ ví dụ expiresAt.
       x-contract-status: Specified baseline; DTO Proposed
       x-pending-decisions:
       - D02-02
       requestBody:
         required: false
-        description: Không body hoặc {}; JSON DTO, reject unknown fields; không nhận role/owner/sender từ client.
+        description: Không body hoặc object JSON rỗng. Giới hạn 1.024 byte theo body thực nhận, kể cả chunked.
         content:
           application/json:
             schema:
@@ -227,7 +228,8 @@ paths:
       x-authorization: Guest đúng owner với token còn hiệu lực. Replay được phép trên CLOSED.
       x-preconditions: Khóa row theo owner trước lookup. Kiểm state khi key chưa tồn tại.
       x-side-effects: Message mới và counter commit cùng transaction. Replay hoặc conflict giữ nguyên message, counter và state.
-      x-validation: Từ chối field hoặc query thừa, JSON trùng key, JSON trailing token và UTF-8 không hợp lệ.
+      x-validation: Quá 65.536 byte thực nhận trả 400 VALIDATION_ERROR.
+        Từ chối field hoặc query thừa, JSON trùng key, JSON trailing token và UTF-8 không hợp lệ.
       x-contract-status: Guest demo create and replay confirmed by Backend Owner.
       x-confirmed-decisions:
       - D03-02 sequenceNo là chuỗi thập phân trong CUSTOMER ACK
@@ -236,7 +238,8 @@ paths:
       x-payload-hash: SHA-256 lowercase hex của UTF-8 JSON gọn chỉ có field content đã decode. Xem BE-03 mục 8.2.
       requestBody:
         required: true
-        description: JSON DTO, reject unknown fields; không nhận role/owner/sender từ client.
+        description: JSON UTF-8, tối đa 65.536 byte thực nhận, kể cả chunked.
+          Content sau decode tối đa 4.000 Unicode scalar values. Từ chối field ngoài schema.
         content:
           application/json:
             schema:

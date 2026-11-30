@@ -30,6 +30,7 @@ import static io.github.ltacode.aichatbot.web.ApiResponses.response;
 @Profile("(local | test) & !migration")
 public class GuestSessionController {
     private static final Logger log = LoggerFactory.getLogger(GuestSessionController.class);
+    private static final int MAX_BODY_BYTES = 1_024;
 
     private final GuestSessionService sessions;
     private final JsonFactory json;
@@ -81,7 +82,11 @@ public class GuestSessionController {
                 return HttpStatus.UNSUPPORTED_MEDIA_TYPE;
             }
             body.unread(first);
-            try (JsonParser parser = json.createParser(body)) {
+            byte[] bytes = body.readNBytes(MAX_BODY_BYTES + 1);
+            if (bytes.length > MAX_BODY_BYTES) {
+                return HttpStatus.BAD_REQUEST;
+            }
+            try (JsonParser parser = json.createParser(bytes)) {
                 if (parser.nextToken() == JsonToken.START_OBJECT && parser.nextToken() == JsonToken.END_OBJECT
                         && parser.nextToken() == null) {
                     return null;

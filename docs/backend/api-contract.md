@@ -101,7 +101,7 @@ F-03/G-03 nhận `{isActive:false}` để vô hiệu. F-01 cung cấp danh sách
 | Query parameters | Không có; unknown query bị từ chối. |
 | Request headers | Accept: application/json; X-Request-ID: 00000007-1111-4111-8111-000000000007; Content-Type: application/json; ví dụ credential vô hiệu, CSRF/cookie chỉ theo profile Pending; X-Request-ID optional |
 | Request body | EmptyRequest optional (absent hoặc {}) |
-| Validation | Không body hoặc {}; field khác/null body bị từ chối. TTL không được suy từ ví dụ expiresAt. Các field schema và additionalProperties trong YAML áp dụng; unknown query/JSON duplicate key 400. |
+| Validation | Không body hoặc object JSON rỗng. Tối đa 1.024 byte thực nhận, kể cả chunked. Quá giới hạn, field khác, null body, query thừa hoặc JSON lỗi trả `400 VALIDATION_ERROR`. Body có media type sai trả `415 UNSUPPORTED_MEDIA_TYPE`. TTL không được suy từ ví dụ expiresAt. |
 | Preconditions | Không cần account hoặc credential cũ. |
 | Response body / statuses | GuestSession; success 201; errors 400, 415, 500, 503 |
 | Business rules | BR-07, BR-CT-07 |
@@ -145,7 +145,7 @@ F-03/G-03 nhận `{isActive:false}` để vô hiệu. F-01 cung cấp danh sách
 | Query parameters | Không có; unknown query bị từ chối. |
 | Request headers | Accept: application/json; X-Request-ID: 00000007-1111-4111-8111-000000000007; Content-Type: application/json; Authorization: Guest example-only-not-a-valid-guest-token; ví dụ credential vô hiệu, CSRF/cookie chỉ theo profile Pending; X-Request-ID optional |
 | Request body | CustomerMessageInput required |
-| Validation | Chỉ nhận UUID clientMessageId và content UTF-8. Content sau decode dài 1–4.000 Unicode scalar values, chứa ít nhất một ký tự ngoài Unicode White_Space, loại NUL và surrogate đơn lẻ. Giữ nguyên content hợp lệ. Query fields, JSON duplicate key, field thừa hoặc JSON trailing token trả 400. |
+| Validation | Chỉ nhận UUID clientMessageId và content UTF-8. Tối đa 65.536 byte thực nhận, kể cả chunked. Quá cap trả `400 VALIDATION_ERROR`. Content sau decode dài 1–4.000 Unicode scalar values, chứa ít nhất một ký tự ngoài Unicode White_Space, loại NUL và surrogate đơn lẻ. Giữ nguyên content hợp lệ. Query fields, JSON duplicate key, field thừa hoặc JSON trailing token trả 400. Body có media type sai trả 415. |
 | Preconditions | Khóa conversation theo owner trước lookup. Kiểm state trên row đã khóa khi key chưa tồn tại. |
 | Response body / statuses | CustomerMessageAck. HTTP 201 sau insert commit. HTTP 200 replay cùng DTO của message đã lưu. Lỗi 400, 401, 404, 409, 415, 500 hoặc 503. |
 | Business rules | BR-06, BR-07, BR-08, BR-CT-05, BR-CT-07 |
