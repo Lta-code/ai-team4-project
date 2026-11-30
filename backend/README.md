@@ -639,3 +639,7 @@ Nhóm test BE-42 chạy bằng Java 21. Handoff, claim và BOT persistence dùng
 ## 48. BE-43 — PostgreSQL integration testing
 
 Chạy default verify bằng Java 21. Sau khi Project Owner duyệt tài nguyên disposable cho lượt chạy, dùng harness BE-43 với PostgreSQL 17.9 local và Python 3.11+. Harness chạy Flyway clean/upgrade trên hai database riêng, kiểm payload catalog/FAQ, rồi chạy các selector Failsafe đã duyệt theo thứ tự Admin → Chat → Prediction. Mỗi nhóm có ACL theo cột riêng. Harness thu hồi quyền giữa các nhóm và dọn đúng tài nguyên đã tạo theo OID. [Cách chạy và bản đồ minh chứng](../docs/backend/BE-43-postgres-integration-verification.md)
+
+## 49. BE-44 — Demo tích hợp Backend
+
+Level A đã chạy đủ 10 kịch bản bằng Spring Boot, PostgreSQL 17.9, HTTP/STOMP thật và ML stub local. Dùng `backend/scripts/be44_demo.py` từ repo root sau khi có approval và default verify bằng Java 21. Harness áp canonical V1/V2, kiểm 28 sản phẩm và 36 FAQ, rồi đóng process và dọn đúng database cùng ba role disposable theo OID. React real mode và FastAPI/PhoBERT thật còn chờ bàn giao. [Tái lập demo, checklist tích hợp và minh chứng](../docs/backend/BE-44-e2e-verification.md)
