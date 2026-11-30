@@ -75,11 +75,11 @@ class CustomerMessageServiceTest {
         assertThat(response.created()).isTrue();
         assertThat(response.message().sequenceNo()).isEqualTo("1");
         assertThat(response.toString()).doesNotContain(CONTENT);
+        verify(events).publishEvent(new CustomerMessageStored(messageId, conversationId, 1L));
         if (status == ConversationStatus.BOT_ACTIVE) {
             verify(events).publishEvent(new CustomerMessageCommitted(messageId));
-        } else {
-            verifyNoInteractions(events);
         }
+        verifyNoMoreInteractions(events);
     }
 
     @Test

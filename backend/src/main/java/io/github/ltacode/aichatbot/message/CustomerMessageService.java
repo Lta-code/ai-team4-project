@@ -58,6 +58,7 @@ public class CustomerMessageService {
         message.setRequestPayloadHash(hash);
 
         CustomerMessageResponse response = CustomerMessageResponse.from(messages.save(message));
+        events.publishEvent(new CustomerMessageStored(response.messageId(), conversationId, sequence));
         if (state == ConversationStatus.BOT_ACTIVE) {
             events.publishEvent(new CustomerMessageCommitted(response.messageId()));
         }

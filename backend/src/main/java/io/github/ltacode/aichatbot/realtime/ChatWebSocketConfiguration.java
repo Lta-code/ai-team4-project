@@ -30,6 +30,7 @@ import org.springframework.messaging.simp.stomp.StompCommand;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.scheduling.TaskScheduler;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.web.socket.WebSocketHandler;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
@@ -45,13 +46,16 @@ import org.springframework.web.socket.server.HandshakeInterceptor;
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 class ChatWebSocketConfiguration implements WebSocketMessageBrokerConfigurer {
     private final ChatStompInterceptor inbound;
+    private final ChatMessageDeliveryGuard delivery;
     private final TaskScheduler scheduler;
     private final List<String> origins;
 
     ChatWebSocketConfiguration(GuestAuthenticationService guests, StaffAuthentication staff, ConversationRepository conversations,
+                               PlatformTransactionManager transactions,
                                @Lazy @Qualifier("messageBrokerTaskScheduler") TaskScheduler scheduler,
                                @Value("${chatbot.websocket.allowed-origins}") String configuredOrigins) {
         this.inbound = new ChatStompInterceptor(guests, staff, new ChatSubscriptionAuthorization(conversations));
+        this.delivery = new ChatMessageDeliveryGuard(inbound, transactions);
         this.scheduler = scheduler;
         this.origins = Arrays.stream(configuredOrigins.split(",", -1)).map(String::strip).map(ChatWebSocketConfiguration::origin)
                 .distinct().toList();
@@ -84,7 +88,7 @@ class ChatWebSocketConfiguration implements WebSocketMessageBrokerConfigurer {
     @Override
     public void configureWebSocketTransport(WebSocketTransportRegistration registry) {
         registry.setMessageSizeLimit(64 * 1024).setSendBufferSizeLimit(1024 * 1024)
-                .setTimeToFirstMessage(10_000).setSendTimeLimit(10_000);
+                .setTimeToFirstMessage(10_000).setSendTimeLimit(10_000).addDecoratorFactory(delivery);
     }
 
     @EventListener

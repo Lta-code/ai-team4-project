@@ -5,6 +5,7 @@ import io.github.ltacode.aichatbot.staff.StaffAuthentication;
 import io.github.ltacode.aichatbot.staff.StaffRole;
 import java.security.Principal;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -85,17 +86,17 @@ final class ChatStompInterceptor implements ChannelInterceptor {
                 if (!subscriptions.permits(frame.getDestination(), current.id(), current.staffRole())) {
                     throw rejected("FORBIDDEN");
                 }
-                if (socket.ids.size() >= MAX_SUBSCRIPTIONS) {
+                if (socket.destinations.size() >= MAX_SUBSCRIPTIONS) {
                     throw rejected("RATE_LIMITED");
                 }
-                if (!socket.ids.add(id)) {
+                if (socket.destinations.putIfAbsent(id, frame.getDestination()) != null) {
                     throw rejected("FORBIDDEN");
                 }
             }
             case UNSUBSCRIBE -> {
                 requireConnected(socket);
                 requireHeaders(frame, message, UNSUBSCRIBE_HEADERS);
-                if (!socket.ids.remove(subscriptionId(frame))) {
+                if (socket.destinations.remove(subscriptionId(frame)) == null) {
                     throw rejected("FORBIDDEN");
                 }
             }
@@ -103,6 +104,14 @@ final class ChatStompInterceptor implements ChannelInterceptor {
             default -> throw rejected("FORBIDDEN");
         }
         return message;
+    }
+
+    boolean mayDeliver(SocketIdentity socket, String subscriptionId, String destination) {
+        if (socket == null || !socket.hasSubscription(subscriptionId, destination)) {
+            return false;
+        }
+        var current = verify(socket.token, socket.guest);
+        return socket.identity.equals(current) && subscriptions.permits(destination, current.id(), current.staffRole());
     }
 
     private Identity verify(String token, boolean guest) {
@@ -163,7 +172,7 @@ final class ChatStompInterceptor implements ChannelInterceptor {
         private final String token;
         private final boolean guest;
         private final Identity identity;
-        private final Set<String> ids = ConcurrentHashMap.newKeySet();
+        private final Map<String, String> destinations = new ConcurrentHashMap<>();
         private volatile boolean connected;
 
         private SocketIdentity(String token, boolean guest, Identity identity) {
@@ -174,6 +183,10 @@ final class ChatStompInterceptor implements ChannelInterceptor {
 
         void connected() {
             connected = true;
+        }
+
+        boolean hasSubscription(String id, String destination) {
+            return connected && id != null && destination != null && destination.equals(destinations.get(id));
         }
 
         @Override public String getName() { return name; }

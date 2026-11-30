@@ -574,4 +574,15 @@ Kiểm thử từ `backend/` trên Java 21. Chạy `verify` trước để biên
 .\mvnw.cmd -o -B -ntp -Ppostgres-it -Dit.test=ChatWebSocketIT failsafe:integration-test failsafe:verify
 ```
 
-Phát thông báo nghiệp vụ thuộc BE-37. Trước khi bật, kiểm credential còn hiệu lực, role, scope và subscription cho từng socket tại thời điểm giao, kể cả frame đã xếp hàng. Reconnect/backfill và kiểm thử tải thuộc BE-38/39.
+## 42. BE-37 — MESSAGE_CREATED sau commit
+
+Backend phát `MESSAGE_CREATED` cho tin CUSTOMER, BOT và STAFF đã commit vào `/user/queue/conversations/{conversationId}/messages`. Payload có `type`, `conversationId`, `messageId`, `sequenceNo` dạng chuỗi thập phân và `senderType`. REST History cung cấp nội dung. Frontend chịu được event bị mất hoặc trùng và có thể dùng `messageId` để dedup. [Payload và ACL realtime](../docs/backend/realtime-contract.md#message_created-đã-duyệt-ở-be-37)
+
+Sau khi Spring lấy frame ra khỏi bộ đệm, Backend kiểm credential còn hiệu lực và quyền hiện hành của từng socket trước khi ghi ra transport. Rollback, replay và BOT bị suppress giữ nguyên hành vi cũ. Reconnect/backfill và kiểm thử tải thuộc BE-38/39.
+
+Kiểm thử từ `backend/` bằng Java 21. Chuẩn bị database V1-only `ai_chatbot_be37_it` và đúng app/fixture role trước bước Failsafe. Truyền credential riêng qua `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `BE37_FIXTURE_USERNAME` và `BE37_FIXTURE_PASSWORD`.
+
+```powershell
+.\mvnw.cmd -o -B -ntp verify
+.\mvnw.cmd -o -B -ntp -Ppostgres-it -Dit.test=MessageCreatedIT failsafe:integration-test failsafe:verify
+```

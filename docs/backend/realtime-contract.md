@@ -1,5 +1,27 @@
 # BE-05 — WebSocket/STOMP Real-time Communication Contract
 
+## MESSAGE_CREATED đã duyệt ở BE-37
+
+Backend gửi notification best-effort sau khi tin CUSTOMER, BOT hoặc STAFF đã commit. Đăng ký `/user/queue/conversations/{conversationId}/messages` theo ACL BE-36. REST History cung cấp nội dung và dữ liệu đầy đủ. Reconnect và backfill thuộc BE-38.
+
+```json
+{
+  "type": "MESSAGE_CREATED",
+  "conversationId": "00000001-1111-4111-8111-000000000001",
+  "messageId": "00000002-1111-4111-8111-000000000002",
+  "sequenceNo": "9007199254740993",
+  "senderType": "CUSTOMER"
+}
+```
+
+Payload có đúng năm trường. `conversationId` và `messageId` là UUID string. `sequenceNo` là chuỗi thập phân dương trong phạm vi PostgreSQL BIGINT. `senderType` là `CUSTOMER`, `BOT` hoặc `STAFF`. Client dùng `messageId` để dedup và `BigInt` nếu cần so sánh sequence. Nội dung tin nằm trong REST History. Payload này không chứa credential hoặc thông tin account. DTO mở rộng ở BE-05 §9 là bản đề xuất lịch sử.
+
+Guest cần là owner. STAFF cần là assignee hiện tại của `AGENT_ACTIVE`. ADMIN chỉ có quyền queue như BE-36. Publisher gửi tới từng routing principal có subscription hợp lệ theo destination. Khi Spring lấy frame khỏi bộ đệm gửi, Backend kiểm subscription ID, destination và credential đã bind, rồi đọc quyền hiện tại trong transaction mới read-only `READ_COMMITTED`. Frame bị bỏ khi quyền hoặc dữ liệu kiểm quyền không còn hợp lệ. Heartbeat và control frames tiếp tục đi qua Spring. Kết quả kiểm quyền áp dụng ngay trước native `sendMessage`, với khoảng thời gian giữa lần kiểm và thao tác ghi mạng. Dữ liệu đã giao xuống transport không thể thu hồi.
+
+Replay, rollback, insert thất bại và BOT bị suppress không tạo notification mới. Lỗi notification được xử lý riêng để giữ kết quả ghi tin đã commit. Client phải chịu được notification mất, trùng hoặc ngoài thứ tự, kể cả cùng socket có nhiều subscription ID trên một destination. State và staff queue publication chưa nằm trong BE-37.
+
+Kiểm chứng BE-37 đạt 765 test mặc định và 18 ca `MessageCreatedIT` trên PostgreSQL 17.9 V1-only. Ca hai frame trên cùng socket giữ frame đầu trong lần rút từ send buffer. Frame sau được Spring đưa vào bộ đệm trong lúc đó, rồi được kiểm quyền lại sau khi expiry đã commit. Xem [lệnh tái hiện trong Backend README](../../backend/README.md#42-be-37--message_created-sau-commit).
+
 ## Profile Backend demo đã duyệt ở BE-36
 
 Phần này áp dụng cho transport, authentication và subscription của BE-36. Các mục BE-05 bên dưới lưu thiết kế G1 để truy vết RT-D01–RT-D16. Với BE-36, dùng Staff Bearer của BE-27 và Guest token của BE-12/14. Cookie/CSRF bootstrap của draft G1 không áp dụng cho CONNECT. Mỗi socket dùng một credential trong native STOMP header, và các HTTP security chain giữ nguyên.
@@ -22,7 +44,7 @@ Phần này áp dụng cho transport, authentication và subscription của BE-3
 
 Một `ERROR` do request bị từ chối có `code`, `message`, `requestId` và `details`. Sai quyền và hội thoại không tồn tại cùng trả `FORBIDDEN`. Guest hết hạn trả `SESSION_EXPIRED`. Staff hết hạn, logout, inactive hoặc role trong socket không còn khớp trả `UNAUTHENTICATED`. Đăng ký quá giới hạn trả `RATE_LIMITED`. Client xử lý terminal `ERROR` và socket close, kể cả khi kết nối chấm dứt trước khi nhận được body. Không đưa token, raw frame hoặc nội dung chat vào log.
 
-**Điều kiện giao BE-37.** BE-36 kiểm current authorization ở CONNECT và SUBSCRIBE. Socket im lặng có thể còn mở và broker có thể còn giữ subscription cũ cho đến khi disconnect. Trước khi đưa bất kỳ thông báo thật nào ra transport, BE-37 phải kiểm lại credential cụ thể, role, owner/assignment và subscription của từng socket, kể cả frame đã xếp hàng. Kết quả không còn đủ quyền hoặc dependency kiểm quyền lỗi phải bị chặn. BE-36 chỉ dùng server notification tổng hợp trong test để xác minh routing tới đúng một socket. Staff History và Conversation State REST vẫn là phụ thuộc riêng của reconnect/backfill.
+**Ranh giới BE-36.** BE-36 kiểm current authorization ở CONNECT và SUBSCRIBE. Socket im lặng có thể còn mở và broker có thể còn giữ subscription cũ đến khi disconnect. Profile BE-37 ở trên bổ sung kiểm quyền trước khi giao frame. Staff History và Conversation State REST vẫn là phụ thuộc riêng của reconnect/backfill.
 
 Ví dụ tối thiểu cho Trí Anh với `@stomp/stompjs`. Nếu dùng Vite, cấu hình Origin trang Frontend `http://localhost:5173` tại Backend. `authorization` là credential đã cấp bởi REST.
 
