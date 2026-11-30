@@ -586,3 +586,16 @@ Kiểm thử từ `backend/` bằng Java 21. Chuẩn bị database V1-only `ai_c
 .\mvnw.cmd -o -B -ntp verify
 .\mvnw.cmd -o -B -ntp -Ppostgres-it -Dit.test=MessageCreatedIT failsafe:integration-test failsafe:verify
 ```
+
+## 43. BE-38 — Reconnect và REST backfill
+
+Guest reconnect `/ws/chat`, chờ `CONNECTED`, gửi SUBSCRIBE cho cùng hội thoại và đọc `GET /api/v1/conversations/{conversationId}/messages` từ `afterSeq` đã merge. Phân trang bằng `nextSeq` và `hasMore`. `MESSAGE_CREATED` kích hoạt đọc REST, và client dedup theo `messageId`, sắp xếp bằng `BigInt(sequenceNo)`. Sau reconnect chạy lại tail một lần. Khi tab hiển thị, đề xuất reconcile mỗi 30 giây và khi focus hoặc online trở lại. [Hướng dẫn tích hợp và pseudocode](../docs/backend/realtime-contract.md#reconnect-và-rest-backfill-cho-guest-ở-be-38)
+
+`ReconnectBackfillIT` dùng Backend harness với WebSocket/STOMP và PostgreSQL thật. Chuẩn bị disposable `ai_chatbot_be38_it` V1-only và đúng app/fixture role đã duyệt, sau đó chạy bằng Java 21 từ `backend/`. Cấp credential qua `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `BE38_FIXTURE_USERNAME` và `BE38_FIXTURE_PASSWORD`.
+
+```powershell
+.\mvnw.cmd -o -B -ntp verify
+.\mvnw.cmd -o -B -ntp -Ppostgres-it -Dit.test=ReconnectBackfillIT failsafe:integration-test failsafe:verify
+```
+
+Staff History, Conversation State REST và React E2E cần xác minh riêng. Guest recovery phụ thuộc vào quyền hiện tại và REST hoạt động.

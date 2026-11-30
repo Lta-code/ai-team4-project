@@ -1,5 +1,44 @@
 # BE-05 — WebSocket/STOMP Real-time Communication Contract
 
+## Reconnect và REST backfill cho Guest ở BE-38
+
+Hướng dẫn tích hợp cho Trí Anh. Reconnect tới `/ws/chat` với `v12.stomp` và native CONNECT header `Authorization: Guest <opaque-token>`. Trong callback `CONNECTED`, gắn handler và gửi SUBSCRIBE `/user/queue/conversations/{conversationId}/messages`. Dùng [payload `MESSAGE_CREATED` năm trường](#message_created-đã-duyệt-ở-be-37) làm tín hiệu để gọi REST History.
+
+`CONNECTED` xác nhận phiên STOMP. Một `MESSAGE` hợp lệ xác nhận broker đã giao từ subscription tại thời điểm đó. Trong lúc stream yên lặng, client chỉ biết đã gửi yêu cầu SUBSCRIBE. Spring Simple Broker không có `RECEIPT` để xác nhận đăng ký. Bắt đầu đọc REST ngay sau khi gửi SUBSCRIBE và vẫn chạy lượt đọc lại tail cho cửa sổ giữa truy vấn và đăng ký broker.
+
+```http
+GET /api/v1/conversations/00000001-1111-4111-8111-000000000001/messages?afterSeq=9007199254740993&pageSize=50
+Authorization: Guest <opaque-token>
+```
+
+History trả `{messages, nextSeq, hasMore}`. Bắt đầu từ `"0"` khi chưa đồng bộ. Mỗi trang đọc `sequenceNo > afterSeq` theo thứ tự tăng dần. Trang rỗng trả nguyên cursor. `hasMore=false` mô tả snapshot của trang vừa đọc. Xem [scope B-02, lỗi và schema](BE-17-history-decisions.md#contract-được-duyệt).
+
+```text
+on CONNECTED for the current guest session and conversation:
+    subscribe with the hint handler already attached
+    set repeatTail = true; schedule one history worker
+
+on a valid hint for the current conversation:
+    if BigInt(hint.sequenceNo) > BigInt(cursor): mark dirty and schedule the worker
+
+history worker, one request in flight per conversation:
+    while a page is pending, dirty, or repeatTail is set:
+        clear dirty before GET; preserve any hint arriving during the request
+        GET B-02 afterSeq=cursor
+        discard response if guest session or conversation changed
+        merge valid rows by messageId and order by BigInt(sequenceNo)
+        save nextSeq with the merged history after the merge succeeds
+        if hasMore: continue from nextSeq
+        if repeatTail: clear it and request one more page
+        otherwise continue only if dirty; yield between bounded batches
+```
+
+`cursor` đại diện cho lịch sử đã merge, không nhảy tới sequence lớn nhất trong WebSocket hint hoặc REST POST ACK. Giữ `sequenceNo` và `nextSeq` dưới dạng chuỗi, dùng `BigInt` để so sánh và chấp nhận khoảng trống. Notification có thể mất, trùng, đến muộn hoặc sai thứ tự. Một lần REST lỗi giữ nguyên cursor. `401` dừng recovery và yêu cầu xác thực phù hợp. Phiên Guest mới bắt đầu với scope và cursor riêng. `404` dừng scope hiện tại. Lỗi mạng hoặc `503` chờ lượt reconcile có giới hạn. Hủy hoặc bỏ response của session/hội thoại cũ khi người dùng chuyển scope.
+
+Đề xuất Frontend chạy reconciliation khi focus, online trở lại và mỗi **30 giây khi tab hiển thị** để đọc bù kể cả khi không có hint. Tác vụ này chạy phía client. Recovery phụ thuộc vào credential còn hiệu lực, REST khả dụng và client tiếp tục reconciliation. STAFF đúng assignment vẫn nhận được notification theo BE-36/37. Staff History và Conversation State REST chưa có trong phạm vi này nên chưa có backfill nội dung cho STAFF. Kiểm chứng BE-38 dùng Backend harness với STOMP và PostgreSQL thật. React E2E sẽ được xác minh riêng.
+
+`ReconnectBackfillIT` đã kiểm thành công trên PostgreSQL 17.9 V1-only. Trong ca đăng ký trễ, harness đối chiếu subscription registry của broker trước và sau khi nhả latch. Một socket đối chứng nhận hint của tin commit trong khoảng trống. Socket reconnect lấy được tin bằng REST khi chưa có hint mới, rồi nhận được notification thật của lần commit tiếp theo. Xem [lệnh tái hiện](../../backend/README.md#43-be-38--reconnect-và-rest-backfill).
+
 ## MESSAGE_CREATED đã duyệt ở BE-37
 
 Backend gửi notification best-effort sau khi tin CUSTOMER, BOT hoặc STAFF đã commit. Đăng ký `/user/queue/conversations/{conversationId}/messages` theo ACL BE-36. REST History cung cấp nội dung và dữ liệu đầy đủ. Reconnect và backfill thuộc BE-38.
