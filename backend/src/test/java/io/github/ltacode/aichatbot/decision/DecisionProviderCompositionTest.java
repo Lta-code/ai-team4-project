@@ -34,6 +34,7 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.RowMapper;
@@ -268,7 +269,9 @@ class DecisionProviderCompositionTest {
     }
 
     @Configuration(proxyBeanMethods = false)
-    @ComponentScan(basePackageClasses = ProductLookupService.class)
+    @ComponentScan(basePackageClasses = ProductLookupService.class,
+            excludeFilters = @ComponentScan.Filter(type = FilterType.REGEX,
+                    pattern = "io\\.github\\.ltacode\\.aichatbot\\.product\\.AdminProduct.*"))
     @Import(FaqMatchingService.class)
     static class CatalogWiring { }
 

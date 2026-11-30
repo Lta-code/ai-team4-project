@@ -4,6 +4,8 @@ import io.github.ltacode.aichatbot.slot.SlotExtractionResult.Price;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,8 +36,8 @@ final class ProductCatalogQuery {
                 )
             ))
             """.formatted(EXACT_NAME, NAME_FORM.formatted("p.name"), NAME_FORM.formatted("n.name"));
-    private static final String FACTS = """
-            SELECT p.id, p.sku, p.name, p.category, p.price, p.stock_qty,
+    private static final String FACT_COLUMNS = """
+            p.id, p.sku, p.name, p.category, p.price, p.stock_qty,
               CASE WHEN jsonb_typeof(p.attributes_json -> 'accessory_type') = 'string'
                 THEN p.attributes_json ->> 'accessory_type' END AS accessory_type,
               CASE WHEN jsonb_typeof(p.attributes_json -> 'connection') = 'string'
@@ -45,6 +47,7 @@ final class ProductCatalogQuery {
               CASE WHEN jsonb_typeof(p.attributes_json -> 'storage_gb') = 'number'
                 THEN CAST(p.attributes_json ->> 'storage_gb' AS numeric) END AS storage_gb
             """.stripTrailing();
+    static final String ADMIN_COLUMNS = FACT_COLUMNS + ", p.is_active, p.created_at, p.updated_at";
 
     private final JdbcClient jdbc;
 
@@ -53,7 +56,7 @@ final class ProductCatalogQuery {
     }
 
     Rows find(ProductLookupCriteria criteria, String sku, String name) {
-        var sql = new StringBuilder(FACTS);
+        var sql = new StringBuilder("SELECT ").append(FACT_COLUMNS);
         var parameters = new HashMap<String, Object>();
         if (name != null) {
             sql.append(", (").append(EXACT_NAME).append(") AS exact_name")
@@ -94,27 +97,43 @@ final class ProductCatalogQuery {
     }
 
     List<ProductFacts> browse(ProductCatalogService.Filters filters, int limit, long offset) {
-        var sql = new StringBuilder(FACTS).append("\nFROM public.products p");
+        var sql = new StringBuilder("SELECT ").append(FACT_COLUMNS);
+        var parameters = browseFilters(sql, filters.q(), filters.category(), true);
+        add(sql, parameters, "AND p.price >= :minPrice", "minPrice", filters.minPrice());
+        add(sql, parameters, "AND p.price <= :maxPrice", "maxPrice", filters.maxPrice());
+        return page(sql, parameters, limit, offset).query((rs, row) -> readFacts(rs)).list();
+    }
+
+    List<AdminRow> browseAdmin(String search, String category, Boolean active, int limit, long offset) {
+        var sql = new StringBuilder("SELECT ").append(ADMIN_COLUMNS);
+        var parameters = browseFilters(sql, search, category, active);
+        return page(sql, parameters, limit, offset).query((rs, row) -> readAdmin(rs)).list();
+    }
+
+    private static Map<String, Object> browseFilters(StringBuilder sql, String search, String category, Boolean active) {
+        sql.append("\nFROM public.products p");
         var parameters = new HashMap<String, Object>();
-        if (filters.q() != null) {
+        if (search != null) {
             sql.append(" CROSS JOIN (SELECT ").append(NAME_FORM.formatted("CAST(:search AS text)"))
                     .append(" AS needle) q");
-            parameters.put("search", filters.q());
+            parameters.put("search", search);
             bindSpaces(parameters);
         }
-        sql.append(ACTIVE_ONLY);
-        if (filters.q() != null) {
+        sql.append(active == null ? "\nWHERE TRUE\n" : active ? ACTIVE_ONLY : "\nWHERE p.is_active IS FALSE\n");
+        if (search != null) {
             sql.append("""
                     AND (strpos(%s, q.needle) > 0 OR strpos(%s, q.needle) > 0)
                     """.formatted(NAME_FORM.formatted("p.name"), NAME_FORM.formatted("p.sku")));
         }
-        add(sql, parameters, "AND p.category = :category", "category", filters.category());
-        add(sql, parameters, "AND p.price >= :minPrice", "minPrice", filters.minPrice());
-        add(sql, parameters, "AND p.price <= :maxPrice", "maxPrice", filters.maxPrice());
+        add(sql, parameters, "AND p.category = :category", "category", category);
+        return parameters;
+    }
+
+    private JdbcClient.StatementSpec page(StringBuilder sql, Map<String, Object> parameters, int limit, long offset) {
         sql.append("ORDER BY p.created_at ASC, p.id ASC LIMIT :limit OFFSET :offset");
         parameters.put("limit", limit);
         parameters.put("offset", offset);
-        return jdbc.sql(sql.toString()).params(parameters).query((rs, row) -> readFacts(rs)).list();
+        return jdbc.sql(sql.toString()).params(parameters);
     }
 
     private static void bindSpaces(Map<String, Object> parameters) {
@@ -150,6 +169,12 @@ final class ProductCatalogQuery {
                 rs.getString("category"), rs.getBigDecimal("price"), rs.getObject("stock_qty", Integer.class), attributes);
     }
 
+    static AdminRow readAdmin(ResultSet rs) throws SQLException {
+        return new AdminRow(readFacts(rs), rs.getBoolean("is_active"),
+                rs.getObject("created_at", OffsetDateTime.class).toInstant(),
+                rs.getObject("updated_at", OffsetDateTime.class).toInstant());
+    }
+
     private static Integer positiveInteger(BigDecimal value) {
         if (value == null || value.signum() <= 0 || value.compareTo(BigDecimal.valueOf(Integer.MAX_VALUE)) > 0) {
             return null;
@@ -162,6 +187,8 @@ final class ProductCatalogQuery {
     }
 
     record Rows(List<ProductFacts> products, boolean truncated, boolean exact) { }
+
+    record AdminRow(ProductFacts facts, boolean active, Instant createdAt, Instant updatedAt) { }
 
     private record Row(ProductFacts product, boolean exactName) { }
 }

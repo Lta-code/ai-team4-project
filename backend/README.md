@@ -548,3 +548,9 @@ Guest owner đọc được tin STAFF đã commit qua B-02. UI Staff có thể h
 `GET /api/v1/products` là endpoint public chỉ đọc sản phẩm active. Nhận `q` (chuỗi con literal trong tên/SKU), `category`, `minPrice`, `maxPrice`, `page` và `pageSize`. Cận giá VND inclusive. `page` mặc định `0`, hợp lệ `0–999`. `pageSize` mặc định `50`, hợp lệ `1–100`. Kết quả xếp theo `created_at ASC, id ASC`. Tải trang tiếp theo khi `hasMore` là `true`.
 
 Danh mục demo gồm `dien_thoai`, `laptop`, `may_tinh_de_ban`, `may_tinh_bang`, `man_hinh`, `phu_kien`. Giá và tồn kho chưa biết trả `null`. Route chỉ công khai `id`, `sku`, `name`, `category`, `price`, `stockQty`, `attributes` với bốn key đã duyệt. Rate limit riêng của E-01 được hoãn đến BE-41. [Contract E-01](../docs/backend/api-contract.md#e-01--tra-cứu-catalog-sản-phẩm-active) · [Quyết định và kiểm chứng BE-32](../docs/backend/BE-32-product-catalog-decisions.md)
+
+## 39. BE-33 — Admin Product Management
+
+ADMIN active dùng Staff Bearer để gọi `GET /api/v1/admin/products`, `POST /api/v1/admin/products` và `PATCH /api/v1/admin/products/{productId}`. Danh sách Admin mặc định gồm cả sản phẩm active và inactive. UI có thể lấy lại ID từ danh sách để sửa hoặc kích hoạt lại. SKU chuẩn hóa chữ hoa khi tạo và bất biến sau đó. POST và PATCH chỉ trả thành công sau commit.
+
+PATCH giữ các field bỏ qua. `isActive: false` ẩn sản phẩm khỏi catalog public và các lượt lookup Bot sau commit. `isActive: true` kích hoạt lại. Gửi `attributes` để thay nhóm bốn key được quản lý, với `{}` để xóa nhóm đó. PostgreSQL giữ provenance và các thuộc tính ngoài nhóm này. Giới hạn body JSON là 8.192 byte thực nhận. [Contract F-01–F-03](../docs/backend/api-contract.md#f-01--danh-sách-quản-trị-product) · [Quyết định và kiểm chứng BE-33](../docs/backend/BE-33-admin-product-decisions.md)

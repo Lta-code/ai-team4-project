@@ -26,8 +26,8 @@ tags:
   description: Group G; P1 chỉ ở H, supporting endpoints Proposed không tạo FR/P0 mới.
 - name: Optional Features
   description: Group H; P1 chỉ ở H, supporting endpoints Proposed không tạo FR/P0 mới.
-x-contract-status: Guest REST demo through BE-17, Staff REST authentication in BE-27 and public catalog in BE-32
-x-implementation-status: Guest session creation, CUSTOMER create/retry, Guest history, Staff login/logout and public catalog are implemented.
+x-contract-status: Guest REST demo through BE-17, Staff REST authentication and product catalog through BE-33
+x-implementation-status: Guest session creation, CUSTOMER create/retry, Guest history, Staff login/logout, public catalog and Admin product management are implemented.
 x-base-commit: 6c24a8e
 x-guest-demo-contract:
   approved-on: '2026-11-29'
@@ -47,19 +47,19 @@ x-principal-selection: 'Guest routes dùng Guest credential. Staff REST BE-27 d�
   một principal theo scope của route. Role và ownership theo từng operation.'
 x-pending-decisions:
 - D02-02
-- D02-04
+- D02-04 # Staff Bearer được duyệt cho F-01–F-03, các phạm vi khác theo từng operation.
 - D02-07
 - D02-08
 - D02-09
 - D02-11 # Guest B-02 CLOSED đã xác nhận. Staff còn mở.
 - D02-12 # Guest B-01, B-04 và Staff D-03 đã xác nhận. Worker dedup còn mở.
 - D03-01
-- D03-02 # B-01 ACK và B-02 history đã xác nhận. Các phạm vi wire type khác còn mở.
+- D03-02 # B-01 ACK, B-02 history và giá E-01/F-02/F-03 đã xác nhận.
 - D03-03 # Guest B-01 và Staff D-03 đã xác nhận.
-- D03-04 # Guest B-02 và Staff D-01 đã xác nhận. Các list khác còn mở.
+- D03-04 # B-02, D-01, E-01 và F-01 đã xác nhận.
 - D03-05
 - D03-06
-- D03-07
+- D03-07 # F-03 đã xác nhận. Các phạm vi Admin khác còn mở.
 - D03-08
 - D03-09
 paths:
@@ -1075,23 +1075,56 @@ paths:
       tags:
       - Admin Product Management
       operationId: listAdminProducts
-      summary: Danh sách quản trị Product
-      description: 'Active ADMIN; không dùng public list thay danh sách inactive. Preconditions: ADMIN role hiện
-        hành. Validation: Filters/pageSize có miền xác định; public Guest/Staff không được đọc danh sách admin.
-        Side effects: Read-only; omit isActive nghĩa cả active/inactive. Status: Proposed route/projection supporting
-        FR-14. Policies còn Pending; không có code đang chạy.'
+      summary: Liệt kê sản phẩm cho ADMIN đang active
+      description: >-
+        Mặc định gồm cả active và inactive, theo created_at ASC, id ASC. Đọc thêm một hàng để tính hasMore.
+        Trang 999 và trang rỗng có hasMore false. Tham số sai, lặp hoặc ngoài danh sách trả 400.
       parameters:
       - $ref: '#/components/parameters/RequestId'
-      - $ref: '#/components/parameters/Q'
-      - $ref: '#/components/parameters/Category'
-      - $ref: '#/components/parameters/IsActive'
-      - $ref: '#/components/parameters/Page'
-      - $ref: '#/components/parameters/PageSize'
+      - name: q
+        in: query
+        description: >-
+          Chuỗi con literal trong tên hoặc SKU. Chuẩn hóa NFC, trim và gộp khoảng trắng Unicode, so sánh không phân biệt
+          hoa thường, giữ dấu tiếng Việt và dấu câu. Giá trị rỗng sau chuẩn hóa, NUL và surrogate không ghép cặp bị từ chối.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+        example: chuột
+      - name: category
+        in: query
+        description: >-
+          So khớp chính xác, phân biệt hoa thường sau trim khoảng trắng Unicode ở hai đầu. Giá trị sau trim
+          thuộc danh sách danh mục demo được duyệt.
+        schema:
+          type: string
+          minLength: 1
+          pattern: '^[\u0009-\u000d\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]*(?:dien_thoai|laptop|may_tinh_de_ban|may_tinh_bang|man_hinh|phu_kien)[\u0009-\u000d\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]*(?![\s\S])'
+        example: phu_kien
+      - name: isActive
+        in: query
+        description: Chỉ nhận true hoặc false chữ thường. Bỏ qua để lấy cả hai trạng thái.
+        schema:
+          type: boolean
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 999
+          default: 0
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
       security:
-      - BrowserSession: []
+      - StaffBearer: []
       responses:
         '200':
-          description: Thành công theo quyền và policy đã duyệt.
+          description: Thành công.
           headers:
             X-Request-ID:
               $ref: '#/components/headers/RequestId'
@@ -1101,32 +1134,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProductPage'
-              examples:
-                sample:
-                  value:
-                    products:
-                    - id: 00000005-1111-4111-8111-000000000005
-                      sku: DEMO-HEADPHONE-01
-                      name: Tai nghe Bluetooth Demo A
-                      category: tai_nghe
-                      price: '249000.00'
-                      stockQty: 12
-                      attributes:
-                        connection: bluetooth
-                      isActive: true
-                      createdAt: '2026-11-24T08:00:00Z'
-                      updatedAt: '2026-11-24T08:00:00Z'
-                    page: 0
-                    pageSize: 50
-                    hasMore: false
         '400':
           $ref: '#/components/responses/Error400_VALIDATION_ERROR'
         '401':
-          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+          $ref: '#/components/responses/Error401StaffBearer'
         '403':
           $ref: '#/components/responses/Error403_FORBIDDEN'
-        '429':
-          $ref: '#/components/responses/Error429_RATE_LIMITED'
         '500':
           $ref: '#/components/responses/Error500_INTERNAL_ERROR'
         '503':
@@ -1140,67 +1153,56 @@ paths:
       - BR-07
       x-roles:
       - ADMIN
-      x-authorization: Active ADMIN; không dùng public list thay danh sách inactive.
-      x-preconditions: ADMIN role hiện hành.
-      x-side-effects: Read-only; omit isActive nghĩa cả active/inactive.
-      x-validation: Filters/pageSize có miền xác định; public Guest/Staff không được đọc danh sách admin.
-      x-contract-status: Proposed route/projection supporting FR-14
-      x-pending-decisions:
+      x-contract-status: Confirmed and implemented in BE-33
+      x-confirmed-decisions:
       - D02-04
       - D03-04
     post:
       tags:
       - Admin Product Management
       operationId: createProduct
-      summary: Tạo Product
-      description: 'Active ADMIN + CSRF; input/unique policy hợp lệ. Preconditions: Schema/các field nguồn dữ liệu
-        được duyệt. Validation: sku <=80, name <=255 nonblank; category <=120/null; price NUMERIC(12,2) decimal/null,
-        stock int32 không âm/null; attributes object; SKU unique case-sensitive theo DDL. Side effects: Insert catalog/FAQ,
-        UUID/timestamps server sinh; không tạo model/hội thoại hoặc handoff. Status: Specified baseline; DTO Proposed.
-        Policies còn Pending; không có code đang chạy.'
+      summary: Tạo sản phẩm
+      description: >-
+        ADMIN đang active, tái kiểm quyền trong transaction. UUID và timestamps do PostgreSQL sinh.
+        SKU chuẩn hóa trùng, kể cả hàng inactive, trả DUPLICATE_SKU. Query parameter bị từ chối.
       parameters:
       - $ref: '#/components/parameters/RequestId'
       security:
-      - BrowserSession: []
-        CsrfToken: []
+      - StaffBearer: []
+      requestBody:
+        required: true
+        description: JSON UTF-8, tối đa 8192 byte thực nhận. Body rỗng, quá cỡ hoặc có key trùng trả 400.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductCreate'
       responses:
         '201':
-          description: Đã commit resource/ACK trước response.
+          description: Sản phẩm được tạo sau commit.
           headers:
             X-Request-ID:
               $ref: '#/components/headers/RequestId'
             Cache-Control:
               $ref: '#/components/headers/NoStore'
+            Location:
+              description: URI của sản phẩm vừa tạo, dùng cho PATCH.
+              schema:
+                type: string
+                example: /api/v1/admin/products/00000005-1111-4111-8111-000000000005
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Product'
-              examples:
-                sample:
-                  value:
-                    id: 00000005-1111-4111-8111-000000000005
-                    sku: DEMO-HEADPHONE-01
-                    name: Tai nghe Bluetooth Demo A
-                    category: tai_nghe
-                    price: '249000.00'
-                    stockQty: 12
-                    attributes:
-                      connection: bluetooth
-                    isActive: true
-                    createdAt: '2026-11-24T08:00:00Z'
-                    updatedAt: '2026-11-24T08:00:00Z'
         '400':
           $ref: '#/components/responses/Error400_VALIDATION_ERROR'
         '401':
-          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+          $ref: '#/components/responses/Error401StaffBearer'
         '403':
-          $ref: '#/components/responses/Error403_FORBIDDEN_CSRF_INVALID'
+          $ref: '#/components/responses/Error403_FORBIDDEN'
         '409':
           $ref: '#/components/responses/Error409_DUPLICATE_SKU'
         '415':
           $ref: '#/components/responses/Error415_UNSUPPORTED_MEDIA_TYPE'
-        '429':
-          $ref: '#/components/responses/Error429_RATE_LIMITED'
         '500':
           $ref: '#/components/responses/Error500_INTERNAL_ERROR'
         '503':
@@ -1214,55 +1216,35 @@ paths:
       - BR-07
       x-roles:
       - ADMIN
-      x-authorization: Active ADMIN + CSRF; input/unique policy hợp lệ.
-      x-preconditions: Schema/các field nguồn dữ liệu được duyệt.
-      x-side-effects: Insert catalog/FAQ, UUID/timestamps server sinh; không tạo model/hội thoại hoặc handoff.
-      x-validation: sku <=80, name <=255 nonblank; category <=120/null; price NUMERIC(12,2) decimal/null, stock
-        int32 không âm/null; attributes object; SKU unique case-sensitive theo DDL.
-      x-contract-status: Specified baseline; DTO Proposed
-      x-pending-decisions:
+      x-contract-status: Confirmed and implemented in BE-33
+      x-confirmed-decisions:
       - D02-04
       - D03-02
       - D03-05
-      requestBody:
-        required: true
-        description: JSON DTO, reject unknown fields; không nhận role/owner/sender từ client.
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ProductCreate'
-            examples:
-              sample:
-                value:
-                  sku: DEMO-HEADPHONE-01
-                  name: Tai nghe Bluetooth Demo A
-                  category: tai_nghe
-                  price: '249000.00'
-                  stockQty: 12
-                  attributes:
-                    connection: bluetooth
-                  isActive: true
   /admin/products/{productId}:
     patch:
       tags:
       - Admin Product Management
       operationId: updateProduct
-      summary: Cập nhật hoặc vô hiệu Product
-      description: 'Active ADMIN + CSRF; resource tồn tại. Preconditions: Ít nhất một field writable; policy source
-        dữ liệu hợp lệ. Validation: Omit giữ nguyên; null chỉ được phép cho category/price/stockQty của Product;
-        null bool/name/SKU/template/intent bị từ chối. Không sửa id/timestamps/owner/role. Side effects: Chỉ update
-        field có trong body, updated_at; isActive=false vô hiệu, không hard-delete/cascade; Bot không dùng inactive
-        sau điểm kiểm dữ liệu được duyệt. Status: Specified baseline; DTO Proposed. Policies còn Pending; không
-        có code đang chạy.'
+      summary: Sửa, vô hiệu hoặc kích hoạt lại sản phẩm
+      description: >-
+        ADMIN đang active, tái kiểm quyền trong transaction. SKU bất biến. Chỉ áp field được gửi sau khi khóa hàng.
+        Giữ createdAt. updatedAt tăng khi dữ liệu đổi. PATCH lặp cùng giá trị giữ updatedAt. Query parameter bị từ chối.
       parameters:
       - $ref: '#/components/parameters/RequestId'
       - $ref: '#/components/parameters/ProductId'
       security:
-      - BrowserSession: []
-        CsrfToken: []
+      - StaffBearer: []
+      requestBody:
+        required: true
+        description: JSON UTF-8, tối đa 8192 byte thực nhận. Body rỗng, quá cỡ hoặc có key trùng trả 400.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductPatch'
       responses:
         '200':
-          description: Thành công theo quyền và policy đã duyệt.
+          description: Thành công.
           headers:
             X-Request-ID:
               $ref: '#/components/headers/RequestId'
@@ -1272,34 +1254,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Product'
-              examples:
-                sample:
-                  value:
-                    id: 00000005-1111-4111-8111-000000000005
-                    sku: DEMO-HEADPHONE-01
-                    name: Tai nghe Bluetooth Demo A
-                    category: tai_nghe
-                    price: '249000.00'
-                    stockQty: 12
-                    attributes:
-                      connection: bluetooth
-                    isActive: false
-                    createdAt: '2026-11-24T08:00:00Z'
-                    updatedAt: '2026-11-24T08:00:00Z'
         '400':
           $ref: '#/components/responses/Error400_VALIDATION_ERROR'
         '401':
-          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+          $ref: '#/components/responses/Error401StaffBearer'
         '403':
-          $ref: '#/components/responses/Error403_FORBIDDEN_CSRF_INVALID'
+          $ref: '#/components/responses/Error403_FORBIDDEN'
         '404':
           $ref: '#/components/responses/Error404_NOT_FOUND'
-        '409':
-          $ref: '#/components/responses/Error409_DUPLICATE_SKU'
         '415':
           $ref: '#/components/responses/Error415_UNSUPPORTED_MEDIA_TYPE'
-        '429':
-          $ref: '#/components/responses/Error429_RATE_LIMITED'
         '500':
           $ref: '#/components/responses/Error500_INTERNAL_ERROR'
         '503':
@@ -1313,29 +1277,12 @@ paths:
       - BR-07
       x-roles:
       - ADMIN
-      x-authorization: Active ADMIN + CSRF; resource tồn tại.
-      x-preconditions: Ít nhất một field writable; policy source dữ liệu hợp lệ.
-      x-side-effects: Chỉ update field có trong body, updated_at; isActive=false vô hiệu, không hard-delete/cascade;
-        Bot không dùng inactive sau điểm kiểm dữ liệu được duyệt.
-      x-validation: Omit giữ nguyên; null chỉ được phép cho category/price/stockQty của Product; null bool/name/SKU/template/intent
-        bị từ chối. Không sửa id/timestamps/owner/role.
-      x-contract-status: Specified baseline; DTO Proposed
-      x-pending-decisions:
+      x-contract-status: Confirmed and implemented in BE-33
+      x-confirmed-decisions:
       - D02-04
       - D03-02
       - D03-05
       - D03-07
-      requestBody:
-        required: true
-        description: JSON DTO, reject unknown fields; không nhận role/owner/sender từ client.
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ProductPatch'
-            examples:
-              sample:
-                value:
-                  isActive: false
   /admin/faqs:
     get:
       tags:
@@ -2385,52 +2332,29 @@ components:
           $ref: '#/components/schemas/Uuid'
         sku:
           type: string
-          minLength: 1
           maxLength: 80
-          pattern: \S
+          description: SKU đã lưu, bất biến sau khi tạo.
         name:
           type: string
-          minLength: 1
           maxLength: 255
-          pattern: \S
         category:
-          type:
-          - string
-          - 'null'
+          type: [string, 'null']
           maxLength: 120
         price:
-          type:
-          - string
-          - 'null'
-          pattern: ^(0|[1-9][0-9]{0,9})\.[0-9]{2}$
-          description: Proposed VND decimal string, 0.00..9999999999.99 theo NUMERIC(12,2); Pending D03-02.
+          anyOf:
+          - $ref: '#/components/schemas/CatalogMoney'
+          - type: 'null'
         stockQty:
-          type:
-          - integer
-          - 'null'
-          minimum: 0
-          maximum: 2147483647
+          $ref: '#/components/schemas/AdminProductStock'
         attributes:
-          type: object
-          additionalProperties: true
-          description: JSON object đã qua Data review; public DTO chỉ được giữ key công bố, không chứa secret/PII.
+          $ref: '#/components/schemas/PublicProduct/properties/attributes'
         isActive:
           type: boolean
         createdAt:
           $ref: '#/components/schemas/UtcTimestamp'
         updatedAt:
           $ref: '#/components/schemas/UtcTimestamp'
-      required:
-      - id
-      - sku
-      - name
-      - category
-      - price
-      - stockQty
-      - attributes
-      - isActive
-      - createdAt
-      - updatedAt
+      required: [id, sku, name, category, price, stockQty, attributes, isActive, createdAt, updatedAt]
       additionalProperties: false
     PublicProduct:
       type: object
@@ -2474,85 +2398,87 @@ components:
       additionalProperties: false
     ProductCreate:
       type: object
+      description: category, price và stockQty mặc định null. attributes mặc định object rỗng, isActive mặc định true.
       properties:
         sku:
           type: string
-          minLength: 1
-          maxLength: 80
-          pattern: \S
+          description: >-
+            Trim Unicode, chấp nhận ASCII không phân biệt hoa thường theo RT-(DT|LT|PC|TB|MH|PK)-[0-9]{3}.
+            Lưu uppercase và giữ SKU bất biến.
+          example: rt-pk-045
         name:
-          type: string
-          minLength: 1
-          maxLength: 255
-          pattern: \S
+          $ref: '#/components/schemas/AdminProductName'
         category:
-          type:
-          - string
-          - 'null'
-          maxLength: 120
+          $ref: '#/components/schemas/AdminProductCategory'
         price:
-          type:
-          - string
-          - 'null'
-          pattern: ^(0|[1-9][0-9]{0,9})\.[0-9]{2}$
-          description: Proposed VND decimal string, 0.00..9999999999.99 theo NUMERIC(12,2); Pending D03-02.
+          anyOf:
+          - $ref: '#/components/schemas/CatalogMoney'
+          - type: 'null'
         stockQty:
-          type:
-          - integer
-          - 'null'
-          minimum: 0
-          maximum: 2147483647
+          $ref: '#/components/schemas/AdminProductStock'
         attributes:
-          type: object
-          additionalProperties: true
-          description: JSON object đã qua Data review; public DTO chỉ được giữ key công bố, không chứa secret/PII.
+          $ref: '#/components/schemas/AdminProductAttributes'
         isActive:
           type: boolean
-      required:
-      - sku
-      - name
+          default: true
+      required: [sku, name]
       additionalProperties: false
-      description: 'Proposed defaults: category/price/stockQty null, attributes {}, isActive true, theo DDL; không
-        thiếu giá thành 0.'
     ProductPatch:
       type: object
+      description: Omit giữ nguyên. Null chỉ cho category, price và stockQty. SKU, UUID và timestamps do server quản lý.
       properties:
-        sku:
-          type: string
-          minLength: 1
-          maxLength: 80
-          pattern: \S
         name:
-          type: string
-          minLength: 1
-          maxLength: 255
-          pattern: \S
+          $ref: '#/components/schemas/AdminProductName'
         category:
-          type:
-          - string
-          - 'null'
-          maxLength: 120
+          $ref: '#/components/schemas/AdminProductCategory'
         price:
-          type:
-          - string
-          - 'null'
-          pattern: ^(0|[1-9][0-9]{0,9})\.[0-9]{2}$
-          description: Proposed VND decimal string, 0.00..9999999999.99 theo NUMERIC(12,2); Pending D03-02.
+          anyOf:
+          - $ref: '#/components/schemas/CatalogMoney'
+          - type: 'null'
         stockQty:
-          type:
-          - integer
-          - 'null'
-          minimum: 0
-          maximum: 2147483647
+          $ref: '#/components/schemas/AdminProductStock'
         attributes:
-          type: object
-          additionalProperties: true
-          description: JSON object đã qua Data review; public DTO chỉ được giữ key công bố, không chứa secret/PII.
+          $ref: '#/components/schemas/AdminProductAttributes'
         isActive:
           type: boolean
-      required: []
-      additionalProperties: false
+          description: false vô hiệu hóa, true kích hoạt lại.
       minProperties: 1
+      additionalProperties: false
+    AdminProductName:
+      type: string
+      description: 1–255 Unicode scalar values sau trim và NFC. Giữ khoảng trắng bên trong, từ chối ký tự điều khiển.
+    AdminProductCategory:
+      anyOf:
+      - type: string
+        pattern: '^[\u0009-\u000d\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]*(?:dien_thoai|laptop|may_tinh_de_ban|may_tinh_bang|man_hinh|phu_kien)[\u0009-\u000d\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]*(?![\s\S])'
+      - type: 'null'
+    AdminProductStock:
+      type: [integer, 'null']
+      minimum: 0
+      maximum: 2147483647
+      description: null là chưa biết. Client ghi số nguyên JSON, không gửi dấu thập phân hoặc số mũ.
+    AdminProductAttributes:
+      type: object
+      description: >-
+        Object phẳng tối đa 4 key và 1024 byte UTF-8 khi serialize gọn. PATCH thay nhóm key được quản lý.
+        Object rỗng xóa nhóm này. Các key đã lưu khác, gồm source, được giữ trong PostgreSQL.
+      maxProperties: 4
+      properties:
+        accessory_type:
+          type: string
+          enum: [Chuột, Bàn phím, Bộ sạc, Hub]
+        connection:
+          type: string
+          enum: [Bluetooth, USB có dây, USB-C sang HDMI]
+        ram_gb:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        storage_gb:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+      additionalProperties: false
     Faq:
       type: object
       properties:
@@ -2666,11 +2592,13 @@ components:
       properties:
         products:
           type: array
+          maxItems: 100
           items:
             $ref: '#/components/schemas/Product'
         page:
           type: integer
           minimum: 0
+          maximum: 999
         pageSize:
           type: integer
           minimum: 1
