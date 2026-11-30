@@ -1,10 +1,7 @@
 package io.github.ltacode.aichatbot.product;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.ObjectReader;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import io.github.ltacode.aichatbot.product.AdminProductRepository.Field;
 import io.github.ltacode.aichatbot.slot.CatalogVocabulary;
@@ -12,11 +9,9 @@ import io.github.ltacode.aichatbot.slot.SlotExtractionResult.Category;
 import io.github.ltacode.aichatbot.slot.VndPrice;
 import io.github.ltacode.aichatbot.staff.StaffPrincipal;
 import io.github.ltacode.aichatbot.staff.StaffRole;
+import io.github.ltacode.aichatbot.web.AdminJsonBody;
 import io.github.ltacode.aichatbot.web.ApiResponses;
 import jakarta.servlet.http.HttpServletRequest;
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.io.InputStreamReader;
 import java.math.BigDecimal;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -37,7 +32,6 @@ import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.QueryTimeoutException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -69,12 +63,11 @@ class AdminProductController {
     private static final BigDecimal MAX_INT = BigDecimal.valueOf(Integer.MAX_VALUE);
 
     private final AdminProductService products;
-    private final ObjectReader json;
+    private final AdminJsonBody json;
 
     AdminProductController(AdminProductService products, ObjectMapper mapper) {
         this.products = products;
-        this.json = mapper.reader().with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS,
-                DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS).with(JsonParser.Feature.STRICT_DUPLICATE_DETECTION);
+        this.json = new AdminJsonBody(mapper, MAX_BODY_BYTES);
     }
 
     @GetMapping(path = PATH, produces = MediaType.APPLICATION_JSON_VALUE)
@@ -100,7 +93,7 @@ class AdminProductController {
     @PostMapping(path = PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<?> create(@AuthenticationPrincipal StaffPrincipal principal, HttpServletRequest request) {
         return respond(principal, request, HttpStatus.CREATED, () -> {
-            var body = readBody(request);
+            var body = json.read(request);
             String sku = trim(text(body.path("sku")));
             if (!SKU.matcher(sku).matches() || !body.has("name")) {
                 throw new InvalidInput();
@@ -117,7 +110,7 @@ class AdminProductController {
             if (id == null) {
                 throw new InvalidInput();
             }
-            return products.patch(principal, id, fields(readBody(request), false));
+            return products.patch(principal, id, fields(json.read(request), false));
         });
     }
 
@@ -140,9 +133,9 @@ class AdminProductController {
                 response.location(URI.create(PATH + "/" + product.id()));
             }
             return response.body(result);
-        } catch (InvalidInput failure) {
+        } catch (InvalidInput | AdminJsonBody.InvalidBody failure) {
             return invalid(requestId);
-        } catch (InvalidMediaTypeException | UnsupportedType failure) {
+        } catch (AdminJsonBody.UnsupportedType failure) {
             return error(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "UNSUPPORTED_MEDIA_TYPE", "Body phải là application/json UTF-8", requestId);
         } catch (AdminProductService.Rejected failure) {
             return switch (failure.reason) {
@@ -158,31 +151,6 @@ class AdminProductController {
             }
             LOG.warn("Admin catalog operation failed requestId={}", requestId);
             return error(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "Không thể xử lý sản phẩm", requestId);
-        }
-    }
-
-    private JsonNode readBody(HttpServletRequest request) {
-        if (request.getQueryString() != null && !request.getQueryString().isEmpty()) {
-            throw new InvalidInput();
-        }
-        try (var stream = request.getInputStream()) {
-            byte[] bytes = stream.readNBytes(MAX_BODY_BYTES + 1);
-            if (bytes.length == 0 || bytes.length > MAX_BODY_BYTES) {
-                throw new InvalidInput();
-            }
-            var type = request.getContentType() == null ? null : MediaType.parseMediaType(request.getContentType());
-            if (type == null || !MediaType.APPLICATION_JSON.equalsTypeAndSubtype(type)
-                    || (type.getCharset() != null && !StandardCharsets.UTF_8.equals(type.getCharset()))) {
-                throw new UnsupportedType();
-            }
-            var body = json.readTree(new InputStreamReader(new ByteArrayInputStream(bytes),
-                    StandardCharsets.UTF_8.newDecoder()));
-            if (body == null || !body.isObject() || body.isEmpty()) {
-                throw new InvalidInput();
-            }
-            return body;
-        } catch (IOException failure) {
-            throw new InvalidInput();
         }
     }
 
@@ -367,5 +335,4 @@ class AdminProductController {
     }
 
     private static final class InvalidInput extends RuntimeException { }
-    private static final class UnsupportedType extends RuntimeException { }
 }

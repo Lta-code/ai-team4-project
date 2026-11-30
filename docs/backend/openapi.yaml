@@ -26,8 +26,8 @@ tags:
   description: Group G; P1 chỉ ở H, supporting endpoints Proposed không tạo FR/P0 mới.
 - name: Optional Features
   description: Group H; P1 chỉ ở H, supporting endpoints Proposed không tạo FR/P0 mới.
-x-contract-status: Guest REST demo through BE-17, Staff REST authentication and product catalog through BE-33
-x-implementation-status: Guest session creation, CUSTOMER create/retry, Guest history, Staff login/logout, public catalog and Admin product management are implemented.
+x-contract-status: Guest REST demo through BE-17, Staff REST authentication and Admin catalog operations through BE-34
+x-implementation-status: Guest session creation, CUSTOMER create/retry, Guest history, Staff login/logout, public catalog and Admin product/FAQ management are implemented.
 x-base-commit: 6c24a8e
 x-guest-demo-contract:
   approved-on: '2026-11-29'
@@ -47,7 +47,7 @@ x-principal-selection: 'Guest routes dùng Guest credential. Staff REST BE-27 d�
   một principal theo scope của route. Role và ownership theo từng operation.'
 x-pending-decisions:
 - D02-02
-- D02-04 # Staff Bearer được duyệt cho F-01–F-03, các phạm vi khác theo từng operation.
+- D02-04 # Staff Bearer được duyệt cho F-01–F-03 và G-01–G-03, các phạm vi khác theo từng operation.
 - D02-07
 - D02-08
 - D02-09
@@ -56,10 +56,10 @@ x-pending-decisions:
 - D03-01
 - D03-02 # B-01 ACK, B-02 history và giá E-01/F-02/F-03 đã xác nhận.
 - D03-03 # Guest B-01 và Staff D-03 đã xác nhận.
-- D03-04 # B-02, D-01, E-01 và F-01 đã xác nhận.
+- D03-04 # B-02, D-01, E-01, F-01 và G-01 đã xác nhận.
 - D03-05
 - D03-06
-- D03-07 # F-03 đã xác nhận. Các phạm vi Admin khác còn mở.
+- D03-07 # F-03 và G-03 đã xác nhận.
 - D03-08
 - D03-09
 paths:
@@ -1288,23 +1288,53 @@ paths:
       tags:
       - Admin FAQ Management
       operationId: listAdminFAQs
-      summary: Danh sách quản trị FAQ
-      description: 'Active ADMIN; không dùng public list thay danh sách inactive. Preconditions: ADMIN role hiện
-        hành. Validation: Filters/pageSize có miền xác định; public Guest/Staff không được đọc danh sách admin.
-        Side effects: Read-only; omit isActive nghĩa cả active/inactive. Status: Specified baseline; DTO Proposed.
-        Policies còn Pending; không có code đang chạy.'
+      summary: Danh sách FAQ cho ADMIN đang active
+      description: >-
+        Trả cả active và inactive theo mặc định. Sắp xếp updated_at ASC, id ASC. Đọc thêm một hàng để tính
+        hasMore. Trang rỗng và trang 999 trả hasMore false. Edit đồng thời có thể làm hàng đổi trang.
+        Frontend có thể tải lại từ trang 0. Tham số trùng, ngoài danh sách hoặc sai giá trị trả 400.
       parameters:
       - $ref: '#/components/parameters/RequestId'
-      - $ref: '#/components/parameters/IntentCode'
-      - $ref: '#/components/parameters/Subtopic'
-      - $ref: '#/components/parameters/IsActive'
-      - $ref: '#/components/parameters/Page'
-      - $ref: '#/components/parameters/PageSize'
+      - name: q
+        in: query
+        description: Chuỗi con literal trong question, trim Unicode hai đầu query và so sau NFC, không phân biệt hoa thường.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+      - name: intentCode
+        in: query
+        schema:
+          $ref: '#/components/schemas/IntentCode'
+      - name: subtopic
+        in: query
+        description: So khớp exact sau chuẩn hóa.
+        schema:
+          $ref: '#/components/schemas/AdminFaqSubtopic'
+      - name: isActive
+        in: query
+        description: true hoặc false chữ thường. Bỏ qua để lấy cả hai trạng thái.
+        schema:
+          type: boolean
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 999
+          default: 0
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
       security:
-      - BrowserSession: []
+      - StaffBearer: []
       responses:
         '200':
-          description: Thành công theo quyền và policy đã duyệt.
+          description: Thành công.
           headers:
             X-Request-ID:
               $ref: '#/components/headers/RequestId'
@@ -1314,29 +1344,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/FaqPage'
-              examples:
-                sample:
-                  value:
-                    faqs:
-                    - id: 00000006-1111-4111-8111-000000000006
-                      intentCode: SHIPPING_POLICY
-                      subtopic: SHIPPING_FEE
-                      question: Phí giao hàng bao nhiêu?
-                      answerTemplate: Cửa hàng demo chưa có chính sách phí được phê duyệt; vui lòng liên hệ nhân
-                        viên.
-                      isActive: true
-                      updatedAt: '2026-11-24T08:00:00Z'
-                    page: 0
-                    pageSize: 50
-                    hasMore: false
         '400':
           $ref: '#/components/responses/Error400_VALIDATION_ERROR'
         '401':
-          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+          $ref: '#/components/responses/Error401StaffBearer'
         '403':
           $ref: '#/components/responses/Error403_FORBIDDEN'
-        '429':
-          $ref: '#/components/responses/Error429_RATE_LIMITED'
         '500':
           $ref: '#/components/responses/Error500_INTERNAL_ERROR'
         '503':
@@ -1350,12 +1363,8 @@ paths:
       - BR-07
       x-roles:
       - ADMIN
-      x-authorization: Active ADMIN; không dùng public list thay danh sách inactive.
-      x-preconditions: ADMIN role hiện hành.
-      x-side-effects: Read-only; omit isActive nghĩa cả active/inactive.
-      x-validation: Filters/pageSize có miền xác định; public Guest/Staff không được đọc danh sách admin.
-      x-contract-status: Specified baseline; DTO Proposed
-      x-pending-decisions:
+      x-contract-status: Confirmed and implemented in BE-34
+      x-confirmed-decisions:
       - D02-04
       - D03-04
       - D03-05
@@ -1364,50 +1373,44 @@ paths:
       - Admin FAQ Management
       operationId: createFAQ
       summary: Tạo FAQ
-      description: 'Active ADMIN + CSRF; input/unique policy hợp lệ. Preconditions: Schema/các field nguồn dữ liệu
-        được duyệt. Validation: intent trong taxonomy SQL; subtopic <=80 nonblank, question/template nonblank; active
-        intent+subtopic unique; chưa tự thêm cột createdAt. Side effects: Insert catalog/FAQ, UUID/timestamps server
-        sinh; không tạo model/hội thoại hoặc handoff. Status: Specified baseline; DTO Proposed. Policies còn Pending;
-        không có code đang chạy.'
+      description: PostgreSQL sinh ID và updatedAt. Tái kiểm ADMIN trong transaction. Query parameter bị từ chối.
       parameters:
       - $ref: '#/components/parameters/RequestId'
       security:
-      - BrowserSession: []
-        CsrfToken: []
+      - StaffBearer: []
+      requestBody:
+        required: true
+        description: JSON UTF-8 tối đa 32768 byte thực nhận, độc lập với giới hạn Unicode scalar values.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FaqCreate'
       responses:
         '201':
-          description: Đã commit resource/ACK trước response.
+          description: FAQ được tạo và đã commit.
           headers:
             X-Request-ID:
               $ref: '#/components/headers/RequestId'
             Cache-Control:
               $ref: '#/components/headers/NoStore'
+            Location:
+              description: URI của FAQ vừa tạo, dùng cho PATCH.
+              schema:
+                type: string
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Faq'
-              examples:
-                sample:
-                  value:
-                    id: 00000006-1111-4111-8111-000000000006
-                    intentCode: SHIPPING_POLICY
-                    subtopic: SHIPPING_FEE
-                    question: Phí giao hàng bao nhiêu?
-                    answerTemplate: Cửa hàng demo chưa có chính sách phí được phê duyệt; vui lòng liên hệ nhân viên.
-                    isActive: true
-                    updatedAt: '2026-11-24T08:00:00Z'
         '400':
           $ref: '#/components/responses/Error400_VALIDATION_ERROR'
         '401':
-          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+          $ref: '#/components/responses/Error401StaffBearer'
         '403':
-          $ref: '#/components/responses/Error403_FORBIDDEN_CSRF_INVALID'
+          $ref: '#/components/responses/Error403_FORBIDDEN'
         '409':
           $ref: '#/components/responses/Error409_FAQ_ACTIVE_CONFLICT'
         '415':
           $ref: '#/components/responses/Error415_UNSUPPORTED_MEDIA_TYPE'
-        '429':
-          $ref: '#/components/responses/Error429_RATE_LIMITED'
         '500':
           $ref: '#/components/responses/Error500_INTERNAL_ERROR'
         '503':
@@ -1421,52 +1424,35 @@ paths:
       - BR-07
       x-roles:
       - ADMIN
-      x-authorization: Active ADMIN + CSRF; input/unique policy hợp lệ.
-      x-preconditions: Schema/các field nguồn dữ liệu được duyệt.
-      x-side-effects: Insert catalog/FAQ, UUID/timestamps server sinh; không tạo model/hội thoại hoặc handoff.
-      x-validation: intent trong taxonomy SQL; subtopic <=80 nonblank, question/template nonblank; active intent+subtopic
-        unique; chưa tự thêm cột createdAt.
-      x-contract-status: Specified baseline; DTO Proposed
-      x-pending-decisions:
+      x-contract-status: Confirmed and implemented in BE-34
+      x-confirmed-decisions:
       - D02-04
-      - D03-02
       - D03-05
-      requestBody:
-        required: true
-        description: JSON DTO, reject unknown fields; không nhận role/owner/sender từ client.
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/FaqCreate'
-            examples:
-              sample:
-                value:
-                  intentCode: SHIPPING_POLICY
-                  subtopic: SHIPPING_FEE
-                  question: Phí giao hàng bao nhiêu?
-                  answerTemplate: Cửa hàng demo chưa có chính sách phí được phê duyệt; vui lòng liên hệ nhân viên.
-                  isActive: true
   /admin/faqs/{faqId}:
     patch:
       tags:
       - Admin FAQ Management
       operationId: updateFAQ
-      summary: Cập nhật hoặc vô hiệu FAQ
-      description: 'Active ADMIN + CSRF; resource tồn tại. Preconditions: Ít nhất một field writable; policy source
-        dữ liệu hợp lệ. Validation: Omit giữ nguyên; null chỉ được phép cho category/price/stockQty của Product;
-        null bool/name/SKU/template/intent bị từ chối. Không sửa id/timestamps/owner/role. Side effects: Chỉ update
-        field có trong body, updated_at; isActive=false vô hiệu, không hard-delete/cascade; Bot không dùng inactive
-        sau điểm kiểm dữ liệu được duyệt. Status: Specified baseline; DTO Proposed. Policies còn Pending; không
-        có code đang chạy.'
+      summary: Sửa, vô hiệu hoặc kích hoạt lại FAQ
+      description: >-
+        Tái kiểm ADMIN trong transaction. Field bị bỏ qua giữ nguyên. Explicit null bị từ chối.
+        updatedAt chỉ tăng khi có thay đổi. Các bản inactive có thể cùng cặp intentCode và subtopic.
+        Query parameter bị từ chối.
       parameters:
       - $ref: '#/components/parameters/RequestId'
       - $ref: '#/components/parameters/FaqId'
       security:
-      - BrowserSession: []
-        CsrfToken: []
+      - StaffBearer: []
+      requestBody:
+        required: true
+        description: JSON UTF-8 tối đa 32768 byte thực nhận, độc lập với giới hạn Unicode scalar values.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FaqPatch'
       responses:
         '200':
-          description: Thành công theo quyền và policy đã duyệt.
+          description: Thành công.
           headers:
             X-Request-ID:
               $ref: '#/components/headers/RequestId'
@@ -1476,30 +1462,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Faq'
-              examples:
-                sample:
-                  value:
-                    id: 00000006-1111-4111-8111-000000000006
-                    intentCode: SHIPPING_POLICY
-                    subtopic: SHIPPING_FEE
-                    question: Phí giao hàng bao nhiêu?
-                    answerTemplate: Cửa hàng demo chưa có chính sách phí được phê duyệt; vui lòng liên hệ nhân viên.
-                    isActive: false
-                    updatedAt: '2026-11-24T08:00:00Z'
         '400':
           $ref: '#/components/responses/Error400_VALIDATION_ERROR'
         '401':
-          $ref: '#/components/responses/Error401_UNAUTHENTICATED_SESSION_EXPIRED'
+          $ref: '#/components/responses/Error401StaffBearer'
         '403':
-          $ref: '#/components/responses/Error403_FORBIDDEN_CSRF_INVALID'
+          $ref: '#/components/responses/Error403_FORBIDDEN'
         '404':
           $ref: '#/components/responses/Error404_NOT_FOUND'
         '409':
           $ref: '#/components/responses/Error409_FAQ_ACTIVE_CONFLICT'
         '415':
           $ref: '#/components/responses/Error415_UNSUPPORTED_MEDIA_TYPE'
-        '429':
-          $ref: '#/components/responses/Error429_RATE_LIMITED'
         '500':
           $ref: '#/components/responses/Error500_INTERNAL_ERROR'
         '503':
@@ -1513,29 +1487,11 @@ paths:
       - BR-07
       x-roles:
       - ADMIN
-      x-authorization: Active ADMIN + CSRF; resource tồn tại.
-      x-preconditions: Ít nhất một field writable; policy source dữ liệu hợp lệ.
-      x-side-effects: Chỉ update field có trong body, updated_at; isActive=false vô hiệu, không hard-delete/cascade;
-        Bot không dùng inactive sau điểm kiểm dữ liệu được duyệt.
-      x-validation: Omit giữ nguyên; null chỉ được phép cho category/price/stockQty của Product; null bool/name/SKU/template/intent
-        bị từ chối. Không sửa id/timestamps/owner/role.
-      x-contract-status: Specified baseline; DTO Proposed
-      x-pending-decisions:
+      x-contract-status: Confirmed and implemented in BE-34
+      x-confirmed-decisions:
       - D02-04
-      - D03-02
       - D03-05
       - D03-07
-      requestBody:
-        required: true
-        description: JSON DTO, reject unknown fields; không nhận role/owner/sender từ client.
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/FaqPatch'
-            examples:
-              sample:
-                value:
-                  isActive: false
   /staff/conversations/{conversationId}/return-to-bot:
     post:
       tags:
@@ -2518,51 +2474,43 @@ components:
         intentCode:
           $ref: '#/components/schemas/IntentCode'
         subtopic:
-          type: string
-          minLength: 1
-          maxLength: 80
-          pattern: \S
+          $ref: '#/components/schemas/AdminFaqSubtopic'
         question:
-          type: string
-          minLength: 1
-          pattern: \S
+          $ref: '#/components/schemas/AdminFaqQuestion'
         answerTemplate:
-          type: string
-          minLength: 1
-          pattern: \S
+          $ref: '#/components/schemas/AdminFaqAnswer'
         isActive:
           type: boolean
-      required:
-      - intentCode
-      - subtopic
-      - question
-      - answerTemplate
+          default: true
+      required: [intentCode, subtopic, question, answerTemplate]
       additionalProperties: false
-      description: Profile đề xuất theo SQL có subtopic, chưa phê duyệt baseline khác SRS dictionary (D03-05). isActive
-        mặc định true.
     FaqPatch:
       type: object
       properties:
         intentCode:
           $ref: '#/components/schemas/IntentCode'
         subtopic:
-          type: string
-          minLength: 1
-          maxLength: 80
-          pattern: \S
+          $ref: '#/components/schemas/AdminFaqSubtopic'
         question:
-          type: string
-          minLength: 1
-          pattern: \S
+          $ref: '#/components/schemas/AdminFaqQuestion'
         answerTemplate:
-          type: string
-          minLength: 1
-          pattern: \S
+          $ref: '#/components/schemas/AdminFaqAnswer'
         isActive:
           type: boolean
-      required: []
-      additionalProperties: false
       minProperties: 1
+      additionalProperties: false
+    AdminFaqSubtopic:
+      type: string
+      description: Trim Unicode, 1–80 ký tự ASCII chữ/số với nhóm cách nhau bằng underscore. Lưu uppercase.
+      example: shipping_fee
+    AdminFaqQuestion:
+      type: string
+      description: 1–1000 Unicode scalar values sau trim Unicode và NFC. Từ chối ký tự điều khiển.
+    AdminFaqAnswer:
+      type: string
+      minLength: 1
+      maxLength: 4000
+      description: Văn bản literal sau decode. Từ chối placeholder, marker template và control ngoài tab/CR/LF.
     QueuePage:
       type: object
       properties:
@@ -2640,11 +2588,13 @@ components:
       properties:
         faqs:
           type: array
+          maxItems: 100
           items:
             $ref: '#/components/schemas/Faq'
         page:
           type: integer
           minimum: 0
+          maximum: 999
         pageSize:
           type: integer
           minimum: 1

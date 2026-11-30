@@ -39,7 +39,7 @@ Quy ước serialization dựa trên OpenAPI 3.1.0. Kiểu int64 có thể vư�
 
 **Guest REST demo đã duyệt trong BE-14:** Nhận một `Authorization: Guest <opaque-token>`. Chỉ scheme `Guest` không phân biệt hoa thường. OpenAPI dùng `apiKey` để mô tả custom header. TTL demo đã duyệt trong BE-12 là `PT2H`. `BrowserSession`, cookie name `chatSession` và `X-CSRF-TOKEN` của Staff/Admin tiếp tục thuộc D02-04/07.
 
-**Staff/Admin REST demo.** C-02 và C-03 dùng opaque Bearer đã duyệt trong BE-27. D-01 và F-01–F-03 tái sử dụng xác thực này. Server kiểm account active và role hiện tại ở mỗi request. STAFF được phép trên namespace Staff, ADMIN trên namespace Admin. D-01 cho phép cả hai role. Quyền chat cần assignment và AGENT_ACTIVE theo contract riêng. C-01, C-04, cookie profile và WebSocket giữ phạm vi thiết kế Pending. Guest tiếp tục dùng scheme Guest.
+**Staff/Admin REST demo.** C-02 và C-03 dùng opaque Bearer đã duyệt trong BE-27. D-01, F-01–F-03 và G-01–G-03 tái sử dụng xác thực này. Server kiểm account active và role hiện tại ở mỗi request. STAFF được phép trên namespace Staff, ADMIN trên namespace Admin. D-01 cho phép cả hai role. Quyền chat cần assignment và AGENT_ACTIVE theo contract riêng. C-01, C-04, cookie profile và WebSocket giữ phạm vi thiết kế Pending. Guest tiếp tục dùng scheme Guest.
 
 Guest đọc/gửi/handoff chỉ khi `conversation.customer_session_id` khớp session ID đã xác thực. Contract lỗi Guest REST demo đã duyệt:
 
@@ -75,9 +75,9 @@ Không có browser role nào được quyền gọi ML worker/internal /predict.
 | F-01 | F | GET /admin/products | P0 | ADMIN | Confirmed và triển khai trong BE-33 |
 | F-02 | F | POST /admin/products | P0 | ADMIN | Confirmed và triển khai trong BE-33 |
 | F-03 | F | PATCH /admin/products/{productId} | P0 | ADMIN | Confirmed và triển khai trong BE-33 |
-| G-01 | G | GET /admin/faqs | P0 | ADMIN | Specified baseline; DTO Proposed |
-| G-02 | G | POST /admin/faqs | P0 | ADMIN | Specified baseline; DTO Proposed |
-| G-03 | G | PATCH /admin/faqs/{faqId} | P0 | ADMIN | Specified baseline; DTO Proposed |
+| G-01 | G | GET /admin/faqs | P0 | ADMIN | Confirmed và triển khai trong BE-34 |
+| G-02 | G | POST /admin/faqs | P0 | ADMIN | Confirmed và triển khai trong BE-34 |
+| G-03 | G | PATCH /admin/faqs/{faqId} | P0 | ADMIN | Confirmed và triển khai trong BE-34 |
 | H-01 | H | POST /staff/conversations/{conversationId}/return-to-bot | P1 | STAFF, ADMIN | Specified baseline; DTO Proposed |
 | H-02 | H | GET /admin/statistics | P1 | ADMIN | Proposed optional endpoint |
 
@@ -809,167 +809,58 @@ DTO `Product` trả đúng `id`, `sku`, `name`, `category`, `price`, `stockQty`,
 | Thuộc tính | Đặc tả |
 | --- | --- |
 | API ID / operationId | G-01 / listAdminFAQs |
-| Requirement / priority | FR-15 / P0 (priority của FR hỗ trợ, không FR mới) |
-| Mục đích | Danh sách quản trị FAQ |
 | Method / URL | GET /api/v1/admin/faqs |
-| Trạng thái | Specified baseline; DTO Proposed; toàn bộ DTO draft Proposed |
-| Actor / authentication | ADMIN; security: [{"BrowserSession": []}] |
-| Authorization / ownership | Active ADMIN; không dùng public list thay danh sách inactive. |
-| Path parameters | Không có. |
-| Query parameters | intentCode (optional) — {"$ref": "#/components/schemas/IntentCode"}; subtopic (optional) — {"type": "string", "minLength": 1, "maxLength": 80, "pattern": "\\S"}; isActive (optional) — Omit: cả active/inactive ở Admin; public không nhận filter này.; page (optional) — {"type": "integer", "minimum": 0, "maximum": 2147483647, "default": 0}; pageSize (optional) — Proposed default 50/max 100, Pending D03-04. |
-| Request headers | Accept: application/json; X-Request-ID: 00000007-1111-4111-8111-000000000007; Cookie: chatSession=example-only-browser-session; ví dụ credential vô hiệu, CSRF/cookie chỉ theo profile Pending; X-Request-ID optional |
-| Request body | Không body; GET không gửi JSON body |
-| Validation | Filters/pageSize có miền xác định; public Guest/Staff không được đọc danh sách admin. Các field schema và additionalProperties trong YAML áp dụng; unknown query/JSON duplicate key 400. |
-| Preconditions | ADMIN role hiện hành. |
-| Response body / statuses | FaqPage; success 200; errors 400, 401, 403, 429, 500, 503 |
-| Business rules | BR-CT-01, BR-07 |
-| Side effects DB/state | Read-only; omit isActive nghĩa cả active/inactive. |
-| Error cases | 400: VALIDATION_ERROR; 401: UNAUTHENTICATED/SESSION_EXPIRED; 403: FORBIDDEN; 429: RATE_LIMITED; 500: INTERNAL_ERROR; 503: SERVICE_UNAVAILABLE |
-| Pending | D02-04, D03-04, D03-05 |
+| Requirement / priority | FR-15 / P0 |
+| Actor / authentication | ADMIN đang active dùng Staff Bearer BE-27. |
+| Query | `q`, `intentCode`, `subtopic`, `isActive`, `page`, `pageSize` đều tùy chọn. |
+| Response | `200 FaqPage` gồm `faqs`, `page`, `pageSize`, `hasMore`. |
+| Trạng thái | Confirmed và triển khai trong BE-34. |
 
+`q` nhận 1–255 Unicode scalar values sau URL decode. Tìm chuỗi con literal trong câu hỏi sau chuẩn hóa NFC và hoa/thường, trim khoảng trắng Unicode ở hai đầu query, giữ dấu và spacing bên trong. Các filter áp dụng đồng thời. `intentCode` so khớp exact. `subtopic` so khớp exact sau chuẩn hóa. `isActive` chỉ nhận `true` hoặc `false` chữ thường. Bỏ qua để trả cả active và inactive.
 
-**JSON minh họa request:** metadata HTTP để dễ review, không phải JSON body gửi lên server.
-
-```json
-{
-  "headers": {
-    "Accept": "application/json",
-    "X-Request-ID": "00000007-1111-4111-8111-000000000007",
-    "Cookie": "chatSession=example-only-browser-session"
-  },
-  "path": {},
-  "query": {
-    "intentCode": "SHIPPING_POLICY",
-    "subtopic": "SHIPPING_FEE",
-    "isActive": true,
-    "page": 0,
-    "pageSize": 50
-  }
-}
-```
-
-
-**JSON response 200 — FaqPage:**
-
-```json
-{
-  "faqs": [
-    {
-      "id": "00000006-1111-4111-8111-000000000006",
-      "intentCode": "SHIPPING_POLICY",
-      "subtopic": "SHIPPING_FEE",
-      "question": "Phí giao hàng bao nhiêu?",
-      "answerTemplate": "Cửa hàng demo chưa có chính sách phí được phê duyệt; vui lòng liên hệ nhân viên.",
-      "isActive": true,
-      "updatedAt": "2026-11-24T08:00:00Z"
-    }
-  ],
-  "page": 0,
-  "pageSize": 50,
-  "hasMore": false
-}
-```
-
+`page` mặc định 0, hợp lệ 0–999. `pageSize` mặc định 50, hợp lệ 1–100. Xếp `updated_at ASC, id ASC` và đọc thêm một hàng để tính `hasMore`. Trang 999 luôn có `hasMore: false`. Trang rỗng giữ `page` và `pageSize`, với `faqs: []` và `hasMore: false`. Edit đồng thời có thể làm hàng đổi vị trí giữa các trang. Frontend có thể tải lại từ trang 0.
 
 ### G-02 — Tạo FAQ
 
 | Thuộc tính | Đặc tả |
 | --- | --- |
 | API ID / operationId | G-02 / createFAQ |
-| Requirement / priority | FR-15 / P0 (priority của FR hỗ trợ, không FR mới) |
-| Mục đích | Tạo FAQ |
 | Method / URL | POST /api/v1/admin/faqs |
-| Trạng thái | Specified baseline; DTO Proposed; toàn bộ DTO draft Proposed |
-| Actor / authentication | ADMIN; security: [{"BrowserSession": [], "CsrfToken": []}] |
-| Authorization / ownership | Active ADMIN + CSRF; input/unique policy hợp lệ. |
-| Path parameters | Không có. |
-| Query parameters | Không có; unknown query bị từ chối. |
-| Request headers | Accept: application/json; X-Request-ID: 00000007-1111-4111-8111-000000000007; Content-Type: application/json; Cookie: chatSession=example-only-browser-session; X-CSRF-TOKEN: example-only-csrf-value; ví dụ credential vô hiệu, CSRF/cookie chỉ theo profile Pending; X-Request-ID optional |
-| Request body | FaqCreate required |
-| Validation | intent trong taxonomy SQL; subtopic <=80 nonblank, question/template nonblank; active intent+subtopic unique; chưa tự thêm cột createdAt. Các field schema và additionalProperties trong YAML áp dụng; unknown query/JSON duplicate key 400. |
-| Preconditions | Schema/các field nguồn dữ liệu được duyệt. |
-| Response body / statuses | Faq; success 201; errors 400, 401, 403, 409, 415, 429, 500, 503 |
-| Business rules | BR-CT-01, BR-07 |
-| Side effects DB/state | Insert catalog/FAQ, UUID/timestamps server sinh; không tạo model/hội thoại hoặc handoff. |
-| Error cases | 400: VALIDATION_ERROR; 401: UNAUTHENTICATED/SESSION_EXPIRED; 403: FORBIDDEN/CSRF_INVALID; 409: FAQ_ACTIVE_CONFLICT; 415: UNSUPPORTED_MEDIA_TYPE; 429: RATE_LIMITED; 500: INTERNAL_ERROR; 503: SERVICE_UNAVAILABLE |
-| Pending | D02-04, D03-02, D03-05 |
-
-
-**JSON minh họa request:** body gửi trên wire bên dưới; headers/path/query như bảng. Không phải credential thật.
-
-```json
-{
-  "intentCode": "SHIPPING_POLICY",
-  "subtopic": "SHIPPING_FEE",
-  "question": "Phí giao hàng bao nhiêu?",
-  "answerTemplate": "Cửa hàng demo chưa có chính sách phí được phê duyệt; vui lòng liên hệ nhân viên.",
-  "isActive": true
-}
-```
-
-
-**JSON response 201 — Faq:**
-
-```json
-{
-  "id": "00000006-1111-4111-8111-000000000006",
-  "intentCode": "SHIPPING_POLICY",
-  "subtopic": "SHIPPING_FEE",
-  "question": "Phí giao hàng bao nhiêu?",
-  "answerTemplate": "Cửa hàng demo chưa có chính sách phí được phê duyệt; vui lòng liên hệ nhân viên.",
-  "isActive": true,
-  "updatedAt": "2026-11-24T08:00:00Z"
-}
-```
-
+| Requirement / priority | FR-15 / P0 |
+| Actor / authentication | ADMIN đang active dùng Staff Bearer BE-27. Tái kiểm quyền trong transaction. |
+| Request | `FaqCreate` bắt buộc `intentCode`, `subtopic`, `question`, `answerTemplate`. `isActive` mặc định `true`. |
+| Response | `201 Faq` sau commit, với `Location: /api/v1/admin/faqs/{id}`. PostgreSQL sinh ID và `updatedAt`. |
+| Xung đột | `409 FAQ_ACTIVE_CONFLICT` nếu cặp intent/subtopic active đã tồn tại. |
+| Trạng thái | Confirmed và triển khai trong BE-34. |
 
 ### G-03 — Cập nhật hoặc vô hiệu FAQ
 
 | Thuộc tính | Đặc tả |
 | --- | --- |
 | API ID / operationId | G-03 / updateFAQ |
-| Requirement / priority | FR-15 / P0 (priority của FR hỗ trợ, không FR mới) |
-| Mục đích | Cập nhật hoặc vô hiệu FAQ |
 | Method / URL | PATCH /api/v1/admin/faqs/{faqId} |
-| Trạng thái | Specified baseline; DTO Proposed; toàn bộ DTO draft Proposed |
-| Actor / authentication | ADMIN; security: [{"BrowserSession": [], "CsrfToken": []}] |
-| Authorization / ownership | Active ADMIN + CSRF; resource tồn tại. |
-| Path parameters | faqId (required) — {"$ref": "#/components/schemas/Uuid"} |
-| Query parameters | Không có; unknown query bị từ chối. |
-| Request headers | Accept: application/json; X-Request-ID: 00000007-1111-4111-8111-000000000007; Content-Type: application/json; Cookie: chatSession=example-only-browser-session; X-CSRF-TOKEN: example-only-csrf-value; ví dụ credential vô hiệu, CSRF/cookie chỉ theo profile Pending; X-Request-ID optional |
-| Request body | FaqPatch required |
-| Validation | Omit giữ nguyên; null chỉ được phép cho category/price/stockQty của Product; null bool/name/SKU/template/intent bị từ chối. Không sửa id/timestamps/owner/role. Các field schema và additionalProperties trong YAML áp dụng; unknown query/JSON duplicate key 400. |
-| Preconditions | Ít nhất một field writable; policy source dữ liệu hợp lệ. |
-| Response body / statuses | Faq; success 200; errors 400, 401, 403, 404, 409, 415, 429, 500, 503 |
-| Business rules | BR-CT-01, BR-07 |
-| Side effects DB/state | Chỉ update field có trong body, updated_at; isActive=false vô hiệu, không hard-delete/cascade; Bot không dùng inactive sau điểm kiểm dữ liệu được duyệt. |
-| Error cases | 400: VALIDATION_ERROR; 401: UNAUTHENTICATED/SESSION_EXPIRED; 403: FORBIDDEN/CSRF_INVALID; 404: NOT_FOUND; 409: FAQ_ACTIVE_CONFLICT; 415: UNSUPPORTED_MEDIA_TYPE; 429: RATE_LIMITED; 500: INTERNAL_ERROR; 503: SERVICE_UNAVAILABLE |
-| Pending | D02-04, D03-02, D03-05, D03-07 |
+| Requirement / priority | FR-15 / P0 |
+| Actor / authentication | ADMIN đang active dùng Staff Bearer BE-27. Tái kiểm quyền trong transaction. |
+| Request | UUID canonical. `FaqPatch` có ít nhất một field trong `intentCode`, `subtopic`, `question`, `answerTemplate`, `isActive`. |
+| Cập nhật | Field bỏ qua giữ nguyên. Mọi explicit `null` trả 400. `isActive: false` vô hiệu hóa. `true` kích hoạt lại nếu cặp active còn trống. |
+| Response | `200 Faq` sau commit. `updatedAt` chỉ tăng khi có thay đổi. PATCH cùng giá trị giữ timestamp. |
+| Xung đột | `409 FAQ_ACTIVE_CONFLICT` khi đổi cặp hoặc kích hoạt lại đụng cặp active. Các bản inactive có thể cùng cặp. |
+| Trạng thái | Confirmed và triển khai trong BE-34. |
 
+#### Validation, response và lỗi chung
 
-**JSON minh họa request:** body gửi trên wire bên dưới; headers/path/query như bảng. Không phải credential thật.
+- Sáu `intentCode` legacy phân biệt hoa thường gồm `PRODUCT_SEARCH`, `PRODUCT_INFO`, `SHIPPING_POLICY`, `RETURN_POLICY`, `HUMAN_SUPPORT` và `OTHER`.
+- `subtopic` trim Unicode, nhận ASCII theo `[A-Z0-9]+(?:_[A-Z0-9]+)*` không phân biệt hoa thường, dài 1–80 sau trim, lưu uppercase.
+- `question` có 1–1.000 Unicode scalar values sau trim Unicode và NFC. Giữ dấu và khoảng trắng bên trong, từ chối control và Unicode không hợp lệ.
+- `answerTemplate` có 1–4.000 Unicode scalar values, giữ nguyên sau decode, cần có nội dung. Từ chối dấu ngoặc nhọn, marker `<%`/`%>` và control ngoài tab/CR/LF. Frontend hiển thị dưới dạng văn bản, không render thành HTML tin cậy. ADMIN chịu trách nhiệm về tính chính xác và phê duyệt chính sách.
+- POST/PATCH nhận `application/json` UTF-8, tối đa 32.768 byte thực nhận. Giới hạn scalar và byte độc lập. JSON dùng escape có thể vượt giới hạn byte. Body rỗng, quá cỡ, key trùng, field ngoài DTO, PATCH rỗng và query write trả `400 VALIDATION_ERROR`.
+- `Faq` trả chính xác `id`, `intentCode`, `subtopic`, `question`, `answerTemplate`, `isActive`, `updatedAt`. Timestamp UTC. V1 không có `created_at`. Client không được gửi ID, timestamp hoặc role trong body.
+- Với mọi route, query hoặc request ID sai trả `400 VALIDATION_ERROR`. Credential thiếu/sai/hết hạn/thu hồi hoặc account inactive trả `401 UNAUTHENTICATED` cùng `WWW-Authenticate: Bearer realm="staff"`. STAFF hợp lệ trả `403 FORBIDDEN`. PATCH thiếu FAQ trả `404 NOT_FOUND`. POST/PATCH sai media type trả `415 UNSUPPORTED_MEDIA_TYPE`. DB không khả dụng, timeout hoặc commit chưa xác nhận trả `503 SERVICE_UNAVAILABLE`. Lỗi bất ngờ trả `500 INTERNAL_ERROR`. Giới hạn riêng theo route hoãn đến BE-41.
+- Response dùng `X-Request-ID` và `Cache-Control: no-store`. Request ID gửi vào phải là UUID canonical.
 
-```json
-{
-  "isActive": false
-}
-```
+FAQ active có thể nằm ngoài routing hiện tại. Ghi nhận dữ liệu mới qua Admin chỉ thay kết quả cho truy vấn matcher đủ điều kiện bắt đầu sau commit. Seed canonical vẫn thiếu nội dung `SHIPPING_TIME`.
 
-
-**JSON response 200 — Faq:**
-
-```json
-{
-  "id": "00000006-1111-4111-8111-000000000006",
-  "intentCode": "SHIPPING_POLICY",
-  "subtopic": "SHIPPING_FEE",
-  "question": "Phí giao hàng bao nhiêu?",
-  "answerTemplate": "Cửa hàng demo chưa có chính sách phí được phê duyệt; vui lòng liên hệ nhân viên.",
-  "isActive": false,
-  "updatedAt": "2026-11-24T08:00:00Z"
-}
-```
-
+[Quyết định và kiểm chứng BE-34](BE-34-admin-faq-decisions.md)
 
 ### H-01 — Trả quyền xử lý về Bot — P1
 
@@ -1134,7 +1025,7 @@ Một shape duy nhất cho lỗi HTTP. details là object map field/reason → s
 | INVALID_TRANSITION | 409 | State không cho action | Tải lại state nếu có quyền. |
 | CLAIM_CONFLICT | 409 | Không còn WAITING_AGENT, kể cả replay của winner | Refresh queue; không reassign. |
 | DUPLICATE_SKU | 409 | SKU trùng theo unique hiện tại | Sửa SKU hoặc update đúng resource. |
-| FAQ_ACTIVE_CONFLICT | 409 | Trùng active intent+subtopic theo SQL đề xuất | Chọn mục khác hoặc vô hiệu bản cũ theo quy trình duyệt. |
+| FAQ_ACTIVE_CONFLICT | 409 | Trùng active intent+subtopic theo partial unique index của V1 | Chọn mục khác hoặc vô hiệu bản cũ theo quy trình duyệt. |
 | RATE_LIMITED | 429 | Vượt rate policy chưa chốt thông số | Theo Retry-After nếu có. |
 | UNSUPPORTED_MEDIA_TYPE | 415 | Body không phải application/json | Gửi đúng Content-Type. |
 | INTERNAL_ERROR | 500 | Lỗi nội bộ đã che chi tiết | Dùng requestId hỗ trợ; mutation chưa rõ kết quả cần reconcile trước retry. |
@@ -1149,7 +1040,7 @@ Một shape duy nhất cho lỗi HTTP. details là object map field/reason → s
 
 B-02 dùng afterSeq mặc định "0" và pageSize mặc định 50, tối đa 100. Query giới hạn theo owner và lấy sequence_no > cursor theo ASC, với LIMIT pageSize + 1. Khi có thêm row, hasMore=true và nextSeq vẫn là seq cuối đã trả. Trang rỗng, kể cả cursor vượt cuối, trả messages=[], nextSeq bằng afterSeq và hasMore=false. Mỗi request có snapshot riêng. Client lưu nextSeq sau khi xử lý trang và dùng lại khi reconnect để lấy tin commit mới. So sánh cursor bằng BigInt.
 
-D-01 và E-01 dùng `page` từ 0 đến 999 và `pageSize` từ 1 đến 100, mặc định 50. Queue xếp theo `createdAt ASC, conversationId ASC`. E-01 xếp theo `created_at ASC, id ASC`, giới hạn sản phẩm active và hỗ trợ `q`, `category`, `minPrice`, `maxPrice`. Hai route trả `hasMore: false` ở trang 999. Khi dữ liệu thay đổi giữa hai request, Frontend có thể refresh từ trang 0. Admin F-01 dùng cùng giới hạn phân trang và sort như E-01, hỗ trợ `q`, `category`, `isActive`. FAQ giữ đề xuất `intentCode`, `subtopic`, `isActive` và sort `updatedAt ASC, id ASC`.
+D-01 và E-01 dùng `page` từ 0 đến 999 và `pageSize` từ 1 đến 100, mặc định 50. Queue xếp theo `createdAt ASC, conversationId ASC`. E-01 xếp theo `created_at ASC, id ASC`, giới hạn sản phẩm active và hỗ trợ `q`, `category`, `minPrice`, `maxPrice`. Hai route trả `hasMore: false` ở trang 999. Khi dữ liệu thay đổi giữa hai request, Frontend có thể refresh từ trang 0. Admin F-01 dùng cùng giới hạn phân trang và sort như E-01, hỗ trợ `q`, `category`, `isActive`. FAQ G-01 dùng `q`, `intentCode`, `subtopic`, `isActive` và sort `updatedAt ASC, id ASC`.
 
 ### 8.2. Request idempotency và concurrency
 
@@ -1224,10 +1115,10 @@ Priority khớp đủ 20 FR: 18 P0, 2 P1. Bảng thể hiện API hỗ trợ v�
 | D03-01 | Supporting endpoint routes/DTO | B-03 metadata, C-01..C-04 auth, H-02 stats cần review; không FR/P0 mới | Dũng/Trí Anh | Pending |
 | D03-02 | BIGINT/NUMERIC wire type | CUSTOMER ACK và Guest B-02 dùng sequence/cursor chuỗi thập phân, giữ BIGINT nội bộ. E-01 dùng chuỗi VND hai chữ số thập phân và giữ `null` cho giá chưa biết. | Backend Owner | Confirmed cho B-01/B-02 và giá E-01/F-02/F-03. Các phạm vi khác còn mở. |
 | D03-03 | Message max length/canonicalization | B-01 và D-03 giới hạn 4.000 Unicode scalar values, giữ content sau decode và dùng SHA-256 hex thường của JSON gọn UTF-8. D-03 giới hạn thêm 65.536 byte thực nhận. | Backend Owner | Confirmed cho B-01 và D-03. |
-| D03-04 | Paging defaults/caps/order | Guest B-02 dùng cursor theo sequence. D-01, E-01 và F-01 dùng page 0–999, pageSize mặc định 50 và hợp lệ 1–100, với thứ tự ổn định riêng từng route. | Backend Owner | Confirmed cho B-02, D-01, E-01 và F-01. Các list khác còn mở. |
+| D03-04 | Paging defaults/caps/order | Guest B-02 dùng cursor theo sequence. D-01, E-01 và F-01 dùng page 0–999, pageSize mặc định 50 và hợp lệ 1–100, với thứ tự ổn định riêng từng route. | Backend Owner | Confirmed cho B-02, D-01, E-01, F-01 và G-01. Các list khác còn mở. |
 | D03-05 | SQL additions/FAQ baseline | subtopic, uniqueness, payload hash và schema profile ZIP cần chọn nguồn chuẩn; không sửa migration | Dũng/Dương/Bảo | Pending |
 | D03-06 | Catalog public fields/filter scope | E-01 public, active-only, projection 7 trường, attribute allowlist và filter `q`, `category`, `minPrice`, `maxPrice`. | Backend Owner | Confirmed cho E-01 trong BE-32. |
-| D03-07 | Admin patch/deactivate concurrency | F-03 khóa hàng, chỉ áp field có mặt, khóa sau thắng khi sửa cùng field, SKU bất biến. | Backend Owner | Confirmed cho F-03. Các phạm vi khác còn mở. |
+| D03-07 | Admin patch/deactivate concurrency | F-03 khóa hàng, chỉ áp field có mặt, khóa sau thắng khi sửa cùng field, SKU bất biến. | Backend Owner | Confirmed cho F-03 và G-03. Các phạm vi khác còn mở. |
 | D03-08 | Dashboard P1 | Candidate aggregate definitions, chưa có date filters hoặc ML quality API; số thật sau triển khai | Nhóm | Pending |
 | D03-09 | Close/cancel coverage FR-13 | Không route vì actor/policy chưa chốt; return P1 không thay toàn bộ close/cancel | Nhóm | Pending |
 
