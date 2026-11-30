@@ -1,0 +1,60 @@
+=== W3 VERIFICATION LOG (2026-11-29 20:46:32 +07:00) ===
+
+--- git log --oneline -n 4 ---
+d610d41 test(W2.3): add vitest suites and W2 AI usage log
+e754d9e feat(W2.2): add optimistic message states, idempotent retry and afterSeq backfill
+edadcee feat(W2.1): standardize REST DTOs and split mock/real chatApiClient
+7ab406d feat(frontend): implement W1 mock chat widget and admin console prototype
+
+--- npx tsc --noEmit ---
+ExitCode: 0
+
+--- npx vitest run src/components/storefront/ProductCatalog.test.tsx src/components/ChatWidget.test.tsx (W2+W3 15 tests) ---
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.8 [39m[90mD:/A_Code/ai-team4-project/frontend[39m
+
+ [32m✓[39m src/components/storefront/ProductCatalog.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 345[2mms[22m[39m
+ [32m✓[39m src/components/ChatWidget.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 486[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m15 passed[39m[22m[90m (15)[39m
+[2m   Start at [22m 20:46:37
+[2m   Duration [22m 3.20s[2m (transform 252ms, setup 1.00s, collect 572ms, tests 830ms, environment 2.28s, prepare 587ms)[22m
+
+ExitCode: 0
+
+--- npm test (full workspace: W2+W3+W4) ---
+
+> ai-team4-chat-frontend@0.1.0 test
+> vitest run
+
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.8 [39m[90mD:/A_Code/ai-team4-project/frontend[39m
+
+ [32m✓[39m src/__tests__/staffQueueAndRbac.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 329[2mms[22m[39m
+ [32m✓[39m src/__tests__/reconnectBackfill.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[90m 250[2mms[22m[39m
+ [32m✓[39m src/components/storefront/ProductCatalog.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 427[2mms[22m[39m
+ [32m✓[39m src/components/ChatWidget.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 575[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m23 passed[39m[22m[90m (23)[39m
+[2m   Start at [22m 20:46:41
+[2m   Duration [22m 3.43s[2m (transform 452ms, setup 1.79s, collect 1.25s, tests 1.58s, environment 5.16s, prepare 814ms)[22m
+
+ExitCode: 0
+
+--- npm run build ---
+
+> ai-team4-chat-frontend@0.1.0 build
+> tsc --noEmit && vite build
+
+[36mvite v5.4.10 [32mbuilding for production...[36m[39m
+transforming...
+[32m✓[39m 1609 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mindex.html                 [39m[1m[2m  0.44 kB[22m[1m[22m[2m │ gzip:  0.31 kB[22m
+[2mdist/[22m[35massets/index-rPtah6XR.css  [39m[1m[2m 13.93 kB[22m[1m[22m[2m │ gzip:  3.29 kB[22m
+[2mdist/[22m[36massets/index-B193suNs.js   [39m[1m[2m290.71 kB[22m[1m[22m[2m │ gzip: 85.91 kB[22m
+[32m✓ built in 1.75s[39m
+ExitCode: 0
