@@ -1,5 +1,52 @@
 # BE-05 — WebSocket/STOMP Real-time Communication Contract
 
+## Profile Backend demo đã duyệt ở BE-36
+
+Phần này áp dụng cho transport, authentication và subscription của BE-36. Các mục BE-05 bên dưới lưu thiết kế G1 để truy vết RT-D01–RT-D16. Với BE-36, dùng Staff Bearer của BE-27 và Guest token của BE-12/14. Cookie/CSRF bootstrap của draft G1 không áp dụng cho CONNECT. Mỗi socket dùng một credential trong native STOMP header, và các HTTP security chain giữ nguyên.
+
+| Thành phần | Contract BE-36 |
+| --- | --- |
+| URL và protocol | Native `/ws/chat`, STOMP 1.2. Client đề xuất `v12.stomp` đầu tiên, thiếu hoặc sai protocol trả HTTP `400`. Local dùng `ws://`; public dùng `wss://` và REST HTTPS. |
+| Origin | `CHAT_WS_ALLOWED_ORIGINS` là danh sách origin HTTP(S) chính xác, phân tách bằng dấu phẩy. Mặc định `http://localhost:8080,http://127.0.0.1:8080`. Browser phải gửi một `Origin` đã được cấu hình. Origin thiếu, `null` hoặc sai trả HTTP `403` trước upgrade. Query string trả HTTP `400`. |
+| CONNECT | Gửi `accept-version` có `1.2`, `host` và đúng một `Authorization`. Guest dùng `Guest <opaque-token>`, Staff/ADMIN dùng `Bearer <opaque-token>`. Scheme không phân biệt hoa thường. Heartbeat theo negotiation. Chờ `CONNECTED` trước khi subscribe. |
+| SUBSCRIBE | Dùng một `id` riêng trong socket và `ack:auto` hoặc bỏ `ack`. Backend đọc lại credential và phạm vi. `{c}` là UUID chuẩn chữ thường. Spring ánh xạ user destination sang từng socket. |
+| Broker | Simple Broker một instance, user prefix `/user`, broker prefix nội bộ `/queue`. Client dùng REST để gửi tin. Client `SEND`, client `MESSAGE` và truy cập destination nội bộ hoặc ngoài allowlist đều bị từ chối. |
+| Lifecycle | Client có thể unsubscribe ID của chính socket và disconnect. Backend dọn state theo socket. Lỗi policy sau upgrade nhận STOMP `ERROR` và đóng kết nối. STOMP không dùng lại status HTTP của REST. |
+| Giới hạn | STOMP inbound 64 KiB tính cả fragment đã ghép, 8 subscription hoạt động mỗi socket, send buffer 1 MiB/socket, 10 giây chờ protocol message đầu và send limit 10 giây. Heartbeat broker 10 giây mỗi chiều theo negotiation của Spring. |
+
+| Destination client | Guest | STAFF | ADMIN |
+| --- | --- | --- | --- |
+| `/user/queue/conversations/{c}/messages` | Owner, gồm `CLOSED` | Đúng assignee và `AGENT_ACTIVE` | Từ chối |
+| `/user/queue/conversations/{c}/state` | Owner, gồm `CLOSED` | Đúng assignee và `AGENT_ACTIVE` | Từ chối |
+| `/user/queue/staff-events` | Từ chối | Cho phép | Cho phép |
+
+Một `ERROR` do request bị từ chối có `code`, `message`, `requestId` và `details`. Sai quyền và hội thoại không tồn tại cùng trả `FORBIDDEN`. Guest hết hạn trả `SESSION_EXPIRED`. Staff hết hạn, logout, inactive hoặc role trong socket không còn khớp trả `UNAUTHENTICATED`. Đăng ký quá giới hạn trả `RATE_LIMITED`. Client xử lý terminal `ERROR` và socket close, kể cả khi kết nối chấm dứt trước khi nhận được body. Không đưa token, raw frame hoặc nội dung chat vào log.
+
+**Điều kiện giao BE-37.** BE-36 kiểm current authorization ở CONNECT và SUBSCRIBE. Socket im lặng có thể còn mở và broker có thể còn giữ subscription cũ cho đến khi disconnect. Trước khi đưa bất kỳ thông báo thật nào ra transport, BE-37 phải kiểm lại credential cụ thể, role, owner/assignment và subscription của từng socket, kể cả frame đã xếp hàng. Kết quả không còn đủ quyền hoặc dependency kiểm quyền lỗi phải bị chặn. BE-36 chỉ dùng server notification tổng hợp trong test để xác minh routing tới đúng một socket. Staff History và Conversation State REST vẫn là phụ thuộc riêng của reconnect/backfill.
+
+Ví dụ tối thiểu cho Trí Anh với `@stomp/stompjs`. Nếu dùng Vite, cấu hình Origin trang Frontend `http://localhost:5173` tại Backend. `authorization` là credential đã cấp bởi REST.
+
+```javascript
+import { Client, Versions } from '@stomp/stompjs';
+
+const client = new Client({
+  brokerURL: 'ws://localhost:8080/ws/chat',
+  stompVersions: new Versions(['1.2']),
+  connectHeaders: { host: 'localhost', Authorization: authorization },
+  heartbeatIncoming: 10_000,
+  heartbeatOutgoing: 10_000,
+  reconnectDelay: 0,
+  onConnect: () => {
+    client.subscribe(`/user/queue/conversations/${conversationId}/messages`, onMessage);
+  },
+});
+client.activate();
+```
+
+Kiểm chứng BE-36 dùng Java 21, gồm 765 test mặc định và 9 ca STOMP thật trên PostgreSQL 17.9 V1-only. Test đã kiểm `CONNECTED`, STOMP 1.2 và heartbeat negotiation, từ chối SEND, routing tổng hợp theo socket và cập nhật quyền khi SUBSCRIBE. Môi trường dùng một lần đã được dọn. Các lệnh tái hiện nằm trong [Backend README](../../backend/README.md#41-be-36--websocketstomp).
+
+## Bản thiết kế G1 của BE-05
+
 **Task P0 / G1 — DELIVERABLE_READY_FOR_REVIEW.** Đây là thiết kế để Dũng và Trí Anh review, chưa được nhóm nghiệm thu. CONFIRMED chỉ xác nhận baseline có nguồn; PROPOSED là phương án kỹ thuật; PENDING là quyết định còn thiếu bằng chứng. Các profile dưới đây không tự biến Pending của BE-02/03/04 thành quyết định đã duyệt. Toàn bộ test ứng dụng: **NOT RUN**.
 
 ## 1. Purpose and Scope

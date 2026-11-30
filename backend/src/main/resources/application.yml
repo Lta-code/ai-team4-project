@@ -30,6 +30,10 @@ logging:
   level:
     # PostgreSQL constraint details can contain customer text. HTTP handlers log a safe request ID.
     org.hibernate.engine.jdbc.spi.SqlExceptionHelper: OFF
+    # Parser and protocol diagnostics can include inbound STOMP frame data.
+    org.springframework.web.socket.messaging.StompSubProtocolHandler: OFF
+    org.springframework.messaging.simp.stomp: OFF
+    org.springframework.messaging.support.ExecutorSubscribableChannel: WARN
 
 server:
   port: ${SERVER_PORT:8080}
@@ -41,6 +45,8 @@ server:
     include-stacktrace: never
 
 chatbot:
+  websocket:
+    allowed-origins: ${CHAT_WS_ALLOWED_ORIGINS:http://localhost:8080,http://127.0.0.1:8080}
   decision:
     confidence-threshold: ${AI_CONFIDENCE_THRESHOLD:0.80}
   ai-processing:

@@ -9,7 +9,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.transaction.TransactionException;
 
-final class StaffAuthentication {
+public final class StaffAuthentication {
     private static final Pattern EMAIL = Pattern.compile("[a-z0-9.!#$%&'*+/=?^_\u0060{|}~-]{1,64}@[a-z0-9-]+(?:\\.[a-z0-9-]+)+");
     private static final Pattern HASH = Pattern.compile("\\$argon2id\\$v=19\\$m=19456,t=2,p=1\\$[A-Za-z0-9+/]{22}\\$[A-Za-z0-9+/]{43}");
     private final JdbcClient db;
@@ -40,7 +40,7 @@ final class StaffAuthentication {
         }
     }
 
-    StaffPrincipal resolve(String token) {
+    public StaffPrincipal resolve(String token) {
         UUID staffId = sessions.resolve(token);
         if (staffId == null) {
             return null;

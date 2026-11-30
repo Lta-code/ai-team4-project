@@ -560,3 +560,18 @@ PATCH giữ các field bỏ qua. `isActive: false` ẩn sản phẩm khỏi cata
 ADMIN active dùng Staff Bearer với `GET /api/v1/admin/faqs`, `POST /api/v1/admin/faqs` và `PATCH /api/v1/admin/faqs/{faqId}`. Danh sách mặc định trả cả active và inactive. Lọc bằng `q`, `intentCode`, `subtopic` và `isActive`, sắp xếp theo `updated_at ASC, id ASC`. Chỉnh sửa đồng thời có thể làm hàng đổi trang. Frontend có thể tải lại từ trang 0.
 
 FAQ giữ sáu intent legacy. Một cặp intent/subtopic chỉ có tối đa một bản active. PATCH hỗ trợ vô hiệu hóa hoặc kích hoạt lại và giữ field bị bỏ qua. `answerTemplate` là văn bản literal. Frontend cần hiển thị bằng text để giữ nội dung khỏi bị diễn giải như HTML. FAQ active ngoài routing BE-23 vẫn quản lý được qua Admin. Nội dung `SHIPPING_TIME` vẫn thiếu trong seed canonical. Giới hạn request là 32.768 byte thực nhận, độc lập với giới hạn Unicode scalar của từng field. Rate limit riêng hoãn đến BE-41. [Contract G-01–G-03](../docs/backend/api-contract.md#g-01--danh-sách-quản-trị-faq) · [Quyết định và kiểm chứng BE-34](../docs/backend/BE-34-admin-faq-decisions.md)
+
+## 41. BE-36 — WebSocket/STOMP
+
+Runtime `local` và `test` cung cấp native WebSocket `/ws/chat`, STOMP 1.2 và Simple Broker một instance. Dùng `v12.stomp` khi upgrade. STOMP CONNECT nhận đúng một native header `Authorization`, giá trị `Guest <opaque-token>` hoặc `Bearer <opaque-token>`. Chờ `CONNECTED` trước khi đăng ký. Guest owner và STAFF đúng assignee được phép theo ma trận. ADMIN chỉ đăng ký được queue event. Client gửi tin qua REST. [Ma trận ACL và ví dụ STOMP.js](../docs/backend/realtime-contract.md#profile-backend-demo-đã-duyệt-ở-be-36)
+
+`CHAT_WS_ALLOWED_ORIGINS` nhận danh sách HTTP(S) origins chính xác phân tách bằng dấu phẩy. Mặc định cho phép `http://localhost:8080` và `http://127.0.0.1:8080`. Với Vite qua proxy, đặt rõ `http://localhost:5173`. Public dùng origin HTTPS đã duyệt và WSS. Logic REST và CORS REST dùng cấu hình hiện có.
+
+Kiểm thử từ `backend/` trên Java 21. Chạy `verify` trước để biên dịch test và package. Với Failsafe, dùng đúng `ai_chatbot_be36_it` đã áp V1 và app/fixture role với quyền đã duyệt. Cấp credentials riêng qua environment `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `BE36_FIXTURE_USERNAME`, `BE36_FIXTURE_PASSWORD`.
+
+```powershell
+.\mvnw.cmd -o -B -ntp verify
+.\mvnw.cmd -o -B -ntp -Ppostgres-it -Dit.test=ChatWebSocketIT failsafe:integration-test failsafe:verify
+```
+
+Phát thông báo nghiệp vụ thuộc BE-37. Trước khi bật, kiểm credential còn hiệu lực, role, scope và subscription cho từng socket tại thời điểm giao, kể cả frame đã xếp hàng. Reconnect/backfill và kiểm thử tải thuộc BE-38/39.
