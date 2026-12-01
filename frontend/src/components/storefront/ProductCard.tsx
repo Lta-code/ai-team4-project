@@ -1,19 +1,26 @@
-import React from 'react';
-import { Sparkles } from 'lucide-react';
+import React, { useState } from 'react';
+import { Eye, ShoppingBag, Sparkles } from 'lucide-react';
 import type { CatalogProductDto } from '../../types/contracts';
 import { getCategoryLabel } from '../../hooks/useCatalog';
+
+const FALLBACK_IMAGE =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='480' viewBox='0 0 400 480'%3E%3Crect width='400' height='480' fill='%23f5f3ef'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='16' fill='%23999'%3EATELIER 4%3C/text%3E%3C/svg%3E";
 
 export interface ProductCardProps {
   product: CatalogProductDto;
   onAskBot: (product: CatalogProductDto) => void;
+  onSelectProduct?: (product: CatalogProductDto) => void;
   disabled?: boolean;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
   product,
   onAskBot,
+  onSelectProduct,
   disabled = false
 }) => {
+  const [imgError, setImgError] = useState<boolean>(false);
+
   const hasPrice =
     typeof product.price === 'number' &&
     Number.isFinite(product.price) &&
@@ -41,11 +48,39 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         ? { label: 'Hết hàng', className: 'pill-inactive' }
         : { label: 'Còn hàng', className: 'pill-active' };
 
+  const displayImage =
+    !imgError && product.imageUrl ? product.imageUrl : FALLBACK_IMAGE;
+
   return (
     <article
       className={`storefront-card ${!product.isActive ? 'storefront-card-inactive' : ''}`}
       data-testid={`product-card-${product.sku}`}
     >
+      <div
+        className="storefront-card-media"
+        onClick={() => onSelectProduct?.(product)}
+        role={onSelectProduct ? 'button' : undefined}
+        tabIndex={onSelectProduct ? 0 : undefined}
+        onKeyDown={(e) => {
+          if (onSelectProduct && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            onSelectProduct(product);
+          }
+        }}
+      >
+        <img
+          src={displayImage}
+          alt={product.name}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          className="storefront-card-img"
+          onError={() => setImgError(true)}
+        />
+        <span className={`pill storefront-media-badge ${statusMeta.className}`}>
+          {statusMeta.label}
+        </span>
+      </div>
+
       <div className="storefront-card-top">
         <span className="storefront-cat-badge">{getCategoryLabel(product.category)}</span>
         <span className="storefront-sku">{product.sku}</span>
@@ -59,7 +94,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             ? `${(product.price as number).toLocaleString('vi-VN')}đ`
             : 'Chưa có dữ liệu giá'}
         </span>
-        <span className={`pill ${statusMeta.className}`}>{statusMeta.label}</span>
+        {hasStock && (
+          <span className="storefront-stock-inline">
+            Còn {product.stockQty} sp
+          </span>
+        )}
       </div>
 
       {product.description && (
@@ -76,20 +115,36 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         {material && <span className="attr-chip">{material}</span>}
       </div>
 
-      <div className="storefront-stock-line">
-        Tồn kho:{' '}
-        {hasStock ? `${product.stockQty} sản phẩm` : 'Chưa có dữ liệu tồn kho'}
+      <div className="storefront-card-actions">
+        {onSelectProduct && (
+          <button
+            type="button"
+            className="btn-primary storefront-buy-btn"
+            data-testid={`select-product-${product.sku}`}
+            disabled={disabled || !product.isActive}
+            onClick={() => onSelectProduct(product)}
+          >
+            {product.stockQty === 0 ? (
+              <>
+                <Eye size={14} aria-hidden="true" /> Xem chi tiết
+              </>
+            ) : (
+              <>
+                <ShoppingBag size={14} aria-hidden="true" /> Chọn mua
+              </>
+            )}
+          </button>
+        )}
+        <button
+          type="button"
+          className="btn-ask-bot"
+          data-testid={`ask-bot-${product.sku}`}
+          disabled={disabled}
+          onClick={() => onAskBot(product)}
+        >
+          <Sparkles size={14} aria-hidden="true" /> Hỏi AI
+        </button>
       </div>
-
-      <button
-        type="button"
-        className="btn-ask-bot"
-        data-testid={`ask-bot-${product.sku}`}
-        disabled={disabled}
-        onClick={() => onAskBot(product)}
-      >
-        <Sparkles size={14} aria-hidden="true" /> Hỏi AI về sản phẩm này
-      </button>
     </article>
   );
 };

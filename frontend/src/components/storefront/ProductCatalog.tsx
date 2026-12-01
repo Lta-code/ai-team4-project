@@ -7,12 +7,14 @@ import { ProductCard } from './ProductCard';
 
 export interface ProductCatalogProps {
   onAskProduct: (product: CatalogProductDto) => void;
+  onSelectProduct?: (product: CatalogProductDto) => void;
   apiClient?: ChatApiClient;
   syncRevision?: number;
 }
 
 export const ProductCatalog: React.FC<ProductCatalogProps> = ({
   onAskProduct,
+  onSelectProduct,
   apiClient,
   syncRevision = 0
 }) => {
@@ -57,7 +59,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
               type="search"
               aria-label="Tìm kiếm sản phẩm"
               data-testid="catalog-search-input"
-              placeholder="Tìm theo tên, mã SKU (VD: SP001), màu, chất liệu..."
+              placeholder="Tìm theo tên, mã SP (VD: P001), alias, màu, chất liệu..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -112,6 +114,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
               key={product.id}
               product={product}
               onAskBot={onAskProduct}
+              onSelectProduct={onSelectProduct}
             />
           ))}
         </div>

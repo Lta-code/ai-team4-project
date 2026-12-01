@@ -3,6 +3,7 @@ export type IntentLabel =
   | 'PRODUCT_INFO'
   | 'SHIPPING_POLICY'
   | 'RETURN_POLICY'
+  | 'ORDER_STATUS'
   | 'HUMAN_SUPPORT'
   | 'OTHER';
 
@@ -32,8 +33,14 @@ export type StaffRole = 'STAFF' | 'ADMIN';
 export type ProductCategory =
   | 'ao_thun'
   | 'so_mi'
-  | 'quan_jeans'
+  | 'ao_polo'
   | 'ao_khoac'
+  | 'quan_jeans'
+  | 'quan_kaki'
+  | 'quan_short'
+  | 'vay'
+  | 'do_the_thao'
+  | 'hoodie'
   | 'phu_kien';
 
 export type ApiErrorCode =
@@ -87,6 +94,21 @@ export interface ProductAttributesDto {
   [key: string]: unknown;
 }
 
+export interface ProductSpecificationsDto {
+  fit?: string;
+  design_detail?: string;
+  care?: string;
+}
+
+export interface ProductVariantDto {
+  sku: string;
+  color: string;
+  size: string;
+  priceVnd: number;
+  stockQty: number;
+  imageUrl: string;
+}
+
 export interface ProductDto {
   id: string;
   code: string;
@@ -102,6 +124,13 @@ export interface ProductDto {
   stockQty: number;
   isActive: boolean;
   description: string;
+  imageUrl?: string;
+  variants?: ProductVariantDto[];
+  aliases?: string[];
+  style?: string;
+  genderTarget?: string;
+  season?: string;
+  specifications?: ProductSpecificationsDto;
 }
 
 export interface CatalogProductDto {
@@ -119,6 +148,13 @@ export interface CatalogProductDto {
   material: string;
   isActive: boolean;
   description: string;
+  imageUrl?: string;
+  variants?: ProductVariantDto[];
+  aliases?: string[];
+  style?: string;
+  genderTarget?: string;
+  season?: string;
+  specifications?: ProductSpecificationsDto;
 }
 
 export interface SuggestedProductDto {
@@ -142,6 +178,64 @@ export interface ProductListQuery {
   category?: ProductCategory | 'ALL';
   search?: string;
   activeOnly?: boolean;
+}
+
+export type OrderStatus = 'PREPARING' | 'SHIPPING' | 'DELIVERING' | 'DELIVERED';
+export type PaymentMethod = 'COD' | 'BANK_QR';
+export type PaymentStatus = 'UNPAID' | 'PAID';
+
+export interface OrderItemDto {
+  productId: string;
+  productCode: string;
+  productName: string;
+  variantSku: string;
+  color: string;
+  size: string;
+  unitPriceVnd: number;
+  quantity: number;
+  imageUrl?: string;
+}
+
+export interface OrderDto {
+  id: string;
+  orderCode: string;
+  customerName: string;
+  customerPhone: string;
+  shippingAddress: string;
+  items: OrderItemDto[];
+  subtotalVnd: number;
+  shippingFeeVnd: number;
+  totalVnd: number;
+  paymentMethod: PaymentMethod;
+  paymentStatus: PaymentStatus;
+  status: OrderStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateOrderRequest {
+  customerName: string;
+  customerPhone: string;
+  shippingAddress: string;
+  paymentMethod: PaymentMethod;
+  items: {
+    productId: string;
+    variantSku: string;
+    quantity: number;
+  }[];
+}
+
+export interface CartItem {
+  productId: string;
+  productCode: string;
+  productName: string;
+  variantSku: string;
+  color: string;
+  size: string;
+  unitPriceVnd: number;
+  maxStockQty: number;
+  quantity: number;
+  imageUrl?: string;
 }
 
 export interface FaqDto {

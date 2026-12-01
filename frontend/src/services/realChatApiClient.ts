@@ -132,7 +132,17 @@ export function normalizeCatalogProduct(
     colors,
     material,
     isActive,
-    description
+    description,
+    imageUrl: typeof obj.imageUrl === 'string' ? obj.imageUrl : undefined,
+    variants: Array.isArray(obj.variants) ? (obj.variants as CatalogProductDto['variants']) : undefined,
+    aliases: Array.isArray(obj.aliases) ? (obj.aliases as string[]) : undefined,
+    style: typeof obj.style === 'string' ? obj.style : undefined,
+    genderTarget: typeof obj.genderTarget === 'string' ? obj.genderTarget : undefined,
+    season: typeof obj.season === 'string' ? obj.season : undefined,
+    specifications:
+      obj.specifications && typeof obj.specifications === 'object'
+        ? (obj.specifications as CatalogProductDto['specifications'])
+        : undefined
   };
 }
 

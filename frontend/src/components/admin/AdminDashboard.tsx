@@ -2,6 +2,7 @@ import React, { useCallback, useState } from 'react';
 import {
   AlertTriangle,
   Check,
+  ClipboardList,
   HelpCircle,
   Lock,
   LogOut,
@@ -39,6 +40,7 @@ import { useAdminCatalog } from '../../hooks/useAdminCatalog';
 import { AdminLogin } from './AdminLogin';
 import { ProductManager } from './ProductManager';
 import { FaqManager } from './FaqManager';
+import { OrderManager } from './OrderManager';
 
 export interface AdminDashboardProps {
   syncRevision: number;
@@ -47,7 +49,7 @@ export interface AdminDashboardProps {
   initialSession?: StaffAuthSession | null;
 }
 
-type AdminTab = 'QUEUE' | 'PRODUCTS' | 'FAQS';
+type AdminTab = 'QUEUE' | 'ORDERS' | 'PRODUCTS' | 'FAQS';
 
 function formatIntentLabel(intent: IntentLabel | null): string {
   if (!intent) {
@@ -58,6 +60,7 @@ function formatIntentLabel(intent: IntentLabel | null): string {
     PRODUCT_INFO: 'PRODUCT_INFO (Chi tiết SP)',
     SHIPPING_POLICY: 'SHIPPING_POLICY (Giao hàng)',
     RETURN_POLICY: 'RETURN_POLICY (Đổi trả)',
+    ORDER_STATUS: 'ORDER_STATUS (Tra cứu đơn hàng)',
     HUMAN_SUPPORT: 'HUMAN_SUPPORT (Gặp nhân viên)',
     OTHER: 'OTHER (Khác)'
   };
@@ -247,6 +250,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           >
             <Users size={15} aria-hidden="true" /> Hàng đợi &amp; Chat (
             {queue.conversations.length})
+          </button>
+
+          <button
+            type="button"
+            data-testid="admin-tab-orders"
+            className={`tab-btn ${activeTab === 'ORDERS' ? 'active' : ''}`}
+            onClick={() => {
+              setActiveTab('ORDERS');
+              queue.clearFeedback();
+              catalog.clearFeedback();
+            }}
+          >
+            <ClipboardList size={15} aria-hidden="true" /> Đơn hàng
           </button>
 
           {isAdmin ? (
@@ -653,6 +669,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             )}
           </div>
         </div>
+      )}
+
+      {activeTab === 'ORDERS' && (
+        <OrderManager staffUserId={session.user.id} syncRevision={syncRevision} />
       )}
 
       {activeTab === 'PRODUCTS' && (
