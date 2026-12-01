@@ -16,7 +16,7 @@ AI Service nhận tin nhắn tiếng Việt, dùng PhoBERT để nhận diện �
    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
    ```
 
-3. Lấy file `phobert_intent_ner_8epoch.zip` từ người phụ trách AI và giải nén vào `ai/artifacts/phobert_intent_ner_8epoch/`. Đặt `joint_model.pt`, `config.json` và các file tokenizer trực tiếp trong thư mục này.
+3. Lấy file `phobert_intent_ner_8epoch.zip` [https://github.com/Lta-code/ai-team4-project/releases/download/ai-v1.0/phobert_intent_ner_8epoch.zip] và giải nén vào `ai/artifacts/phobert_intent_ner_8epoch/`. Đặt `joint_model.pt`, `config.json` và các file tokenizer trực tiếp trong thư mục này.
 
 4. Khởi động API và giữ terminal mở.
 
