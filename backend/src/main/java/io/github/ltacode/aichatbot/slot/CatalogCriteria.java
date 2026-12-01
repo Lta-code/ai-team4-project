@@ -42,7 +42,7 @@ final class CatalogCriteria {
             "[,;.!?:=]| (?:giá|có|cho|với|dưới|trên|từ|khoảng|và|hoặc|hay|bluetooth|ram|ssd)(?: |$)");
     private static final String SKU_TOKEN = "[a-z0-9_]+(?:-[a-z0-9_]*)*+";
     private static final Pattern SKU = Pattern.compile("rt-(?:dt|lt|pc|tb|mh|pk)-[0-9]{3}");
-    private static final Pattern SKU_CANDIDATE = Pattern.compile("(?<![\\p{L}\\p{M}\\p{N}_-])rt-[a-z0-9_-]*+(?![\\p{L}\\p{M}\\p{N}_-])");
+    private static final Pattern SKU_CANDIDATE = Pattern.compile("(?<![\\p{L}\\p{M}\\p{N}_-])(?:rt|fp)-[a-z0-9_-]*+(?![\\p{L}\\p{M}\\p{N}_-])");
     private static final Pattern SKU_LABEL = Pattern.compile(SlotText.bounded("sku") + " *(?:[:=] *)?(" + SKU_TOKEN + ")?");
     private static final String MEMORY_KEY = "bộ nhớ trong|dung lượng lưu trữ|lưu trữ|ram|ssd";
     private static final String MEMORY_UNITS = "gb|gib|tb|mb";
@@ -86,7 +86,7 @@ final class CatalogCriteria {
         CATEGORY_LABEL.matcher(text).results().forEach(match -> {
             String value = categoryLabelValue(match.group(1));
             if (!value.isEmpty() && !CATEGORIES.containsKey(value) && !ACCESSORIES.containsKey(value)
-                    && !KNOWN_UNSUPPORTED_CATEGORIES.contains(value)) {
+                    && !KNOWN_UNSUPPORTED_CATEGORIES.contains(value) && !FashionCriteria.isCategoryPhrase(value)) {
                 report(value, Criterion.CATEGORY, Issue.UNKNOWN_CATEGORY, issues, unresolved);
             }
         });
@@ -136,7 +136,7 @@ final class CatalogCriteria {
     static boolean genericProductTerm(String term) {
         if (CATEGORIES.containsKey(term) || ACCESSORIES.containsKey(term) || DEICTIC.contains(term)
                 || KNOWN_UNSUPPORTED_CATEGORIES.contains(term) || CONNECTIONS.containsKey(term)
-                || UNQUALIFIED_MEMORY.matcher(term).matches()) {
+                || UNQUALIFIED_MEMORY.matcher(term).matches() || FashionCriteria.isCategoryPhrase(term)) {
             return true;
         }
         for (Pattern category : List.of(CATEGORY, ACCESSORY, UNSUPPORTED_CATEGORY)) {
@@ -171,7 +171,7 @@ final class CatalogCriteria {
             if (!accepted(text, match, Criterion.SKU, issues, unresolved)) {
                 return;
             }
-            if (SKU.matcher(match.group()).matches()) {
+            if (validSku(match.group())) {
                 skus.add(match.group().toUpperCase(Locale.ROOT));
             } else {
                 report(match.group(), Criterion.SKU, Issue.INVALID_SKU, issues, unresolved);
@@ -179,12 +179,16 @@ final class CatalogCriteria {
         });
         SKU_LABEL.matcher(text).results().forEach(match -> {
             String candidate = match.group(1);
-            if (candidate == null || !SKU.matcher(candidate).matches()
+            if (candidate == null || !validSku(candidate)
                     || SlotText.nextMention(text, candidate, match.start(1)) != match.start(1)) {
                 report(match.group().strip(), Criterion.SKU, Issue.INVALID_SKU, issues, unresolved);
             }
         });
         return List.copyOf(skus);
+    }
+
+    private static boolean validSku(String normalized) {
+        return SKU.matcher(normalized).matches() || FashionCriteria.isSku(normalized.toUpperCase(Locale.ROOT));
     }
 
     private static void extractMemory(MatchResult match, Set<Integer> ram, Set<Integer> storage,

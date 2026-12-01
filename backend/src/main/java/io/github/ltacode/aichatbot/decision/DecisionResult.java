@@ -25,7 +25,10 @@ public record DecisionResult(PredictionDecision decision, ReasonCode reasonCode,
         VERIFIED_PRODUCT_FACTS, VERIFIED_FAQ_TEMPLATE, APPROVED_GREETING
     }
 
-    public enum ProductFact { PRICE, STOCK, ACCESSORY_TYPE, CONNECTION, RAM_GB, STORAGE_GB, UNSUPPORTED_SPECIFICATION }
+    public enum ProductFact {
+        PRICE, STOCK, ACCESSORY_TYPE, CONNECTION, RAM_GB, STORAGE_GB,
+        FASHION_COLORS, FASHION_SIZES, FASHION_SELECTION, FASHION_VARIANT_STOCK, UNSUPPORTED_SPECIFICATION
+    }
 
     public sealed interface Evidence permits ProductEvidence, FaqEvidence, GreetingEvidence { }
 

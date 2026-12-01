@@ -1,0 +1,93 @@
+{
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "source_version": "fashion-poc-v1",
+  "products": [
+    {
+      "sku": "FP-001",
+      "name": "Áo Mẫu PoC Một",
+      "category": "ao_thun",
+      "price": 190000,
+      "stock_qty": 9,
+      "is_active": true,
+      "attributes_json": {
+        "fashion": {
+          "colors": [
+            "đỏ",
+            "đen"
+          ],
+          "sizes": [
+            {
+              "code": "M",
+              "height_cm": {
+                "min": 160,
+                "max": 170
+              },
+              "weight_kg": {
+                "min": 50,
+                "max": 65
+              }
+            },
+            {
+              "code": "L",
+              "height_cm": {
+                "min": 170,
+                "max": 180
+              },
+              "weight_kg": {
+                "min": 65,
+                "max": 80
+              }
+            }
+          ],
+          "variants": [
+            {
+              "color": "đỏ",
+              "size": "M",
+              "stock_qty": 0
+            },
+            {
+              "color": "đen",
+              "size": "L",
+              "stock_qty": 3
+            },
+            {
+              "color": "đen",
+              "size": "M",
+              "stock_qty": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "sku": "FP-002",
+      "name": "Áo Mẫu PoC Hai",
+      "category": "ao_thun",
+      "price": 220000,
+      "stock_qty": null,
+      "is_active": true,
+      "attributes_json": {
+        "fashion": {
+          "colors": [
+            "xanh"
+          ],
+          "sizes": [
+            {
+              "code": "M",
+              "height_cm": {
+                "min": 165,
+                "max": 175
+              }
+            }
+          ],
+          "variants": [
+            {
+              "color": "xanh",
+              "size": "M"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

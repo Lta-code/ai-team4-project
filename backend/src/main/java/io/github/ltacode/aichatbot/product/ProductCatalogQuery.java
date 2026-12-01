@@ -1,5 +1,9 @@
 package io.github.ltacode.aichatbot.product;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import io.github.ltacode.aichatbot.slot.FashionCriteria;
 import io.github.ltacode.aichatbot.slot.SlotExtractionResult.Price;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
@@ -11,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.context.annotation.Profile;
+import org.springframework.dao.DataRetrievalFailureException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
@@ -26,16 +31,28 @@ final class ProductCatalogQuery {
                 translate(%s, :spaceChars, :replacements), ' +', ' ', 'g')), NFC)), NFC) COLLATE "C")
             """.strip();
     private static final String EXACT_NAME = NAME_FORM.formatted("p.name") + " = q.name";
+    // The synthetic SKU namespace keeps PoC rows out of the existing catalog and Admin routes.
+    private static final String FASHION_SKU = "'" + FashionCriteria.SKU_PREFIX + "%'";
+    static final String LEGACY_PRODUCT = "p.sku NOT LIKE " + FASHION_SKU;
+    private static final String FASHION_PRODUCT = "p.sku LIKE " + FASHION_SKU;
+    private static final String ESCAPED_NAME = "('%' || replace(replace(replace(q.name, '!', '!!'), '%', '!%'), '_', '!_') || '%')";
+    private static final String ELECTRONICS_NAME_EXISTS = """
+            EXISTS (
+                SELECT 1 FROM public.products n
+                WHERE n.is_active IS TRUE AND n.sku NOT LIKE %s
+                    AND %s LIKE %s ESCAPE '!'
+            )
+            """.formatted(FASHION_SKU, NAME_FORM.formatted("n.name"), ESCAPED_NAME).strip();
     private static final String NAME_CONDITION = """
             AND (%s OR (
                 %s LIKE ('%%' || replace(replace(replace(q.name, '!', '!!'), '%%', '!%%'), '_', '!_') || '%%')
                     ESCAPE '!'
                 AND NOT EXISTS (
                     SELECT 1 FROM public.products n
-                    WHERE n.is_active IS TRUE AND %s = q.name
+                    WHERE n.is_active IS TRUE AND %s = q.name AND n.sku %s %s
                 )
             ))
-            """.formatted(EXACT_NAME, NAME_FORM.formatted("p.name"), NAME_FORM.formatted("n.name"));
+            """;
     private static final String FACT_COLUMNS = """
             p.id, p.sku, p.name, p.category, p.price, p.stock_qty,
               CASE WHEN jsonb_typeof(p.attributes_json -> 'accessory_type') = 'string'
@@ -49,6 +66,9 @@ final class ProductCatalogQuery {
             """.stripTrailing();
     static final String ADMIN_COLUMNS = FACT_COLUMNS + ", p.is_active, p.created_at, p.updated_at";
 
+    private static final ObjectMapper JSON = new ObjectMapper()
+            .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
+
     private final JdbcClient jdbc;
 
     ProductCatalogQuery(JdbcClient jdbc) {
@@ -56,7 +76,11 @@ final class ProductCatalogQuery {
     }
 
     Rows find(ProductLookupCriteria criteria, String sku, String name) {
-        var sql = new StringBuilder("SELECT ").append(FACT_COLUMNS);
+        var fashion = criteria.fashion();
+        boolean fashionScope = fashion.requested() || FashionCriteria.isSku(sku);
+        var sql = new StringBuilder("SELECT ").append(FACT_COLUMNS)
+                .append(", CASE WHEN ").append(FASHION_PRODUCT)
+                .append(" THEN p.attributes_json -> 'fashion' END AS fashion_json");
         var parameters = new HashMap<String, Object>();
         if (name != null) {
             sql.append(", (").append(EXACT_NAME).append(") AS exact_name")
@@ -68,11 +92,19 @@ final class ProductCatalogQuery {
             sql.append(", false AS exact_name\nFROM public.products p");
         }
         sql.append(ACTIVE_ONLY);
+        sql.append("AND ").append(lookupScope(criteria, sku, name, fashionScope)).append('\n');
+        if (fashionScope) {
+            sql.append("AND jsonb_typeof(p.attributes_json -> 'fashion') = 'object'\n");
+            addFashionFilters(sql, parameters, fashion);
+        }
         if (sku != null) {
             add(sql, parameters, "AND p.sku = :sku", "sku", sku);
         }
         if (name != null) {
-            sql.append(sku == null ? NAME_CONDITION : "AND " + EXACT_NAME + "\n");
+            sql.append(sku == null
+                    ? NAME_CONDITION.formatted(EXACT_NAME, NAME_FORM.formatted("p.name"),
+                            NAME_FORM.formatted("n.name"), fashionScope ? "LIKE" : "NOT LIKE", FASHION_SKU)
+                    : "AND " + EXACT_NAME + "\n");
         }
         if (criteria.category() != null) {
             add(sql, parameters, "AND p.category = :category", "category", criteria.category().catalogValue());
@@ -91,9 +123,63 @@ final class ProductCatalogQuery {
         parameters.put("limit", MAX_RESULTS + 1);
 
         List<Row> rows = jdbc.sql(sql.toString()).params(parameters)
-                .query((rs, row) -> new Row(readFacts(rs), rs.getBoolean("exact_name"))).list();
+                .query((rs, row) -> new Row(readLookupFacts(rs, fashion), rs.getBoolean("exact_name"))).list();
         return new Rows(rows.stream().limit(MAX_RESULTS).map(Row::product).toList(),
                 rows.size() > MAX_RESULTS, !rows.isEmpty() && (sku != null || rows.getFirst().exactName));
+    }
+
+    private static String lookupScope(ProductLookupCriteria criteria, String sku, String name, boolean fashionScope) {
+        if (fashionScope) {
+            return FASHION_PRODUCT;
+        }
+        var attributes = criteria.attributes();
+        if (sku != null || name == null || criteria.category() != null || attributes.accessoryType() != null
+                || attributes.connection() != null || attributes.ramGb() != null || attributes.storageGb() != null) {
+            return LEGACY_PRODUCT;
+        }
+        // A bare name may resolve an exact PoC product only when the existing catalog has no name candidate.
+        return "(" + LEGACY_PRODUCT + " OR (" + EXACT_NAME + " AND NOT " + ELECTRONICS_NAME_EXISTS + "))";
+    }
+
+    private static void addFashionFilters(StringBuilder sql, Map<String, Object> params, FashionCriteria criteria) {
+        add(sql, params, "AND p.category = :fashionCategory", "fashionCategory", criteria.category());
+        add(sql, params, "AND (p.attributes_json -> 'fashion' -> 'colors') @> jsonb_build_array(CAST(:fashionColor AS text))",
+                "fashionColor", criteria.color());
+        if (criteria.size() == null && !criteria.fitRequested()) {
+            return;
+        }
+
+        sql.append("AND EXISTS (SELECT 1 FROM ").append(fashionArray("sizes"))
+                .append(" AS s(entry) WHERE jsonb_typeof(s.entry -> 'code') = 'string'\n");
+        add(sql, params, "AND s.entry -> 'code' = to_jsonb(CAST(:fashionSize AS text))", "fashionSize", criteria.size());
+        if (criteria.fitRequested()) {
+            addFitRange(sql, params, "height_cm", "fashionHeight", criteria.heightCm());
+            addFitRange(sql, params, "weight_kg", "fashionWeight", criteria.weightKg());
+        }
+        if (criteria.color() != null) {
+            sql.append("AND EXISTS (SELECT 1 FROM ").append(fashionArray("variants"))
+                    .append(" AS v(entry) WHERE v.entry -> 'color' = to_jsonb(CAST(:fashionColor AS text))")
+                    .append(" AND v.entry -> 'size' = s.entry -> 'code')\n");
+        }
+        sql.append(")\n");
+    }
+
+    private static void addFitRange(StringBuilder sql, Map<String, Object> params, String key, String param,
+                                    BigDecimal value) {
+        // Compare JSON numbers after checking their types, so arbitrary stored JSON never needs a cast.
+        String field = "s.entry -> '" + key + "'";
+        sql.append("AND jsonb_typeof(").append(field).append(" -> 'min') = 'number'")
+                .append(" AND jsonb_typeof(").append(field).append(" -> 'max') = 'number'")
+                .append(" AND ").append(field).append(" -> 'min' <= to_jsonb(CAST(:").append(param)
+                .append(" AS numeric)) AND ").append(field).append(" -> 'max' >= to_jsonb(CAST(:")
+                .append(param).append(" AS numeric))\n");
+        params.put(param, value);
+    }
+
+    private static String fashionArray(String key) {
+        String field = "p.attributes_json -> 'fashion' -> '" + key + "'";
+        return "jsonb_array_elements(CASE WHEN jsonb_typeof(" + field + ") = 'array' THEN " + field
+                + " ELSE '[]'::jsonb END)";
     }
 
     List<ProductFacts> browse(ProductCatalogService.Filters filters, int limit, long offset) {
@@ -120,6 +206,7 @@ final class ProductCatalogQuery {
             bindSpaces(parameters);
         }
         sql.append(active == null ? "\nWHERE TRUE\n" : active ? ACTIVE_ONLY : "\nWHERE p.is_active IS FALSE\n");
+        sql.append("AND ").append(LEGACY_PRODUCT).append('\n');
         if (search != null) {
             sql.append("""
                     AND (strpos(%s, q.needle) > 0 OR strpos(%s, q.needle) > 0)
@@ -167,6 +254,24 @@ final class ProductCatalogQuery {
                 positiveInteger(rs.getBigDecimal("ram_gb")), positiveInteger(rs.getBigDecimal("storage_gb")));
         return new ProductFacts(rs.getObject("id", UUID.class), rs.getString("sku"), rs.getString("name"),
                 rs.getString("category"), rs.getBigDecimal("price"), rs.getObject("stock_qty", Integer.class), attributes);
+    }
+
+    private static ProductFacts readLookupFacts(ResultSet rs, FashionCriteria criteria) throws SQLException {
+        var row = readFacts(rs);
+        if (!row.sku().startsWith(FashionCriteria.SKU_PREFIX)) {
+            return row;
+        }
+        try {
+            String source = rs.getString("fashion_json");
+            if (source == null) {
+                throw new IllegalArgumentException("Missing fashion attributes");
+            }
+            var fashion = FashionProductFacts.read(JSON.readTree(source)).match(criteria);
+            return new ProductFacts(row.id(), row.sku(), row.name(), row.category(), row.price(), row.stockQty(),
+                    row.attributes(), fashion);
+        } catch (JsonProcessingException | IllegalArgumentException invalid) {
+            throw new DataRetrievalFailureException("Invalid fashion lookup facts");
+        }
     }
 
     static AdminRow readAdmin(ResultSet rs) throws SQLException {

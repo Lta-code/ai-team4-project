@@ -43,6 +43,12 @@ public final class SlotExtractor {
         }
         var catalog = CatalogCriteria.extract(text, productTerms, issues, unresolved);
         var prices = PriceExpressions.extract(text, issues, unresolved);
+        var fashionColors = new LinkedHashSet<String>();
+        colors.forEach(color -> fashionColors.add(color.startsWith("màu ") ? color.substring(4) : color));
+        var fashion = FashionCriteria.read(text, catalog.skus(), fashionColors,
+                !catalog.categories().isEmpty() || catalog.skus().stream().anyMatch(sku -> !FashionCriteria.isSku(sku))
+                        || !catalog.attributes().connections().isEmpty() || !catalog.attributes().ramGb().isEmpty()
+                        || !catalog.attributes().storageGb().isEmpty(), issues);
 
         var references = new LinkedHashSet<>(productTerms);
         catalog.skus().forEach(sku -> references.add(sku.toLowerCase(Locale.ROOT)));
@@ -53,7 +59,13 @@ public final class SlotExtractor {
         if (analysis.intent() != MlAnalysis.Intent.PRODUCT_COMPARISON && references.size() > 1) {
             issues.add(Issue.MULTIPLE_PRODUCT_REFERENCES);
         }
-        if (!colors.isEmpty()) {
+        if (fashion.requested()) {
+            unresolved.removeIf(criterion -> criterion.criterion() == Criterion.COLOR);
+            if (issues.remove(Issue.COLOR_NEGATION_OR_ALTERNATIVE)
+                    || fashion.hasSelection() && analysis.intent() == MlAnalysis.Intent.PRODUCT_COMPARISON) {
+                issues.add(Issue.AMBIGUOUS_FASHION_CRITERIA);
+            }
+        } else if (!colors.isEmpty()) {
             issues.add(Issue.COLOR_FILTER_NOT_IN_CATALOG);
             if (colors.size() > 1) {
                 issues.add(Issue.MULTIPLE_COLORS);
@@ -63,9 +75,9 @@ public final class SlotExtractor {
             }
         }
 
-        addCompleteness(analysis.intent(), catalog, prices, anchors, issues);
+        addCompleteness(analysis.intent(), catalog, prices, anchors, fashion, issues);
         return new SlotExtractionResult(customerText, mentions, List.copyOf(productTerms), catalog.skus(),
-                catalog.categories(), catalog.attributes(), prices, List.copyOf(unresolved), List.copyOf(issues));
+                catalog.categories(), catalog.attributes(), prices, List.copyOf(unresolved), List.copyOf(issues), fashion);
     }
 
     private static boolean hasQualifiedOccurrence(String text, String term) {
@@ -125,7 +137,7 @@ public final class SlotExtractor {
     }
 
     private static void addCompleteness(MlAnalysis.Intent intent, CatalogCriteria.Result catalog, List<Price> prices,
-                                        References references, Set<Issue> issues) {
+                                        References references, FashionCriteria fashion, Set<Issue> issues) {
         switch (intent) {
             case PRODUCT_INFO -> {
                 if (!references.present) {
@@ -138,7 +150,8 @@ public final class SlotExtractor {
                 }
             }
             case PRODUCT_RECOMMENDATION -> {
-                if (!references.present && catalog.categories().isEmpty() && !hasSupportedFilter(catalog, prices, issues)) {
+                if (!references.present && catalog.categories().isEmpty() && fashion.category() == null
+                        && !fashion.hasSelection() && !hasSupportedFilter(catalog, prices, issues)) {
                     issues.add(Issue.RECOMMENDATION_REFERENCE_REQUIRED);
                 }
             }

@@ -15,12 +15,17 @@ import io.github.ltacode.aichatbot.slot.SlotExtractionResult.RequestedCriterion;
 import io.github.ltacode.aichatbot.slot.SlotExtractor;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.ArgumentCaptor;
+import org.mockito.ArgumentMatchers;
 import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -29,8 +34,11 @@ import org.springframework.transaction.support.SimpleTransactionStatus;
 import static io.github.ltacode.aichatbot.product.ProductLookupResult.Outcome.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyMap;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -164,6 +172,48 @@ class ProductLookupServiceTest {
         assertThat(service.lookup(Intent.PRODUCT_INFO, simple(List.of("example"), List.of())).outcome())
                 .isEqualTo(DATABASE_FAILURE);
         verifyNoInteractions(catalog);
+    }
+
+    @Test
+    void passesExactSkuAndTypedFashionFiltersToCatalog() {
+        transaction();
+        var slots = new SlotExtractor().extract("FP-001 màu đen size L dưới 300k",
+                synthetic(Intent.PRODUCT_INFO, new MlAnalysis.Entity(MlAnalysis.EntityType.COLOR, "đen")));
+        var criteria = ProductLookupCriteria.from(slots);
+        var product = product("FP-001");
+        when(catalog.find(eq(criteria), eq("FP-001"), isNull())).thenReturn(rows(true, product));
+        assertThat(service.lookup(Intent.PRODUCT_INFO, slots).outcome()).isEqualTo(RESOLVED);
+        assertThat(criteria.fashion().color()).isEqualTo("đen");
+        assertThat(criteria.fashion().size()).isEqualTo("L");
+        assertThat(criteria.price().upper().vnd()).isEqualByComparingTo("300000");
+        verify(catalog).find(criteria, "FP-001", null);
+    }
+
+    @Test
+    void doesNotQueryWhenFashionMeasurementsAreIncomplete() {
+        var slots = new SlotExtractor().extract("áo thun cao 170 cm", synthetic(Intent.PRODUCT_RECOMMENDATION));
+        assertThat(service.lookup(Intent.PRODUCT_RECOMMENDATION, slots).outcome()).isEqualTo(INCOMPLETE_CRITERIA);
+        verifyNoInteractions(catalog, transactions);
+    }
+
+    @Test
+    void fashionQueryBindsFiltersBeforeLimitAndCorrelatesSizeAndVariant() {
+        var jdbc = mock(JdbcClient.class);
+        var statement = mock(JdbcClient.StatementSpec.class, RETURNS_DEEP_STUBS);
+        when(jdbc.sql(anyString())).thenReturn(statement);
+        when(statement.params(anyMap())).thenReturn(statement);
+        when(statement.query(ArgumentMatchers.<RowMapper<Object>>any()).list()).thenReturn(List.of());
+        var criteria = ProductLookupCriteria.from(new SlotExtractor().extract(
+                "áo thun màu đen size L dưới 250k, cao 175 cm nặng 70 kg",
+                synthetic(Intent.PRODUCT_RECOMMENDATION, new MlAnalysis.Entity(MlAnalysis.EntityType.COLOR, "đen"))));
+        new ProductCatalogQuery(jdbc).find(criteria, null, null);
+        var sql = ArgumentCaptor.forClass(String.class);
+        verify(jdbc).sql(sql.capture());
+        assertThat(sql.getValue()).containsSubsequence("AS s(entry)", ":fashionHeight", ":fashionWeight",
+                "AS v(entry)", "v.entry -> 'size' = s.entry -> 'code'", "p.price < :high", "LIMIT :limit");
+        verify(statement).params(Map.of("fashionCategory", "ao_thun", "fashionColor", "đen",
+                "fashionSize", "L", "fashionHeight", criteria.fashion().heightCm(),
+                "fashionWeight", criteria.fashion().weightKg(), "high", criteria.price().upper().vnd(), "limit", 21));
     }
 
     private void transaction() {

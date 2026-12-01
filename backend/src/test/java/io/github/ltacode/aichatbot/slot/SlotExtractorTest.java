@@ -272,6 +272,39 @@ class SlotExtractorTest {
         }
     }
 
+    @Test
+    void extractsFashionCriteriaAlongsideExactPriceAndSkuWithoutChangingNer() {
+        var result = extractor.extract("FP-001 màu đỏ size m dưới 250k, cao 170 cm nặng 65,5 kg",
+                analysis(Intent.PRODUCT_INFO, new Entity(COLOR, "đỏ")));
+        assertThat(result.skus()).containsExactly("FP-001");
+        assertThat(result.fashion().color()).isEqualTo("đỏ");
+        assertThat(result.fashion().size()).isEqualTo("M");
+        assertThat(result.fashion().heightCm()).isEqualByComparingTo("170");
+        assertThat(result.fashion().weightKg()).isEqualByComparingTo("65.5");
+        assertThat(result.prices()).containsExactly(new Price(LT, new BigDecimal("250000.00")));
+        assertThat(result.issues()).isEmpty();
+        assertThat(result.mentions()).singleElement().satisfies(entity -> assertThat(entity.original()).isEqualTo("đỏ"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"'áo thun cao 170 cm',FASHION_MEASUREMENTS_REQUIRED",
+            "'áo thun cao 0 cm nặng 60 kg',INVALID_FASHION_CRITERIA",
+            "'áo thun size M hoặc size L',AMBIGUOUS_FASHION_CRITERIA",
+            "'áo thun màu đỏ',AMBIGUOUS_FASHION_CRITERIA",
+            "'áo thun Bluetooth',MULTIPLE_CATEGORIES"})
+    void preservesIncompleteAndAmbiguousFashionCriteria(String text, Issue issue) {
+        assertThat(recommended(text).issues()).contains(issue);
+    }
+
+    @Test
+    void fashionVocabularyDoesNotReinterpretElectronicsSizeOrColor() {
+        var result = extractor.extract("laptop màu đen", analysis(Intent.PRODUCT_RECOMMENDATION,
+                new Entity(COLOR, "đen")));
+        assertThat(result.categories()).containsExactly(Category.LAPTOP);
+        assertThat(result.fashion()).isEqualTo(FashionCriteria.NONE);
+        assertThat(result.issues()).contains(Issue.COLOR_FILTER_NOT_IN_CATALOG);
+    }
+
     private SlotExtractionResult recommended(String text) {
         return extractor.extract(text, analysis(Intent.PRODUCT_RECOMMENDATION));
     }

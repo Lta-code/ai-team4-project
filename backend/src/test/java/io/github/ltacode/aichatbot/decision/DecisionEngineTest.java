@@ -11,6 +11,7 @@ import io.github.ltacode.aichatbot.intent.IntentCode;
 import io.github.ltacode.aichatbot.ml.MlAnalysis;
 import io.github.ltacode.aichatbot.ml.MlAnalysis.Intent;
 import io.github.ltacode.aichatbot.prediction.PredictionDecision;
+import io.github.ltacode.aichatbot.product.FashionProductFacts;
 import io.github.ltacode.aichatbot.product.ProductFacts;
 import io.github.ltacode.aichatbot.product.ProductLookupResult;
 import java.math.BigDecimal;
@@ -18,6 +19,8 @@ import java.text.Normalizer;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -240,6 +243,28 @@ class DecisionEngineTest {
         assertThat(evidence.requestedFacts()).containsExactly(ProductFact.PRICE);
         assertThat(evidence.missingFacts()).containsExactly(ProductFact.PRICE);
         assertThatThrownBy(evidence.requestedFacts()::clear).isInstanceOf(UnsupportedOperationException.class);
+    }
+
+    @Test
+    void fashionDoesNotBypassHumanRequestOrConfidencePolicy() {
+        assertDecision(engine.beforeLookup("FP-001 size M, cho tôi gặp nhân viên.",
+                analysis(PRODUCT_INFO, "0.10")).orElseThrow(), HANDOFF, HUMAN_SUPPORT_REQUESTED);
+        assertDecision(engine.beforeLookup("FP-001 size M", analysis(PRODUCT_INFO, "0.79")).orElseThrow(),
+                CLARIFY, LOW_CONFIDENCE);
+    }
+
+    @ParameterizedTest
+    @CsvSource(value = {"null,false,CLARIFY,UNCLEAR_REQUESTED_FACTS", "0,false,AUTO_REPLY,VERIFIED_PRODUCT_FACTS",
+            "3,false,AUTO_REPLY,VERIFIED_PRODUCT_FACTS", "null,true,CLARIFY,UNCLEAR_REQUESTED_FACTS"}, nullValues = "null")
+    void neverUsesProductStockForUnknownOrAmbiguousVariant(Integer stock, boolean ambiguous,
+                                                          PredictionDecision decision, ReasonCode reason) {
+        var data = new FashionProductFacts(Set.of("đỏ"), Map.of("M", new FashionProductFacts.Size(null, null)),
+                Map.of(new FashionProductFacts.Pair("đỏ", "M"), new FashionProductFacts.Variant(stock)));
+        var match = new FashionProductFacts.Match(data, "đỏ", "M", ambiguous);
+        var product = new ProductFacts(UUID.randomUUID(), "FP-001", "Áo thun thử nghiệm", "ao_thun",
+                BigDecimal.TEN, 99, new ProductFacts.Attributes(null, null, null, null), match);
+        var request = new ProductFactRequest(List.of(ProductFact.FASHION_VARIANT_STOCK), false, true);
+        assertDecision(engine.product(PRODUCT_INFO, request, resolved(product)), decision, reason);
     }
 
     static MlAnalysis analysis(Intent intent, String score, MlAnalysis.Entity... entities) {

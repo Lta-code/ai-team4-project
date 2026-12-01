@@ -6,7 +6,15 @@ import java.util.List;
 
 public record SlotExtractionResult(String customerText, List<EntityMention> mentions, List<String> productTerms,
                                    List<String> skus, List<Category> categories, Attributes attributes,
-                                   List<Price> prices, List<RequestedCriterion> unresolved, List<Issue> issues) {
+                                   List<Price> prices, List<RequestedCriterion> unresolved, List<Issue> issues,
+                                   FashionCriteria fashion) {
+    public SlotExtractionResult(String customerText, List<EntityMention> mentions, List<String> productTerms,
+                                List<String> skus, List<Category> categories, Attributes attributes,
+                                List<Price> prices, List<RequestedCriterion> unresolved, List<Issue> issues) {
+        this(customerText, mentions, productTerms, skus, categories, attributes, prices, unresolved, issues,
+                FashionCriteria.NONE);
+    }
+
     public SlotExtractionResult {
         mentions = List.copyOf(mentions);
         productTerms = List.copyOf(productTerms);
@@ -15,6 +23,7 @@ public record SlotExtractionResult(String customerText, List<EntityMention> ment
         prices = List.copyOf(prices);
         unresolved = List.copyOf(unresolved);
         issues = List.copyOf(issues);
+        java.util.Objects.requireNonNull(fashion);
     }
 
     public enum Category {
@@ -83,6 +92,9 @@ public record SlotExtractionResult(String customerText, List<EntityMention> ment
         QUALIFIED_CATALOG_CRITERIA(Status.UNSUPPORTED),
         INVALID_SKU(Status.INVALID),
         INVALID_ATTRIBUTE_VALUE(Status.INVALID),
+        INVALID_FASHION_CRITERIA(Status.INVALID),
+        AMBIGUOUS_FASHION_CRITERIA(Status.AMBIGUOUS),
+        FASHION_MEASUREMENTS_REQUIRED(Status.MISSING),
         PRICE_WITHOUT_OPERATOR(Status.AMBIGUOUS),
         AMBIGUOUS_PRICE_SEPARATOR(Status.AMBIGUOUS),
         PRICE_WITHOUT_VND_UNIT(Status.UNSUPPORTED),

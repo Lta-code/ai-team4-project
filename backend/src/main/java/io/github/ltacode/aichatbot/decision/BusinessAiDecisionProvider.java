@@ -27,8 +27,13 @@ final class BusinessAiDecisionProvider implements AiDecisionProvider {
         var intent = analysis.intent();
         return switch (intent) {
             case PRODUCT_INFO, PRODUCT_COMPARISON, PRODUCT_RECOMMENDATION -> {
-                var requested = ProductFactRequest.from(SafetyOverrideRules.unquotedText(customerText));
-                yield engine.product(intent, requested, products.lookup(intent, slots.extract(customerText, analysis)));
+                var extracted = slots.extract(customerText, analysis);
+                var lookup = products.lookup(intent, extracted);
+                boolean fashion = extracted.fashion().requested() || !lookup.products().isEmpty()
+                        && lookup.products().stream().allMatch(product -> product.fashion() != null);
+                var requested = ProductFactRequest.from(SafetyOverrideRules.unquotedText(customerText),
+                        fashion, extracted.fashion().hasSelection());
+                yield engine.product(intent, requested, lookup);
             }
             case SHIPPING_INFO, RETURN_REFUND -> engine.faq(intent, faqs.match(customerText, intent));
             default -> throw new IllegalStateException("Unexpected intent after policy precheck");

@@ -3,6 +3,7 @@ package io.github.ltacode.aichatbot.product;
 import io.github.ltacode.aichatbot.product.ProductLookupResult.Reference;
 import io.github.ltacode.aichatbot.product.ProductLookupResult.ReferenceKind;
 import io.github.ltacode.aichatbot.slot.CatalogVocabulary;
+import io.github.ltacode.aichatbot.slot.FashionCriteria;
 import io.github.ltacode.aichatbot.slot.SlotExtractionResult;
 import io.github.ltacode.aichatbot.slot.SlotExtractionResult.Category;
 import java.text.Normalizer;
@@ -13,7 +14,7 @@ import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 record ProductLookupCriteria(List<Reference> references, Category category, ProductFacts.Attributes attributes,
-                             ProductPriceBounds price) {
+                             ProductPriceBounds price, FashionCriteria fashion) {
     static final int MAX_REFERENCES = 5;
     private static final int MAX_PRICE_EXPRESSIONS = 32;
     private static final Pattern SKU = Pattern.compile("RT-(?:DT|LT|PC|TB|MH|PK)-[0-9]{3}");
@@ -22,13 +23,13 @@ record ProductLookupCriteria(List<Reference> references, Category category, Prod
     static ProductLookupCriteria from(SlotExtractionResult slots) {
         if (!validText(slots.customerText(), 4_000) || slots.attributes() == null
                 || slots.productTerms().size() + (long) slots.skus().size() > MAX_REFERENCES * 2L
-                || slots.prices().size() > MAX_PRICE_EXPRESSIONS) {
+                || slots.prices().size() > MAX_PRICE_EXPRESSIONS || !slots.fashion().valid()) {
             throw new IllegalArgumentException("Invalid or oversized product criteria");
         }
         var references = new LinkedHashSet<Reference>();
         var skus = new LinkedHashSet<String>();
         for (String sku : slots.skus()) {
-            if (sku.length() != 9 || !SKU.matcher(sku).matches()) {
+            if (!SKU.matcher(sku).matches() && !FashionCriteria.isSku(sku)) {
                 throw new IllegalArgumentException("Invalid product SKU");
             }
             skus.add(sku);
@@ -53,11 +54,12 @@ record ProductLookupCriteria(List<Reference> references, Category category, Prod
                         single(attrs.connections(), CatalogVocabulary::supportsConnection),
                         single(attrs.ramGb(), value -> value > 0),
                         single(attrs.storageGb(), value -> value > 0)),
-                ProductPriceBounds.from(slots.prices()));
+                ProductPriceBounds.from(slots.prices()), slots.fashion());
     }
 
     boolean hasFilters() {
-        return category != null || price.lower() != null || price.upper() != null
+        return category != null || fashion.category() != null || fashion.hasSelection()
+                || price.lower() != null || price.upper() != null
                 || attributes.accessoryType() != null || attributes.connection() != null
                 || attributes.ramGb() != null || attributes.storageGb() != null;
     }

@@ -53,7 +53,8 @@ public class ProductLookupService {
         if (slots.prices().stream().anyMatch(price -> price.comparison() == Comparison.AMOUNT_ONLY)) {
             issues.add(Issue.PRICE_WITHOUT_OPERATOR);
         }
-        if (slots.mentions().stream().anyMatch(mention -> mention.type() == EntityType.COLOR)) {
+        if (!slots.fashion().requested()
+                && slots.mentions().stream().anyMatch(mention -> mention.type() == EntityType.COLOR)) {
             issues.add(Issue.COLOR_FILTER_NOT_IN_CATALOG);
         }
         var evidence = new Evidence(List.copyOf(issues), slots.unresolved());

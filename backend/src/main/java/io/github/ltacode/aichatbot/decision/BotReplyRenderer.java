@@ -7,6 +7,7 @@ import io.github.ltacode.aichatbot.decision.DecisionResult.ProductFact;
 import io.github.ltacode.aichatbot.faq.FaqMatchResult;
 import io.github.ltacode.aichatbot.ml.MlAnalysis.Intent;
 import io.github.ltacode.aichatbot.prediction.PredictionDecision;
+import io.github.ltacode.aichatbot.product.FashionProductFacts;
 import io.github.ltacode.aichatbot.product.ProductFacts;
 import io.github.ltacode.aichatbot.product.ProductLookupResult;
 import io.github.ltacode.aichatbot.slot.SlotExtractionResult.Issue;
@@ -128,6 +129,7 @@ public final class BotReplyRenderer {
         Set<String> skus = new HashSet<>();
         for (ProductFacts product : lookup.products()) {
             if (product.id() == null || !ids.add(product.id()) || !usableField(product.sku())
+                    || product.fashion() != null && product.fashion().ambiguousFit()
                     || !skus.add(product.sku()) || !usableField(product.name())) {
                 return false;
             }
@@ -143,6 +145,7 @@ public final class BotReplyRenderer {
         var attributes = product.attributes();
         var price = product.price();
         var stock = product.stockQty();
+        var fashion = product.fashion();
         return switch (fact) {
             case PRICE -> price != null && price.signum() >= 0 && price.compareTo(MAX_PRICE) <= 0
                     && price.stripTrailingZeros().scale() <= 2 ? "Giá ghi nhận: " + price.stripTrailingZeros().toPlainString() + " VND" : null;
@@ -155,8 +158,32 @@ public final class BotReplyRenderer {
                     ? "RAM: " + attributes.ramGb() + " GB" : null;
             case STORAGE_GB -> attributes != null && attributes.storageGb() != null && attributes.storageGb() > 0
                     ? "Dung lượng lưu trữ: " + attributes.storageGb() + " GB" : null;
+            case FASHION_COLORS -> fashion == null || fashion.facts().colors().isEmpty() ? null
+                    : "Màu của sản phẩm: " + String.join(", ", fashion.facts().colors().stream().sorted().toList());
+            case FASHION_SIZES -> fashion == null || fashion.facts().sizes().isEmpty() ? null
+                    : "Size của sản phẩm: " + String.join(", ", fashion.facts().sizes().keySet().stream().sorted().toList());
+            case FASHION_SELECTION -> fashionSelection(fashion);
+            case FASHION_VARIANT_STOCK -> {
+                var selection = fashionSelection(fashion);
+                if (selection == null || fashion.color() == null || fashion.size() == null || fashion.variantStock() == null
+                        || fashion.variantStock() < 0) {
+                    yield null;
+                }
+                yield selection + " | Tồn kho của cặp màu–size: " + fashion.variantStock();
+            }
             case UNSUPPORTED_SPECIFICATION -> null;
         };
+    }
+
+    private static String fashionSelection(FashionProductFacts.Match match) {
+        if (match == null || match.ambiguousFit() || match.color() == null && match.size() == null) {
+            return null;
+        }
+        if (match.color() == null) {
+            return "Size phù hợp: " + match.size();
+        }
+        return match.size() == null ? "Màu phù hợp: " + match.color()
+                : "Màu–size phù hợp: " + match.color() + " / " + match.size();
     }
 
     private static boolean usableField(String field) {

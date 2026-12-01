@@ -74,7 +74,8 @@ final class DecisionEngine {
             case PARTIAL_COMPARISON -> result(CLARIFY, PARTIAL_COMPARISON, intent, context);
             case DUPLICATE_PRODUCT -> result(CLARIFY, DUPLICATE_COMPARISON, intent, context);
             case UNSUPPORTED_CRITERIA -> result(HANDOFF, UNSUPPORTED_CRITERIA, intent, context);
-            case NOT_FOUND -> result(HANDOFF, PRODUCT_NOT_FOUND, intent, context);
+            case NOT_FOUND -> request.fashion() ? result(CLARIFY, MISSING_REQUIRED_SLOT, intent, context)
+                    : result(HANDOFF, PRODUCT_NOT_FOUND, intent, context);
             case DATABASE_FAILURE -> result(HANDOFF, DATABASE_FAILURE, intent, context);
             case RESOLVED, RECOMMENDATION_RESULTS -> verifiedProducts(intent, request, context);
         };
@@ -121,7 +122,8 @@ final class DecisionEngine {
             return result(HANDOFF, UNSUPPORTED_CRITERIA, intent,
                     new ProductEvidence(lookup, request.facts(), List.of(ProductFact.UNSUPPORTED_SPECIFICATION)));
         }
-        if (request.unclear() || !recommendation && request.facts().isEmpty()) {
+        if (request.unclear() || !recommendation && request.facts().isEmpty()
+                || lookup.products().stream().anyMatch(product -> product.fashion() != null && product.fashion().ambiguousFit())) {
             return result(CLARIFY, UNCLEAR_REQUESTED_FACTS, intent, context);
         }
 
@@ -129,6 +131,12 @@ final class DecisionEngine {
                 .filter(fact -> lookup.products().stream().anyMatch(product -> !hasFact(product, fact)))
                 .toList();
         if (!missing.isEmpty()) {
+            if (request.fashion() && missing.stream().anyMatch(fact -> switch (fact) {
+                case FASHION_COLORS, FASHION_SIZES, FASHION_SELECTION, FASHION_VARIANT_STOCK -> true;
+                default -> false;
+            })) {
+                return result(CLARIFY, UNCLEAR_REQUESTED_FACTS, intent, new ProductEvidence(lookup, request.facts(), missing));
+            }
             ReasonCode reason = missing.contains(ProductFact.PRICE) ? REQUIRED_PRICE_UNKNOWN
                     : missing.contains(ProductFact.STOCK) ? REQUIRED_STOCK_UNKNOWN : REQUIRED_ATTRIBUTE_UNKNOWN;
             return result(HANDOFF, reason, intent, new ProductEvidence(lookup, request.facts(), missing));
@@ -158,6 +166,7 @@ final class DecisionEngine {
 
     private static boolean hasFact(ProductFacts product, ProductFact fact) {
         var attributes = product.attributes();
+        var fashion = product.fashion();
         return switch (fact) {
             case PRICE -> product.price() != null;
             case STOCK -> product.stockQty() != null;
@@ -165,6 +174,11 @@ final class DecisionEngine {
             case CONNECTION -> attributes != null && attributes.connection() != null && !attributes.connection().isBlank();
             case RAM_GB -> attributes != null && attributes.ramGb() != null;
             case STORAGE_GB -> attributes != null && attributes.storageGb() != null;
+            case FASHION_COLORS -> fashion != null && !fashion.facts().colors().isEmpty();
+            case FASHION_SIZES -> fashion != null && !fashion.facts().sizes().isEmpty();
+            case FASHION_SELECTION -> fashion != null && (fashion.color() != null || fashion.size() != null);
+            case FASHION_VARIANT_STOCK -> fashion != null && fashion.color() != null && fashion.size() != null
+                    && fashion.variantStock() != null && fashion.variantStock() >= 0;
             case UNSUPPORTED_SPECIFICATION -> false;
         };
     }

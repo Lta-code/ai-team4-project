@@ -8,12 +8,15 @@ import io.github.ltacode.aichatbot.faq.FaqMatchResult;
 import io.github.ltacode.aichatbot.faq.FaqSubtopic;
 import io.github.ltacode.aichatbot.intent.IntentCode;
 import io.github.ltacode.aichatbot.ml.MlAnalysis.Intent;
+import io.github.ltacode.aichatbot.product.FashionProductFacts;
 import io.github.ltacode.aichatbot.product.ProductFacts;
 import io.github.ltacode.aichatbot.product.ProductLookupResult;
 import io.github.ltacode.aichatbot.product.ProductLookupResult.Reference;
 import io.github.ltacode.aichatbot.product.ProductLookupResult.ReferenceResult;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -152,6 +155,18 @@ class BotReplyRendererTest {
                 0, new ProductFacts.Attributes(null, null, 16, 512));
         assertThat(renderer.render(productDecision(Intent.PRODUCT_INFO, resolved(longName), RAM_GB)).status())
                 .isEqualTo(INVALID_CONTENT);
+    }
+
+    @Test
+    void rendersKnownZeroOnlyForTheSelectedPair() {
+        var data = new FashionProductFacts(Set.of("đỏ"), Map.of("M", new FashionProductFacts.Size(null, null)),
+                Map.of(new FashionProductFacts.Pair("đỏ", "M"), new FashionProductFacts.Variant(0)));
+        var match = new FashionProductFacts.Match(data, "đỏ", "M", false);
+        var product = new ProductFacts(UUID.randomUUID(), "FP-001", "Áo thun thử nghiệm", "ao_thun",
+                BigDecimal.TEN, 99, new ProductFacts.Attributes(null, null, null, null), match);
+        var result = renderer.render(productDecision(Intent.PRODUCT_INFO, resolved(product), FASHION_VARIANT_STOCK));
+        assertThat(result.status()).isEqualTo(RENDERED);
+        assertThat(result.content()).contains("đỏ / M", "Tồn kho của cặp màu–size: 0").doesNotContain("99");
     }
 
     private static DecisionResult faq(String text) {
