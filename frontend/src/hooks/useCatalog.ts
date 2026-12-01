@@ -14,17 +14,28 @@ export const CATEGORY_OPTIONS: readonly {
 }[] = [
   { value: 'ALL', label: 'Tất cả' },
   { value: 'ao_thun', label: 'Áo thun' },
-  { value: 'so_mi', label: 'Sơ mi' },
-  { value: 'quan_jeans', label: 'Quần jeans' },
+  { value: 'so_mi', label: 'Áo sơ mi' },
+  { value: 'ao_polo', label: 'Áo polo' },
   { value: 'ao_khoac', label: 'Áo khoác' },
-  { value: 'phu_kien', label: 'Phụ kiện' }
+  { value: 'quan_jeans', label: 'Quần jeans' },
+  { value: 'quan_kaki', label: 'Quần kaki' },
+  { value: 'quan_short', label: 'Quần short' },
+  { value: 'vay', label: 'Váy' },
+  { value: 'do_the_thao', label: 'Đồ thể thao' },
+  { value: 'hoodie', label: 'Hoodie' }
 ];
 
 const CATEGORY_LABEL_MAP: Record<string, string> = {
   ao_thun: 'Áo thun',
-  so_mi: 'Sơ mi',
-  quan_jeans: 'Quần jeans',
+  so_mi: 'Áo sơ mi',
+  ao_polo: 'Áo polo',
   ao_khoac: 'Áo khoác',
+  quan_jeans: 'Quần jeans',
+  quan_kaki: 'Quần kaki',
+  quan_short: 'Quần short',
+  vay: 'Váy',
+  do_the_thao: 'Đồ thể thao',
+  hoodie: 'Hoodie',
   phu_kien: 'Phụ kiện'
 };
 
@@ -133,6 +144,7 @@ export function useCatalog(options: UseCatalogOptions = {}): UseCatalogResult {
         item.material,
         item.description,
         item.colors.join(' '),
+        (item.aliases ?? []).join(' '),
         getCategoryLabel(item.category)
       ]
         .join(' ')

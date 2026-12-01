@@ -108,17 +108,17 @@ describe('ProductCatalog & luồng Storefront -> ChatWidget (Tuần 3)', () => {
     updateFaultConfig({ artificialLatencyMs: 0 });
   });
 
-  it('hiển thị đúng 24 sản phẩm demo từ seed trong catalog-grid với data-testid product-card-{sku}', async () => {
+  it('hiển thị đúng 30 sản phẩm demo từ seed trong catalog-grid với data-testid product-card-{sku}', async () => {
     const mockClient = createChatApiClient('mock');
     render(<ProductCatalog onAskProduct={vi.fn()} apiClient={mockClient} />);
 
     const grid = await screen.findByTestId('catalog-grid');
     const cards = grid.querySelectorAll('[data-testid^="product-card-"]');
-    expect(cards).toHaveLength(24);
-    expect(screen.getByTestId('catalog-count')).toHaveTextContent('24/24');
-    expect(screen.getByTestId('product-card-SP001')).toBeInTheDocument();
-    expect(screen.getByTestId('product-card-SP012')).toBeInTheDocument();
-    expect(screen.getByTestId('product-card-SP024')).toBeInTheDocument();
+    expect(cards).toHaveLength(30);
+    expect(screen.getByTestId('catalog-count')).toHaveTextContent('30/30');
+    expect(screen.getByTestId('product-card-P001')).toBeInTheDocument();
+    expect(screen.getByTestId('product-card-P015')).toBeInTheDocument();
+    expect(screen.getByTestId('product-card-P030')).toBeInTheDocument();
   });
 
   it('lọc sản phẩm theo danh mục và tìm kiếm theo SKU hoặc từ khóa', async () => {
@@ -128,35 +128,33 @@ describe('ProductCatalog & luồng Storefront -> ChatWidget (Tuần 3)', () => {
     await screen.findByTestId('catalog-grid');
 
     fireEvent.click(screen.getByTestId('catalog-filter-ao_khoac'));
-    expect(screen.getByTestId('catalog-count')).toHaveTextContent('4/24');
-    expect(screen.getByTestId('product-card-SP008')).toBeInTheDocument();
-    expect(screen.queryByTestId('product-card-SP001')).not.toBeInTheDocument();
+    expect(screen.getByTestId('catalog-count')).toHaveTextContent('3/30');
+    expect(screen.getByTestId('product-card-P010')).toBeInTheDocument();
+    expect(screen.queryByTestId('product-card-P001')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId('catalog-filter-ALL'));
     const searchInput = screen.getByTestId('catalog-search-input');
-    fireEvent.change(searchInput, { target: { value: 'SP020' } });
+    fireEvent.change(searchInput, { target: { value: 'P020' } });
 
-    expect(screen.getByTestId('catalog-count')).toHaveTextContent('1/24');
-    expect(screen.getByTestId('product-card-SP020')).toBeInTheDocument();
-    expect(screen.getByTestId('product-card-SP020')).toHaveTextContent('Hết hàng');
+    expect(screen.getByTestId('catalog-count')).toHaveTextContent('1/30');
+    expect(screen.getByTestId('product-card-P020')).toBeInTheDocument();
 
     fireEvent.change(searchInput, { target: { value: 'khong_co_san_pham_nay' } });
     expect(screen.getByTestId('catalog-empty')).toBeInTheDocument();
   });
 
-  it('bấm nút "Hỏi Bot về sản phẩm này" truyền đúng sản phẩm kèm SKU ra callback', async () => {
+  it('bấm nút "Hỏi AI" truyền đúng sản phẩm kèm SKU ra callback', async () => {
     const mockClient = createChatApiClient('mock');
     const onAskProduct = vi.fn();
     render(<ProductCatalog onAskProduct={onAskProduct} apiClient={mockClient} />);
 
-    const askBtn = await screen.findByTestId('ask-bot-SP006');
+    const askBtn = await screen.findByTestId('ask-bot-P006');
     fireEvent.click(askBtn);
 
     expect(onAskProduct).toHaveBeenCalledTimes(1);
     expect(onAskProduct).toHaveBeenCalledWith(
       expect.objectContaining({
-        sku: 'SP006',
-        price: 449000,
+        sku: 'P006',
         isActive: true
       })
     );

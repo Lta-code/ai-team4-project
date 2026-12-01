@@ -75,11 +75,11 @@ describe('Lockstep 3-Stage Morphing Dock (GiaoDien 1.1.2)', () => {
     expect(suggestions).toHaveAttribute('aria-hidden', 'false');
   });
 
-  it('Bấm "Hỏi AI về sản phẩm này" mở thẳng Stage 3 và gửi đúng SKU/tên sản phẩm', async () => {
+  it('Bấm "Hỏi AI" mở thẳng Stage 3 và gửi đúng SKU/tên sản phẩm', async () => {
     render(<App />);
 
     const dock = screen.getByLabelText('Hộp thoại Chat Khách hàng');
-    const askBtn = await screen.findByTestId('ask-bot-SP001');
+    const askBtn = await screen.findByTestId('ask-bot-P001');
     fireEvent.click(askBtn);
 
     await waitFor(() => {
@@ -87,8 +87,8 @@ describe('Lockstep 3-Stage Morphing Dock (GiaoDien 1.1.2)', () => {
     });
     const log = screen.getByTestId('chat-messages-log');
     await waitFor(() => {
-      expect(log).toHaveTextContent('SP001');
-      expect(log).toHaveTextContent('Áo Thun Cotton Basic Cổ Tròn');
+      expect(log).toHaveTextContent('P001');
+      expect(log).toHaveTextContent('Áo thun nam Regular Logo');
     });
   });
 });

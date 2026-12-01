@@ -6,6 +6,7 @@ import type {
   CloseConversationRequest,
   ConversationState,
   ConversationSummaryDto,
+  CreateOrderRequest,
   CustomerSessionDto,
   ExtractedSlotsDto,
   FaqDto,
@@ -18,6 +19,9 @@ import type {
   IntentPredictionDto,
   MessageDto,
   MockNetworkFaultConfig,
+  OrderDto,
+  OrderItemDto,
+  OrderStatus,
   PredictionDecision,
   ProductCategory,
   ProductDto,
@@ -36,10 +40,46 @@ import {
   INITIAL_STAFF_USERS,
   createInitialConversations,
   createInitialHandoffEvents,
-  createInitialMessages
+  createInitialMessages,
+  createInitialOrders
 } from '../mocks/seedData';
 
 const GUEST_STORAGE_KEY = 'ai_chat_guest_session_v1';
+const MOCK_DB_STORAGE_KEY = 'ai_team4_mock_db_v2';
+const QA_TELEMETRY_STORAGE_KEY = 'ai_team4_qa_telemetry_v1';
+const QA_ACTION_STORAGE_KEY = 'ai_team4_qa_action_v1';
+const SYNC_CHANNEL_NAME = 'ai_team4_mock_sync_v1';
+const TAB_ID = `tab_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+export interface WidgetQaTelemetry {
+  hasLastAttempt: boolean;
+  lastWidgetError: ApiErrorResponse | null;
+}
+
+export interface CrossTabQaAction {
+  id: number;
+  type: 'REPLAY' | 'CONFLICT';
+}
+
+interface MockDbSnapshot {
+  sequenceCounter: number;
+  productsStore: ProductDto[];
+  faqsStore: FaqDto[];
+  staffUsersStore: StaffUserDto[];
+  conversationsStore: Record<string, ConversationSummaryDto>;
+  messagesStore: Record<string, MessageDto[]>;
+  handoffEventsStore: Record<string, HandoffEventDto[]>;
+  sessionsStore: Record<string, CustomerSessionDto>;
+  idempotencyStore: Record<string, IdempotencyRecord>;
+  ordersStore: OrderDto[];
+  faultConfig: MockNetworkFaultConfig;
+}
+
+type SyncPacket =
+  | { kind: 'REALTIME'; senderTabId: string; envelope: RealtimeEventEnvelope }
+  | { kind: 'STATE_SYNC'; senderTabId: string }
+  | { kind: 'QA_ACTION'; senderTabId: string; action: CrossTabQaAction }
+  | { kind: 'QA_TELEMETRY'; senderTabId: string; telemetry: WidgetQaTelemetry };
 
 interface IdempotencyRecord {
   normalizedContent: string;
@@ -67,8 +107,17 @@ let messagesStore: Record<string, MessageDto[]> = {};
 let handoffEventsStore: Record<string, HandoffEventDto[]> = {};
 let sessionsStore: Record<string, CustomerSessionDto> = {};
 let idempotencyStore: Record<string, IdempotencyRecord> = {};
+let ordersStore: OrderDto[] = [];
 const pendingBotTimers: Record<string, ReturnType<typeof setTimeout>> = {};
 const realtimeListeners = new Set<(event: RealtimeEventEnvelope) => void>();
+const qaActionListeners = new Set<(action: CrossTabQaAction) => void>();
+const qaTelemetryListeners = new Set<(telemetry: WidgetQaTelemetry) => void>();
+const stateSyncListeners = new Set<() => void>();
+
+const syncChannel: BroadcastChannel | null =
+  typeof BroadcastChannel !== 'undefined'
+    ? new BroadcastChannel(SYNC_CHANNEL_NAME)
+    : null;
 
 let faultConfig: MockNetworkFaultConfig = {
   simulateWsDisconnected: false,
@@ -98,7 +147,16 @@ export function generateClientMessageId(): string {
 function cloneProduct(p: ProductDto): ProductDto {
   return Object.assign({}, p, {
     sizes: p.sizes.slice(),
-    colors: p.colors.slice()
+    colors: p.colors.slice(),
+    variants: p.variants ? p.variants.map((v) => Object.assign({}, v)) : undefined,
+    aliases: p.aliases ? p.aliases.slice() : undefined,
+    specifications: p.specifications ? Object.assign({}, p.specifications) : undefined
+  });
+}
+
+function cloneOrder(o: OrderDto): OrderDto {
+  return Object.assign({}, o, {
+    items: o.items.map((item) => Object.assign({}, item))
   });
 }
 
@@ -149,9 +207,141 @@ function initializeSeedDataIntoMemory(): void {
   }
   sessionsStore = {};
   idempotencyStore = {};
+  ordersStore = createInitialOrders().map(cloneOrder);
+}
+
+function persistMockState(): void {
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return;
+  }
+  try {
+    const snapshot: MockDbSnapshot = {
+      sequenceCounter,
+      productsStore,
+      faqsStore,
+      staffUsersStore,
+      conversationsStore,
+      messagesStore,
+      handoffEventsStore,
+      sessionsStore,
+      idempotencyStore,
+      ordersStore,
+      faultConfig
+    };
+    window.localStorage.setItem(MOCK_DB_STORAGE_KEY, JSON.stringify(snapshot));
+  } catch (_err) {
+    // shortcut: ignore quota/private-mode storage errors, cross-tab sync degrades to single-tab memory
+  }
+}
+
+export function hydrateMockStateFromStorage(): boolean {
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return false;
+  }
+  try {
+    const raw = window.localStorage.getItem(MOCK_DB_STORAGE_KEY);
+    if (!raw) {
+      return false;
+    }
+    const parsed = JSON.parse(raw) as Partial<MockDbSnapshot>;
+    if (typeof parsed.sequenceCounter === 'number') {
+      sequenceCounter = parsed.sequenceCounter;
+    }
+    if (Array.isArray(parsed.productsStore)) {
+      productsStore = parsed.productsStore;
+    }
+    if (Array.isArray(parsed.faqsStore)) {
+      faqsStore = parsed.faqsStore;
+    }
+    if (Array.isArray(parsed.staffUsersStore)) {
+      staffUsersStore = parsed.staffUsersStore;
+    }
+    if (parsed.conversationsStore && typeof parsed.conversationsStore === 'object') {
+      conversationsStore = parsed.conversationsStore;
+    }
+    if (parsed.messagesStore && typeof parsed.messagesStore === 'object') {
+      messagesStore = parsed.messagesStore;
+    }
+    if (parsed.handoffEventsStore && typeof parsed.handoffEventsStore === 'object') {
+      handoffEventsStore = parsed.handoffEventsStore;
+    }
+    if (parsed.sessionsStore && typeof parsed.sessionsStore === 'object') {
+      sessionsStore = parsed.sessionsStore;
+    }
+    if (parsed.idempotencyStore && typeof parsed.idempotencyStore === 'object') {
+      idempotencyStore = parsed.idempotencyStore;
+    }
+    if (Array.isArray(parsed.ordersStore)) {
+      ordersStore = parsed.ordersStore;
+    }
+    if (parsed.faultConfig && typeof parsed.faultConfig === 'object') {
+      faultConfig = Object.assign({}, faultConfig, parsed.faultConfig);
+    }
+    return true;
+  } catch (_err) {
+    return false;
+  }
+}
+
+function postSyncPacket(packet: SyncPacket): void {
+  if (syncChannel) {
+    try {
+      syncChannel.postMessage(packet);
+    } catch (_err) {
+      // Ignore closed channel
+    }
+  }
+}
+
+function handleIncomingSyncPacket(packet: SyncPacket): void {
+  if (!packet || packet.senderTabId === TAB_ID) {
+    return;
+  }
+  if (packet.kind === 'REALTIME') {
+    hydrateMockStateFromStorage();
+    realtimeListeners.forEach((listener) => listener(packet.envelope));
+    stateSyncListeners.forEach((listener) => listener());
+  } else if (packet.kind === 'STATE_SYNC') {
+    hydrateMockStateFromStorage();
+    stateSyncListeners.forEach((listener) => listener());
+  } else if (packet.kind === 'QA_ACTION') {
+    qaActionListeners.forEach((listener) => listener(packet.action));
+  } else if (packet.kind === 'QA_TELEMETRY') {
+    qaTelemetryListeners.forEach((listener) => listener(packet.telemetry));
+  }
+}
+
+if (syncChannel) {
+  syncChannel.onmessage = (event: MessageEvent<SyncPacket>) => {
+    handleIncomingSyncPacket(event.data);
+  };
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (event: StorageEvent) => {
+    if (event.key === MOCK_DB_STORAGE_KEY && event.newValue) {
+      hydrateMockStateFromStorage();
+      stateSyncListeners.forEach((listener) => listener());
+    } else if (event.key === QA_TELEMETRY_STORAGE_KEY && event.newValue) {
+      try {
+        const telemetry = JSON.parse(event.newValue) as WidgetQaTelemetry;
+        qaTelemetryListeners.forEach((listener) => listener(telemetry));
+      } catch (_err) {
+        // ignore malformed telemetry
+      }
+    } else if (event.key === QA_ACTION_STORAGE_KEY && event.newValue) {
+      try {
+        const action = JSON.parse(event.newValue) as CrossTabQaAction;
+        qaActionListeners.forEach((listener) => listener(action));
+      } catch (_err) {
+        // ignore malformed action
+      }
+    }
+  });
 }
 
 initializeSeedDataIntoMemory();
+hydrateMockStateFromStorage();
 
 function buildError(
   httpStatus: number,
@@ -174,6 +364,7 @@ function emitRealtime(
   conversation: ConversationSummaryDto | null,
   message: MessageDto | null
 ): void {
+  persistMockState();
   const envelope: RealtimeEventEnvelope = {
     type,
     conversationId,
@@ -184,6 +375,7 @@ function emitRealtime(
   realtimeListeners.forEach((listener) => {
     listener(envelope);
   });
+  postSyncPacket({ kind: 'REALTIME', senderTabId: TAB_ID, envelope });
 }
 
 async function delayWithLatency(): Promise<void> {
@@ -250,6 +442,66 @@ export function subscribeRealtime(
   };
 }
 
+export function subscribeCrossTabStateSync(listener: () => void): () => void {
+  stateSyncListeners.add(listener);
+  return () => {
+    stateSyncListeners.delete(listener);
+  };
+}
+
+export function broadcastQaAction(type: 'REPLAY' | 'CONFLICT'): void {
+  const action: CrossTabQaAction = { id: Date.now() + Math.floor(Math.random() * 1000), type };
+  try {
+    window.localStorage?.setItem(QA_ACTION_STORAGE_KEY, JSON.stringify(action));
+  } catch (_err) {
+    // ignore storage errors
+  }
+  postSyncPacket({ kind: 'QA_ACTION', senderTabId: TAB_ID, action });
+}
+
+export function subscribeQaActions(
+  listener: (action: CrossTabQaAction) => void
+): () => void {
+  qaActionListeners.add(listener);
+  return () => {
+    qaActionListeners.delete(listener);
+  };
+}
+
+export function readWidgetQaTelemetry(): WidgetQaTelemetry {
+  try {
+    const raw = window.localStorage?.getItem(QA_TELEMETRY_STORAGE_KEY);
+    if (!raw) {
+      return { hasLastAttempt: false, lastWidgetError: null };
+    }
+    const parsed = JSON.parse(raw) as Partial<WidgetQaTelemetry>;
+    return {
+      hasLastAttempt: Boolean(parsed.hasLastAttempt),
+      lastWidgetError: parsed.lastWidgetError ?? null
+    };
+  } catch (_err) {
+    return { hasLastAttempt: false, lastWidgetError: null };
+  }
+}
+
+export function publishWidgetQaTelemetry(telemetry: WidgetQaTelemetry): void {
+  try {
+    window.localStorage?.setItem(QA_TELEMETRY_STORAGE_KEY, JSON.stringify(telemetry));
+  } catch (_err) {
+    // ignore storage errors
+  }
+  postSyncPacket({ kind: 'QA_TELEMETRY', senderTabId: TAB_ID, telemetry });
+}
+
+export function subscribeWidgetQaTelemetry(
+  listener: (telemetry: WidgetQaTelemetry) => void
+): () => void {
+  qaTelemetryListeners.add(listener);
+  return () => {
+    qaTelemetryListeners.delete(listener);
+  };
+}
+
 export function getFaultConfig(): MockNetworkFaultConfig {
   return Object.assign({}, faultConfig);
 }
@@ -275,6 +527,7 @@ export function resetAllMockData(): void {
     artificialLatencyMs: 250
   };
   clearGuestStorage();
+  publishWidgetQaTelemetry({ hasLastAttempt: false, lastWidgetError: null });
   emitRealtime('STORE_RESET', 'system', null, null);
   emitRealtime('FAULT_CONFIG_UPDATED', 'system', null, null);
 }
@@ -456,19 +709,42 @@ export function extractSlotsFromText(text: string): ExtractedSlotsDto {
   const tokens = lower.split(/[\s,.;!?/()]+/).filter((t) => t.length > 0);
 
   let productCode: string | null = null;
-  const codeMatch = text.match(/\b(sp\d{3})\b/i);
+  const codeMatch = text.match(/\b(p\d{3}|sp\d{3})\b/i);
   if (codeMatch) {
     productCode = codeMatch[1].toUpperCase();
   }
+  if (!productCode) {
+    const matchedByAlias = productsStore.find(
+      (p) =>
+        p.isActive &&
+        (lower.includes(p.name.toLowerCase()) ||
+          (p.aliases ?? []).some((alias) => lower.includes(alias.toLowerCase())))
+    );
+    if (matchedByAlias) {
+      productCode = matchedByAlias.code.toUpperCase();
+    }
+  }
 
   let category: ProductCategory | null = null;
-  if (lower.includes('áo thun') || lower.includes('thun') || lower.includes('polo')) {
+  if (lower.includes('áo polo') || lower.includes('polo')) {
+    category = 'ao_polo';
+  } else if (lower.includes('hoodie') || lower.includes('áo nỉ')) {
+    category = 'hoodie';
+  } else if (lower.includes('áo thun') || lower.includes('áo phông') || lower.includes('thun')) {
     category = 'ao_thun';
   } else if (lower.includes('sơ mi') || lower.includes('so mi')) {
     category = 'so_mi';
   } else if (lower.includes('jeans') || lower.includes('jean')) {
     category = 'quan_jeans';
-  } else if (lower.includes('áo khoác') || lower.includes('hoodie') || lower.includes('khoác')) {
+  } else if (lower.includes('kaki')) {
+    category = 'quan_kaki';
+  } else if (lower.includes('short') || lower.includes('quần đùi')) {
+    category = 'quan_short';
+  } else if (lower.includes('váy') || lower.includes('chân váy')) {
+    category = 'vay';
+  } else if (lower.includes('thể thao') || lower.includes('tập gym') || lower.includes('chạy bộ')) {
+    category = 'do_the_thao';
+  } else if (lower.includes('áo khoác') || lower.includes('khoác')) {
     category = 'ao_khoac';
   } else if (
     lower.includes('nón') ||
@@ -491,7 +767,7 @@ export function extractSlotsFromText(text: string): ExtractedSlotsDto {
   }
 
   let color: string | null = null;
-  const multiWordColors = ['xanh navy', 'xanh dương', 'xanh rêu', 'đỏ đô'];
+  const multiWordColors = ['xanh navy', 'xanh dương', 'xanh da trời', 'xanh rêu', 'hồng nhạt', 'be kẻ nâu', 'kẻ tím', 'đỏ đô'];
   for (const mColor of multiWordColors) {
     if (lower.includes(mColor)) {
       color = mColor;
@@ -499,7 +775,7 @@ export function extractSlotsFromText(text: string): ExtractedSlotsDto {
     }
   }
   if (!color) {
-    const singleWordColors = ['đen', 'trắng', 'xám', 'be', 'nâu'];
+    const singleWordColors = ['đen', 'trắng', 'xám', 'be', 'nâu', 'xanh', 'vàng', 'đỏ', 'hồng', 'tím'];
     for (const tok of tokens) {
       if (singleWordColors.includes(tok)) {
         color = tok;
@@ -545,18 +821,7 @@ export function classifyIntentMock(text: string): IntentPredictionDto {
     createdAt
   });
 
-  if (/#dh\d+/i.test(text) || lower.includes('đơn hàng #') || lower.includes('mã đơn')) {
-    return buildPrediction(
-      'HUMAN_SUPPORT',
-      null,
-      0.99,
-      'HANDOFF',
-      true,
-      'HARD_RULE_PERSONAL_ORDER'
-    );
-  }
-
-  const complaintKeywords = ['lừa đảo', 'hàng rách', 'giao sai', 'bức xúc', 'khiếu nại', 'tệ quá'];
+  const complaintKeywords = ['lừa đảo', 'hàng rách', 'giao sai', 'bức xúc', 'khiếu nại', 'tệ quá', 'hủy đơn', 'huỷ đơn', 'đổi địa chỉ'];
   if (complaintKeywords.some((kw) => lower.includes(kw))) {
     return buildPrediction(
       'HUMAN_SUPPORT',
@@ -577,6 +842,21 @@ export function classifyIntentMock(text: string): IntentPredictionDto {
       'HANDOFF',
       true,
       'HARD_RULE_USER_REQUEST_HUMAN'
+    );
+  }
+
+  if (/#?dh\d+/i.test(text)) {
+    return buildPrediction('ORDER_STATUS', null, 0.95, 'AUTO_REPLY', false, null);
+  }
+
+  if (lower.includes('đơn hàng #') || lower.includes('mã đơn')) {
+    return buildPrediction(
+      'HUMAN_SUPPORT',
+      null,
+      0.99,
+      'HANDOFF',
+      true,
+      'HARD_RULE_PERSONAL_ORDER'
     );
   }
 
@@ -645,6 +925,16 @@ export function classifyIntentMock(text: string): IntentPredictionDto {
   return buildPrediction('OTHER', null, 0.42, 'CLARIFY', false, null);
 }
 
+function formatOrderStatusLabel(status: OrderStatus): string {
+  const map: Record<OrderStatus, string> = {
+    PREPARING: 'Đang chuẩn bị đơn',
+    SHIPPING: 'Đang vận chuyển',
+    DELIVERING: 'Đang giao hàng',
+    DELIVERED: 'Đã giao'
+  };
+  return map[status];
+}
+
 function buildBotReplyFromPrediction(
   conversationId: string,
   prediction: IntentPredictionDto,
@@ -658,21 +948,53 @@ function buildBotReplyFromPrediction(
   let suggestedProducts: ProductDto[] = [];
   let quickReplies: string[] = [];
 
-  if (prediction.intent === 'PRODUCT_INFO') {
+  if (prediction.intent === 'ORDER_STATUS') {
+    const convMessages = messagesStore[conversationId] ?? [];
+    const lastCustomerMsg = [...convMessages]
+      .reverse()
+      .find((m) => m.senderType === 'CUSTOMER');
+    const codeMatch = lastCustomerMsg?.content.match(/#?(dh\d+)/i);
+    const targetCode = codeMatch ? codeMatch[1].toUpperCase() : null;
+    const foundOrder = targetCode
+      ? ordersStore.find((o) => o.orderCode.toUpperCase() === targetCode)
+      : undefined;
+
+    if (foundOrder) {
+      const paymentText =
+        foundOrder.paymentStatus === 'PAID'
+          ? 'Đã thanh toán'
+          : 'Chưa thanh toán (COD khi nhận hàng)';
+      const itemsText = foundOrder.items
+        .map((it) => `${it.productName} (${it.color} / ${it.size} x${it.quantity})`)
+        .join(', ');
+      content = `Đơn hàng #${foundOrder.orderCode} hiện đang ở trạng thái: ${formatOrderStatusLabel(foundOrder.status)}. Thanh toán: ${paymentText}. Tổng tiền: ${foundOrder.totalVnd.toLocaleString('vi-VN')}đ (${itemsText}).`;
+      quickReplies = ['Gặp nhân viên tư vấn'];
+    } else {
+      content = `Mình chưa tìm thấy thông tin đơn hàng ${targetCode ? `#${targetCode}` : ''} trong hệ thống. Bạn vui lòng kiểm tra lại mã đơn hoặc bấm gặp nhân viên để được hỗ trợ kiểm tra trực tiếp nhé.`;
+      quickReplies = ['Gặp nhân viên tư vấn'];
+    }
+  } else if (prediction.intent === 'PRODUCT_INFO') {
     if (prediction.extractedSlots.productCode) {
       const targetCode = prediction.extractedSlots.productCode;
       const found = activeProducts.find((p) => p.code.toUpperCase() === targetCode);
       if (found) {
         suggestedProducts = [cloneProduct(found)];
-        content = `Thông tin chi tiết [${found.code}] ${found.name}: Giá ${found.priceVnd.toLocaleString('vi-VN')}đ | Chất liệu: ${found.material} | Size: ${found.sizes.join(', ')} | Màu: ${found.colors.join(', ')} | Tồn kho: ${found.stockQty} sản phẩm.`;
+        const inStockVariants = (found.variants ?? []).filter((v) => v.stockQty > 0);
+        const variantSummary =
+          inStockVariants.length > 0
+            ? inStockVariants
+                .map((v) => `${v.color} - Size ${v.size} (còn ${v.stockQty})`)
+                .join('; ')
+            : 'Hiện đang hết hàng tất cả phân loại';
+        content = `[${found.code}] ${found.name} (${found.priceVnd.toLocaleString('vi-VN')}đ): Size: ${found.sizes.join(', ')} | Màu: ${found.colors.join(', ')} | Tình trạng: ${found.stockQty > 0 ? `Còn hàng (${found.stockQty} sp)` : 'Hết hàng'}. Chi tiết phân loại còn hàng: ${variantSummary}.`;
       } else {
         content = `Hiện tại mã sản phẩm ${targetCode} đã ngừng kinh doanh hoặc không tồn tại trong danh mục đang bán.`;
         quickReplies = ['Tìm áo thun đen dưới 300k', 'Gặp nhân viên tư vấn'];
       }
     } else {
       content =
-        'Bạn vui lòng nhập kèm mã sản phẩm (ví dụ SP001, SP006) để mình tra cứu chính xác chất liệu, size và tồn kho nhé!';
-      quickReplies = ['Xem chi tiết SP001', 'Xem chi tiết SP006'];
+        'Bạn vui lòng nhập kèm mã hoặc tên sản phẩm (ví dụ P001, P004) để mình tra cứu chính xác size, màu và tình trạng còn hàng nhé!';
+      quickReplies = ['Xem chi tiết P001', 'Xem chi tiết P004'];
     }
   } else if (prediction.intent === 'PRODUCT_SEARCH') {
     const s = prediction.extractedSlots;
@@ -686,8 +1008,12 @@ function buildBotReplyFromPrediction(
       if (s.size && !p.sizes.some((sz) => sz.toUpperCase() === s.size)) {
         return false;
       }
-      if (s.color && !p.colors.some((cl) => cl.toLowerCase() === s.color)) {
-        return false;
+      if (s.color) {
+        const wantedColor = s.color.toLowerCase();
+        const hasColor = p.colors.some((cl) => cl.toLowerCase().includes(wantedColor));
+        if (!hasColor) {
+          return false;
+        }
       }
       return true;
     });
@@ -1489,6 +1815,8 @@ export async function upsertProduct(
   } else {
     productsStore.unshift(saved);
   }
+  persistMockState();
+  postSyncPacket({ kind: 'STATE_SYNC', senderTabId: TAB_ID });
 
   return cloneProduct(saved);
 }
@@ -1539,6 +1867,156 @@ export async function upsertFaq(
   } else {
     faqsStore.unshift(saved);
   }
+  persistMockState();
+  postSyncPacket({ kind: 'STATE_SYNC', senderTabId: TAB_ID });
 
   return cloneFaq(saved);
+}
+
+export async function listOrders(): Promise<OrderDto[]> {
+  await delayWithLatency();
+  return ordersStore.map(cloneOrder);
+}
+
+export async function getOrderByCode(orderCode: string): Promise<OrderDto | null> {
+  await delayWithLatency();
+  const normalized = orderCode.trim().replace(/^#/, '').toUpperCase();
+  const found = ordersStore.find((o) => o.orderCode.toUpperCase() === normalized);
+  return found ? cloneOrder(found) : null;
+}
+
+export async function createOrder(payload: CreateOrderRequest): Promise<OrderDto> {
+  await delayWithLatency();
+
+  const customerName = payload.customerName.trim();
+  const customerPhone = payload.customerPhone.trim();
+  const shippingAddress = payload.shippingAddress.trim();
+
+  if (!customerName || !customerPhone || !shippingAddress) {
+    throw buildError(
+      400,
+      'VALIDATION_ERROR',
+      'Vui lòng nhập đầy đủ Họ tên, Số điện thoại và Địa chỉ giao hàng.'
+    );
+  }
+  if (!payload.items || payload.items.length === 0) {
+    throw buildError(400, 'VALIDATION_ERROR', 'Giỏ hàng đang trống.');
+  }
+
+  const orderItems: OrderItemDto[] = [];
+  for (const reqItem of payload.items) {
+    if (!Number.isFinite(reqItem.quantity) || reqItem.quantity <= 0) {
+      throw buildError(400, 'VALIDATION_ERROR', 'Số lượng đặt phải lớn hơn 0.');
+    }
+    const product = productsStore.find((p) => p.id === reqItem.productId);
+    if (!product || !product.isActive) {
+      throw buildError(404, 'NOT_FOUND', 'Sản phẩm không tồn tại hoặc đã ngừng bán.');
+    }
+
+    if (product.variants && product.variants.length > 0) {
+      const variant = product.variants.find((v) => v.sku === reqItem.variantSku);
+      if (!variant) {
+        throw buildError(404, 'NOT_FOUND', `Không tìm thấy phân loại ${reqItem.variantSku}.`);
+      }
+      if (variant.stockQty < reqItem.quantity) {
+        throw buildError(
+          409,
+          'CONFLICT',
+          `${product.name} (${variant.color} - ${variant.size}) chỉ còn ${variant.stockQty} sản phẩm.`
+        );
+      }
+      variant.stockQty -= reqItem.quantity;
+      product.stockQty = product.variants.reduce((sum, v) => sum + v.stockQty, 0);
+      orderItems.push({
+        productId: product.id,
+        productCode: product.code,
+        productName: product.name,
+        variantSku: variant.sku,
+        color: variant.color,
+        size: variant.size,
+        unitPriceVnd: variant.priceVnd,
+        quantity: reqItem.quantity,
+        imageUrl: variant.imageUrl || product.imageUrl
+      });
+    } else {
+      if (product.stockQty < reqItem.quantity) {
+        throw buildError(
+          409,
+          'CONFLICT',
+          `${product.name} chỉ còn ${product.stockQty} sản phẩm.`
+        );
+      }
+      product.stockQty -= reqItem.quantity;
+      orderItems.push({
+        productId: product.id,
+        productCode: product.code,
+        productName: product.name,
+        variantSku: product.code,
+        color: product.colors[0] ?? 'Mặc định',
+        size: product.sizes[0] ?? 'FREESIZE',
+        unitPriceVnd: product.priceVnd,
+        quantity: reqItem.quantity,
+        imageUrl: product.imageUrl
+      });
+    }
+  }
+
+  const subtotalVnd = orderItems.reduce(
+    (sum, item) => sum + item.unitPriceVnd * item.quantity,
+    0
+  );
+  const shippingFeeVnd = subtotalVnd >= 499000 ? 0 : 25000;
+  const totalVnd = subtotalVnd + shippingFeeVnd;
+  const createdAt = nowIso();
+  sequenceCounter += 1;
+  const orderCode = `DH${sequenceCounter}`;
+
+  const created: OrderDto = {
+    id: nextId('ord'),
+    orderCode,
+    customerName,
+    customerPhone,
+    shippingAddress,
+    items: orderItems,
+    subtotalVnd,
+    shippingFeeVnd,
+    totalVnd,
+    paymentMethod: payload.paymentMethod,
+    paymentStatus: payload.paymentMethod === 'BANK_QR' ? 'PAID' : 'UNPAID',
+    status: 'PREPARING',
+    createdAt,
+    updatedAt: createdAt
+  };
+
+  ordersStore.unshift(created);
+  persistMockState();
+  postSyncPacket({ kind: 'STATE_SYNC', senderTabId: TAB_ID });
+
+  return cloneOrder(created);
+}
+
+export async function updateOrderStatus(
+  staffUserId: string,
+  orderCode: string,
+  nextStatus: OrderStatus
+): Promise<OrderDto> {
+  await delayWithLatency();
+  findStaffOrThrow(staffUserId);
+
+  const normalized = orderCode.trim().replace(/^#/, '').toUpperCase();
+  const order = ordersStore.find((o) => o.orderCode.toUpperCase() === normalized);
+  if (!order) {
+    throw buildError(404, 'NOT_FOUND', `Không tìm thấy đơn hàng #${normalized}.`);
+  }
+
+  order.status = nextStatus;
+  order.updatedAt = nowIso();
+  if (nextStatus === 'DELIVERED') {
+    order.paymentStatus = 'PAID';
+  }
+
+  persistMockState();
+  postSyncPacket({ kind: 'STATE_SYNC', senderTabId: TAB_ID });
+
+  return cloneOrder(order);
 }
