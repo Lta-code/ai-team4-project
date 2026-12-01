@@ -1,0 +1,224 @@
+.admin-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+}
+
+.admin-login-panel {
+  background: var(--bg-subtle);
+  min-height: calc(100vh - 120px);
+  justify-content: center;
+}
+
+.admin-login-body {
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 440px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.admin-login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.admin-login-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.admin-login-form input {
+  padding: 9px 11px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-btn);
+  font-family: inherit;
+  font-size: 13px;
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.admin-login-form input:focus {
+  background: var(--bg-surface);
+  border-color: var(--text-primary);
+  outline: none;
+}
+
+.demo-accounts-box {
+  padding: 14px;
+  border-radius: var(--radius-card);
+  border: 1px dashed var(--border-strong);
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.demo-accounts-title {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.demo-accounts-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rbac-staff-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--status-waiting-text);
+  background: var(--status-waiting-bg);
+  border: 1px solid #fcd34d;
+  border-radius: var(--radius-btn);
+  padding: 5px 10px;
+}
+
+.rbac-forbidden-box {
+  margin: 20px;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  border: 1px solid #fecaca;
+  background: var(--status-error-bg);
+  color: var(--status-error-text);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+/* AI Inspector Upgrades */
+.inspector-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.inspector-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.inspector-intent-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--ai-badge-bg);
+  color: var(--ai-badge-text);
+}
+
+.inspector-decision-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 9999px;
+}
+
+.decision-auto_reply {
+  background: var(--status-agent-bg);
+  color: var(--status-agent-text);
+}
+
+.decision-clarify {
+  background: var(--status-waiting-bg);
+  color: var(--status-waiting-text);
+}
+
+.decision-handoff {
+  background: var(--status-error-bg);
+  color: var(--status-error-text);
+}
+
+.confidence-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.confidence-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--bg-muted);
+  overflow: hidden;
+}
+
+.confidence-fill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 0.2s ease;
+}
+
+.confidence-high {
+  background: var(--status-agent-text);
+}
+
+.confidence-mid {
+  background: var(--ai-accent);
+}
+
+.confidence-low {
+  background: var(--status-error-text);
+}
+
+.slots-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.slot-kv-card {
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.slot-kv-key {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.slot-kv-val {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.safety-override-pill {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--status-error-bg);
+  color: var(--status-error-text);
+}
