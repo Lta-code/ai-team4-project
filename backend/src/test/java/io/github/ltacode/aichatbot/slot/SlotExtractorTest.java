@@ -305,6 +305,50 @@ class SlotExtractorTest {
         assertThat(result.issues()).contains(Issue.COLOR_FILTER_NOT_IN_CATALOG);
     }
 
+    @ParameterizedTest
+    @CsvSource({"Áo thun,ao_thun", "Áo sơ mi,ao_so_mi", "Áo polo,ao_polo", "Áo khoác,ao_khoac",
+            "Quần jeans,quan_jeans", "Quần kaki,quan_kaki", "Quần short,quan_short", "Váy,vay",
+            "Đồ thể thao,do_the_thao", "Hoodie,hoodie"})
+    void recognizesApprovedFashionCategoriesByLabelAndSlug(String label, String slug) {
+        for (String term : List.of(label, slug)) {
+            var result = extractor.extract("Danh mục " + term + " dưới 500k",
+                    analysis(Intent.PRODUCT_RECOMMENDATION, new Entity(PRODUCT, term)));
+            assertThat(result.fashion().requested()).isTrue();
+            assertThat(result.fashion().category()).isEqualTo(slug);
+            assertThat(result.fashion().valid()).isTrue();
+            assertThat(result.productTerms()).isEmpty();
+            assertThat(result.issues()).isEmpty();
+            assertThat(result.unresolved()).isEmpty();
+        }
+    }
+
+    @Test
+    void leavesCategoryPhraseInsideP025ProductNameOutOfTheFilters() {
+        String name = "Áo thun nam thể thao Promax-S1";
+        var result = extractor.extract("Giá " + name + " là bao nhiêu?",
+                analysis(Intent.PRODUCT_INFO, new Entity(PRODUCT, name)));
+        assertThat(result.productTerms()).containsExactly("áo thun nam thể thao promax-s1");
+        assertThat(result.fashion().requested()).isTrue();
+        assertThat(result.fashion().category()).isNull();
+        assertThat(result.issues()).isEmpty();
+    }
+
+    @Test
+    void appliesAnIndependentCategoryAlongsideARecognizedProductName() {
+        String name = "Áo thun nam thể thao Promax-S1";
+        var result = extractor.extract("Danh mục đồ thể thao, giá " + name + " là bao nhiêu?",
+                analysis(Intent.PRODUCT_INFO, new Entity(PRODUCT, name)));
+        assertThat(result.fashion().category()).isEqualTo("do_the_thao");
+        assertThat(result.issues()).isEmpty();
+    }
+
+    @Test
+    void asksForClarificationWhenTwoIndependentFashionCategoriesAreRequested() {
+        var result = recommended("Áo sơ mi hoặc áo polo dưới 500k");
+        assertThat(result.fashion().category()).isNull();
+        assertThat(result.issues()).contains(Issue.MULTIPLE_CATEGORIES, Issue.AMBIGUOUS_FASHION_CRITERIA);
+    }
+
     private SlotExtractionResult recommended(String text) {
         return extractor.extract(text, analysis(Intent.PRODUCT_RECOMMENDATION));
     }

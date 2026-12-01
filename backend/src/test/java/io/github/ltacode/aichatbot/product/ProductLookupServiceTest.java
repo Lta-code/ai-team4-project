@@ -1,5 +1,6 @@
 package io.github.ltacode.aichatbot.product;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.ltacode.aichatbot.ml.MlAnalysis;
 import io.github.ltacode.aichatbot.ml.MlAnalysis.Intent;
 import io.github.ltacode.aichatbot.product.ProductCatalogQuery.Rows;
@@ -14,7 +15,10 @@ import io.github.ltacode.aichatbot.slot.SlotExtractionResult.Price;
 import io.github.ltacode.aichatbot.slot.SlotExtractionResult.RequestedCriterion;
 import io.github.ltacode.aichatbot.slot.SlotExtractor;
 import java.math.BigDecimal;
+import java.nio.file.Path;
+import java.text.Normalizer;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.IntStream;
@@ -214,6 +218,75 @@ class ProductLookupServiceTest {
         verify(statement).params(Map.of("fashionCategory", "ao_thun", "fashionColor", "đen",
                 "fashionSize", "L", "fashionHeight", criteria.fashion().heightCm(),
                 "fashionWeight", criteria.fashion().weightKg(), "high", criteria.price().upper().vnd(), "limit", 21));
+    }
+
+    @Test
+    void recognizesAllVerifiedDatasetAliasesAndSkusAtTheLookupBoundary() throws Exception {
+        var dataset = new ObjectMapper().readTree(Path.of("scripts", "seed", "fashion", "fashion-demo-v1.0.0.json").toFile());
+        var source = dataset.path("source");
+        assertThat(source.path("aliases")).hasSize(60);
+        assertThat(source.path("products")).hasSize(30);
+        var extractor = new SlotExtractor();
+        for (var aliasRow : source.path("aliases")) {
+            String alias = aliasRow.path("alias").asText();
+            String input = Normalizer.normalize(alias.toUpperCase(Locale.ROOT), Normalizer.Form.NFD).replace(" ", "\u00a0  ");
+            var synthetic = synthetic(Intent.PRODUCT_INFO, new MlAnalysis.Entity(MlAnalysis.EntityType.PRODUCT, input));
+            var slots = extractor.extract("Giá " + input + " là bao nhiêu?", synthetic);
+            assertThat(slots.issues()).as(alias).isEmpty();
+            assertThat(slots.fashion().category()).as(alias).isNull();
+            assertThat(ProductLookupCriteria.from(slots).references())
+                    .extracting(ProductLookupResult.Reference::value).containsExactly(alias);
+        }
+        for (var p : source.path("products")) {
+            String sku = "FP-" + p.path("product_id").asText().substring(1);
+            var slots = extractor.extract("Giá " + sku + " là bao nhiêu?", synthetic(Intent.PRODUCT_INFO));
+            assertThat(slots.issues()).as(sku).isEmpty();
+            assertThat(ProductLookupCriteria.from(slots).references())
+                    .extracting(ProductLookupResult.Reference::value).containsExactly(sku);
+        }
+    }
+
+    @Test
+    void usesExactAliasWithCanonicalNamePriorityAndFiltersBeforeLimit() {
+        var jdbc = mock(JdbcClient.class);
+        var statement = mock(JdbcClient.StatementSpec.class, RETURNS_DEEP_STUBS);
+        when(jdbc.sql(anyString())).thenReturn(statement);
+        when(statement.params(anyMap())).thenReturn(statement);
+        when(statement.query(ArgumentMatchers.<RowMapper<Object>>any()).list()).thenReturn(List.of());
+        var slots = new SlotExtractor().extract("Áo polo: tee polo dưới 250k",
+                synthetic(Intent.PRODUCT_INFO, new MlAnalysis.Entity(MlAnalysis.EntityType.PRODUCT, "tee polo")));
+        var criteria = ProductLookupCriteria.from(slots);
+        var reference = criteria.references().getFirst().value();
+        new ProductCatalogQuery(jdbc).find(criteria, null, reference);
+        var query = ArgumentCaptor.forClass(String.class);
+        verify(jdbc).sql(query.capture());
+        assertThat(query.getValue()).contains("p.attributes_json -> 'source' -> 'aliases'", "jsonb_array_elements",
+                        "a.entry ->> 'alias'", "n.is_active IS TRUE", "n.name")
+                .containsSubsequence("p.is_active IS TRUE", "p.category = :fashionCategory", "p.price < :high",
+                        "ORDER BY exact_name DESC", "LIMIT :limit");
+        verify(statement).params(org.mockito.ArgumentMatchers.<Map<String, ?>>argThat(params ->
+                reference.equals(params.get("name")) && "ao_polo".equals(params.get("fashionCategory"))));
+    }
+
+    @Test
+    void returnsAmbiguousIdentityForTwoEligibleExactAliasRows() {
+        transaction();
+        when(catalog.find(any(), isNull(), eq("tee boxy"))).thenReturn(rows(true, product("FP-002"), product("FP-900")));
+        var result = service.lookup(Intent.PRODUCT_INFO, simple(List.of("tee boxy"), List.of()));
+        assertThat(result.outcome()).isEqualTo(AMBIGUOUS_IDENTITY);
+        assertThat(result.references().getFirst().exactIdentity()).isFalse();
+    }
+
+    @Test
+    void leavesPublicAndAdminCatalogQueriesOutsideAliasLookup() {
+        var jdbc = mock(JdbcClient.class, RETURNS_DEEP_STUBS);
+        var repository = new ProductCatalogQuery(jdbc);
+        repository.browse(new ProductCatalogService.Filters("hoodie zip aa", null, null, null), 2, 0);
+        repository.browseAdmin("hoodie zip aa", null, null, 2, 0);
+        var query = ArgumentCaptor.forClass(String.class);
+        verify(jdbc, org.mockito.Mockito.times(2)).sql(query.capture());
+        assertThat(query.getAllValues()).allSatisfy(sql -> assertThat(sql)
+                .contains("p.sku NOT LIKE 'FP-%'").doesNotContain("'aliases'", "exact_name"));
     }
 
     private void transaction() {

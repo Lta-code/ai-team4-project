@@ -45,7 +45,7 @@ public final class SlotExtractor {
         var prices = PriceExpressions.extract(text, issues, unresolved);
         var fashionColors = new LinkedHashSet<String>();
         colors.forEach(color -> fashionColors.add(color.startsWith("màu ") ? color.substring(4) : color));
-        var fashion = FashionCriteria.read(text, catalog.skus(), fashionColors,
+        var fashion = FashionCriteria.read(text, catalog.skus(), productTerms, fashionColors,
                 !catalog.categories().isEmpty() || catalog.skus().stream().anyMatch(sku -> !FashionCriteria.isSku(sku))
                         || !catalog.attributes().connections().isEmpty() || !catalog.attributes().ramGb().isEmpty()
                         || !catalog.attributes().storageGb().isEmpty(), issues);

@@ -43,6 +43,20 @@ final class ProductCatalogQuery {
                     AND %s LIKE %s ESCAPE '!'
             )
             """.formatted(FASHION_SKU, NAME_FORM.formatted("n.name"), ESCAPED_NAME).strip();
+    private static final String ALIASES = "p.attributes_json -> 'source' -> 'aliases'";
+    private static final String EXACT_FASHION_ALIAS = """
+            (%s AND jsonb_typeof(p.attributes_json -> 'fashion') = 'object'
+                AND EXISTS (
+                    SELECT 1 FROM jsonb_array_elements(CASE WHEN jsonb_typeof(%s) = 'array'
+                        THEN %s ELSE '[]'::jsonb END) AS a(entry)
+                    WHERE jsonb_typeof(a.entry -> 'alias') = 'string' AND %s = q.name
+                )
+                AND NOT EXISTS (
+                    SELECT 1 FROM public.products n
+                    WHERE n.is_active IS TRUE AND %s = q.name
+                ))
+            """.formatted(FASHION_PRODUCT, ALIASES, ALIASES,
+                    NAME_FORM.formatted("a.entry ->> 'alias'"), NAME_FORM.formatted("n.name")).strip();
     private static final String NAME_CONDITION = """
             AND (%s OR (
                 %s LIKE ('%%' || replace(replace(replace(q.name, '!', '!!'), '%%', '!%%'), '_', '!_') || '%%')
@@ -78,12 +92,15 @@ final class ProductCatalogQuery {
     Rows find(ProductLookupCriteria criteria, String sku, String name) {
         var fashion = criteria.fashion();
         boolean fashionScope = fashion.requested() || FashionCriteria.isSku(sku);
+        boolean allowAlias = name != null && (sku == null || FashionCriteria.isSku(sku))
+                && !hasElectronicsFilter(criteria);
+        String exactReference = allowAlias ? "(" + EXACT_NAME + " OR " + EXACT_FASHION_ALIAS + ")" : EXACT_NAME;
         var sql = new StringBuilder("SELECT ").append(FACT_COLUMNS)
                 .append(", CASE WHEN ").append(FASHION_PRODUCT)
                 .append(" THEN p.attributes_json -> 'fashion' END AS fashion_json");
         var parameters = new HashMap<String, Object>();
         if (name != null) {
-            sql.append(", (").append(EXACT_NAME).append(") AS exact_name")
+            sql.append(", (").append(exactReference).append(") AS exact_name")
                     .append("\nFROM public.products p CROSS JOIN (SELECT ")
                     .append(NAME_FORM.formatted("CAST(:name AS text)")).append(" AS name) q");
             parameters.put("name", name);
@@ -92,7 +109,7 @@ final class ProductCatalogQuery {
             sql.append(", false AS exact_name\nFROM public.products p");
         }
         sql.append(ACTIVE_ONLY);
-        sql.append("AND ").append(lookupScope(criteria, sku, name, fashionScope)).append('\n');
+        sql.append("AND ").append(lookupScope(criteria, sku, name, fashionScope, exactReference)).append('\n');
         if (fashionScope) {
             sql.append("AND jsonb_typeof(p.attributes_json -> 'fashion') = 'object'\n");
             addFashionFilters(sql, parameters, fashion);
@@ -102,9 +119,9 @@ final class ProductCatalogQuery {
         }
         if (name != null) {
             sql.append(sku == null
-                    ? NAME_CONDITION.formatted(EXACT_NAME, NAME_FORM.formatted("p.name"),
+                    ? NAME_CONDITION.formatted(exactReference, NAME_FORM.formatted("p.name"),
                             NAME_FORM.formatted("n.name"), fashionScope ? "LIKE" : "NOT LIKE", FASHION_SKU)
-                    : "AND " + EXACT_NAME + "\n");
+                    : "AND " + exactReference + "\n");
         }
         if (criteria.category() != null) {
             add(sql, parameters, "AND p.category = :category", "category", criteria.category().catalogValue());
@@ -119,26 +136,35 @@ final class ProductCatalogQuery {
                 "storage", attributes.storageGb());
         addPrice(sql, parameters, criteria.price().lower(), "low");
         addPrice(sql, parameters, criteria.price().upper(), "high");
-        sql.append("ORDER BY p.sku COLLATE \"C\", p.id LIMIT :limit");
+        sql.append(allowAlias ? "ORDER BY exact_name DESC, " : "ORDER BY ")
+                .append("p.sku COLLATE \"C\", p.id LIMIT :limit");
         parameters.put("limit", MAX_RESULTS + 1);
 
         List<Row> rows = jdbc.sql(sql.toString()).params(parameters)
                 .query((rs, row) -> new Row(readLookupFacts(rs, fashion), rs.getBoolean("exact_name"))).list();
-        return new Rows(rows.stream().limit(MAX_RESULTS).map(Row::product).toList(),
-                rows.size() > MAX_RESULTS, !rows.isEmpty() && (sku != null || rows.getFirst().exactName));
+        boolean exact = !rows.isEmpty() && (sku != null || rows.getFirst().exactName());
+        // Exact references outrank substring candidates. The SQL limit is applied after this priority sort.
+        var matches = exact && allowAlias && sku == null ? rows.stream().takeWhile(Row::exactName).toList() : rows;
+        return new Rows(matches.stream().limit(MAX_RESULTS).map(Row::product).toList(),
+                matches.size() > MAX_RESULTS, exact);
     }
 
-    private static String lookupScope(ProductLookupCriteria criteria, String sku, String name, boolean fashionScope) {
+    private static String lookupScope(ProductLookupCriteria criteria, String sku, String name,
+                                      boolean fashionScope, String exactReference) {
         if (fashionScope) {
             return FASHION_PRODUCT;
         }
-        var attributes = criteria.attributes();
-        if (sku != null || name == null || criteria.category() != null || attributes.accessoryType() != null
-                || attributes.connection() != null || attributes.ramGb() != null || attributes.storageGb() != null) {
+        if (sku != null || name == null || hasElectronicsFilter(criteria)) {
             return LEGACY_PRODUCT;
         }
-        // A bare name may resolve an exact PoC product only when the existing catalog has no name candidate.
-        return "(" + LEGACY_PRODUCT + " OR (" + EXACT_NAME + " AND NOT " + ELECTRONICS_NAME_EXISTS + "))";
+        // A bare reference may resolve Fashion only when the existing electronics catalog has no name candidate.
+        return "(" + LEGACY_PRODUCT + " OR (" + exactReference + " AND NOT " + ELECTRONICS_NAME_EXISTS + "))";
+    }
+
+    private static boolean hasElectronicsFilter(ProductLookupCriteria criteria) {
+        var attributes = criteria.attributes();
+        return criteria.category() != null || attributes.accessoryType() != null || attributes.connection() != null
+                || attributes.ramGb() != null || attributes.storageGb() != null;
     }
 
     private static void addFashionFilters(StringBuilder sql, Map<String, Object> params, FashionCriteria criteria) {

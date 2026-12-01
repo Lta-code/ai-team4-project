@@ -3,8 +3,11 @@ package io.github.ltacode.aichatbot.slot;
 import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.Set;
+import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 
 import static io.github.ltacode.aichatbot.slot.SlotExtractionResult.Issue.*;
@@ -14,7 +17,18 @@ public record FashionCriteria(boolean requested, String category, String color, 
     public static final FashionCriteria NONE = new FashionCriteria(false, null, null, null, null, null);
     public static final String SKU_PREFIX = "FP-";
     private static final Pattern SKU = Pattern.compile("FP-[0-9]{3}");
-    private static final Pattern CATEGORY = Pattern.compile(SlotText.bounded("áo thun|ao_thun"));
+    private static final Map<String, String> CATEGORIES = Map.ofEntries(
+            Map.entry("áo thun", "ao_thun"), Map.entry("ao_thun", "ao_thun"),
+            Map.entry("áo sơ mi", "ao_so_mi"), Map.entry("ao_so_mi", "ao_so_mi"),
+            Map.entry("áo polo", "ao_polo"), Map.entry("ao_polo", "ao_polo"),
+            Map.entry("áo khoác", "ao_khoac"), Map.entry("ao_khoac", "ao_khoac"),
+            Map.entry("quần jeans", "quan_jeans"), Map.entry("quan_jeans", "quan_jeans"),
+            Map.entry("quần kaki", "quan_kaki"), Map.entry("quan_kaki", "quan_kaki"),
+            Map.entry("quần short", "quan_short"), Map.entry("quan_short", "quan_short"),
+            Map.entry("váy", "vay"), Map.entry("vay", "vay"),
+            Map.entry("đồ thể thao", "do_the_thao"), Map.entry("do_the_thao", "do_the_thao"),
+            Map.entry("hoodie", "hoodie"));
+    private static final Pattern CATEGORY = Pattern.compile(SlotText.bounded(String.join("|", CATEGORIES.keySet())));
     private static final Pattern SIZE_LABEL = Pattern.compile(SlotText.bounded("size|cỡ"));
     private static final Pattern SIZE_VALUE = Pattern.compile(" *(?:[:=] *)?([a-z0-9]{1,8})(?![\\p{L}\\p{M}\\p{N}_-])");
     private static final Pattern OPTIONS = Pattern.compile(" +(?:gì|nào|bao nhiêu)(?![\\p{L}\\p{M}\\p{N}_])");
@@ -34,16 +48,18 @@ public record FashionCriteria(boolean requested, String category, String color, 
     }
 
     static boolean isCategoryPhrase(String text) {
-        return CATEGORY.matcher(text).matches();
+        return CATEGORIES.containsKey(text);
     }
 
-    static FashionCriteria read(String text, Collection<String> skus, Set<String> colors, boolean electronics,
-                                Set<SlotExtractionResult.Issue> issues) {
-        var category = CATEGORY.matcher(text).results().toList();
+    static FashionCriteria read(String text, Collection<String> skus, Set<String> products, Set<String> colors,
+                                boolean electronics, Set<SlotExtractionResult.Issue> issues) {
+        var categoryMentions = CATEGORY.matcher(text).results().toList();
+        var categoryFilters = outsideProductNames(text, products, categoryMentions);
+        var categories = categoryFilters.stream().map(match -> CATEGORIES.get(match.group())).distinct().toList();
         boolean fashionSku = skus.stream().anyMatch(FashionCriteria::isSku);
-        boolean explicit = fashionSku || !category.isEmpty();
+        boolean explicit = fashionSku || !categoryMentions.isEmpty();
         if (electronics) {
-            if (explicit) {
+            if (fashionSku || !categories.isEmpty()) {
                 issues.add(MULTIPLE_CATEGORIES);
             }
             return NONE;
@@ -53,7 +69,10 @@ public record FashionCriteria(boolean requested, String category, String color, 
             return NONE;
         }
 
-        if (category.stream().anyMatch(match -> SlotText.qualified(text, match.start(), match.end()))) {
+        if (categories.size() > 1) {
+            issues.add(MULTIPLE_CATEGORIES);
+        }
+        if (categoryFilters.stream().anyMatch(match -> SlotText.qualified(text, match.start(), match.end()))) {
             issues.add(AMBIGUOUS_FASHION_CRITERIA);
         }
         var sizes = new LinkedHashSet<String>();
@@ -103,8 +122,16 @@ public record FashionCriteria(boolean requested, String category, String color, 
                 !OPTIONS.matcher(text).region(label.end(), text.length()).lookingAt())) {
             issues.add(AMBIGUOUS_FASHION_CRITERIA);
         }
-        return new FashionCriteria(true, category.isEmpty() ? null : "ao_thun", color, first(sizes),
+        return new FashionCriteria(true, categories.size() == 1 ? categories.getFirst() : null, color, first(sizes),
                 first(heights), first(weights));
+    }
+
+    private static List<MatchResult> outsideProductNames(String text, Set<String> products, List<MatchResult> matches) {
+        if (products.isEmpty() || matches.isEmpty()) {
+            return matches;
+        }
+        var coverage = CatalogCriteria.productCoverage(text, products);
+        return matches.stream().filter(match -> !coverage[match.start()] || !coverage[match.end() - 1]).toList();
     }
 
     private static <T> T first(Set<T> values) {
@@ -121,7 +148,7 @@ public record FashionCriteria(boolean requested, String category, String color, 
 
     public boolean valid() {
         return (requested || category == null && !hasSelection())
-                && (category == null || category.equals("ao_thun"))
+                && (category == null || CATEGORIES.containsValue(category))
                 && (color == null || validColor(color))
                 && (size == null || size.matches("[A-Z0-9]{1,8}"))
                 && (!fitRequested() || validMeasurement(heightCm) && validMeasurement(weightKg));

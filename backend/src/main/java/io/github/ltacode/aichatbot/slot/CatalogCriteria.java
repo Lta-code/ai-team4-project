@@ -154,15 +154,20 @@ final class CatalogCriteria {
         if (matches.isEmpty()) {
             return;
         }
-        boolean[] productCoverage = new boolean[text.length()];
+        var coverage = productCoverage(text, products);
+        matches.stream().filter(match -> !coverage[match.start()])
+                .forEach(match -> report(match.group(), Criterion.ATTRIBUTE, Issue.MEMORY_KIND_UNCLEAR, issues, unresolved));
+    }
+
+    static boolean[] productCoverage(String text, Set<String> products) {
+        boolean[] coverage = new boolean[text.length()];
         for (String product : products) {
             for (int start = SlotText.nextMention(text, product, 0); start >= 0;
                     start = SlotText.nextMention(text, product, start + 1)) {
-                Arrays.fill(productCoverage, start, start + product.length(), true);
+                Arrays.fill(coverage, start, start + product.length(), true);
             }
         }
-        matches.stream().filter(match -> !productCoverage[match.start()])
-                .forEach(match -> report(match.group(), Criterion.ATTRIBUTE, Issue.MEMORY_KIND_UNCLEAR, issues, unresolved));
+        return coverage;
     }
 
     private static List<String> skus(String text, Set<Issue> issues, Set<RequestedCriterion> unresolved) {
