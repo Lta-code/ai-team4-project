@@ -1,0 +1,3870 @@
+{
+  "dataset_version": "fashion-demo-v1.0.0",
+  "classification": "SYNTHETIC_DEMO_DATA",
+  "source_file": "products_clothing.json",
+  "source_sha256": "44079ebd47c63c16a7fa8bb8372d08d1669124b0453b62fefe0adbc9881a3192",
+  "source": {
+    "products": [
+      {
+        "product_id": "P001",
+        "product_name": "Áo thun nam Regular Logo",
+        "category": "Áo thun",
+        "description": "Áo thun nam, dáng regular, điểm nhấn logo ngực; phù hợp mặc hằng ngày.",
+        "material": "Cotton pha",
+        "style": "Basic",
+        "gender_target": "Nam",
+        "season": "Quanh năm",
+        "image_url": "https://buggy.yodycdn.com/images/product/ef33a605425462cb78f52ac1b2308f61.webp?height=1316&width=987",
+        "specifications": {
+          "fit": "regular",
+          "design_detail": "logo ngực",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://yody.vn/product/ao-phong-nam-regular-logo",
+        "source_brand": "YODY",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Trắng",
+        "image_source_url": "https://yody.vn/product/ao-phong-nam-regular-logo"
+      },
+      {
+        "product_id": "P002",
+        "product_name": "Áo thun nữ Boxy cơ bản",
+        "category": "Áo thun",
+        "description": "Áo thun nữ, dáng boxy, điểm nhấn trơn; phù hợp mặc hằng ngày hoặc đi chơi.",
+        "material": "Cotton pha",
+        "style": "Casual",
+        "gender_target": "Nữ",
+        "season": "Xuân hè",
+        "image_url": "https://buggy.yodycdn.com/images/product/725bdc30698aa2fd04f87d020bc5f533.webp?height=1316&width=987",
+        "specifications": {
+          "fit": "boxy",
+          "design_detail": "trơn",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://yody.vn/product/ao-phong-nu-form-boxy-co-ban?color=2038&size=1",
+        "source_brand": "YODY",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Hồng nhạt",
+        "image_source_url": "https://yody.vn/product/ao-phong-nu-form-boxy-co-ban?color=2038&size=1"
+      },
+      {
+        "product_id": "P003",
+        "product_name": "Áo phông nam dài tay kẻ ngang",
+        "category": "Áo thun",
+        "description": "Áo thun nam, dáng regular, điểm nhấn kẻ ngang; phù hợp mặc hằng ngày hoặc đi chơi.",
+        "material": "Cotton pha",
+        "style": "Casual",
+        "gender_target": "Nam",
+        "season": "Thu đông",
+        "image_url": "https://buggy.yodycdn.com/images/product/e1fbb6a3532d446ff49831797d4e3d7c.webp?height=1316&width=987",
+        "specifications": {
+          "fit": "regular",
+          "design_detail": "kẻ ngang",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://yody.vn/product/ao-phong-dai-tay-nam-hoa-tiet-ke?color=2139&size=4",
+        "source_brand": "YODY",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Be kẻ nâu",
+        "image_source_url": "https://yody.vn/product/ao-phong-dai-tay-nam-hoa-tiet-ke?color=2139&size=4"
+      },
+      {
+        "product_id": "P004",
+        "product_name": "Áo sơ mi Oxford Classic Fit Essential",
+        "category": "Áo sơ mi",
+        "description": "Áo sơ mi nữ, dáng classic, điểm nhấn dài tay; phù hợp đi làm hoặc phối trang phục lịch sự.",
+        "material": "Oxford cotton pha",
+        "style": "Công sở",
+        "gender_target": "Nữ",
+        "season": "Quanh năm",
+        "image_url": "https://buggy.yodycdn.com/images/product/15285d1d5fc3099f66eb24106687a1e2.webp?height=1316&width=987",
+        "specifications": {
+          "fit": "classic",
+          "design_detail": "dài tay",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://yody.vn/product/ao-so-mi-classic-fit-oxford-essential?color=2128&size=1",
+        "source_brand": "YODY",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Kẻ tím",
+        "image_source_url": "https://yody.vn/product/ao-so-mi-classic-fit-oxford-essential?color=2128&size=1"
+      },
+      {
+        "product_id": "P005",
+        "product_name": "Áo sơ mi nữ ngắn tay Regular Essential",
+        "category": "Áo sơ mi",
+        "description": "Áo sơ mi nữ, dáng regular, điểm nhấn ngắn tay; phù hợp đi làm hoặc phối trang phục lịch sự.",
+        "material": "Polyester pha",
+        "style": "Công sở",
+        "gender_target": "Nữ",
+        "season": "Xuân hè",
+        "image_url": "https://buggy.yodycdn.com/images/product/e3f17704ca947024e9ca7a80cb38b6e6.webp?height=1316&width=987",
+        "specifications": {
+          "fit": "regular",
+          "design_detail": "ngắn tay",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://yody.vn/product/ao-so-mi-nu-ngan-tay-regular-essential-co-gian-chong-nhan?color=1903&size=1",
+        "source_brand": "YODY",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Xanh da trời",
+        "image_source_url": "https://yody.vn/product/ao-so-mi-nu-ngan-tay-regular-essential-co-gian-chong-nhan?color=1903&size=1"
+      },
+      {
+        "product_id": "P006",
+        "product_name": "Áo sơ mi nam cổ Cuban ngắn tay",
+        "category": "Áo sơ mi",
+        "description": "Áo sơ mi nam, dáng regular, điểm nhấn cổ cuban; phù hợp đi làm và gặp gỡ.",
+        "material": "Vải co giãn pha",
+        "style": "Smart casual",
+        "gender_target": "Nam",
+        "season": "Xuân hè",
+        "image_url": "https://buggy.yodycdn.com/images/product/2e4047ed885641d8ab6245280fae9413.webp?height=1316&width=987",
+        "specifications": {
+          "fit": "regular",
+          "design_detail": "cổ cuban",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://yody.vn/product/ao-so-mi-ngan-nam-tay-co-cuban-co-ban-co-gian-4-chieu-chong-nhan?color=791&size=4",
+        "source_brand": "YODY",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Xanh navy",
+        "image_source_url": "https://yody.vn/product/ao-so-mi-ngan-nam-tay-co-cuban-co-ban-co-gian-4-chieu-chong-nhan?color=791&size=4"
+      },
+      {
+        "product_id": "P007",
+        "product_name": "Áo polo nữ dáng ngắn thêu ngực",
+        "category": "Áo polo",
+        "description": "Áo polo nữ, dáng cropped, điểm nhấn thêu ngực; phù hợp mặc hằng ngày hoặc đi chơi.",
+        "material": "Cotton pique pha",
+        "style": "Casual",
+        "gender_target": "Nữ",
+        "season": "Xuân hè",
+        "image_url": "https://buggy.yodycdn.com/images/product/f40c5fe509842c49fbd89581e9386ad2.webp?height=1316&width=987",
+        "specifications": {
+          "fit": "cropped",
+          "design_detail": "thêu ngực",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://yody.vn/product/ao-polo-nu-dang-ngan-theu-nguc?color=1286&size=1",
+        "source_brand": "YODY",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Xanh da trời",
+        "image_source_url": "https://yody.vn/product/ao-polo-nu-dang-ngan-theu-nguc?color=1286&size=1"
+      },
+      {
+        "product_id": "P008",
+        "product_name": "Áo polo nam cổ V phối dây dệt",
+        "category": "Áo polo",
+        "description": "Áo polo nam, dáng regular, điểm nhấn cổ V; phù hợp đi làm và gặp gỡ.",
+        "material": "Cotton pique pha",
+        "style": "Smart casual",
+        "gender_target": "Nam",
+        "season": "Quanh năm",
+        "image_url": "https://buggy.yodycdn.com/images/product/3adec08b2f284b18538b1bd6badbd2c1.webp?height=1316&width=987",
+        "specifications": {
+          "fit": "regular",
+          "design_detail": "cổ V",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://yody.vn/product/ao-polo-nam-co-v-phoi-day-det-mem-mat-thoang-khi-giu-phom-chong-nhan?color=1286&size=4",
+        "source_brand": "YODY",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Xanh da trời",
+        "image_source_url": "https://yody.vn/product/ao-polo-nam-co-v-phoi-day-det-mem-mat-thoang-khi-giu-phom-chong-nhan?color=1286&size=4"
+      },
+      {
+        "product_id": "P009",
+        "product_name": "Áo polo nam thể thao Promax-S1",
+        "category": "Áo polo",
+        "description": "Áo polo nam, dáng regular, điểm nhấn thể thao; phù hợp vận động và tập luyện.",
+        "material": "Polyester pha",
+        "style": "Thể thao",
+        "gender_target": "Nam",
+        "season": "Quanh năm",
+        "image_url": "https://mcdn.coolmate.me/image/July2025/ao-polo-the-thao-promaxS1.jpg",
+        "specifications": {
+          "fit": "regular",
+          "design_detail": "thể thao",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://www.coolmate.me/product/ao-polo-the-thao-nam-promax-s1-logo-1",
+        "source_brand": "Coolmate",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Trắng",
+        "image_source_url": "https://www.coolmate.me/product/ao-polo-the-thao-nam-promax-s1-logo-1"
+      },
+      {
+        "product_id": "P010",
+        "product_name": "Áo khoác gió nam cơ bản",
+        "category": "Áo khoác",
+        "description": "Áo khoác nam, dáng regular, điểm nhấn khóa kéo; phù hợp mặc hằng ngày hoặc đi chơi.",
+        "material": "Polyester",
+        "style": "Casual",
+        "gender_target": "Nam",
+        "season": "Thu đông",
+        "image_url": "https://buggy.yodycdn.com/images/product/ccbdd182648d1645721bc835b8d18c13.webp?height=1316&width=987",
+        "specifications": {
+          "fit": "regular",
+          "design_detail": "khóa kéo",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://yody.vn/product/ao-khoac-gio-nam-co-ban-can-gio-giu-am?color=791&size=4",
+        "source_brand": "YODY",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Xanh navy",
+        "image_source_url": "https://yody.vn/product/ao-khoac-gio-nam-co-ban-can-gio-giu-am?color=791&size=4"
+      },
+      {
+        "product_id": "P011",
+        "product_name": "Áo khoác gió nữ phối dây dệt",
+        "category": "Áo khoác",
+        "description": "Áo khoác nữ, dáng regular, điểm nhấn dây dệt; phù hợp mặc hằng ngày hoặc đi chơi.",
+        "material": "Polyester",
+        "style": "Casual",
+        "gender_target": "Nữ",
+        "season": "Thu đông",
+        "image_url": "https://buggy.yodycdn.com/images/product/d87c02635abdfc31477c5bdc4f0f0f79.webp?height=1316&width=987",
+        "specifications": {
+          "fit": "regular",
+          "design_detail": "dây dệt",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://yody.vn/product/ao-khoac-gio-nu-co-ban-phoi-day-det?color=829&size=1",
+        "source_brand": "YODY",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Xám nhạt",
+        "image_source_url": "https://yody.vn/product/ao-khoac-gio-nu-co-ban-phoi-day-det?color=829&size=1"
+      },
+      {
+        "product_id": "P012",
+        "product_name": "Áo phao nam mũ ẩn 4S Plus",
+        "category": "Áo khoác",
+        "description": "Áo khoác nam, dáng regular, điểm nhấn mũ ẩn; phù hợp mặc hằng ngày hoặc đi chơi.",
+        "material": "Polyester pha",
+        "style": "Casual",
+        "gender_target": "Nam",
+        "season": "Thu đông",
+        "image_url": "https://buggy.yodycdn.com/images/product/a4180edb72545b17c84d65ba78ff51a9.webp?height=1316&width=987",
+        "specifications": {
+          "fit": "regular",
+          "design_detail": "mũ ẩn",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://yody.vn/product/ao-phao-nam-mu-an-4splus?color=1699&size=4",
+        "source_brand": "YODY",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Be nhạt",
+        "image_source_url": "https://yody.vn/product/ao-phao-nam-mu-an-4splus?color=1699&size=4"
+      },
+      {
+        "product_id": "P013",
+        "product_name": "Quần jeans nữ Wide Leg liền cạp chiết ly",
+        "category": "Quần jeans",
+        "description": "Quần jeans nữ, dáng wide leg, điểm nhấn chiết ly; phù hợp mặc hằng ngày hoặc đi chơi.",
+        "material": "Denim cotton pha",
+        "style": "Casual",
+        "gender_target": "Nữ",
+        "season": "Quanh năm",
+        "image_url": "https://buggy.yodycdn.com/images/product/b324782db33dae60059671f98dd37e75.webp?height=1316&width=987",
+        "specifications": {
+          "fit": "wide leg",
+          "design_detail": "chiết ly",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://yody.vn/product/quan-jeans-nu-wide-leg-lien-cap-chiet-ly?color=915&size=19",
+        "source_brand": "YODY",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Xanh jean (chàm 001)",
+        "image_source_url": "https://yody.vn/product/quan-jeans-nu-wide-leg-lien-cap-chiet-ly?color=915&size=19"
+      },
+      {
+        "product_id": "P014",
+        "product_name": "Quần jeans nam Regular Denim Like",
+        "category": "Quần jeans",
+        "description": "Quần jeans nam, dáng regular, điểm nhấn 5 túi; phù hợp mặc hằng ngày.",
+        "material": "Denim pha",
+        "style": "Basic",
+        "gender_target": "Nam",
+        "season": "Quanh năm",
+        "image_url": "https://buggy.yodycdn.com/images/product/31059cd263fcc0c16379b92a37fd2538.webp?height=1316&width=987",
+        "specifications": {
+          "fit": "regular",
+          "design_detail": "5 túi",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://yody.vn/product/quan-jeans-nam-regular-denim-like?color=1297&size=21",
+        "source_brand": "YODY",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Nâu",
+        "image_source_url": "https://yody.vn/product/quan-jeans-nam-regular-denim-like?color=1297&size=21"
+      },
+      {
+        "product_id": "P015",
+        "product_name": "Quần jeans nam Regular Urban Light",
+        "category": "Quần jeans",
+        "description": "Quần jeans nam, dáng regular, điểm nhấn ống đứng; phù hợp mặc hằng ngày hoặc đi chơi.",
+        "material": "Denim nhẹ",
+        "style": "Casual",
+        "gender_target": "Nam",
+        "season": "Quanh năm",
+        "image_url": "https://buggy.yodycdn.com/images/product/b775ead5a0d789e502b3a975ab95bed9.webp?height=1316&width=987",
+        "specifications": {
+          "fit": "regular",
+          "design_detail": "ống đứng",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://yody.vn/product/quan-jeans-nam-regular-urban-light",
+        "source_brand": "YODY",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Xanh jean (chàm 002)",
+        "image_source_url": "https://yody.vn/product/quan-jeans-nam-regular-urban-light"
+      },
+      {
+        "product_id": "P016",
+        "product_name": "Quần kaki nữ Wide Leg ly chéo",
+        "category": "Quần kaki",
+        "description": "Quần kaki nữ, dáng wide leg, điểm nhấn ly chéo; phù hợp đi làm hoặc phối trang phục lịch sự.",
+        "material": "Kaki cotton pha",
+        "style": "Công sở",
+        "gender_target": "Nữ",
+        "season": "Quanh năm",
+        "image_url": "https://buggy.yodycdn.com/images/product/d8705782446f002e239f75799522a728.webp?height=1316&width=987",
+        "specifications": {
+          "fit": "wide leg",
+          "design_detail": "ly chéo",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://yody.vn/product/quan-khaki-nu-wide-leg-ly-cheo-thanh-lich-co-gian-nhe",
+        "source_brand": "YODY",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Xám nhạt",
+        "image_source_url": "https://yody.vn/product/quan-khaki-nu-wide-leg-ly-cheo-thanh-lich-co-gian-nhe"
+      },
+      {
+        "product_id": "P017",
+        "product_name": "Quần kaki nữ Baggy Stretch",
+        "category": "Quần kaki",
+        "description": "Quần kaki nữ, dáng baggy, điểm nhấn cạp cao; phù hợp mặc hằng ngày hoặc đi chơi.",
+        "material": "Kaki co giãn",
+        "style": "Casual",
+        "gender_target": "Nữ",
+        "season": "Quanh năm",
+        "image_url": "https://buggy.yodycdn.com/images/product/3f7ce0f4a150966a52769437e5437953.webp?height=1316&width=987",
+        "specifications": {
+          "fit": "baggy",
+          "design_detail": "cạp cao",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://yody.vn/product/quan-khaki-nu-baggy-stretch?color=1140&size=19",
+        "source_brand": "YODY",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Xanh navy",
+        "image_source_url": "https://yody.vn/product/quan-khaki-nu-baggy-stretch?color=1140&size=19"
+      },
+      {
+        "product_id": "P018",
+        "product_name": "Quần kaki nữ dáng suông cạp cao",
+        "category": "Quần kaki",
+        "description": "Quần kaki nữ, dáng straight, điểm nhấn cạp cao; phù hợp đi làm hoặc phối trang phục lịch sự.",
+        "material": "Kaki cotton pha",
+        "style": "Công sở",
+        "gender_target": "Nữ",
+        "season": "Quanh năm",
+        "image_url": "https://buggy.yodycdn.com/images/product/d7a7de94023f3a1cb2d216a8552e3bf3.webp?height=1316&width=987",
+        "specifications": {
+          "fit": "straight",
+          "design_detail": "cạp cao",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://yody.vn/product/quan-khaki-dang-suong-cap-cao-co-ban",
+        "source_brand": "YODY",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Đen",
+        "image_source_url": "https://yody.vn/product/quan-khaki-dang-suong-cap-cao-co-ban"
+      },
+      {
+        "product_id": "P019",
+        "product_name": "Quần short nam kaki diễu túi hậu",
+        "category": "Quần short",
+        "description": "Quần short nam, dáng regular, điểm nhấn túi hậu; phù hợp mặc hằng ngày hoặc đi chơi.",
+        "material": "Kaki cotton pha",
+        "style": "Casual",
+        "gender_target": "Nam",
+        "season": "Xuân hè",
+        "image_url": "https://buggy.yodycdn.com/images/product/4d334fc919691ad452727b5dd2853c7b.webp?height=1316&width=987",
+        "specifications": {
+          "fit": "regular",
+          "design_detail": "túi hậu",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://yody.vn/product/quan-shorts-nam-kaki-dieu-tui-hau-qsm5057",
+        "source_brand": "YODY",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Be",
+        "image_source_url": "https://yody.vn/product/quan-shorts-nam-kaki-dieu-tui-hau-qsm5057"
+      },
+      {
+        "product_id": "P020",
+        "product_name": "Quần short nữ Bermuda Soft phối chun",
+        "category": "Quần short",
+        "description": "Quần short nữ, dáng bermuda, điểm nhấn cạp chun; phù hợp mặc hằng ngày hoặc đi chơi.",
+        "material": "Vải pha mềm",
+        "style": "Casual",
+        "gender_target": "Nữ",
+        "season": "Xuân hè",
+        "image_url": "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mqeku9fhvsp81e",
+        "specifications": {
+          "fit": "bermuda",
+          "design_detail": "cạp chun",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://shopee.vn/Qu%E1%BA%A7n-Shorts-N%E1%BB%AF-Yody-Bermuda-Soft-C%E1%BA%A1p-Ph%E1%BB%91i-Chun-Linh-Ho%E1%BA%A1t-Tho%E1%BA%A3i-m%C3%A1i-WCCS26A004-i.296222308.52312140284?extraParams=%7B%22display_model_id%22%3A391054174383%2C%22model_selection_logic%22%3A3%7D",
+        "source_brand": "YODY",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Be",
+        "image_source_url": "https://shopee.vn/Qu%E1%BA%A7n-Shorts-N%E1%BB%AF-Yody-Bermuda-Soft-C%E1%BA%A1p-Ph%E1%BB%91i-Chun-Linh-Ho%E1%BA%A1t-Tho%E1%BA%A3i-m%C3%A1i-WCCS26A004-i.296222308.52312140284?extraParams=%7B%22display_model_id%22%3A391054174383%2C%22model_selection_logic%22%3A3%7D"
+      },
+      {
+        "product_id": "P021",
+        "product_name": "Quần short jeans nữ Regular can thân",
+        "category": "Quần short",
+        "description": "Quần short nữ, dáng regular, điểm nhấn can thân; phù hợp mặc hằng ngày hoặc đi chơi.",
+        "material": "Denim cotton pha",
+        "style": "Casual",
+        "gender_target": "Nữ",
+        "season": "Xuân hè",
+        "image_url": "https://buggy.yodycdn.com/images/product/5e586f5c9125a37134c2d1b3a14703f6.webp?height=1316&width=987",
+        "specifications": {
+          "fit": "regular",
+          "design_detail": "can thân",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://yody.vn/product/ngoc-thanh-tam--quan-short-jeans-nu-regular-can-than?color=1907&size=19",
+        "source_brand": "YODY",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Be",
+        "image_source_url": "https://yody.vn/product/ngoc-thanh-tam--quan-short-jeans-nu-regular-can-than?color=1907&size=19"
+      },
+      {
+        "product_id": "P022",
+        "product_name": "Chân váy nữ chữ A Mini Essential",
+        "category": "Váy",
+        "description": "Váy nữ, dáng chữ A, điểm nhấn mini; phù hợp đi làm hoặc phối trang phục lịch sự.",
+        "material": "Polyester pha",
+        "style": "Công sở",
+        "gender_target": "Nữ",
+        "season": "Xuân hè",
+        "image_url": "https://buggy.yodycdn.com/images/product/c8829de9a901f7d0852675fddb9846f4.webp?height=1316&width=987",
+        "specifications": {
+          "fit": "chữ A",
+          "design_detail": "mini",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://yody.vn/product/chan-vay-a-line-mini-essential",
+        "source_brand": "YODY",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Đen",
+        "image_source_url": "https://yody.vn/product/chan-vay-a-line-mini-essential"
+      },
+      {
+        "product_id": "P023",
+        "product_name": "Chân váy Pencil Under The Knee Essential",
+        "category": "Váy",
+        "description": "Váy nữ, dáng bút chì, điểm nhấn qua gối; phù hợp đi làm hoặc phối trang phục lịch sự.",
+        "material": "Polyester pha",
+        "style": "Công sở",
+        "gender_target": "Nữ",
+        "season": "Quanh năm",
+        "image_url": "https://buggy.yodycdn.com/images/product/347577d17362842c301ecea7ce1b1d85.webp?height=1316&width=987",
+        "specifications": {
+          "fit": "bút chì",
+          "design_detail": "qua gối",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://yody.vn/product/chan-vay-pencil-under-the-knee-essential?color=1993&size=1",
+        "source_brand": "YODY",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Tím than",
+        "image_source_url": "https://yody.vn/product/chan-vay-pencil-under-the-knee-essential?color=1993&size=1"
+      },
+      {
+        "product_id": "P024",
+        "product_name": "Váy liền cổ Đức đai eo xòe tầng",
+        "category": "Váy",
+        "description": "Váy nữ, dáng xòe tầng, điểm nhấn đai eo; phù hợp đi chơi hoặc dạo phố.",
+        "material": "Vải pha",
+        "style": "Nữ tính",
+        "gender_target": "Nữ",
+        "season": "Xuân hè",
+        "image_url": "https://buggy.yodycdn.com/images/product/2cd29cb091d387c93b51e76efba9cb5a.webp?height=1316&width=987",
+        "specifications": {
+          "fit": "xòe tầng",
+          "design_detail": "đai eo",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://yody.vn/product/vay-lien-co-duc-dai-eo-xoe-tang",
+        "source_brand": "YODY",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Hồng",
+        "image_source_url": "https://yody.vn/product/vay-lien-co-duc-dai-eo-xoe-tang"
+      },
+      {
+        "product_id": "P025",
+        "product_name": "Áo thun nam thể thao Promax-S1",
+        "category": "Đồ thể thao",
+        "description": "Đồ thể thao nam, dáng regular, điểm nhấn thể thao; phù hợp vận động và tập luyện.",
+        "material": "Polyester pha",
+        "style": "Thể thao",
+        "gender_target": "Nam",
+        "season": "Quanh năm",
+        "image_url": "https://n7media.coolmate.me/uploads/February2025/ao-thun-nam-the-thao-promax-s1_%282%29.jpg?aio=w-1100",
+        "specifications": {
+          "fit": "regular",
+          "design_detail": "thể thao",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://www.coolmate.me/product/ao-thun-the-thao-nam-promax-s1",
+        "source_brand": "Coolmate",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Xám",
+        "image_source_url": "https://www.coolmate.me/product/ao-thun-the-thao-nam-promax-s1"
+      },
+      {
+        "product_id": "P026",
+        "product_name": "Quần short nam thể thao Maxcool",
+        "category": "Đồ thể thao",
+        "description": "Đồ thể thao nam, dáng regular, điểm nhấn cạp chun; phù hợp vận động và tập luyện.",
+        "material": "Polyester pha",
+        "style": "Thể thao",
+        "gender_target": "Nam",
+        "season": "Xuân hè",
+        "image_url": "https://down-vn.img.susercontent.com/file/ccc4a136283bb9ef8080d28410029019",
+        "specifications": {
+          "fit": "regular",
+          "design_detail": "cạp chun",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://www.coolmate.me/product/quan-short-nam-the-thao-maxcool",
+        "source_brand": "Coolmate",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Đen",
+        "image_source_url": "https://shopee.vn/Qu%E1%BA%A7n-th%E1%BB%83-thao-nam-ng%E1%BA%AFn-Maxcool-th%C6%B0%C6%A1ng-hi%E1%BB%87u-Coolmate-i.310262945.5152613922"
+      },
+      {
+        "product_id": "P027",
+        "product_name": "Quần gió thể thao Jogger phối sườn",
+        "category": "Đồ thể thao",
+        "description": "Đồ thể thao nam, dáng jogger, điểm nhấn bo gấu; phù hợp vận động và tập luyện.",
+        "material": "Polyester pha co giãn",
+        "style": "Thể thao",
+        "gender_target": "Nam",
+        "season": "Quanh năm",
+        "image_url": "https://buggy.yodycdn.com/images/product/7c3d8607f9b13067a9cd360d8afcbeb7.webp?height=1316&width=987",
+        "specifications": {
+          "fit": "jogger",
+          "design_detail": "bo gấu",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://yody.vn/product/quan-gio-the-thao-jogger-phoi-suon-co-gian-4-chieu-tre-trung-khoe-khoan",
+        "source_brand": "YODY",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Đen",
+        "image_source_url": "https://yody.vn/product/quan-gio-the-thao-jogger-phoi-suon-co-gian-4-chieu-tre-trung-khoe-khoan"
+      },
+      {
+        "product_id": "P028",
+        "product_name": "Áo nỉ mũ nữ cơ bản dáng suông",
+        "category": "Hoodie",
+        "description": "Hoodie nữ, dáng straight, điểm nhấn chui đầu; phù hợp mặc hằng ngày hoặc đi chơi.",
+        "material": "Nỉ cotton pha",
+        "style": "Casual",
+        "gender_target": "Nữ",
+        "season": "Thu đông",
+        "image_url": "https://buggy.yodycdn.com/images/product/8a787e96caa3d11f8ae5fb94173e805b.webp?height=1316&width=987",
+        "specifications": {
+          "fit": "straight",
+          "design_detail": "chui đầu",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://yody.vn/product/ao-ni-mu-co-ban-dang-suong",
+        "source_brand": "YODY",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Rêu",
+        "image_source_url": "https://yody.vn/product/ao-ni-mu-co-ban-dang-suong"
+      },
+      {
+        "product_id": "P029",
+        "product_name": "Áo nỉ nam All-day Hoodie",
+        "category": "Hoodie",
+        "description": "Hoodie nam, dáng regular, điểm nhấn chui đầu; phù hợp mặc hằng ngày hoặc đi chơi.",
+        "material": "Nỉ cotton pha",
+        "style": "Casual",
+        "gender_target": "Nam",
+        "season": "Thu đông",
+        "image_url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mipkanrsa1voc8",
+        "specifications": {
+          "fit": "regular",
+          "design_detail": "chui đầu",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://www.coolmate.me/product/ao-ni-nam-all-day-hoodie",
+        "source_brand": "Coolmate",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_color": "Đen",
+        "image_source_url": "https://shopee.vn/%C3%81o-N%E1%BB%89-Nam-All-day-Hoodie-M%E1%BB%81m-M%E1%BA%A1i--Tho%C3%A1ng-Kh%C3%AD-Coolmate-i.1393652097.48553783026"
+      },
+      {
+        "product_id": "P030",
+        "product_name": "Áo hoodie AA Racing Logo khóa kéo",
+        "category": "Hoodie",
+        "description": "Áo hoodie khóa kéo màu đen phối họa tiết Racing Logo, phong cách đường phố.",
+        "material": "Nỉ bông",
+        "style": "Streetwear",
+        "gender_target": "Unisex",
+        "season": "Thu đông",
+        "image_url": "https://down-vn.img.susercontent.com/file/vn-11134207-7r98o-lyv15xi1omu90f",
+        "specifications": {
+          "fit": "oversize",
+          "design_detail": "khóa kéo",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế"
+        },
+        "source_url": "https://shopee.vn/AA-%C3%81O-KHO%C3%81C-ZIP-%C4%90EN-RACING-LOGO-HOODIE-ZIP-BLACK-i.1331751129.29507721964",
+        "source_brand": "Shopee / AA",
+        "data_note": "Đổi mẫu TP933 sang AA Racing Logo theo nguồn ảnh Shopee; giá, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo.",
+        "image_color": "Đen phối trắng",
+        "image_source_url": "https://shopee.vn/AA-%C3%81O-KHO%C3%81C-ZIP-%C4%90EN-RACING-LOGO-HOODIE-ZIP-BLACK-i.1331751129.29507721964"
+      }
+    ],
+    "variants": [
+      {
+        "product_id": "P001",
+        "sku": "P001-WHT-M",
+        "color": "Trắng",
+        "size": "M",
+        "price": 249000,
+        "stock_quantity": 10,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/ef33a605425462cb78f52ac1b2308f61.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P001",
+        "sku": "P001-WHT-L",
+        "color": "Trắng",
+        "size": "L",
+        "price": 249000,
+        "stock_quantity": 4,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/ef33a605425462cb78f52ac1b2308f61.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P001",
+        "sku": "P001-WHT-XL",
+        "color": "Trắng",
+        "size": "XL",
+        "price": 249000,
+        "stock_quantity": 20,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/ef33a605425462cb78f52ac1b2308f61.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P001",
+        "sku": "P001-BLK-M",
+        "color": "Đen",
+        "size": "M",
+        "price": 249000,
+        "stock_quantity": 18,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P001",
+        "sku": "P001-BLK-L",
+        "color": "Đen",
+        "size": "L",
+        "price": 249000,
+        "stock_quantity": 17,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P001",
+        "sku": "P001-BLK-XL",
+        "color": "Đen",
+        "size": "XL",
+        "price": 249000,
+        "stock_quantity": 11,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P002",
+        "sku": "P002-PNK-XS",
+        "color": "Hồng",
+        "size": "XS",
+        "price": 169000,
+        "stock_quantity": 9,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/725bdc30698aa2fd04f87d020bc5f533.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P002",
+        "sku": "P002-PNK-S",
+        "color": "Hồng",
+        "size": "S",
+        "price": 169000,
+        "stock_quantity": 37,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/725bdc30698aa2fd04f87d020bc5f533.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P002",
+        "sku": "P002-PNK-M",
+        "color": "Hồng",
+        "size": "M",
+        "price": 169000,
+        "stock_quantity": 8,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/725bdc30698aa2fd04f87d020bc5f533.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P002",
+        "sku": "P002-WHT-XS",
+        "color": "Trắng",
+        "size": "XS",
+        "price": 169000,
+        "stock_quantity": 40,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P002",
+        "sku": "P002-WHT-S",
+        "color": "Trắng",
+        "size": "S",
+        "price": 169000,
+        "stock_quantity": 30,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P002",
+        "sku": "P002-WHT-M",
+        "color": "Trắng",
+        "size": "M",
+        "price": 169000,
+        "stock_quantity": 5,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P003",
+        "sku": "P003-NVY-M",
+        "color": "Xanh navy",
+        "size": "M",
+        "price": 329000,
+        "stock_quantity": 4,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P003",
+        "sku": "P003-NVY-L",
+        "color": "Xanh navy",
+        "size": "L",
+        "price": 329000,
+        "stock_quantity": 8,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P003",
+        "sku": "P003-NVY-XL",
+        "color": "Xanh navy",
+        "size": "XL",
+        "price": 329000,
+        "stock_quantity": 16,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P003",
+        "sku": "P003-BEG-M",
+        "color": "Be",
+        "size": "M",
+        "price": 329000,
+        "stock_quantity": 17,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/e1fbb6a3532d446ff49831797d4e3d7c.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P003",
+        "sku": "P003-BEG-L",
+        "color": "Be",
+        "size": "L",
+        "price": 329000,
+        "stock_quantity": 35,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/e1fbb6a3532d446ff49831797d4e3d7c.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P003",
+        "sku": "P003-BEG-XL",
+        "color": "Be",
+        "size": "XL",
+        "price": 329000,
+        "stock_quantity": 41,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/e1fbb6a3532d446ff49831797d4e3d7c.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P004",
+        "sku": "P004-WHT-S",
+        "color": "Trắng",
+        "size": "S",
+        "price": 499000,
+        "stock_quantity": 4,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P004",
+        "sku": "P004-WHT-M",
+        "color": "Trắng",
+        "size": "M",
+        "price": 499000,
+        "stock_quantity": 38,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P004",
+        "sku": "P004-WHT-L",
+        "color": "Trắng",
+        "size": "L",
+        "price": 499000,
+        "stock_quantity": 15,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P004",
+        "sku": "P004-LBL-S",
+        "color": "Xanh nhạt",
+        "size": "S",
+        "price": 499000,
+        "stock_quantity": 37,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P004",
+        "sku": "P004-LBL-M",
+        "color": "Xanh nhạt",
+        "size": "M",
+        "price": 499000,
+        "stock_quantity": 29,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P004",
+        "sku": "P004-LBL-L",
+        "color": "Xanh nhạt",
+        "size": "L",
+        "price": 499000,
+        "stock_quantity": 17,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P005",
+        "sku": "P005-WHT-S",
+        "color": "Trắng",
+        "size": "S",
+        "price": 349000,
+        "stock_quantity": 31,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P005",
+        "sku": "P005-WHT-M",
+        "color": "Trắng",
+        "size": "M",
+        "price": 349000,
+        "stock_quantity": 40,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P005",
+        "sku": "P005-WHT-L",
+        "color": "Trắng",
+        "size": "L",
+        "price": 349000,
+        "stock_quantity": 20,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P005",
+        "sku": "P005-BEG-S",
+        "color": "Be",
+        "size": "S",
+        "price": 349000,
+        "stock_quantity": 3,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P005",
+        "sku": "P005-BEG-M",
+        "color": "Be",
+        "size": "M",
+        "price": 349000,
+        "stock_quantity": 13,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P005",
+        "sku": "P005-BEG-L",
+        "color": "Be",
+        "size": "L",
+        "price": 349000,
+        "stock_quantity": 30,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P006",
+        "sku": "P006-NVY-M",
+        "color": "Xanh navy",
+        "size": "M",
+        "price": 499000,
+        "stock_quantity": 24,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/2e4047ed885641d8ab6245280fae9413.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P006",
+        "sku": "P006-NVY-L",
+        "color": "Xanh navy",
+        "size": "L",
+        "price": 499000,
+        "stock_quantity": 20,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/2e4047ed885641d8ab6245280fae9413.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P006",
+        "sku": "P006-NVY-XL",
+        "color": "Xanh navy",
+        "size": "XL",
+        "price": 499000,
+        "stock_quantity": 12,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/2e4047ed885641d8ab6245280fae9413.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P006",
+        "sku": "P006-BEG-M",
+        "color": "Be",
+        "size": "M",
+        "price": 499000,
+        "stock_quantity": 16,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P006",
+        "sku": "P006-BEG-L",
+        "color": "Be",
+        "size": "L",
+        "price": 499000,
+        "stock_quantity": 24,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P006",
+        "sku": "P006-BEG-XL",
+        "color": "Be",
+        "size": "XL",
+        "price": 499000,
+        "stock_quantity": 9,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P007",
+        "sku": "P007-LBL-XS",
+        "color": "Xanh nhạt",
+        "size": "XS",
+        "price": 349000,
+        "stock_quantity": 8,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/f40c5fe509842c49fbd89581e9386ad2.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P007",
+        "sku": "P007-LBL-S",
+        "color": "Xanh nhạt",
+        "size": "S",
+        "price": 349000,
+        "stock_quantity": 27,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/f40c5fe509842c49fbd89581e9386ad2.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P007",
+        "sku": "P007-LBL-M",
+        "color": "Xanh nhạt",
+        "size": "M",
+        "price": 349000,
+        "stock_quantity": 9,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/f40c5fe509842c49fbd89581e9386ad2.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P007",
+        "sku": "P007-WHT-XS",
+        "color": "Trắng",
+        "size": "XS",
+        "price": 349000,
+        "stock_quantity": 25,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P007",
+        "sku": "P007-WHT-S",
+        "color": "Trắng",
+        "size": "S",
+        "price": 349000,
+        "stock_quantity": 25,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P007",
+        "sku": "P007-WHT-M",
+        "color": "Trắng",
+        "size": "M",
+        "price": 349000,
+        "stock_quantity": 41,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P008",
+        "sku": "P008-WHT-M",
+        "color": "Trắng",
+        "size": "M",
+        "price": 399000,
+        "stock_quantity": 19,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P008",
+        "sku": "P008-WHT-L",
+        "color": "Trắng",
+        "size": "L",
+        "price": 399000,
+        "stock_quantity": 5,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P008",
+        "sku": "P008-WHT-XL",
+        "color": "Trắng",
+        "size": "XL",
+        "price": 399000,
+        "stock_quantity": 32,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P008",
+        "sku": "P008-NVY-M",
+        "color": "Xanh navy",
+        "size": "M",
+        "price": 399000,
+        "stock_quantity": 37,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P008",
+        "sku": "P008-NVY-L",
+        "color": "Xanh navy",
+        "size": "L",
+        "price": 399000,
+        "stock_quantity": 10,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P008",
+        "sku": "P008-NVY-XL",
+        "color": "Xanh navy",
+        "size": "XL",
+        "price": 399000,
+        "stock_quantity": 0,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P009",
+        "sku": "P009-BLK-M",
+        "color": "Đen",
+        "size": "M",
+        "price": 239000,
+        "stock_quantity": 27,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P009",
+        "sku": "P009-BLK-L",
+        "color": "Đen",
+        "size": "L",
+        "price": 239000,
+        "stock_quantity": 8,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P009",
+        "sku": "P009-BLK-XL",
+        "color": "Đen",
+        "size": "XL",
+        "price": 239000,
+        "stock_quantity": 38,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P009",
+        "sku": "P009-NVY-M",
+        "color": "Xanh navy",
+        "size": "M",
+        "price": 239000,
+        "stock_quantity": 21,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P009",
+        "sku": "P009-NVY-L",
+        "color": "Xanh navy",
+        "size": "L",
+        "price": 239000,
+        "stock_quantity": 0,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P009",
+        "sku": "P009-NVY-XL",
+        "color": "Xanh navy",
+        "size": "XL",
+        "price": 239000,
+        "stock_quantity": 42,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P010",
+        "sku": "P010-NVY-M",
+        "color": "Xanh navy",
+        "size": "M",
+        "price": 449000,
+        "stock_quantity": 26,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/ccbdd182648d1645721bc835b8d18c13.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P010",
+        "sku": "P010-NVY-L",
+        "color": "Xanh navy",
+        "size": "L",
+        "price": 449000,
+        "stock_quantity": 39,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/ccbdd182648d1645721bc835b8d18c13.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P010",
+        "sku": "P010-NVY-XL",
+        "color": "Xanh navy",
+        "size": "XL",
+        "price": 449000,
+        "stock_quantity": 15,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/ccbdd182648d1645721bc835b8d18c13.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P010",
+        "sku": "P010-BLK-M",
+        "color": "Đen",
+        "size": "M",
+        "price": 449000,
+        "stock_quantity": 0,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P010",
+        "sku": "P010-BLK-L",
+        "color": "Đen",
+        "size": "L",
+        "price": 449000,
+        "stock_quantity": 7,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P010",
+        "sku": "P010-BLK-XL",
+        "color": "Đen",
+        "size": "XL",
+        "price": 449000,
+        "stock_quantity": 5,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P011",
+        "sku": "P011-BEG-S",
+        "color": "Be",
+        "size": "S",
+        "price": 399000,
+        "stock_quantity": 17,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P011",
+        "sku": "P011-BEG-M",
+        "color": "Be",
+        "size": "M",
+        "price": 399000,
+        "stock_quantity": 21,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P011",
+        "sku": "P011-BEG-L",
+        "color": "Be",
+        "size": "L",
+        "price": 399000,
+        "stock_quantity": 0,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P011",
+        "sku": "P011-PNK-S",
+        "color": "Hồng",
+        "size": "S",
+        "price": 399000,
+        "stock_quantity": 8,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P011",
+        "sku": "P011-PNK-M",
+        "color": "Hồng",
+        "size": "M",
+        "price": 399000,
+        "stock_quantity": 17,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P011",
+        "sku": "P011-PNK-L",
+        "color": "Hồng",
+        "size": "L",
+        "price": 399000,
+        "stock_quantity": 9,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P012",
+        "sku": "P012-BLK-L",
+        "color": "Đen",
+        "size": "L",
+        "price": 749000,
+        "stock_quantity": 27,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P012",
+        "sku": "P012-BLK-XL",
+        "color": "Đen",
+        "size": "XL",
+        "price": 749000,
+        "stock_quantity": 0,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P012",
+        "sku": "P012-BLK-XXL",
+        "color": "Đen",
+        "size": "XXL",
+        "price": 749000,
+        "stock_quantity": 20,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P012",
+        "sku": "P012-NVY-L",
+        "color": "Xanh navy",
+        "size": "L",
+        "price": 749000,
+        "stock_quantity": 32,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P012",
+        "sku": "P012-NVY-XL",
+        "color": "Xanh navy",
+        "size": "XL",
+        "price": 749000,
+        "stock_quantity": 26,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P012",
+        "sku": "P012-NVY-XXL",
+        "color": "Xanh navy",
+        "size": "XXL",
+        "price": 749000,
+        "stock_quantity": 13,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P013",
+        "sku": "P013-DNM-S",
+        "color": "Xanh denim",
+        "size": "S",
+        "price": 499000,
+        "stock_quantity": 0,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/b324782db33dae60059671f98dd37e75.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P013",
+        "sku": "P013-DNM-M",
+        "color": "Xanh denim",
+        "size": "M",
+        "price": 499000,
+        "stock_quantity": 26,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/b324782db33dae60059671f98dd37e75.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P013",
+        "sku": "P013-DNM-L",
+        "color": "Xanh denim",
+        "size": "L",
+        "price": 499000,
+        "stock_quantity": 25,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/b324782db33dae60059671f98dd37e75.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P013",
+        "sku": "P013-LBL-S",
+        "color": "Xanh nhạt",
+        "size": "S",
+        "price": 499000,
+        "stock_quantity": 16,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P013",
+        "sku": "P013-LBL-M",
+        "color": "Xanh nhạt",
+        "size": "M",
+        "price": 499000,
+        "stock_quantity": 20,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P013",
+        "sku": "P013-LBL-L",
+        "color": "Xanh nhạt",
+        "size": "L",
+        "price": 499000,
+        "stock_quantity": 7,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P014",
+        "sku": "P014-DNM-L",
+        "color": "Xanh denim",
+        "size": "L",
+        "price": 599000,
+        "stock_quantity": 41,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P014",
+        "sku": "P014-DNM-XL",
+        "color": "Xanh denim",
+        "size": "XL",
+        "price": 599000,
+        "stock_quantity": 13,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P014",
+        "sku": "P014-DNM-XXL",
+        "color": "Xanh denim",
+        "size": "XXL",
+        "price": 599000,
+        "stock_quantity": 37,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P014",
+        "sku": "P014-BLK-L",
+        "color": "Đen",
+        "size": "L",
+        "price": 599000,
+        "stock_quantity": 18,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P014",
+        "sku": "P014-BLK-XL",
+        "color": "Đen",
+        "size": "XL",
+        "price": 599000,
+        "stock_quantity": 13,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P014",
+        "sku": "P014-BLK-XXL",
+        "color": "Đen",
+        "size": "XXL",
+        "price": 599000,
+        "stock_quantity": 32,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P015",
+        "sku": "P015-LBL-M",
+        "color": "Xanh nhạt",
+        "size": "M",
+        "price": 699000,
+        "stock_quantity": 27,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P015",
+        "sku": "P015-LBL-L",
+        "color": "Xanh nhạt",
+        "size": "L",
+        "price": 699000,
+        "stock_quantity": 20,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P015",
+        "sku": "P015-LBL-XL",
+        "color": "Xanh nhạt",
+        "size": "XL",
+        "price": 699000,
+        "stock_quantity": 38,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P015",
+        "sku": "P015-DNM-M",
+        "color": "Xanh denim",
+        "size": "M",
+        "price": 699000,
+        "stock_quantity": 17,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/b775ead5a0d789e502b3a975ab95bed9.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P015",
+        "sku": "P015-DNM-L",
+        "color": "Xanh denim",
+        "size": "L",
+        "price": 699000,
+        "stock_quantity": 23,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/b775ead5a0d789e502b3a975ab95bed9.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P015",
+        "sku": "P015-DNM-XL",
+        "color": "Xanh denim",
+        "size": "XL",
+        "price": 699000,
+        "stock_quantity": 6,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/b775ead5a0d789e502b3a975ab95bed9.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P016",
+        "sku": "P016-BEG-S",
+        "color": "Be",
+        "size": "S",
+        "price": 599000,
+        "stock_quantity": 17,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P016",
+        "sku": "P016-BEG-M",
+        "color": "Be",
+        "size": "M",
+        "price": 599000,
+        "stock_quantity": 5,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P016",
+        "sku": "P016-BEG-L",
+        "color": "Be",
+        "size": "L",
+        "price": 599000,
+        "stock_quantity": 23,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P016",
+        "sku": "P016-BLK-S",
+        "color": "Đen",
+        "size": "S",
+        "price": 599000,
+        "stock_quantity": 28,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P016",
+        "sku": "P016-BLK-M",
+        "color": "Đen",
+        "size": "M",
+        "price": 599000,
+        "stock_quantity": 20,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P016",
+        "sku": "P016-BLK-L",
+        "color": "Đen",
+        "size": "L",
+        "price": 599000,
+        "stock_quantity": 7,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P017",
+        "sku": "P017-BEG-S",
+        "color": "Be",
+        "size": "S",
+        "price": 499000,
+        "stock_quantity": 16,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P017",
+        "sku": "P017-BEG-M",
+        "color": "Be",
+        "size": "M",
+        "price": 499000,
+        "stock_quantity": 39,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P017",
+        "sku": "P017-BEG-L",
+        "color": "Be",
+        "size": "L",
+        "price": 499000,
+        "stock_quantity": 23,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P017",
+        "sku": "P017-OLV-S",
+        "color": "Xanh rêu",
+        "size": "S",
+        "price": 499000,
+        "stock_quantity": 16,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P017",
+        "sku": "P017-OLV-M",
+        "color": "Xanh rêu",
+        "size": "M",
+        "price": 499000,
+        "stock_quantity": 34,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P017",
+        "sku": "P017-OLV-L",
+        "color": "Xanh rêu",
+        "size": "L",
+        "price": 499000,
+        "stock_quantity": 28,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P018",
+        "sku": "P018-BLK-S",
+        "color": "Đen",
+        "size": "S",
+        "price": 599000,
+        "stock_quantity": 32,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/d7a7de94023f3a1cb2d216a8552e3bf3.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P018",
+        "sku": "P018-BLK-M",
+        "color": "Đen",
+        "size": "M",
+        "price": 599000,
+        "stock_quantity": 12,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/d7a7de94023f3a1cb2d216a8552e3bf3.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P018",
+        "sku": "P018-BLK-L",
+        "color": "Đen",
+        "size": "L",
+        "price": 599000,
+        "stock_quantity": 19,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/d7a7de94023f3a1cb2d216a8552e3bf3.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P018",
+        "sku": "P018-BRN-S",
+        "color": "Nâu",
+        "size": "S",
+        "price": 599000,
+        "stock_quantity": 11,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P018",
+        "sku": "P018-BRN-M",
+        "color": "Nâu",
+        "size": "M",
+        "price": 599000,
+        "stock_quantity": 18,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P018",
+        "sku": "P018-BRN-L",
+        "color": "Nâu",
+        "size": "L",
+        "price": 599000,
+        "stock_quantity": 38,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P019",
+        "sku": "P019-BEG-M",
+        "color": "Be",
+        "size": "M",
+        "price": 359000,
+        "stock_quantity": 37,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/4d334fc919691ad452727b5dd2853c7b.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P019",
+        "sku": "P019-BEG-L",
+        "color": "Be",
+        "size": "L",
+        "price": 359000,
+        "stock_quantity": 19,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/4d334fc919691ad452727b5dd2853c7b.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P019",
+        "sku": "P019-BEG-XL",
+        "color": "Be",
+        "size": "XL",
+        "price": 359000,
+        "stock_quantity": 40,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/4d334fc919691ad452727b5dd2853c7b.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P019",
+        "sku": "P019-NVY-M",
+        "color": "Xanh navy",
+        "size": "M",
+        "price": 359000,
+        "stock_quantity": 30,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P019",
+        "sku": "P019-NVY-L",
+        "color": "Xanh navy",
+        "size": "L",
+        "price": 359000,
+        "stock_quantity": 40,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P019",
+        "sku": "P019-NVY-XL",
+        "color": "Xanh navy",
+        "size": "XL",
+        "price": 359000,
+        "stock_quantity": 28,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P020",
+        "sku": "P020-BEG-S",
+        "color": "Be",
+        "size": "S",
+        "price": 429000,
+        "stock_quantity": 26,
+        "variant_image_url": "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mqeku9fhvsp81e"
+      },
+      {
+        "product_id": "P020",
+        "sku": "P020-BEG-M",
+        "color": "Be",
+        "size": "M",
+        "price": 429000,
+        "stock_quantity": 17,
+        "variant_image_url": "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mqeku9fhvsp81e"
+      },
+      {
+        "product_id": "P020",
+        "sku": "P020-BEG-L",
+        "color": "Be",
+        "size": "L",
+        "price": 429000,
+        "stock_quantity": 11,
+        "variant_image_url": "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mqeku9fhvsp81e"
+      },
+      {
+        "product_id": "P020",
+        "sku": "P020-BLK-S",
+        "color": "Đen",
+        "size": "S",
+        "price": 429000,
+        "stock_quantity": 35,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P020",
+        "sku": "P020-BLK-M",
+        "color": "Đen",
+        "size": "M",
+        "price": 429000,
+        "stock_quantity": 34,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P020",
+        "sku": "P020-BLK-L",
+        "color": "Đen",
+        "size": "L",
+        "price": 429000,
+        "stock_quantity": 8,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P021",
+        "sku": "P021-DNM-S",
+        "color": "Xanh denim",
+        "size": "S",
+        "price": 429000,
+        "stock_quantity": 6,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P021",
+        "sku": "P021-DNM-M",
+        "color": "Xanh denim",
+        "size": "M",
+        "price": 429000,
+        "stock_quantity": 10,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P021",
+        "sku": "P021-DNM-L",
+        "color": "Xanh denim",
+        "size": "L",
+        "price": 429000,
+        "stock_quantity": 12,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P021",
+        "sku": "P021-LBL-S",
+        "color": "Xanh nhạt",
+        "size": "S",
+        "price": 429000,
+        "stock_quantity": 13,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P021",
+        "sku": "P021-LBL-M",
+        "color": "Xanh nhạt",
+        "size": "M",
+        "price": 429000,
+        "stock_quantity": 30,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P021",
+        "sku": "P021-LBL-L",
+        "color": "Xanh nhạt",
+        "size": "L",
+        "price": 429000,
+        "stock_quantity": 0,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P022",
+        "sku": "P022-BLK-XS",
+        "color": "Đen",
+        "size": "XS",
+        "price": 399000,
+        "stock_quantity": 41,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/c8829de9a901f7d0852675fddb9846f4.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P022",
+        "sku": "P022-BLK-S",
+        "color": "Đen",
+        "size": "S",
+        "price": 399000,
+        "stock_quantity": 7,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/c8829de9a901f7d0852675fddb9846f4.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P022",
+        "sku": "P022-BLK-M",
+        "color": "Đen",
+        "size": "M",
+        "price": 399000,
+        "stock_quantity": 27,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/c8829de9a901f7d0852675fddb9846f4.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P022",
+        "sku": "P022-BEG-XS",
+        "color": "Be",
+        "size": "XS",
+        "price": 399000,
+        "stock_quantity": 27,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P022",
+        "sku": "P022-BEG-S",
+        "color": "Be",
+        "size": "S",
+        "price": 399000,
+        "stock_quantity": 0,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P022",
+        "sku": "P022-BEG-M",
+        "color": "Be",
+        "size": "M",
+        "price": 399000,
+        "stock_quantity": 41,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P023",
+        "sku": "P023-BLK-S",
+        "color": "Đen",
+        "size": "S",
+        "price": 429000,
+        "stock_quantity": 32,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P023",
+        "sku": "P023-BLK-M",
+        "color": "Đen",
+        "size": "M",
+        "price": 429000,
+        "stock_quantity": 36,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P023",
+        "sku": "P023-BLK-L",
+        "color": "Đen",
+        "size": "L",
+        "price": 429000,
+        "stock_quantity": 19,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P023",
+        "sku": "P023-GRY-S",
+        "color": "Xám",
+        "size": "S",
+        "price": 429000,
+        "stock_quantity": 0,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P023",
+        "sku": "P023-GRY-M",
+        "color": "Xám",
+        "size": "M",
+        "price": 429000,
+        "stock_quantity": 38,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P023",
+        "sku": "P023-GRY-L",
+        "color": "Xám",
+        "size": "L",
+        "price": 429000,
+        "stock_quantity": 3,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P024",
+        "sku": "P024-PNK-S",
+        "color": "Hồng",
+        "size": "S",
+        "price": 149000,
+        "stock_quantity": 10,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/2cd29cb091d387c93b51e76efba9cb5a.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P024",
+        "sku": "P024-PNK-M",
+        "color": "Hồng",
+        "size": "M",
+        "price": 149000,
+        "stock_quantity": 37,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/2cd29cb091d387c93b51e76efba9cb5a.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P024",
+        "sku": "P024-PNK-L",
+        "color": "Hồng",
+        "size": "L",
+        "price": 149000,
+        "stock_quantity": 0,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/2cd29cb091d387c93b51e76efba9cb5a.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P024",
+        "sku": "P024-BEG-S",
+        "color": "Be",
+        "size": "S",
+        "price": 149000,
+        "stock_quantity": 20,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P024",
+        "sku": "P024-BEG-M",
+        "color": "Be",
+        "size": "M",
+        "price": 149000,
+        "stock_quantity": 24,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P024",
+        "sku": "P024-BEG-L",
+        "color": "Be",
+        "size": "L",
+        "price": 149000,
+        "stock_quantity": 10,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P025",
+        "sku": "P025-NVY-M",
+        "color": "Xanh navy",
+        "size": "M",
+        "price": 179000,
+        "stock_quantity": 21,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P025",
+        "sku": "P025-NVY-L",
+        "color": "Xanh navy",
+        "size": "L",
+        "price": 179000,
+        "stock_quantity": 0,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P025",
+        "sku": "P025-NVY-XL",
+        "color": "Xanh navy",
+        "size": "XL",
+        "price": 179000,
+        "stock_quantity": 30,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P025",
+        "sku": "P025-BLK-M",
+        "color": "Đen",
+        "size": "M",
+        "price": 179000,
+        "stock_quantity": 13,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P025",
+        "sku": "P025-BLK-L",
+        "color": "Đen",
+        "size": "L",
+        "price": 179000,
+        "stock_quantity": 32,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P025",
+        "sku": "P025-BLK-XL",
+        "color": "Đen",
+        "size": "XL",
+        "price": 179000,
+        "stock_quantity": 3,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P026",
+        "sku": "P026-BLK-M",
+        "color": "Đen",
+        "size": "M",
+        "price": 129000,
+        "stock_quantity": 0,
+        "variant_image_url": "https://down-vn.img.susercontent.com/file/ccc4a136283bb9ef8080d28410029019"
+      },
+      {
+        "product_id": "P026",
+        "sku": "P026-BLK-L",
+        "color": "Đen",
+        "size": "L",
+        "price": 129000,
+        "stock_quantity": 19,
+        "variant_image_url": "https://down-vn.img.susercontent.com/file/ccc4a136283bb9ef8080d28410029019"
+      },
+      {
+        "product_id": "P026",
+        "sku": "P026-BLK-XL",
+        "color": "Đen",
+        "size": "XL",
+        "price": 129000,
+        "stock_quantity": 35,
+        "variant_image_url": "https://down-vn.img.susercontent.com/file/ccc4a136283bb9ef8080d28410029019"
+      },
+      {
+        "product_id": "P026",
+        "sku": "P026-GRY-M",
+        "color": "Xám",
+        "size": "M",
+        "price": 129000,
+        "stock_quantity": 14,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P026",
+        "sku": "P026-GRY-L",
+        "color": "Xám",
+        "size": "L",
+        "price": 129000,
+        "stock_quantity": 35,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P026",
+        "sku": "P026-GRY-XL",
+        "color": "Xám",
+        "size": "XL",
+        "price": 129000,
+        "stock_quantity": 9,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P027",
+        "sku": "P027-BLK-M",
+        "color": "Đen",
+        "size": "M",
+        "price": 599000,
+        "stock_quantity": 22,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/7c3d8607f9b13067a9cd360d8afcbeb7.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P027",
+        "sku": "P027-BLK-L",
+        "color": "Đen",
+        "size": "L",
+        "price": 599000,
+        "stock_quantity": 35,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/7c3d8607f9b13067a9cd360d8afcbeb7.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P027",
+        "sku": "P027-BLK-XL",
+        "color": "Đen",
+        "size": "XL",
+        "price": 599000,
+        "stock_quantity": 41,
+        "variant_image_url": "https://buggy.yodycdn.com/images/product/7c3d8607f9b13067a9cd360d8afcbeb7.webp?height=1316&width=987"
+      },
+      {
+        "product_id": "P027",
+        "sku": "P027-GRY-M",
+        "color": "Xám",
+        "size": "M",
+        "price": 599000,
+        "stock_quantity": 15,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P027",
+        "sku": "P027-GRY-L",
+        "color": "Xám",
+        "size": "L",
+        "price": 599000,
+        "stock_quantity": 12,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P027",
+        "sku": "P027-GRY-XL",
+        "color": "Xám",
+        "size": "XL",
+        "price": 599000,
+        "stock_quantity": 26,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P028",
+        "sku": "P028-BEG-L",
+        "color": "Be",
+        "size": "L",
+        "price": 449000,
+        "stock_quantity": 13,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P028",
+        "sku": "P028-BEG-XL",
+        "color": "Be",
+        "size": "XL",
+        "price": 449000,
+        "stock_quantity": 37,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P028",
+        "sku": "P028-BEG-XXL",
+        "color": "Be",
+        "size": "XXL",
+        "price": 449000,
+        "stock_quantity": 36,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P028",
+        "sku": "P028-PNK-L",
+        "color": "Hồng",
+        "size": "L",
+        "price": 449000,
+        "stock_quantity": 3,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P028",
+        "sku": "P028-PNK-XL",
+        "color": "Hồng",
+        "size": "XL",
+        "price": 449000,
+        "stock_quantity": 41,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P028",
+        "sku": "P028-PNK-XXL",
+        "color": "Hồng",
+        "size": "XXL",
+        "price": 449000,
+        "stock_quantity": 23,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P029",
+        "sku": "P029-GRY-M",
+        "color": "Xám",
+        "size": "M",
+        "price": 599000,
+        "stock_quantity": 34,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P029",
+        "sku": "P029-GRY-L",
+        "color": "Xám",
+        "size": "L",
+        "price": 599000,
+        "stock_quantity": 4,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P029",
+        "sku": "P029-GRY-XL",
+        "color": "Xám",
+        "size": "XL",
+        "price": 599000,
+        "stock_quantity": 10,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P029",
+        "sku": "P029-BLK-M",
+        "color": "Đen",
+        "size": "M",
+        "price": 599000,
+        "stock_quantity": 26,
+        "variant_image_url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mipkanrsa1voc8"
+      },
+      {
+        "product_id": "P029",
+        "sku": "P029-BLK-L",
+        "color": "Đen",
+        "size": "L",
+        "price": 599000,
+        "stock_quantity": 22,
+        "variant_image_url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mipkanrsa1voc8"
+      },
+      {
+        "product_id": "P029",
+        "sku": "P029-BLK-XL",
+        "color": "Đen",
+        "size": "XL",
+        "price": 599000,
+        "stock_quantity": 18,
+        "variant_image_url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mipkanrsa1voc8"
+      },
+      {
+        "product_id": "P030",
+        "sku": "P030-GRY-M",
+        "color": "Xám",
+        "size": "M",
+        "price": 119000,
+        "stock_quantity": 0,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P030",
+        "sku": "P030-GRY-L",
+        "color": "Xám",
+        "size": "L",
+        "price": 119000,
+        "stock_quantity": 0,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P030",
+        "sku": "P030-GRY-XL",
+        "color": "Xám",
+        "size": "XL",
+        "price": 119000,
+        "stock_quantity": 0,
+        "variant_image_url": null
+      },
+      {
+        "product_id": "P030",
+        "sku": "P030-BLK-M",
+        "color": "Đen",
+        "size": "M",
+        "price": 119000,
+        "stock_quantity": 0,
+        "variant_image_url": "https://down-vn.img.susercontent.com/file/vn-11134207-7r98o-lyv15xi1omu90f"
+      },
+      {
+        "product_id": "P030",
+        "sku": "P030-BLK-L",
+        "color": "Đen",
+        "size": "L",
+        "price": 119000,
+        "stock_quantity": 0,
+        "variant_image_url": "https://down-vn.img.susercontent.com/file/vn-11134207-7r98o-lyv15xi1omu90f"
+      },
+      {
+        "product_id": "P030",
+        "sku": "P030-BLK-XL",
+        "color": "Đen",
+        "size": "XL",
+        "price": 119000,
+        "stock_quantity": 0,
+        "variant_image_url": "https://down-vn.img.susercontent.com/file/vn-11134207-7r98o-lyv15xi1omu90f"
+      }
+    ],
+    "aliases": [
+      {
+        "product_id": "P001",
+        "alias": "áo phông nam logo"
+      },
+      {
+        "product_id": "P001",
+        "alias": "tee regular nam"
+      },
+      {
+        "product_id": "P002",
+        "alias": "áo phông nữ form rộng"
+      },
+      {
+        "product_id": "P002",
+        "alias": "tee boxy"
+      },
+      {
+        "product_id": "P003",
+        "alias": "áo thun kẻ dài tay"
+      },
+      {
+        "product_id": "P003",
+        "alias": "áo phông sọc nam"
+      },
+      {
+        "product_id": "P004",
+        "alias": "sơ mi oxford nữ"
+      },
+      {
+        "product_id": "P004",
+        "alias": "áo sơ mi cổ đức"
+      },
+      {
+        "product_id": "P005",
+        "alias": "sơ mi nữ tay ngắn"
+      },
+      {
+        "product_id": "P005",
+        "alias": "áo sơ mi công sở nữ"
+      },
+      {
+        "product_id": "P006",
+        "alias": "sơ mi cổ cuba"
+      },
+      {
+        "product_id": "P006",
+        "alias": "áo sơ mi nam cổ mở"
+      },
+      {
+        "product_id": "P007",
+        "alias": "áo thun có cổ nữ dáng ngắn"
+      },
+      {
+        "product_id": "P007",
+        "alias": "polo nữ crop"
+      },
+      {
+        "product_id": "P008",
+        "alias": "polo nam cổ chữ v"
+      },
+      {
+        "product_id": "P008",
+        "alias": "áo thun cổ bẻ nam"
+      },
+      {
+        "product_id": "P009",
+        "alias": "polo promax"
+      },
+      {
+        "product_id": "P009",
+        "alias": "áo cổ bẻ tập gym"
+      },
+      {
+        "product_id": "P010",
+        "alias": "áo gió nam"
+      },
+      {
+        "product_id": "P010",
+        "alias": "áo khoác nhẹ nam"
+      },
+      {
+        "product_id": "P011",
+        "alias": "áo gió nữ"
+      },
+      {
+        "product_id": "P011",
+        "alias": "áo khoác gió nữ nhẹ"
+      },
+      {
+        "product_id": "P012",
+        "alias": "áo khoác phao nam"
+      },
+      {
+        "product_id": "P012",
+        "alias": "áo phao 4s"
+      },
+      {
+        "product_id": "P013",
+        "alias": "quần bò nữ ống rộng"
+      },
+      {
+        "product_id": "P013",
+        "alias": "jean wide leg"
+      },
+      {
+        "product_id": "P014",
+        "alias": "quần bò nam regular"
+      },
+      {
+        "product_id": "P014",
+        "alias": "jeans nam ống đứng"
+      },
+      {
+        "product_id": "P015",
+        "alias": "quần jean nam nhẹ"
+      },
+      {
+        "product_id": "P015",
+        "alias": "quần bò urban light"
+      },
+      {
+        "product_id": "P016",
+        "alias": "quần kaki nữ ống rộng"
+      },
+      {
+        "product_id": "P016",
+        "alias": "quần khaki ly chéo"
+      },
+      {
+        "product_id": "P017",
+        "alias": "quần baggy kaki"
+      },
+      {
+        "product_id": "P017",
+        "alias": "quần kaki co giãn nữ"
+      },
+      {
+        "product_id": "P018",
+        "alias": "quần khaki nữ cạp cao"
+      },
+      {
+        "product_id": "P018",
+        "alias": "quần kaki ống suông"
+      },
+      {
+        "product_id": "P019",
+        "alias": "quần soóc kaki nam"
+      },
+      {
+        "product_id": "P019",
+        "alias": "quần đùi kaki"
+      },
+      {
+        "product_id": "P020",
+        "alias": "quần đùi nữ bermuda"
+      },
+      {
+        "product_id": "P020",
+        "alias": "short nữ cạp chun"
+      },
+      {
+        "product_id": "P021",
+        "alias": "quần bò ngắn nữ"
+      },
+      {
+        "product_id": "P021",
+        "alias": "short jean nữ"
+      },
+      {
+        "product_id": "P022",
+        "alias": "váy chữ a ngắn"
+      },
+      {
+        "product_id": "P022",
+        "alias": "chân váy mini"
+      },
+      {
+        "product_id": "P023",
+        "alias": "chân váy bút chì"
+      },
+      {
+        "product_id": "P023",
+        "alias": "váy công sở qua gối"
+      },
+      {
+        "product_id": "P024",
+        "alias": "đầm cổ sơ mi"
+      },
+      {
+        "product_id": "P024",
+        "alias": "váy liền thắt eo"
+      },
+      {
+        "product_id": "P025",
+        "alias": "áo tập gym promax"
+      },
+      {
+        "product_id": "P025",
+        "alias": "áo chạy bộ nam"
+      },
+      {
+        "product_id": "P026",
+        "alias": "quần gym maxcool"
+      },
+      {
+        "product_id": "P026",
+        "alias": "quần đùi thể thao nam"
+      },
+      {
+        "product_id": "P027",
+        "alias": "quần jogger thể thao"
+      },
+      {
+        "product_id": "P027",
+        "alias": "quần gió tập luyện"
+      },
+      {
+        "product_id": "P028",
+        "alias": "áo nỉ có mũ nữ"
+      },
+      {
+        "product_id": "P028",
+        "alias": "hoodie nữ basic"
+      },
+      {
+        "product_id": "P029",
+        "alias": "hoodie allday"
+      },
+      {
+        "product_id": "P029",
+        "alias": "áo nỉ mũ nam"
+      },
+      {
+        "product_id": "P030",
+        "alias": "hoodie zip aa"
+      },
+      {
+        "product_id": "P030",
+        "alias": "áo nỉ bông unisex"
+      }
+    ]
+  },
+  "size_charts": {
+    "P001": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "M",
+          "height_cm": {
+            "min": 161,
+            "max": 166
+          },
+          "weight_kg": {
+            "min": 54,
+            "max": 60
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "min": 166,
+            "max": 171
+          },
+          "weight_kg": {
+            "min": 60,
+            "max": 66
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "min": 171,
+            "max": 176
+          },
+          "weight_kg": {
+            "min": 66,
+            "max": 72
+          }
+        }
+      ]
+    },
+    "P002": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "XS",
+          "height_cm": {
+            "min": 143,
+            "max": 148
+          },
+          "weight_kg": {
+            "min": 34,
+            "max": 40
+          }
+        },
+        {
+          "code": "S",
+          "height_cm": {
+            "min": 148,
+            "max": 153
+          },
+          "weight_kg": {
+            "min": 40,
+            "max": 46
+          }
+        },
+        {
+          "code": "M",
+          "height_cm": {
+            "min": 153,
+            "max": 158
+          },
+          "weight_kg": {
+            "min": 46,
+            "max": 52
+          }
+        }
+      ]
+    },
+    "P003": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "M",
+          "height_cm": {
+            "min": 161,
+            "max": 166
+          },
+          "weight_kg": {
+            "min": 54,
+            "max": 60
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "min": 166,
+            "max": 171
+          },
+          "weight_kg": {
+            "min": 60,
+            "max": 66
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "min": 171,
+            "max": 176
+          },
+          "weight_kg": {
+            "min": 66,
+            "max": 72
+          }
+        }
+      ]
+    },
+    "P004": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "S",
+          "height_cm": {
+            "min": 148,
+            "max": 153
+          },
+          "weight_kg": {
+            "min": 42,
+            "max": 48
+          }
+        },
+        {
+          "code": "M",
+          "height_cm": {
+            "min": 153,
+            "max": 158
+          },
+          "weight_kg": {
+            "min": 48,
+            "max": 54
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "min": 158,
+            "max": 163
+          },
+          "weight_kg": {
+            "min": 54,
+            "max": 60
+          }
+        }
+      ]
+    },
+    "P005": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "S",
+          "height_cm": {
+            "min": 148,
+            "max": 153
+          },
+          "weight_kg": {
+            "min": 42,
+            "max": 48
+          }
+        },
+        {
+          "code": "M",
+          "height_cm": {
+            "min": 153,
+            "max": 158
+          },
+          "weight_kg": {
+            "min": 48,
+            "max": 54
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "min": 158,
+            "max": 163
+          },
+          "weight_kg": {
+            "min": 54,
+            "max": 60
+          }
+        }
+      ]
+    },
+    "P006": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "M",
+          "height_cm": {
+            "min": 161,
+            "max": 166
+          },
+          "weight_kg": {
+            "min": 54,
+            "max": 60
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "min": 166,
+            "max": 171
+          },
+          "weight_kg": {
+            "min": 60,
+            "max": 66
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "min": 171,
+            "max": 176
+          },
+          "weight_kg": {
+            "min": 66,
+            "max": 72
+          }
+        }
+      ]
+    },
+    "P007": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "XS",
+          "height_cm": {
+            "min": 143,
+            "max": 148
+          },
+          "weight_kg": {
+            "min": 35,
+            "max": 41
+          }
+        },
+        {
+          "code": "S",
+          "height_cm": {
+            "min": 148,
+            "max": 153
+          },
+          "weight_kg": {
+            "min": 41,
+            "max": 47
+          }
+        },
+        {
+          "code": "M",
+          "height_cm": {
+            "min": 153,
+            "max": 158
+          },
+          "weight_kg": {
+            "min": 47,
+            "max": 53
+          }
+        }
+      ]
+    },
+    "P008": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "M",
+          "height_cm": {
+            "min": 161,
+            "max": 166
+          },
+          "weight_kg": {
+            "min": 54,
+            "max": 60
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "min": 166,
+            "max": 171
+          },
+          "weight_kg": {
+            "min": 60,
+            "max": 66
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "min": 171,
+            "max": 176
+          },
+          "weight_kg": {
+            "min": 66,
+            "max": 72
+          }
+        }
+      ]
+    },
+    "P009": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "M",
+          "height_cm": {
+            "min": 161,
+            "max": 166
+          },
+          "weight_kg": {
+            "min": 54,
+            "max": 60
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "min": 166,
+            "max": 171
+          },
+          "weight_kg": {
+            "min": 60,
+            "max": 66
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "min": 171,
+            "max": 176
+          },
+          "weight_kg": {
+            "min": 66,
+            "max": 72
+          }
+        }
+      ]
+    },
+    "P010": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "M",
+          "height_cm": {
+            "min": 162,
+            "max": 167
+          },
+          "weight_kg": {
+            "min": 56,
+            "max": 62
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "min": 167,
+            "max": 172
+          },
+          "weight_kg": {
+            "min": 62,
+            "max": 68
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "min": 172,
+            "max": 177
+          },
+          "weight_kg": {
+            "min": 68,
+            "max": 74
+          }
+        }
+      ]
+    },
+    "P011": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "S",
+          "height_cm": {
+            "min": 149,
+            "max": 154
+          },
+          "weight_kg": {
+            "min": 44,
+            "max": 50
+          }
+        },
+        {
+          "code": "M",
+          "height_cm": {
+            "min": 154,
+            "max": 159
+          },
+          "weight_kg": {
+            "min": 50,
+            "max": 56
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "min": 159,
+            "max": 164
+          },
+          "weight_kg": {
+            "min": 56,
+            "max": 62
+          }
+        }
+      ]
+    },
+    "P012": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "L",
+          "height_cm": {
+            "min": 167,
+            "max": 172
+          },
+          "weight_kg": {
+            "min": 62,
+            "max": 68
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "min": 172,
+            "max": 177
+          },
+          "weight_kg": {
+            "min": 68,
+            "max": 74
+          }
+        },
+        {
+          "code": "XXL",
+          "height_cm": {
+            "min": 177,
+            "max": 182
+          },
+          "weight_kg": {
+            "min": 74,
+            "max": 80
+          }
+        }
+      ]
+    },
+    "P013": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "S",
+          "height_cm": {
+            "min": 147,
+            "max": 152
+          },
+          "weight_kg": {
+            "min": 41,
+            "max": 47
+          }
+        },
+        {
+          "code": "M",
+          "height_cm": {
+            "min": 152,
+            "max": 157
+          },
+          "weight_kg": {
+            "min": 47,
+            "max": 53
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "min": 157,
+            "max": 162
+          },
+          "weight_kg": {
+            "min": 53,
+            "max": 59
+          }
+        }
+      ]
+    },
+    "P014": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "L",
+          "height_cm": {
+            "min": 165,
+            "max": 170
+          },
+          "weight_kg": {
+            "min": 60,
+            "max": 66
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "min": 170,
+            "max": 175
+          },
+          "weight_kg": {
+            "min": 66,
+            "max": 72
+          }
+        },
+        {
+          "code": "XXL",
+          "height_cm": {
+            "min": 175,
+            "max": 180
+          },
+          "weight_kg": {
+            "min": 72,
+            "max": 78
+          }
+        }
+      ]
+    },
+    "P015": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "M",
+          "height_cm": {
+            "min": 160,
+            "max": 165
+          },
+          "weight_kg": {
+            "min": 54,
+            "max": 60
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "min": 165,
+            "max": 170
+          },
+          "weight_kg": {
+            "min": 60,
+            "max": 66
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "min": 170,
+            "max": 175
+          },
+          "weight_kg": {
+            "min": 66,
+            "max": 72
+          }
+        }
+      ]
+    },
+    "P016": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "S",
+          "height_cm": {
+            "min": 147,
+            "max": 152
+          },
+          "weight_kg": {
+            "min": 41,
+            "max": 47
+          }
+        },
+        {
+          "code": "M",
+          "height_cm": {
+            "min": 152,
+            "max": 157
+          },
+          "weight_kg": {
+            "min": 47,
+            "max": 53
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "min": 157,
+            "max": 162
+          },
+          "weight_kg": {
+            "min": 53,
+            "max": 59
+          }
+        }
+      ]
+    },
+    "P017": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "S",
+          "height_cm": {
+            "min": 147,
+            "max": 152
+          },
+          "weight_kg": {
+            "min": 40,
+            "max": 46
+          }
+        },
+        {
+          "code": "M",
+          "height_cm": {
+            "min": 152,
+            "max": 157
+          },
+          "weight_kg": {
+            "min": 46,
+            "max": 52
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "min": 157,
+            "max": 162
+          },
+          "weight_kg": {
+            "min": 52,
+            "max": 58
+          }
+        }
+      ]
+    },
+    "P018": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "S",
+          "height_cm": {
+            "min": 147,
+            "max": 152
+          },
+          "weight_kg": {
+            "min": 42,
+            "max": 48
+          }
+        },
+        {
+          "code": "M",
+          "height_cm": {
+            "min": 152,
+            "max": 157
+          },
+          "weight_kg": {
+            "min": 48,
+            "max": 54
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "min": 157,
+            "max": 162
+          },
+          "weight_kg": {
+            "min": 54,
+            "max": 60
+          }
+        }
+      ]
+    },
+    "P019": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "M",
+          "height_cm": {
+            "min": 160,
+            "max": 165
+          },
+          "weight_kg": {
+            "min": 54,
+            "max": 60
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "min": 165,
+            "max": 170
+          },
+          "weight_kg": {
+            "min": 60,
+            "max": 66
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "min": 170,
+            "max": 175
+          },
+          "weight_kg": {
+            "min": 66,
+            "max": 72
+          }
+        }
+      ]
+    },
+    "P020": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "S",
+          "height_cm": {
+            "min": 147,
+            "max": 152
+          },
+          "weight_kg": {
+            "min": 42,
+            "max": 48
+          }
+        },
+        {
+          "code": "M",
+          "height_cm": {
+            "min": 152,
+            "max": 157
+          },
+          "weight_kg": {
+            "min": 48,
+            "max": 54
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "min": 157,
+            "max": 162
+          },
+          "weight_kg": {
+            "min": 54,
+            "max": 60
+          }
+        }
+      ]
+    },
+    "P021": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "S",
+          "height_cm": {
+            "min": 147,
+            "max": 152
+          },
+          "weight_kg": {
+            "min": 42,
+            "max": 48
+          }
+        },
+        {
+          "code": "M",
+          "height_cm": {
+            "min": 152,
+            "max": 157
+          },
+          "weight_kg": {
+            "min": 48,
+            "max": 54
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "min": 157,
+            "max": 162
+          },
+          "weight_kg": {
+            "min": 54,
+            "max": 60
+          }
+        }
+      ]
+    },
+    "P022": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "XS",
+          "height_cm": {
+            "min": 142,
+            "max": 147
+          },
+          "weight_kg": {
+            "min": 35,
+            "max": 41
+          }
+        },
+        {
+          "code": "S",
+          "height_cm": {
+            "min": 147,
+            "max": 152
+          },
+          "weight_kg": {
+            "min": 41,
+            "max": 47
+          }
+        },
+        {
+          "code": "M",
+          "height_cm": {
+            "min": 152,
+            "max": 157
+          },
+          "weight_kg": {
+            "min": 47,
+            "max": 53
+          }
+        }
+      ]
+    },
+    "P023": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "S",
+          "height_cm": {
+            "min": 147,
+            "max": 152
+          },
+          "weight_kg": {
+            "min": 42,
+            "max": 48
+          }
+        },
+        {
+          "code": "M",
+          "height_cm": {
+            "min": 152,
+            "max": 157
+          },
+          "weight_kg": {
+            "min": 48,
+            "max": 54
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "min": 157,
+            "max": 162
+          },
+          "weight_kg": {
+            "min": 54,
+            "max": 60
+          }
+        }
+      ]
+    },
+    "P024": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "S",
+          "height_cm": {
+            "min": 147,
+            "max": 152
+          },
+          "weight_kg": {
+            "min": 41,
+            "max": 47
+          }
+        },
+        {
+          "code": "M",
+          "height_cm": {
+            "min": 152,
+            "max": 157
+          },
+          "weight_kg": {
+            "min": 47,
+            "max": 53
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "min": 157,
+            "max": 162
+          },
+          "weight_kg": {
+            "min": 53,
+            "max": 59
+          }
+        }
+      ]
+    },
+    "P025": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "M",
+          "height_cm": {
+            "min": 162,
+            "max": 167
+          },
+          "weight_kg": {
+            "min": 54,
+            "max": 60
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "min": 167,
+            "max": 172
+          },
+          "weight_kg": {
+            "min": 60,
+            "max": 66
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "min": 172,
+            "max": 177
+          },
+          "weight_kg": {
+            "min": 66,
+            "max": 72
+          }
+        }
+      ]
+    },
+    "P026": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "M",
+          "height_cm": {
+            "min": 162,
+            "max": 167
+          },
+          "weight_kg": {
+            "min": 54,
+            "max": 60
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "min": 167,
+            "max": 172
+          },
+          "weight_kg": {
+            "min": 60,
+            "max": 66
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "min": 172,
+            "max": 177
+          },
+          "weight_kg": {
+            "min": 66,
+            "max": 72
+          }
+        }
+      ]
+    },
+    "P027": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "M",
+          "height_cm": {
+            "min": 162,
+            "max": 167
+          },
+          "weight_kg": {
+            "min": 54,
+            "max": 60
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "min": 167,
+            "max": 172
+          },
+          "weight_kg": {
+            "min": 60,
+            "max": 66
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "min": 172,
+            "max": 177
+          },
+          "weight_kg": {
+            "min": 66,
+            "max": 72
+          }
+        }
+      ]
+    },
+    "P028": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "L",
+          "height_cm": {
+            "min": 159,
+            "max": 164
+          },
+          "weight_kg": {
+            "min": 55,
+            "max": 61
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "min": 164,
+            "max": 169
+          },
+          "weight_kg": {
+            "min": 61,
+            "max": 67
+          }
+        },
+        {
+          "code": "XXL",
+          "height_cm": {
+            "min": 169,
+            "max": 174
+          },
+          "weight_kg": {
+            "min": 67,
+            "max": 73
+          }
+        }
+      ]
+    },
+    "P029": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "M",
+          "height_cm": {
+            "min": 162,
+            "max": 167
+          },
+          "weight_kg": {
+            "min": 55,
+            "max": 61
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "min": 167,
+            "max": 172
+          },
+          "weight_kg": {
+            "min": 61,
+            "max": 67
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "min": 172,
+            "max": 177
+          },
+          "weight_kg": {
+            "min": 67,
+            "max": 73
+          }
+        }
+      ]
+    },
+    "P030": {
+      "classification": "SYNTHETIC_DEMO_GUIDELINE",
+      "note": "Hướng dẫn size tổng hợp cho demo, không phải bảng size của nhà bán.",
+      "sizes": [
+        {
+          "code": "M",
+          "height_cm": {
+            "min": 158,
+            "max": 163
+          },
+          "weight_kg": {
+            "min": 50,
+            "max": 56
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "min": 163,
+            "max": 168
+          },
+          "weight_kg": {
+            "min": 56,
+            "max": 62
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "min": 168,
+            "max": 173
+          },
+          "weight_kg": {
+            "min": 62,
+            "max": 68
+          }
+        }
+      ]
+    }
+  },
+  "faqs": [
+    {
+      "id": "91d83c87-f70b-5066-ac5e-eb7c5958808d",
+      "intent_code": "PRODUCT_SEARCH",
+      "subtopic": "FASHION_DAILY",
+      "question": "Chọn đồ mặc hằng ngày thế nào?",
+      "answer_template": "Bạn có thể lọc theo danh mục, màu và ngân sách. Nêu mẫu cụ thể nếu cần kiểm size của mẫu đó.",
+      "is_active": false
+    },
+    {
+      "id": "1208fd23-dabc-5281-8d3f-ef9c1ab764d7",
+      "intent_code": "PRODUCT_SEARCH",
+      "subtopic": "FASHION_WORKWEAR",
+      "question": "Tư vấn phối đồ công sở?",
+      "answer_template": "Bạn có thể tham khảo áo sơ mi và quần kaki trong catalog demo. Chọn phom và màu theo nhu cầu của bạn.",
+      "is_active": false
+    },
+    {
+      "id": "58886bf3-347c-542b-ab9a-d6b33cc04f40",
+      "intent_code": "PRODUCT_SEARCH",
+      "subtopic": "FASHION_BUDGET",
+      "question": "Có thể chọn đồ theo ngân sách không?",
+      "answer_template": "Hãy nêu khoảng giá bằng VND. Mức giá trong catalog là giá tổng hợp phục vụ demo.",
+      "is_active": false
+    },
+    {
+      "id": "ab12cb74-93c3-5495-b5f4-dcde7e07672e",
+      "intent_code": "PRODUCT_INFO",
+      "subtopic": "FASHION_BODY_MEASURES",
+      "question": "Cần thông tin gì để tư vấn size?",
+      "answer_template": "Nêu tên hoặc mã sản phẩm, chiều cao (cm) và cân nặng (kg) để đối chiếu bảng size demo của đúng mẫu.",
+      "is_active": false
+    },
+    {
+      "id": "334a728f-2b1f-54b7-9159-429b531fddb5",
+      "intent_code": "PRODUCT_INFO",
+      "subtopic": "FASHION_SIZE_BOUNDARY",
+      "question": "Tôi nằm giữa hai size thì chọn sao?",
+      "answer_template": "Nếu cả hai size khớp, hãy nêu thêm sở thích mặc gọn hay rộng hoặc nhờ nhân viên tư vấn.",
+      "is_active": false
+    },
+    {
+      "id": "72e8480b-aebc-5ff4-bfad-4717323e8358",
+      "intent_code": "PRODUCT_INFO",
+      "subtopic": "FASHION_SIZE_DIFFERENCES",
+      "question": "Size M có giống nhau giữa các mẫu không?",
+      "answer_template": "Cần tra bảng size của từng mẫu. Hướng dẫn trong catalog được tổng hợp cho demo.",
+      "is_active": false
+    },
+    {
+      "id": "537c677e-f25f-5915-950e-08e68da20c9b",
+      "intent_code": "PRODUCT_INFO",
+      "subtopic": "FASHION_MISSING_SIZE",
+      "question": "Nếu không có size tôi cần thì sao?",
+      "answer_template": "Chỉ các size có trong dữ liệu của mẫu được dùng để tư vấn. Bạn có thể yêu cầu hỗ trợ chọn mẫu khác.",
+      "is_active": false
+    },
+    {
+      "id": "5526d2e0-4948-51dc-b9e8-3c419eb9b8b1",
+      "intent_code": "PRODUCT_INFO",
+      "subtopic": "FASHION_COLORS",
+      "question": "Làm sao kiểm tra mẫu có những màu nào?",
+      "answer_template": "Hãy nêu tên hoặc mã sản phẩm. Màu trong catalog là màu của dữ liệu demo.",
+      "is_active": false
+    },
+    {
+      "id": "6471fd94-e326-586c-8097-749fd8b2be21",
+      "intent_code": "PRODUCT_INFO",
+      "subtopic": "FASHION_EXACT_STOCK",
+      "question": "Màu đen size M còn hàng không?",
+      "answer_template": "Hãy nêu đúng mẫu. Tồn ghi nhận được tra theo cùng một cặp màu và size của mẫu đó.",
+      "is_active": false
+    },
+    {
+      "id": "19a0a880-8bb3-552d-883c-b194b64dc885",
+      "intent_code": "PRODUCT_INFO",
+      "subtopic": "FASHION_UNKNOWN_STOCK",
+      "question": "Tồn chưa xác nhận có nghĩa gì?",
+      "answer_template": "Dữ liệu demo chưa có số lượng cho cặp màu và size đó. Hãy hỏi nhân viên nếu cần xác nhận.",
+      "is_active": false
+    },
+    {
+      "id": "958285f9-9342-5f12-802c-be3b8687815e",
+      "intent_code": "PRODUCT_INFO",
+      "subtopic": "FASHION_ZERO_STOCK",
+      "question": "Số lượng tồn bằng 0 có nghĩa gì?",
+      "answer_template": "Cặp màu và size đang được ghi nhận bằng 0 trong dữ liệu demo.",
+      "is_active": false
+    },
+    {
+      "id": "9c2851e0-e79c-5fd9-afa1-9eeaea347037",
+      "intent_code": "PRODUCT_INFO",
+      "subtopic": "FASHION_MATERIAL",
+      "question": "Xem thông tin chất liệu ở đâu?",
+      "answer_template": "Catalog lưu chất liệu tham chiếu theo từng mẫu. Với hàng thật hãy đối chiếu nhãn của sản phẩm.",
+      "is_active": false
+    },
+    {
+      "id": "46c48e07-a91f-5528-aa9d-2478e72156cd",
+      "intent_code": "PRODUCT_INFO",
+      "subtopic": "FASHION_WASH",
+      "question": "Nên giặt quần áo lần đầu thế nào?",
+      "answer_template": "Đọc nhãn thật trước khi giặt, phân loại màu và dùng chế độ phù hợp với chất liệu.",
+      "is_active": false
+    },
+    {
+      "id": "95d6871e-f3fd-571a-ae38-f734b154d70b",
+      "intent_code": "PRODUCT_INFO",
+      "subtopic": "FASHION_DRY",
+      "question": "Cách phơi đồ để giữ phom?",
+      "answer_template": "Xem hướng dẫn trên nhãn. Nếu nhãn cho phép, phơi thoáng và sắp xếp để đồ giữ đúng phom.",
+      "is_active": false
+    },
+    {
+      "id": "3dfd2a06-e16e-5842-a6f1-53ccf887684f",
+      "intent_code": "SHIPPING_POLICY",
+      "subtopic": "SHIPPING_FEE",
+      "question": "Phí giao hàng được tính thế nào?",
+      "answer_template": "Chính sách hư cấu của cửa hàng demo. Màn hình mô phỏng hiển thị phí theo vùng trước bước xác nhận.",
+      "is_active": true
+    },
+    {
+      "id": "53ff574d-b198-5aad-8068-d18dca0c2275",
+      "intent_code": "SHIPPING_POLICY",
+      "subtopic": "SHIPPING_TIME",
+      "question": "Giao hàng trong bao lâu?",
+      "answer_template": "Chính sách hư cấu của cửa hàng demo. Thời gian minh họa là 2–4 ngày làm việc. Đây là thông tin mô phỏng, không phải cam kết giao hàng.",
+      "is_active": true
+    },
+    {
+      "id": "47a3fb42-c167-58c1-9b19-0dee6f38e2f4",
+      "intent_code": "SHIPPING_POLICY",
+      "subtopic": "SHIPPING_SCHEDULE",
+      "question": "Tôi có thể chọn giờ giao hàng không?",
+      "answer_template": "Chính sách hư cấu của cửa hàng demo. Kịch bản này không đặt khung giờ giao cụ thể. Hãy hỏi nhân viên demo nếu cần trình diễn tình huống đó.",
+      "is_active": true
+    },
+    {
+      "id": "59c9c925-2aad-5e67-9731-c04a8f0f286d",
+      "intent_code": "OTHER",
+      "subtopic": "FASHION_PAYMENT_METHODS",
+      "question": "Demo minh họa phương thức thanh toán nào?",
+      "answer_template": "Chính sách hư cấu của cửa hàng demo. Có thể minh họa lựa chọn thanh toán khi nhận hàng. Không phát sinh giao dịch thật.",
+      "is_active": false
+    },
+    {
+      "id": "e1ee8de1-4c31-50a0-abe3-351e4d2807d9",
+      "intent_code": "OTHER",
+      "subtopic": "FASHION_PAYMENT_CONFIRMATION",
+      "question": "Bot có xác nhận được tôi đã thanh toán không?",
+      "answer_template": "Chính sách hư cấu của cửa hàng demo. Demo không xử lý hoặc xác nhận giao dịch cá nhân. Có thể yêu cầu gặp nhân viên hỗ trợ.",
+      "is_active": false
+    },
+    {
+      "id": "bfb5e014-d0bf-5ba6-9bd9-742efc7776b4",
+      "intent_code": "RETURN_POLICY",
+      "subtopic": "RETURN_CONDITIONS",
+      "question": "Điều kiện đổi trả là gì?",
+      "answer_template": "Chính sách hư cấu của cửa hàng demo. Kịch bản minh họa cho đổi trong 7 ngày nếu còn nhãn và chưa sử dụng. Nhân viên demo hỗ trợ phần còn lại.",
+      "is_active": true
+    },
+    {
+      "id": "4aa29d8b-ff5e-595b-9571-0105b9e8b8d5",
+      "intent_code": "RETURN_POLICY",
+      "subtopic": "INSPECT_ON_DELIVERY",
+      "question": "Kiểm tra gì khi nhận hàng?",
+      "answer_template": "Chính sách hư cấu của cửa hàng demo. Trong tình huống minh họa, kiểm tên mẫu, màu, size, nhãn và tình trạng gói.",
+      "is_active": true
+    },
+    {
+      "id": "9e35f7fe-59e4-5c12-8423-2418edc610fc",
+      "intent_code": "RETURN_POLICY",
+      "subtopic": "EXCHANGE_WRONG_VARIANT",
+      "question": "Nếu nhận nhầm màu thì làm gì?",
+      "answer_template": "Chính sách hư cấu của cửa hàng demo. Đối chiếu đúng mẫu và cặp màu/size rồi yêu cầu nhân viên hỗ trợ tình huống minh họa.",
+      "is_active": true
+    },
+    {
+      "id": "29cbe1d8-512e-53f3-a0a1-3a6c9ebcf72a",
+      "intent_code": "HUMAN_SUPPORT",
+      "subtopic": "FASHION_REQUEST_AGENT",
+      "question": "Tôi muốn gặp nhân viên tư vấn.",
+      "answer_template": "Bạn có thể yêu cầu gặp nhân viên. Hãy nêu mẫu và câu hỏi cần hỗ trợ, tránh gửi thông tin nhạy cảm.",
+      "is_active": false
+    },
+    {
+      "id": "78a715ee-7a1e-592c-a8cb-a5bd31be9a3e",
+      "intent_code": "HUMAN_SUPPORT",
+      "subtopic": "FASHION_FIT_ASSISTANCE",
+      "question": "Ai có thể hỗ trợ khi tôi chưa chắc về size?",
+      "answer_template": "Bạn có thể yêu cầu nhân viên. Cung cấp mã mẫu và nhu cầu mặc để nhân viên hỗ trợ.",
+      "is_active": false
+    }
+  ]
+}
