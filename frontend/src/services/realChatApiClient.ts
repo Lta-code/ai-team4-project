@@ -243,7 +243,7 @@ export function createRealChatApiClient(): ChatApiClient {
     async requestHandoff(
       conversationId: string,
       token: string,
-      reason: string
+      _reason: string
     ): Promise<RestHandoffResponse> {
       const encodedId = encodeURIComponent(conversationId);
       const raw = await apiFetch<Partial<RestHandoffResponse>>(
@@ -251,12 +251,19 @@ export function createRealChatApiClient(): ChatApiClient {
         {
           method: 'POST',
           guestToken: token,
-          body: { reason }
+          body: {}
         }
       );
+      if (raw?.status !== 'WAITING_AGENT') {
+        throw new ApiException(502, {
+          code: 'VALIDATION_ERROR',
+          message: 'Phản hồi yêu cầu hỗ trợ từ máy chủ không đúng định dạng.',
+          requestId: `req_fe_${Date.now()}`
+        });
+      }
       return {
-        conversationId: raw?.conversationId || conversationId,
-        status: raw?.status || 'WAITING_AGENT'
+        conversationId,
+        status: raw.status
       };
     },
 
