@@ -59,7 +59,31 @@ export function normalizeCatalogProduct(
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return null;
   }
-  const obj = raw as Record<string, unknown>;
+  const original = raw as Record<string, unknown>;
+  const attributes = parseAttributes(original.attributes ?? original.attributesJson ?? original.attributes_json);
+  const source = (attributes.source ?? {}) as Record<string, unknown>;
+  const product = (source.product ?? {}) as Record<string, unknown>;
+  const sourceVariants = Array.isArray(source.variants) ? source.variants as Record<string, unknown>[] : [];
+  const variants = sourceVariants.map((variant) => ({
+    sku: String(variant.sku), color: String(variant.color), size: String(variant.size),
+    priceVnd: Number(original.price ?? variant.price), stockQty: Number(variant.stock_quantity ?? 0),
+    imageUrl: String(variant.variant_image_url || product.image_url || '')
+  }));
+  const obj: Record<string, unknown> = {
+    ...original,
+    category: original.category === 'ao_so_mi' ? 'so_mi' : original.category,
+    code: product.product_id ?? original.code,
+    imageUrl: original.imageUrl ?? product.image_url,
+    description: attributes.description ?? original.description ?? product.description,
+    material: attributes.material ?? original.material ?? product.material,
+    style: original.style ?? product.style, genderTarget: original.genderTarget ?? product.gender_target,
+    season: original.season ?? product.season, specifications: original.specifications ?? product.specifications,
+    aliases: original.aliases ?? (Array.isArray(source.aliases) ? source.aliases.map((entry) => (entry as { alias: string }).alias) : []),
+    variants: variants.length ? variants : original.variants,
+    sizes: variants.length ? [...new Set(variants.map((variant) => variant.size))] : original.sizes,
+    colors: variants.length ? [...new Set(variants.map((variant) => variant.color))] : original.colors,
+    stockQty: variants.length ? variants.reduce((sum, variant) => sum + variant.stockQty, 0) : original.stockQty ?? original.stock_qty
+  };
   const rawSku =
     typeof obj.sku === 'string' && obj.sku.trim().length > 0
       ? obj.sku.trim()
@@ -121,7 +145,7 @@ export function normalizeCatalogProduct(
   return {
     id,
     sku,
-    code: sku,
+    code: typeof obj.code === 'string' ? obj.code : sku,
     name: rawName || `Sản phẩm ${sku}`,
     category,
     price,
@@ -271,13 +295,10 @@ export function createRealChatApiClient(): ChatApiClient {
     async getProducts(query?: ProductListQuery): Promise<CatalogProductDto[]> {
       const searchParams = new URLSearchParams();
       if (query?.category && query.category !== 'ALL') {
-        searchParams.set('category', query.category);
+        searchParams.set('category', query.category === 'so_mi' ? 'ao_so_mi' : query.category);
       }
       if (query?.search && query.search.trim().length > 0) {
-        searchParams.set('search', query.search.trim());
-      }
-      if (query?.activeOnly) {
-        searchParams.set('activeOnly', 'true');
+        searchParams.set('q', query.search.trim());
       }
       const qs = searchParams.toString();
       const path = qs.length > 0 ? `/api/v1/products?${qs}` : '/api/v1/products';

@@ -927,6 +927,7 @@ export function classifyIntentMock(text: string): IntentPredictionDto {
 
 function formatOrderStatusLabel(status: OrderStatus): string {
   const map: Record<OrderStatus, string> = {
+    PENDING: 'Chờ xác nhận',
     PREPARING: 'Đang chuẩn bị đơn',
     SHIPPING: 'Đang vận chuyển',
     DELIVERING: 'Đang giao hàng',
@@ -1885,7 +1886,7 @@ export async function getOrderByCode(orderCode: string): Promise<OrderDto | null
   return found ? cloneOrder(found) : null;
 }
 
-export async function createOrder(payload: CreateOrderRequest): Promise<OrderDto> {
+export async function createOrder(payload: CreateOrderRequest, demoCatalog?: ProductDto[]): Promise<OrderDto> {
   await delayWithLatency();
 
   const customerName = payload.customerName.trim();
@@ -1908,7 +1909,7 @@ export async function createOrder(payload: CreateOrderRequest): Promise<OrderDto
     if (!Number.isFinite(reqItem.quantity) || reqItem.quantity <= 0) {
       throw buildError(400, 'VALIDATION_ERROR', 'Số lượng đặt phải lớn hơn 0.');
     }
-    const product = productsStore.find((p) => p.id === reqItem.productId);
+    const product = (demoCatalog ?? productsStore).find((p) => p.id === reqItem.productId);
     if (!product || !product.isActive) {
       throw buildError(404, 'NOT_FOUND', 'Sản phẩm không tồn tại hoặc đã ngừng bán.');
     }
@@ -1983,7 +1984,7 @@ export async function createOrder(payload: CreateOrderRequest): Promise<OrderDto
     totalVnd,
     paymentMethod: payload.paymentMethod,
     paymentStatus: payload.paymentMethod === 'BANK_QR' ? 'PAID' : 'UNPAID',
-    status: 'PREPARING',
+    status: 'PENDING',
     createdAt,
     updatedAt: createdAt
   };

@@ -278,7 +278,7 @@ class ProductLookupServiceTest {
     }
 
     @Test
-    void leavesPublicAndAdminCatalogQueriesOutsideAliasLookup() {
+    void publicAndAdminDemoBrowseFashionWithoutChangingAliasLookupRules() {
         var jdbc = mock(JdbcClient.class, RETURNS_DEEP_STUBS);
         var repository = new ProductCatalogQuery(jdbc);
         repository.browse(new ProductCatalogService.Filters("hoodie zip aa", null, null, null), 2, 0);
@@ -286,7 +286,7 @@ class ProductLookupServiceTest {
         var query = ArgumentCaptor.forClass(String.class);
         verify(jdbc, org.mockito.Mockito.times(2)).sql(query.capture());
         assertThat(query.getAllValues()).allSatisfy(sql -> assertThat(sql)
-                .contains("p.sku NOT LIKE 'FP-%'").doesNotContain("'aliases'", "exact_name"));
+                .contains("p.sku LIKE 'FP-%'", "catalog_source").doesNotContain("'aliases'", "exact_name"));
     }
 
     private void transaction() {

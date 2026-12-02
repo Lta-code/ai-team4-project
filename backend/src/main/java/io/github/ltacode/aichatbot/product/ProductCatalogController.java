@@ -31,7 +31,8 @@ class ProductCatalogController {
     private static final Logger LOG = LoggerFactory.getLogger(ProductCatalogController.class);
     private static final Set<String> PARAMETERS = Set.of("q", "category", "minPrice", "maxPrice", "page", "pageSize");
     private static final Set<String> CATEGORIES = Arrays.stream(Category.values()).map(Category::catalogValue)
-            .collect(Collectors.toUnmodifiableSet());
+            .collect(Collectors.toSet());
+    static { CATEGORIES.addAll(ProductCatalogService.FASHION_CATEGORIES); }
     private static final Pattern EDGE_SPACES = Pattern.compile("(?U)^\\s+|\\s+$");
     private static final Pattern UNSIGNED_INTEGER = Pattern.compile("[0-9]+");
     private static final Pattern MONEY = Pattern.compile("(?:0|[1-9][0-9]{0,9})\\.[0-9]{2}");

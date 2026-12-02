@@ -17,6 +17,7 @@ import type {
 import { ApiException } from '../types/contracts';
 import { type ApiMode, getApiMode } from './chatApiClient';
 import { apiFetch } from './httpClient';
+import { normalizeCatalogProduct } from './realChatApiClient';
 import {
   claimConversation,
   closeConversation,
@@ -242,6 +243,9 @@ function normalizeAdminProduct(raw: unknown): ProductDto | null {
     return null;
   }
   const obj = raw as Record<string, unknown>;
+  const catalog = normalizeCatalogProduct(raw);
+  if (catalog?.sku.startsWith('FP-')) return { ...catalog, category: catalog.category as ProductDto['category'],
+    price: catalog.price ?? undefined, priceVnd: catalog.priceVnd ?? 0, stockQty: catalog.stockQty ?? 0 };
   const sku =
     typeof obj.sku === 'string'
       ? obj.sku
@@ -749,12 +753,10 @@ function createRealStaffApiClient(): StaffApiClient {
         ? `/api/v1/admin/products/${encodeURIComponent(payload.id as string)}`
         : '/api/v1/admin/products';
       const body = {
-        sku: payload.code.trim().toUpperCase(),
-        code: payload.code.trim().toUpperCase(),
+        ...(isEdit ? {} : { sku: payload.code.trim().toUpperCase().replace(/^P(\d{3})$/, 'FP-$1') }),
         name: payload.name.trim(),
-        category: payload.category,
-        price: payload.priceVnd,
-        priceVnd: payload.priceVnd,
+        category: payload.category === 'so_mi' ? 'ao_so_mi' : payload.category,
+        price: payload.priceVnd.toFixed(2),
         stockQty: payload.stockQty,
         isActive: payload.isActive,
         attributes: {
@@ -813,12 +815,9 @@ function createRealStaffApiClient(): StaffApiClient {
         : '/api/v1/admin/faqs';
       const body = {
         intentCode: payload.intent,
-        intent: payload.intent,
         subtopic: payload.subtopic,
         question: payload.title.trim(),
-        title: payload.title.trim(),
         answerTemplate: payload.answerTemplate.trim(),
-        keywords: payload.keywords,
         isActive: payload.isActive
       };
       const raw = await apiFetch<unknown>(path, {

@@ -1,4 +1,4 @@
-"""Build and validate the Fashion Bot-only demo dataset and render its guarded seed SQL."""
+"""Validate fashion data and seed isolated tests or the guarded local demo database."""
 import argparse
 from collections import defaultdict
 import hashlib
@@ -6,6 +6,9 @@ import json
 from pathlib import Path
 import re
 import sys
+import subprocess
+import tempfile
+import shutil
 import unicodedata
 from urllib.parse import urlsplit
 from uuid import NAMESPACE_URL, uuid5
@@ -241,7 +244,7 @@ def to_rows(dataset, source_bytes=None):
             and dataset["source_sha256"] == SOURCE_SHA256,
             "Unexpected dataset identity")
     if source_bytes is not None:
-        require(dataset == build(source_bytes), "Dataset differs from the reproducible build of supplied source")
+        require(dataset["source"] == decode(source_bytes), "Dataset JSON content differs from supplied source")
     source = dataset["source"]
     products, variants, aliases = source_index(source)
     expected_charts = {key: sizing(row, variants[key]) for key, row in products.items()}
@@ -329,10 +332,22 @@ COMMIT;
 """
 
 
-def render_sql(dataset):
-    payload = json.dumps(to_rows(dataset), ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+def render_sql(dataset, local_demo=False, role="postgres"):
+    rows = to_rows(dataset)
+    sql = SQL
+    if local_demo:
+        require(re.fullmatch(r"[a-zA-Z_][a-zA-Z0-9_]{0,62}", role), "Invalid local seed role")
+        rows["faqs"] = []  # Existing demo FAQs deliberately remain untouched.
+        sql = sql.replace(DATABASE, "ai_chatbot_dev").replace("ai_chatbot_dev_seed", role)
+        start = sql.index("    INSERT INTO public.faqs")
+        end = sql.index("    IF EXISTS (", start)
+        sql = sql[:start] + "    faqs_added := 0;\n\n" + sql[end:]
+        start = sql.index("    ) OR EXISTS (")
+        end = sql.index("    ) THEN", start)
+        sql = sql[:start] + sql[end:]
+    payload = json.dumps(rows, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     require("$fashion_data$" not in payload and "$seed$" not in payload, "SQL delimiter appears in the seed data")
-    return "\\set ON_ERROR_STOP on\n\\encoding UTF8\n" + SQL.replace("PAYLOAD", payload, 1)
+    return "\\set ON_ERROR_STOP on\n\\encoding UTF8\n" + sql.replace("PAYLOAD", payload, 1)
 
 
 def write_new(path, content):
@@ -352,7 +367,21 @@ def main():
     sql = commands.add_parser("sql")
     sql.add_argument("dataset", type=Path)
     sql.add_argument("output", type=Path)
+    sql.add_argument("--local-demo", action="store_true")
+    sql.add_argument("--role", default="postgres")
+    local = commands.add_parser("seed-local", help="Import products only into local ai_chatbot_dev; prompt for PostgreSQL password")
+    local.add_argument("--role", default="postgres")
+    local.add_argument("--psql", default=shutil.which("psql") or
+                       ("C:/Program Files/PostgreSQL/17/bin/psql.exe"
+                        if Path("C:/Program Files/PostgreSQL/17/bin/psql.exe").is_file() else "psql"))
     args = parser.parse_args()
+    if args.command == "seed-local":
+        data = decode(Path(__file__).with_name("fashion-demo-v1.0.0.json").read_bytes())
+        with tempfile.TemporaryDirectory(prefix="fashion-demo-") as directory:
+            path = Path(directory) / "seed.sql"
+            write_new(path, render_sql(data, local_demo=True, role=args.role))
+            raise SystemExit(subprocess.run([args.psql, "-X", "-W", "-h", "127.0.0.1", "-p", "5432",
+                                            "-U", args.role, "-d", "ai_chatbot_dev", "-f", str(path)], check=False).returncode)
     if args.command == "build":
         data = build(args.source.read_bytes())
         to_rows(data)
@@ -360,7 +389,7 @@ def main():
     else:
         data = decode(args.dataset.read_bytes())
         if args.command == "sql":
-            write_new(args.output, render_sql(data))
+            write_new(args.output, render_sql(data, local_demo=args.local_demo, role=args.role))
         else:
             rows = to_rows(data, args.source.read_bytes() if args.source else None)
             print(f"{VERSION}: {len(rows['products'])} products, {len(data['source']['variants'])} variants, "

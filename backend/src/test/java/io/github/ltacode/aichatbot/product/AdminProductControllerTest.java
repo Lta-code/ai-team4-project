@@ -138,6 +138,18 @@ class AdminProductControllerTest {
                 .andExpect(content().string(not(containsString("synthetic"))));
     }
 
+    @Test
+    void acceptsFashionCreateWithBasicEditableAttributes() throws Exception {
+        mvc.perform(post(PATH).contentType(MediaType.APPLICATION_JSON).content("""
+                {"sku":"FP-031","name":"Demo Shirt","category":"ao_so_mi","price":"299000.00",
+                 "stockQty":5,"attributes":{"sizes":["M"],"colors":["Trắng"],"material":"Cotton","description":"Demo"},
+                 "isActive":true}
+                """))
+                .andExpect(status().isCreated());
+        verify(products).create(eq(ADMIN), eq("FP-031"), argThat(fields ->
+                "ao_so_mi".equals(fields.get(Field.CATEGORY)) && fields.get(Field.ATTRIBUTES).toString().contains("Cotton")));
+    }
+
     @TestConfiguration(proxyBeanMethods = false)
     static class PrincipalResolver implements WebMvcConfigurer {
         @Override

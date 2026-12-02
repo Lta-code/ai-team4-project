@@ -55,8 +55,9 @@ class AdminProductController {
     private static final Logger LOG = LoggerFactory.getLogger(AdminProductController.class);
     private static final Set<String> QUERY_PARAMETERS = Set.of("q", "category", "isActive", "page", "pageSize");
     private static final Set<String> CATEGORIES = Arrays.stream(Category.values()).map(Category::catalogValue)
-            .collect(Collectors.toUnmodifiableSet());
-    private static final Pattern SKU = Pattern.compile("RT-(?:DT|LT|PC|TB|MH|PK)-[0-9]{3}", Pattern.CASE_INSENSITIVE);
+            .collect(Collectors.toSet());
+    static { CATEGORIES.addAll(ProductCatalogService.FASHION_CATEGORIES); }
+    private static final Pattern SKU = Pattern.compile("(?:RT-(?:DT|LT|PC|TB|MH|PK)|FP)-[0-9]{3}", Pattern.CASE_INSENSITIVE);
     private static final Pattern EDGE_SPACES = Pattern.compile("^\\p{IsWhite_Space}+|\\p{IsWhite_Space}+$");
     private static final Pattern INTEGER = Pattern.compile("[0-9]+");
     private static final Pattern MONEY = Pattern.compile("(?:0|[1-9][0-9]{0,9})\\.[0-9]{2}");
@@ -184,7 +185,7 @@ class AdminProductController {
     }
 
     private static String attributes(JsonNode attributes) {
-        if (!attributes.isObject() || attributes.size() > 4) {
+        if (!attributes.isObject() || attributes.size() > 8) {
             throw new InvalidInput();
         }
         var validated = JsonNodeFactory.instance.objectNode();
@@ -203,6 +204,16 @@ class AdminProductController {
                     validated.put(key, fact);
                 }
                 case "ram_gb", "storage_gb" -> validated.put(key, positiveInteger(value));
+                case "material", "description" -> {
+                    String fact = text(value);
+                    if (fact.length() > 1000) throw new InvalidInput();
+                    validated.put(key, fact);
+                }
+                case "sizes", "colors" -> {
+                    if (!value.isArray() || value.size() > 20) throw new InvalidInput();
+                    for (JsonNode item : value) if (!item.isTextual() || item.asText().length() > 80) throw new InvalidInput();
+                    validated.set(key, value.deepCopy());
+                }
                 default -> throw new InvalidInput();
             }
         }

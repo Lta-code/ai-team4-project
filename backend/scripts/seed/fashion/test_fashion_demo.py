@@ -138,6 +138,25 @@ class FashionDemoTest(unittest.TestCase):
         self.assertTrue(sql.endswith("COMMIT;\n"))
         self.assertNotRegex(sql, r"(?mi)^\s*(?:UPDATE|DELETE|TRUNCATE|GRANT|DROP)\b")
 
+    def test_local_seed_preserves_existing_faqs_and_has_stable_product_ids(self):
+        sql = demo.render_sql(self.dataset, local_demo=True, role="postgres")
+        payload = json.loads(sql.split("$fashion_data$")[1])
+        self.assertEqual(self.rows["products"], payload["products"])
+        self.assertEqual([], payload["faqs"])
+        self.assertIn("current_database() <> 'ai_chatbot_dev'", sql)
+        self.assertIn("current_user::text <> 'postgres'", sql)
+        self.assertIn("ON CONFLICT DO NOTHING", sql)
+        self.assertNotIn("INSERT INTO public.faqs", sql)
+        self.assertNotIn("NULL::public.faqs", sql)
+        self.assertNotRegex(sql, r"(?mi)^\s*(?:UPDATE|DELETE|TRUNCATE|GRANT|DROP)\b")
+        self.assertEqual(sql, demo.render_sql(self.dataset, local_demo=True, role="postgres"))
+        with self.assertRaises(ValueError):
+            demo.render_sql(self.dataset, local_demo=True, role="postgres'; DROP DATABASE x;")
+
+    def test_verify_source_compares_json_not_whitespace_hash(self):
+        differently_formatted = json.dumps(self.dataset["source"], ensure_ascii=False).encode("utf-8")
+        self.assertEqual(self.rows, demo.to_rows(self.dataset, differently_formatted))
+
 
 if __name__ == "__main__":
     unittest.main()

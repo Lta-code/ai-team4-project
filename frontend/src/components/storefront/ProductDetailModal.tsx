@@ -174,12 +174,13 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     key={color}
                     type="button"
                     data-testid={`variant-color-${color}`}
+                    disabled={!variants.some((variant) => variant.color === color && variant.stockQty > 0)}
                     className={`filter-chip ${selectedColor === color ? 'active' : ''}`}
                     onClick={() => {
                       setSelectedColor(color);
                       setImgError(false);
                       const matching = variants.filter((v) => v.color === color);
-                      if (!matching.some((v) => v.size === selectedSize)) {
+                      if (!matching.some((v) => v.size === selectedSize && v.stockQty > 0)) {
                         const firstAvail =
                           matching.find((v) => v.stockQty > 0) ?? matching[0];
                         if (firstAvail) setSelectedSize(firstAvail.size);
@@ -203,6 +204,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     key={v.sku}
                     type="button"
                     data-testid={`variant-size-${v.size}`}
+                    disabled={v.stockQty <= 0}
                     className={`filter-chip ${selectedSize === v.size ? 'active' : ''} ${v.stockQty === 0 ? 'chip-muted' : ''}`}
                     onClick={() => {
                       setSelectedSize(v.size);

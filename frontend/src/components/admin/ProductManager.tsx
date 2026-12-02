@@ -9,8 +9,14 @@ import type {
 const PRODUCT_CATEGORIES: readonly ProductCategory[] = [
   'ao_thun',
   'so_mi',
+  'ao_polo',
   'quan_jeans',
   'ao_khoac',
+  'quan_kaki',
+  'quan_short',
+  'vay',
+  'do_the_thao',
+  'hoodie',
   'phu_kien'
 ];
 

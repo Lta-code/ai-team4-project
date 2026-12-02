@@ -86,7 +86,7 @@ describe('Ecommerce Catalog, Cart, Payment, Orders & AI Flow', () => {
     const savedOrder = await getOrderByCode(createdCode);
     expect(savedOrder).not.toBeNull();
     expect(savedOrder?.paymentStatus).toBe('PAID');
-    expect(savedOrder?.status).toBe('PREPARING');
+    expect(savedOrder?.status).toBe('PENDING');
   });
 
   it('Admin đổi trạng thái đơn hàng ở /admin4 và AI trả lời đúng trạng thái khi hỏi #DH101', async () => {

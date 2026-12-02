@@ -180,7 +180,7 @@ export interface ProductListQuery {
   activeOnly?: boolean;
 }
 
-export type OrderStatus = 'PREPARING' | 'SHIPPING' | 'DELIVERING' | 'DELIVERED';
+export type OrderStatus = 'PENDING' | 'PREPARING' | 'SHIPPING' | 'DELIVERING' | 'DELIVERED';
 export type PaymentMethod = 'COD' | 'BANK_QR';
 export type PaymentStatus = 'UNPAID' | 'PAID';
 

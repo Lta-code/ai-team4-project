@@ -11,7 +11,6 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 import static io.github.ltacode.aichatbot.product.ProductCatalogQuery.ADMIN_COLUMNS;
-import static io.github.ltacode.aichatbot.product.ProductCatalogQuery.LEGACY_PRODUCT;
 
 @Repository
 @Profile("(local | test) & !migration")
@@ -37,7 +36,7 @@ class AdminProductRepository {
     }
 
     Optional<AdminRow> lock(UUID id) {
-        return jdbc.sql("SELECT " + ADMIN_COLUMNS + " FROM public.products p WHERE p.id = :id AND " + LEGACY_PRODUCT + " FOR NO KEY UPDATE")
+        return jdbc.sql("SELECT " + ADMIN_COLUMNS + " FROM public.products p WHERE p.id = :id FOR NO KEY UPDATE")
                 .param("id", id).query((rs, row) -> ProductCatalogQuery.readAdmin(rs)).optional();
     }
 
@@ -54,8 +53,8 @@ class AdminProductRepository {
         });
         return jdbc.sql("UPDATE public.products AS p SET " + String.join(", ", assignments) + """
                 , updated_at = GREATEST(statement_timestamp(), p.updated_at + INTERVAL '1 microsecond')
-                WHERE p.id = :id AND
-                """ + LEGACY_PRODUCT + " AND (" + String.join(" OR ", differences) + ") RETURNING " + ADMIN_COLUMNS)
+                WHERE p.id = :id AND (
+                """ + String.join(" OR ", differences) + ") RETURNING " + ADMIN_COLUMNS)
                 .params(parameters).query((rs, row) -> ProductCatalogQuery.readAdmin(rs)).optional();
     }
 

@@ -31,7 +31,7 @@ final class ProductCatalogQuery {
                 translate(%s, :spaceChars, :replacements), ' +', ' ', 'g')), NFC)), NFC) COLLATE "C")
             """.strip();
     private static final String EXACT_NAME = NAME_FORM.formatted("p.name") + " = q.name";
-    // The synthetic SKU namespace keeps PoC rows out of the existing catalog and Admin routes.
+    // Lookup keeps its original scopes; storefront/Admin demo browse the fashion namespace.
     private static final String FASHION_SKU = "'" + FashionCriteria.SKU_PREFIX + "%'";
     static final String LEGACY_PRODUCT = "p.sku NOT LIKE " + FASHION_SKU;
     private static final String FASHION_PRODUCT = "p.sku LIKE " + FASHION_SKU;
@@ -78,7 +78,8 @@ final class ProductCatalogQuery {
               CASE WHEN jsonb_typeof(p.attributes_json -> 'storage_gb') = 'number'
                 THEN CAST(p.attributes_json ->> 'storage_gb' AS numeric) END AS storage_gb
             """.stripTrailing();
-    static final String ADMIN_COLUMNS = FACT_COLUMNS + ", p.is_active, p.created_at, p.updated_at";
+    private static final String CATALOG_COLUMNS = FACT_COLUMNS + ", p.attributes_json AS catalog_source";
+    static final String ADMIN_COLUMNS = CATALOG_COLUMNS + ", p.is_active, p.created_at, p.updated_at";
 
     private static final ObjectMapper JSON = new ObjectMapper()
             .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
@@ -209,11 +210,11 @@ final class ProductCatalogQuery {
     }
 
     List<ProductFacts> browse(ProductCatalogService.Filters filters, int limit, long offset) {
-        var sql = new StringBuilder("SELECT ").append(FACT_COLUMNS);
+        var sql = new StringBuilder("SELECT ").append(CATALOG_COLUMNS);
         var parameters = browseFilters(sql, filters.q(), filters.category(), true);
         add(sql, parameters, "AND p.price >= :minPrice", "minPrice", filters.minPrice());
         add(sql, parameters, "AND p.price <= :maxPrice", "maxPrice", filters.maxPrice());
-        return page(sql, parameters, limit, offset).query((rs, row) -> readFacts(rs)).list();
+        return page(sql, parameters, limit, offset).query((rs, row) -> readCatalogFacts(rs)).list();
     }
 
     List<AdminRow> browseAdmin(String search, String category, Boolean active, int limit, long offset) {
@@ -232,7 +233,7 @@ final class ProductCatalogQuery {
             bindSpaces(parameters);
         }
         sql.append(active == null ? "\nWHERE TRUE\n" : active ? ACTIVE_ONLY : "\nWHERE p.is_active IS FALSE\n");
-        sql.append("AND ").append(LEGACY_PRODUCT).append('\n');
+        sql.append("AND ").append(FASHION_PRODUCT).append('\n');
         if (search != null) {
             sql.append("""
                     AND (strpos(%s, q.needle) > 0 OR strpos(%s, q.needle) > 0)
@@ -301,9 +302,20 @@ final class ProductCatalogQuery {
     }
 
     static AdminRow readAdmin(ResultSet rs) throws SQLException {
-        return new AdminRow(readFacts(rs), rs.getBoolean("is_active"),
+        return new AdminRow(readCatalogFacts(rs), rs.getBoolean("is_active"),
                 rs.getObject("created_at", OffsetDateTime.class).toInstant(),
                 rs.getObject("updated_at", OffsetDateTime.class).toInstant());
+    }
+
+    private static ProductFacts readCatalogFacts(ResultSet rs) throws SQLException {
+        var facts = readFacts(rs);
+        String source = rs.getString("catalog_source");
+        try {
+            return new ProductFacts(facts.id(), facts.sku(), facts.name(), facts.category(), facts.price(), facts.stockQty(),
+                    facts.attributes(), null, source == null ? null : JSON.readTree(source));
+        } catch (JsonProcessingException invalid) {
+            throw new DataRetrievalFailureException("Invalid catalog source", invalid);
+        }
     }
 
     private static Integer positiveInteger(BigDecimal value) {

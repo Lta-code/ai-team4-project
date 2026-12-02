@@ -2371,6 +2371,20 @@ components:
         attributes:
           type: object
           properties:
+            source:
+              type: object
+              description: Dữ liệu thời trang gốc gồm product, variants và aliases. Catalog demo chỉ duyệt SKU FP-*.
+              additionalProperties: true
+            sizes:
+              type: array
+              items: { type: string }
+            colors:
+              type: array
+              items: { type: string }
+            material:
+              type: string
+            description:
+              type: string
             accessory_type:
               type: string
             connection:
@@ -2393,7 +2407,7 @@ components:
         sku:
           type: string
           description: >-
-            Trim Unicode, chấp nhận ASCII không phân biệt hoa thường theo RT-(DT|LT|PC|TB|MH|PK)-[0-9]{3}.
+            Trim Unicode, chấp nhận RT-(DT|LT|PC|TB|MH|PK)-[0-9]{3} hoặc FP-[0-9]{3}, không phân biệt hoa thường.
             Lưu uppercase và giữ SKU bất biến.
           example: rt-pk-045
         name:
@@ -2440,7 +2454,7 @@ components:
     AdminProductCategory:
       anyOf:
       - type: string
-        pattern: '^[\u0009-\u000d\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]*(?:dien_thoai|laptop|may_tinh_de_ban|may_tinh_bang|man_hinh|phu_kien)[\u0009-\u000d\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]*(?![\s\S])'
+        pattern: '^[\u0009-\u000d\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]*(?:dien_thoai|laptop|may_tinh_de_ban|may_tinh_bang|man_hinh|phu_kien|ao_thun|ao_so_mi|ao_polo|ao_khoac|quan_jeans|quan_kaki|quan_short|vay|do_the_thao|hoodie)[\u0009-\u000d\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]*(?![\s\S])'
       - type: 'null'
     AdminProductStock:
       type: [integer, 'null']
@@ -2450,10 +2464,24 @@ components:
     AdminProductAttributes:
       type: object
       description: >-
-        Object phẳng tối đa 4 key và 1024 byte UTF-8 khi serialize gọn. PATCH thay nhóm key được quản lý.
-        Object rỗng xóa nhóm này. Các key đã lưu khác, gồm source, được giữ trong PostgreSQL.
-      maxProperties: 4
+        Object phẳng tối đa 8 key và 1024 byte UTF-8 khi serialize gọn. PATCH cập nhật key được quản lý.
+        Các key đã lưu khác, gồm source và fashion phục vụ Lookup, được giữ trong PostgreSQL.
+      maxProperties: 8
       properties:
+        sizes:
+          type: array
+          maxItems: 20
+          items: { type: string, maxLength: 80 }
+        colors:
+          type: array
+          maxItems: 20
+          items: { type: string, maxLength: 80 }
+        material:
+          type: string
+          maxLength: 1000
+        description:
+          type: string
+          maxLength: 1000
         accessory_type:
           type: string
           enum: [Chuột, Bàn phím, Bộ sạc, Hub]

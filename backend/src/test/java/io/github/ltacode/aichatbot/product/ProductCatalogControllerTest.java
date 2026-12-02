@@ -58,6 +58,24 @@ class ProductCatalogControllerTest {
     }
 
     @Test
+    void fashionCategoryIncludesSourceVariantsAndImagesWithoutChangingStoredNullStock() throws Exception {
+        var filters = new Filters(null, "ao_so_mi", null, null);
+        var data = new com.fasterxml.jackson.databind.ObjectMapper().readTree("""
+                {"source":{"product":{"product_id":"P004","image_url":"https://example.test/shirt.jpg"},
+                 "variants":[{"sku":"P004-W-M","color":"Trắng","size":"M","stock_quantity":5,"price":299000}],
+                 "aliases":[{"alias":"shirt"}]}}
+                """);
+        var product = new ProductFacts(ID, "FP-004", "Shirt", "ao_so_mi", new java.math.BigDecimal("299000"), null,
+                new ProductFacts.Attributes(null, null, null, null), null, data);
+        when(query.browse(filters, 51, 0L)).thenReturn(java.util.List.of(product));
+        mvc.perform(get(PATH).queryParam("category", "ao_so_mi"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.products[0].attributes.source.product.product_id").value("P004"))
+                .andExpect(jsonPath("$.products[0].attributes.source.variants[0].stock_quantity").value(5))
+                .andExpect(jsonPath("$.products[0].attributes.source.product.image_url").value("https://example.test/shirt.jpg"));
+    }
+
+    @Test
     void maximumUnicodeLengthAndLastPageAreBounded() throws Exception {
         String q = "🖥".repeat(255);
         var filters = new Filters(q, "laptop", null, null);

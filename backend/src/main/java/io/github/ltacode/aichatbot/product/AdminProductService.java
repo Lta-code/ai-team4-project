@@ -65,11 +65,9 @@ class AdminProductService {
                         CatalogAttributes attributes, boolean isActive, Instant createdAt, Instant updatedAt) {
         private static AdminProduct from(AdminRow row) {
             var facts = row.facts();
-            var attributes = facts.attributes();
             return new AdminProduct(facts.id(), facts.sku(), facts.name(), facts.category(),
                     facts.price() == null ? null : facts.price().toPlainString(), facts.stockQty(),
-                    new CatalogAttributes(attributes.accessoryType(), attributes.connection(), attributes.ramGb(),
-                            attributes.storageGb()), row.active(), row.createdAt(), row.updatedAt());
+                    CatalogAttributes.from(facts), row.active(), row.createdAt(), row.updatedAt());
         }
     }
 

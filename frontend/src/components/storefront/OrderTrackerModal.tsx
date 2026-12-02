@@ -4,6 +4,7 @@ import type { OrderDto, OrderStatus } from '../../types/contracts';
 import { orderApiClient } from '../../services/orderApiClient';
 
 const ORDER_STEPS: { status: OrderStatus; label: string }[] = [
+  { status: 'PENDING', label: 'Chờ xác nhận' },
   { status: 'PREPARING', label: 'Đang chuẩn bị đơn' },
   { status: 'SHIPPING', label: 'Đang vận chuyển' },
   { status: 'DELIVERING', label: 'Đang giao hàng' },

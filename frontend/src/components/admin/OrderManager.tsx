@@ -5,6 +5,7 @@ import { ApiException } from '../../types/contracts';
 import { orderApiClient } from '../../services/orderApiClient';
 
 const STATUS_OPTIONS: { value: OrderStatus; label: string }[] = [
+  { value: 'PENDING', label: 'Chờ xác nhận' },
   { value: 'PREPARING', label: 'Đang chuẩn bị đơn' },
   { value: 'SHIPPING', label: 'Đang vận chuyển' },
   { value: 'DELIVERING', label: 'Đang giao hàng' },
