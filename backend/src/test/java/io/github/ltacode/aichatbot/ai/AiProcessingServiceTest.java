@@ -180,7 +180,7 @@ class AiProcessingServiceTest {
         UUID id = ready();
         UUID conversation = UUID.randomUUID();
         var analysis = new MlAnalysis(MlAnalysis.Intent.GREETING, new BigDecimal("0.90000"), "synthetic-be25", List.of());
-        String greeting = "Xin chào! Tôi là trợ lý tư vấn sản phẩm và hỗ trợ khách hàng. Tôi có thể giúp gì cho bạn?";
+        String greeting = "Xin chào bạn! ATELIER 4 có thể giúp bạn tìm sản phẩm thời trang hoặc hỗ trợ mua sắm ạ.";
         var decision = new DecisionResult(PredictionDecision.AUTO_REPLY, DecisionResult.ReasonCode.APPROVED_GREETING,
                 analysis.intent(), new DecisionResult.GreetingEvidence(greeting));
         when(ml.analyze(TEXT)).thenReturn(analysis);

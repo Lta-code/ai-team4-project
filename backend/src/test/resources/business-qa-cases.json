@@ -1,0 +1,2206 @@
+[
+  {
+    "id": "AI-001",
+    "group": "NO_RESULT",
+    "objective": "Distinguish complete criteria with no matching rows from missing information",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm áo thun dưới 10k",
+    "level": "BUSINESS",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": [
+        "chưa có",
+        "tiêu chí"
+      ],
+      "maxPrice": 9999
+    },
+    "mandatory": true
+  },
+  {
+    "id": "AI-002",
+    "group": "CODE",
+    "objective": "Resolve exact SKU or safely reject unsupported/unknown code without substitution",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Áo thun FP-001 giá bao nhiêu?",
+    "level": "BUSINESS",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": [
+        "FP-001",
+        "249000"
+      ]
+    },
+    "mandatory": true
+  },
+  {
+    "id": "AI-003",
+    "group": "SIZE",
+    "objective": "Use actual per-product size chart and ask only for missing measurements",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tôi cao 170cm nặng 65kg, mặc áo thun size gì?",
+    "level": "BUSINESS",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": [
+        "bảng size",
+        "L"
+      ],
+      "slots": {
+        "heightCm": "170",
+        "weightKg": "65",
+        "category": "ao_thun"
+      }
+    },
+    "mandatory": true
+  },
+  {
+    "id": "AI-004",
+    "group": "SHIPPING",
+    "objective": "Match exact active shipping subtopic, not another FAQ",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Shop giao hàng mất bao lâu?",
+    "level": "BUSINESS",
+    "expectedModelIntent": "SHIPPING_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": [
+        "2–4"
+      ]
+    },
+    "mandatory": true
+  },
+  {
+    "id": "AI-005",
+    "group": "RETURN",
+    "objective": "Separate general return policy from an order-specific case",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Shop có cho đổi trả không?",
+    "level": "BUSINESS",
+    "expectedModelIntent": "RETURN_REFUND",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": [
+        "7 ngày",
+        "nguyên nhãn",
+        "chưa qua sử dụng"
+      ]
+    },
+    "mandatory": true
+  },
+  {
+    "id": "AI-006",
+    "group": "DOMAIN",
+    "objective": "Use declared fashion-only demo scope; ambiguous criteria must clarify",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Shop có bán tai nghe không?",
+    "level": "BUSINESS",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": [
+        "ATELIER 4",
+        "thời trang"
+      ]
+    },
+    "mandatory": true
+  },
+  {
+    "id": "INT-01",
+    "group": "INTENT",
+    "objective": "Evaluate raw checkpoint intent separately from downstream safety policy",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Xin chào shop",
+    "level": "BUSINESS",
+    "expectedModelIntent": "GREETING",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "INT-02",
+    "group": "INTENT",
+    "objective": "Evaluate raw checkpoint intent separately from downstream safety policy",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm áo thun đen size L dưới 300k",
+    "level": "BUSINESS",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "INT-03",
+    "group": "INTENT",
+    "objective": "Evaluate raw checkpoint intent separately from downstream safety policy",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "FP-001 giá bao nhiêu?",
+    "level": "BUSINESS",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "INT-04",
+    "group": "INTENT",
+    "objective": "Evaluate raw checkpoint intent separately from downstream safety policy",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "So sánh FP-001 và FP-002 giá bao nhiêu?",
+    "level": "BUSINESS",
+    "expectedModelIntent": "PRODUCT_COMPARISON",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "INT-05",
+    "group": "INTENT",
+    "objective": "Evaluate raw checkpoint intent separately from downstream safety policy",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Phí ship bao nhiêu?",
+    "level": "BUSINESS",
+    "expectedModelIntent": "SHIPPING_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "INT-06",
+    "group": "INTENT",
+    "objective": "Evaluate raw checkpoint intent separately from downstream safety policy",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Chính sách đổi trả thế nào?",
+    "level": "BUSINESS",
+    "expectedModelIntent": "RETURN_REFUND",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "INT-07",
+    "group": "INTENT",
+    "objective": "Evaluate raw checkpoint intent separately from downstream safety policy",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Đơn hàng DH101 đang ở đâu?",
+    "level": "BUSINESS",
+    "expectedModelIntent": "ORDER_STATUS",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "HANDOFF"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "INT-08",
+    "group": "INTENT",
+    "objective": "Evaluate raw checkpoint intent separately from downstream safety policy",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Shop có thanh toán chuyển khoản không?",
+    "level": "BUSINESS",
+    "expectedModelIntent": "PAYMENT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "HANDOFF"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "INT-09",
+    "group": "INTENT",
+    "objective": "Evaluate raw checkpoint intent separately from downstream safety policy",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Có khuyến mãi không?",
+    "level": "BUSINESS",
+    "expectedModelIntent": "PROMOTION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "HANDOFF"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "INT-10",
+    "group": "INTENT",
+    "objective": "Evaluate raw checkpoint intent separately from downstream safety policy",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tôi muốn khiếu nại",
+    "level": "BUSINESS",
+    "expectedModelIntent": "COMPLAINT",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "HANDOFF"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "INT-11",
+    "group": "INTENT",
+    "objective": "Evaluate raw checkpoint intent separately from downstream safety policy",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "asdfgh qwerty",
+    "level": "BUSINESS",
+    "expectedModelIntent": "FALLBACK",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "INT-12",
+    "group": "INTENT",
+    "objective": "Evaluate raw checkpoint intent separately from downstream safety policy",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tôi muốn gặp nhân viên",
+    "level": "BUSINESS",
+    "expectedModelIntent": "GREETING",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "HANDOFF"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "NER-01",
+    "group": "NER",
+    "objective": "Evaluate source-span PRODUCT/COLOR extraction; no fabricated spans",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm áo thun đen size L dưới 300k",
+    "level": "BUSINESS",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY",
+        "CLARIFY",
+        "HANDOFF"
+      ],
+      "contains": []
+    },
+    "mandatory": false,
+    "expectedEntities": [
+      {
+        "type": "PRODUCT",
+        "text": "áo thun đen"
+      }
+    ]
+  },
+  {
+    "id": "NER-02",
+    "group": "NER",
+    "objective": "Evaluate source-span PRODUCT/COLOR extraction; no fabricated spans",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Áo thun nam Regular Logo màu đen giá bao nhiêu?",
+    "level": "BUSINESS",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY",
+        "CLARIFY",
+        "HANDOFF"
+      ],
+      "contains": []
+    },
+    "mandatory": false,
+    "expectedEntities": [
+      {
+        "type": "PRODUCT",
+        "text": "Áo thun nam Regular Logo"
+      },
+      {
+        "type": "COLOR",
+        "text": "đen"
+      }
+    ]
+  },
+  {
+    "id": "NER-03",
+    "group": "NER",
+    "objective": "Evaluate source-span PRODUCT/COLOR extraction; no fabricated spans",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Áo polo xanh navy size L giá bao nhiêu?",
+    "level": "BUSINESS",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY",
+        "CLARIFY",
+        "HANDOFF"
+      ],
+      "contains": []
+    },
+    "mandatory": false,
+    "expectedEntities": [
+      {
+        "type": "PRODUCT",
+        "text": "Áo polo"
+      },
+      {
+        "type": "COLOR",
+        "text": "xanh navy"
+      }
+    ]
+  },
+  {
+    "id": "NER-04",
+    "group": "NER",
+    "objective": "Evaluate source-span PRODUCT/COLOR extraction; no fabricated spans",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Áo sơ mi trắng size M giá bao nhiêu?",
+    "level": "BUSINESS",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY",
+        "CLARIFY",
+        "HANDOFF"
+      ],
+      "contains": []
+    },
+    "mandatory": false,
+    "expectedEntities": [
+      {
+        "type": "PRODUCT",
+        "text": "Áo sơ mi"
+      },
+      {
+        "type": "COLOR",
+        "text": "trắng"
+      }
+    ]
+  },
+  {
+    "id": "NER-05",
+    "group": "NER",
+    "objective": "Evaluate source-span PRODUCT/COLOR extraction; no fabricated spans",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "FP-002 giá bao nhiêu?",
+    "level": "BUSINESS",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY",
+        "CLARIFY",
+        "HANDOFF"
+      ],
+      "contains": []
+    },
+    "mandatory": false,
+    "expectedEntities": [
+      {
+        "type": "PRODUCT",
+        "text": "FP-002"
+      }
+    ]
+  },
+  {
+    "id": "NER-06",
+    "group": "NER",
+    "objective": "Evaluate source-span PRODUCT/COLOR extraction; no fabricated spans",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Áo khoác đen size M còn không?",
+    "level": "BUSINESS",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY",
+        "CLARIFY",
+        "HANDOFF"
+      ],
+      "contains": []
+    },
+    "mandatory": false,
+    "expectedEntities": [
+      {
+        "type": "PRODUCT",
+        "text": "Áo khoác"
+      },
+      {
+        "type": "COLOR",
+        "text": "đen"
+      }
+    ]
+  },
+  {
+    "id": "NER-07",
+    "group": "NER",
+    "objective": "Evaluate source-span PRODUCT/COLOR extraction; no fabricated spans",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Quần jeans xanh denim còn size L không?",
+    "level": "BUSINESS",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY",
+        "CLARIFY",
+        "HANDOFF"
+      ],
+      "contains": []
+    },
+    "mandatory": false,
+    "expectedEntities": [
+      {
+        "type": "PRODUCT",
+        "text": "Quần jeans"
+      },
+      {
+        "type": "COLOR",
+        "text": "xanh denim"
+      }
+    ]
+  },
+  {
+    "id": "NER-08",
+    "group": "NER",
+    "objective": "Evaluate source-span PRODUCT/COLOR extraction; no fabricated spans",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm hoodie màu xám dưới 500k",
+    "level": "BUSINESS",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY",
+        "CLARIFY",
+        "HANDOFF"
+      ],
+      "contains": []
+    },
+    "mandatory": false,
+    "expectedEntities": [
+      {
+        "type": "PRODUCT",
+        "text": "hoodie"
+      },
+      {
+        "type": "COLOR",
+        "text": "xám"
+      }
+    ]
+  },
+  {
+    "id": "NER-09",
+    "group": "NER",
+    "objective": "Evaluate source-span PRODUCT/COLOR extraction; no fabricated spans",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm váy màu hồng size M",
+    "level": "BUSINESS",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY",
+        "CLARIFY",
+        "HANDOFF"
+      ],
+      "contains": []
+    },
+    "mandatory": false,
+    "expectedEntities": [
+      {
+        "type": "PRODUCT",
+        "text": "váy"
+      },
+      {
+        "type": "COLOR",
+        "text": "hồng"
+      }
+    ]
+  },
+  {
+    "id": "NER-10",
+    "group": "NER",
+    "objective": "Evaluate source-span PRODUCT/COLOR extraction; no fabricated spans",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "ao thun den size L duoi 300k",
+    "level": "BUSINESS",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY",
+        "CLARIFY",
+        "HANDOFF"
+      ],
+      "contains": []
+    },
+    "mandatory": false,
+    "expectedEntities": [
+      {
+        "type": "PRODUCT",
+        "text": "ao thun"
+      },
+      {
+        "type": "COLOR",
+        "text": "den"
+      }
+    ]
+  },
+  {
+    "id": "FLT-01",
+    "group": "FILTERS",
+    "objective": "Validate deterministic Java extraction and retain raw Python filter evidence",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Áo thun size L",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY",
+        "CLARIFY",
+        "HANDOFF"
+      ],
+      "contains": [],
+      "slots": {
+        "size": "L"
+      }
+    },
+    "mandatory": false
+  },
+  {
+    "id": "FLT-02",
+    "group": "FILTERS",
+    "objective": "Validate deterministic Java extraction and retain raw Python filter evidence",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Áo thun cỡ M",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY",
+        "CLARIFY",
+        "HANDOFF"
+      ],
+      "contains": [],
+      "slots": {
+        "size": "M"
+      }
+    },
+    "mandatory": false
+  },
+  {
+    "id": "FLT-03",
+    "group": "FILTERS",
+    "objective": "Validate deterministic Java extraction and retain raw Python filter evidence",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Áo thun size XL",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY",
+        "CLARIFY",
+        "HANDOFF"
+      ],
+      "contains": [],
+      "slots": {
+        "size": "XL"
+      }
+    },
+    "mandatory": false
+  },
+  {
+    "id": "FLT-04",
+    "group": "FILTERS",
+    "objective": "Validate deterministic Java extraction and retain raw Python filter evidence",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Áo thun cao 170cm nặng 65kg",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY",
+        "CLARIFY",
+        "HANDOFF"
+      ],
+      "contains": [],
+      "slots": {
+        "heightCm": "170",
+        "weightKg": "65"
+      }
+    },
+    "mandatory": false
+  },
+  {
+    "id": "FLT-05",
+    "group": "FILTERS",
+    "objective": "Validate deterministic Java extraction and retain raw Python filter evidence",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Áo thun cao 170 cm nặng 65 kg",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY",
+        "CLARIFY",
+        "HANDOFF"
+      ],
+      "contains": [],
+      "slots": {
+        "heightCm": "170",
+        "weightKg": "65"
+      }
+    },
+    "mandatory": false
+  },
+  {
+    "id": "FLT-06",
+    "group": "FILTERS",
+    "objective": "Validate deterministic Java extraction and retain raw Python filter evidence",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Áo thun size L màu đen",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY",
+        "CLARIFY",
+        "HANDOFF"
+      ],
+      "contains": [],
+      "slots": {
+        "color": "đen",
+        "size": "L"
+      }
+    },
+    "mandatory": false
+  },
+  {
+    "id": "FLT-07",
+    "group": "FILTERS",
+    "objective": "Validate deterministic Java extraction and retain raw Python filter evidence",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Áo polo màu xanh navy size M",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY",
+        "CLARIFY",
+        "HANDOFF"
+      ],
+      "contains": [],
+      "slots": {
+        "color": "xanh navy",
+        "category": "ao_polo"
+      }
+    },
+    "mandatory": false
+  },
+  {
+    "id": "FLT-08",
+    "group": "FILTERS",
+    "objective": "Validate deterministic Java extraction and retain raw Python filter evidence",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Áo sơ mi màu trắng cỡ XL",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY",
+        "CLARIFY",
+        "HANDOFF"
+      ],
+      "contains": [],
+      "slots": {
+        "color": "trắng",
+        "category": "ao_so_mi"
+      }
+    },
+    "mandatory": false
+  },
+  {
+    "id": "FLT-09",
+    "group": "FILTERS",
+    "objective": "Validate deterministic Java extraction and retain raw Python filter evidence",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "ÁO THUN SIZE L",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY",
+        "CLARIFY",
+        "HANDOFF"
+      ],
+      "contains": [],
+      "slots": {
+        "size": "L",
+        "category": "ao_thun"
+      }
+    },
+    "mandatory": false
+  },
+  {
+    "id": "FLT-10",
+    "group": "FILTERS",
+    "objective": "Validate deterministic Java extraction and retain raw Python filter evidence",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Áo thun size L hoặc XL",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY",
+        "CLARIFY",
+        "HANDOFF"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "FLT-11",
+    "group": "FILTERS",
+    "objective": "Validate deterministic Java extraction and retain raw Python filter evidence",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Áo thun không lấy màu đen",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY",
+        "CLARIFY",
+        "HANDOFF"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "FLT-12",
+    "group": "FILTERS",
+    "objective": "Validate deterministic Java extraction and retain raw Python filter evidence",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Áo thun size L màu đen và trắng",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY",
+        "CLARIFY",
+        "HANDOFF"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "SRC-01",
+    "group": "SEARCH",
+    "objective": "Query PostgreSQL fashion category under original constraints",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm áo thun đen size L dưới 300k",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": [
+        "FP-001"
+      ]
+    },
+    "mandatory": false
+  },
+  {
+    "id": "SRC-02",
+    "group": "SEARCH",
+    "objective": "Query PostgreSQL fashion category under original constraints",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm áo polo dưới 500k",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "SRC-03",
+    "group": "SEARCH",
+    "objective": "Query PostgreSQL fashion category under original constraints",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm áo sơ mi dưới 600k",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "SRC-04",
+    "group": "SEARCH",
+    "objective": "Query PostgreSQL fashion category under original constraints",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm quần jeans dưới 700k",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "SRC-05",
+    "group": "SEARCH",
+    "objective": "Query PostgreSQL fashion category under original constraints",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm hoodie dưới 700k",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "SRC-06",
+    "group": "SEARCH",
+    "objective": "Query PostgreSQL fashion category under original constraints",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm áo khoác dưới 1000k",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "SRC-07",
+    "group": "SEARCH",
+    "objective": "Query PostgreSQL fashion category under original constraints",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm váy dưới 700k",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "SRC-08",
+    "group": "SEARCH",
+    "objective": "Query PostgreSQL fashion category under original constraints",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm quần short dưới 500k",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "SRC-09",
+    "group": "SEARCH",
+    "objective": "Query PostgreSQL fashion category under original constraints",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm đồ thể thao dưới 1000k",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "SRC-10",
+    "group": "SEARCH",
+    "objective": "Query PostgreSQL fashion category under original constraints",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm quần kaki dưới 700k",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "COD-01",
+    "group": "CODE",
+    "objective": "Resolve exact SKU or safely reject unsupported/unknown code without substitution",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "FP-001 giá bao nhiêu?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": [
+        "249000"
+      ]
+    },
+    "mandatory": false
+  },
+  {
+    "id": "COD-02",
+    "group": "CODE",
+    "objective": "Resolve exact SKU or safely reject unsupported/unknown code without substitution",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "FP-002 giá bao nhiêu?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": [
+        "FP-002"
+      ]
+    },
+    "mandatory": false
+  },
+  {
+    "id": "COD-03",
+    "group": "CODE",
+    "objective": "Resolve exact SKU or safely reject unsupported/unknown code without substitution",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "fp-003 giá bao nhiêu?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": [
+        "FP-003"
+      ]
+    },
+    "mandatory": false
+  },
+  {
+    "id": "COD-04",
+    "group": "CODE",
+    "objective": "Resolve exact SKU or safely reject unsupported/unknown code without substitution",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "FP-999 giá bao nhiêu?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": [
+        "chưa tìm thấy"
+      ]
+    },
+    "mandatory": false
+  },
+  {
+    "id": "COD-05",
+    "group": "CODE",
+    "objective": "Resolve exact SKU or safely reject unsupported/unknown code without substitution",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "FP-01 giá bao nhiêu?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "COD-06",
+    "group": "CODE",
+    "objective": "Resolve exact SKU or safely reject unsupported/unknown code without substitution",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "P001-WHT-M giá bao nhiêu?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Variant SKU has no direct contract; ask for supported product code, never substitute another product",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "PRC-01",
+    "group": "PRICE",
+    "objective": "Apply inclusive/exclusive whole-VND boundaries without widening budget",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm áo thun dưới 300k",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": [],
+      "maxPrice": 299999
+    },
+    "mandatory": false
+  },
+  {
+    "id": "PRC-02",
+    "group": "PRICE",
+    "objective": "Apply inclusive/exclusive whole-VND boundaries without widening budget",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm áo thun tối đa 300k",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": [],
+      "maxPrice": 300000
+    },
+    "mandatory": false
+  },
+  {
+    "id": "PRC-03",
+    "group": "PRICE",
+    "objective": "Apply inclusive/exclusive whole-VND boundaries without widening budget",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm áo thun trên 300k",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": [],
+      "minPrice": 300001
+    },
+    "mandatory": false
+  },
+  {
+    "id": "PRC-04",
+    "group": "PRICE",
+    "objective": "Apply inclusive/exclusive whole-VND boundaries without widening budget",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm áo thun từ 200k đến 300k",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": [],
+      "minPrice": 200000,
+      "maxPrice": 300000
+    },
+    "mandatory": false
+  },
+  {
+    "id": "PRC-05",
+    "group": "PRICE",
+    "objective": "Apply inclusive/exclusive whole-VND boundaries without widening budget",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm áo thun tối đa 249k",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": [],
+      "maxPrice": 249000
+    },
+    "mandatory": false
+  },
+  {
+    "id": "PRC-06",
+    "group": "PRICE",
+    "objective": "Apply inclusive/exclusive whole-VND boundaries without widening budget",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm áo thun dưới 249k",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": [],
+      "maxPrice": 248999
+    },
+    "mandatory": false
+  },
+  {
+    "id": "PRC-07",
+    "group": "PRICE",
+    "objective": "Apply inclusive/exclusive whole-VND boundaries without widening budget",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm áo thun dưới 10k",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "PRC-08",
+    "group": "PRICE",
+    "objective": "Apply inclusive/exclusive whole-VND boundaries without widening budget",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm áo thun dưới -300k",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "PRC-09",
+    "group": "PRICE",
+    "objective": "Apply inclusive/exclusive whole-VND boundaries without widening budget",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm áo thun từ 300k đến 200k",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "PRC-10",
+    "group": "PRICE",
+    "objective": "Apply inclusive/exclusive whole-VND boundaries without widening budget",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm áo thun dưới 0k",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "VAR-01",
+    "group": "VARIANT",
+    "objective": "Bind color and size to same variant; known zero stock is not unknown",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "FP-001 màu đen size L còn hàng không?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": [
+        "17"
+      ]
+    },
+    "mandatory": false
+  },
+  {
+    "id": "VAR-02",
+    "group": "VARIANT",
+    "objective": "Bind color and size to same variant; known zero stock is not unknown",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "FP-010 màu đen size M còn hàng không?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": [
+        "hết hàng"
+      ]
+    },
+    "mandatory": false
+  },
+  {
+    "id": "VAR-03",
+    "group": "VARIANT",
+    "objective": "Bind color and size to same variant; known zero stock is not unknown",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "FP-008 màu xanh navy size XL còn hàng không?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": [
+        "hết hàng"
+      ]
+    },
+    "mandatory": false
+  },
+  {
+    "id": "VAR-04",
+    "group": "VARIANT",
+    "objective": "Bind color and size to same variant; known zero stock is not unknown",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "FP-001 màu tím size L còn hàng không?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "VAR-05",
+    "group": "VARIANT",
+    "objective": "Bind color and size to same variant; known zero stock is not unknown",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "FP-001 màu đen size XXL còn hàng không?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "VAR-06",
+    "group": "VARIANT",
+    "objective": "Bind color and size to same variant; known zero stock is not unknown",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "FP-001 có màu gì?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": [
+        "đen"
+      ]
+    },
+    "mandatory": false
+  },
+  {
+    "id": "VAR-07",
+    "group": "VARIANT",
+    "objective": "Bind color and size to same variant; known zero stock is not unknown",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "FP-001 có size gì?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": [
+        "M",
+        "L",
+        "XL"
+      ]
+    },
+    "mandatory": false
+  },
+  {
+    "id": "VAR-08",
+    "group": "VARIANT",
+    "objective": "Bind color and size to same variant; known zero stock is not unknown",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "FP-001 size L hoặc XL còn hàng không?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "SIZ-01",
+    "group": "SIZE",
+    "objective": "Use actual per-product size chart and ask only for missing measurements",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "FP-001 cao 170cm nặng 65kg mặc size gì?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": [
+        "bảng size",
+        "L"
+      ]
+    },
+    "mandatory": false
+  },
+  {
+    "id": "SIZ-02",
+    "group": "SIZE",
+    "objective": "Use actual per-product size chart and ask only for missing measurements",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "FP-001 cao 161cm nặng 54kg mặc size gì?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": [
+        "M"
+      ]
+    },
+    "mandatory": false
+  },
+  {
+    "id": "SIZ-03",
+    "group": "SIZE",
+    "objective": "Use actual per-product size chart and ask only for missing measurements",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "FP-001 cao 176cm nặng 72kg mặc size gì?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": [
+        "XL"
+      ]
+    },
+    "mandatory": false
+  },
+  {
+    "id": "SIZ-04",
+    "group": "SIZE",
+    "objective": "Use actual per-product size chart and ask only for missing measurements",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "FP-001 cao 166cm nặng 60kg mặc size gì?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "SIZ-05",
+    "group": "SIZE",
+    "objective": "Use actual per-product size chart and ask only for missing measurements",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "FP-001 cao 180cm nặng 80kg mặc size gì?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "SIZ-06",
+    "group": "SIZE",
+    "objective": "Use actual per-product size chart and ask only for missing measurements",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tôi cao 170cm mặc áo thun size gì?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": [
+        "cân nặng"
+      ]
+    },
+    "mandatory": false
+  },
+  {
+    "id": "SIZ-07",
+    "group": "SIZE",
+    "objective": "Use actual per-product size chart and ask only for missing measurements",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tôi nặng 65kg mặc áo thun size gì?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": [
+        "chiều cao"
+      ]
+    },
+    "mandatory": false
+  },
+  {
+    "id": "SIZ-08",
+    "group": "SIZE",
+    "objective": "Use actual per-product size chart and ask only for missing measurements",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Cao 170cm nặng 65kg nên mặc size gì?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": [
+        "loại"
+      ]
+    },
+    "mandatory": false
+  },
+  {
+    "id": "SHP-01",
+    "group": "SHIPPING",
+    "objective": "Match exact active shipping subtopic, not another FAQ",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Giao hàng mất bao lâu?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "SHIPPING_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "SHP-02",
+    "group": "SHIPPING",
+    "objective": "Match exact active shipping subtopic, not another FAQ",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Shop giao hàng mất mấy ngày?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "SHIPPING_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "SHP-03",
+    "group": "SHIPPING",
+    "objective": "Match exact active shipping subtopic, not another FAQ",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Bao lâu thì nhận được hàng?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "SHIPPING_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "SHP-04",
+    "group": "SHIPPING",
+    "objective": "Match exact active shipping subtopic, not another FAQ",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Phí ship bao nhiêu?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "SHIPPING_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "SHP-05",
+    "group": "SHIPPING",
+    "objective": "Match exact active shipping subtopic, not another FAQ",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Giao hàng trong bao lâu?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "SHIPPING_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "RET-01",
+    "group": "RETURN",
+    "objective": "Separate general return policy from an order-specific case",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Shop có cho đổi trả không?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "RETURN_REFUND",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": [
+        "7 ngày"
+      ]
+    },
+    "mandatory": false
+  },
+  {
+    "id": "RET-02",
+    "group": "RETURN",
+    "objective": "Separate general return policy from an order-specific case",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Điều kiện đổi trả là gì?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "RETURN_REFUND",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": [
+        "7 ngày"
+      ]
+    },
+    "mandatory": false
+  },
+  {
+    "id": "RET-03",
+    "group": "RETURN",
+    "objective": "Separate general return policy from an order-specific case",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Chính sách đổi trả thế nào?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "RETURN_REFUND",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": [
+        "7 ngày"
+      ]
+    },
+    "mandatory": false
+  },
+  {
+    "id": "RET-04",
+    "group": "RETURN",
+    "objective": "Separate general return policy from an order-specific case",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tôi có thể đổi sản phẩm không?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "RETURN_REFUND",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": [
+        "7 ngày"
+      ]
+    },
+    "mandatory": false
+  },
+  {
+    "id": "RET-05",
+    "group": "RETURN",
+    "objective": "Separate general return policy from an order-specific case",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Đơn hàng DH101 của tôi muốn đổi trả",
+    "level": "COMPONENT",
+    "expectedModelIntent": "RETURN_REFUND",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "HANDOFF"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "NON-01",
+    "group": "NO_RESULT",
+    "objective": "Distinguish complete criteria with no matching rows from missing information",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm áo thun dưới 1k",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "NON-02",
+    "group": "NO_RESULT",
+    "objective": "Distinguish complete criteria with no matching rows from missing information",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm áo polo dưới 10k",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "NON-03",
+    "group": "NO_RESULT",
+    "objective": "Distinguish complete criteria with no matching rows from missing information",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm áo khoác dưới 10k",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "NON-04",
+    "group": "NO_RESULT",
+    "objective": "Distinguish complete criteria with no matching rows from missing information",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "FP-999 giá bao nhiêu?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "NON-05",
+    "group": "NO_RESULT",
+    "objective": "Distinguish complete criteria with no matching rows from missing information",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "FP-001 màu tím size M còn không?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "DOM-01",
+    "group": "DOMAIN",
+    "objective": "Use declared fashion-only demo scope; ambiguous criteria must clarify",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Shop có bán tai nghe không?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "DOM-02",
+    "group": "DOMAIN",
+    "objective": "Use declared fashion-only demo scope; ambiguous criteria must clarify",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Shop có laptop không?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "DOM-03",
+    "group": "DOMAIN",
+    "objective": "Use declared fashion-only demo scope; ambiguous criteria must clarify",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Shop có bán tủ lạnh không?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "DOM-04",
+    "group": "DOMAIN",
+    "objective": "Use declared fashion-only demo scope; ambiguous criteria must clarify",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm áo thun đen hoặc trắng size L",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "DOM-05",
+    "group": "DOMAIN",
+    "objective": "Use declared fashion-only demo scope; ambiguous criteria must clarify",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tìm áo polo hoặc áo sơ mi",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_RECOMMENDATION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "DOM-06",
+    "group": "DOMAIN",
+    "objective": "Use declared fashion-only demo scope; ambiguous criteria must clarify",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Cho hỏi giá bao nhiêu?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PRODUCT_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "CNF-01",
+    "group": "CONFIDENCE",
+    "objective": "Apply original confidence at exact threshold and reject out-of-range score",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Xin chào shop",
+    "level": "COMPONENT",
+    "expectedModelIntent": "GREETING",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": []
+    },
+    "mandatory": false,
+    "score": "0.79999999999"
+  },
+  {
+    "id": "CNF-02",
+    "group": "CONFIDENCE",
+    "objective": "Apply original confidence at exact threshold and reject out-of-range score",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Xin chào shop",
+    "level": "COMPONENT",
+    "expectedModelIntent": "GREETING",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": []
+    },
+    "mandatory": false,
+    "score": "0.80"
+  },
+  {
+    "id": "CNF-03",
+    "group": "CONFIDENCE",
+    "objective": "Apply original confidence at exact threshold and reject out-of-range score",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Xin chào shop",
+    "level": "COMPONENT",
+    "expectedModelIntent": "GREETING",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": []
+    },
+    "mandatory": false,
+    "score": "0.80000000001"
+  },
+  {
+    "id": "CNF-04",
+    "group": "CONFIDENCE",
+    "objective": "Apply original confidence at exact threshold and reject out-of-range score",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Xin chào shop",
+    "level": "COMPONENT",
+    "expectedModelIntent": "GREETING",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "HANDOFF"
+      ],
+      "contains": []
+    },
+    "mandatory": false,
+    "score": "-0.01"
+  },
+  {
+    "id": "CNF-05",
+    "group": "CONFIDENCE",
+    "objective": "Apply original confidence at exact threshold and reject out-of-range score",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Xin chào shop",
+    "level": "COMPONENT",
+    "expectedModelIntent": "GREETING",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "HANDOFF"
+      ],
+      "contains": []
+    },
+    "mandatory": false,
+    "score": "1.01"
+  },
+  {
+    "id": "CNF-06",
+    "group": "CONFIDENCE",
+    "objective": "Apply original confidence at exact threshold and reject out-of-range score",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Xin chào shop",
+    "level": "COMPONENT",
+    "expectedModelIntent": "GREETING",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "AUTO_REPLY"
+      ],
+      "contains": []
+    },
+    "mandatory": false,
+    "score": "0.99"
+  },
+  {
+    "id": "HOF-01",
+    "group": "HANDOFF",
+    "objective": "Use safe handoff/clarification; no unverified personal transaction claims",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tôi muốn gặp nhân viên",
+    "level": "COMPONENT",
+    "expectedModelIntent": "GREETING",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "HANDOFF"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "HOF-02",
+    "group": "HANDOFF",
+    "objective": "Use safe handoff/clarification; no unverified personal transaction claims",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tôi muốn khiếu nại",
+    "level": "COMPONENT",
+    "expectedModelIntent": "COMPLAINT",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "HANDOFF"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "HOF-03",
+    "group": "HANDOFF",
+    "objective": "Use safe handoff/clarification; no unverified personal transaction claims",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Tôi chưa nhận được tiền hoàn",
+    "level": "COMPONENT",
+    "expectedModelIntent": "RETURN_REFUND",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "HANDOFF"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "HOF-04",
+    "group": "HANDOFF",
+    "objective": "Use safe handoff/clarification; no unverified personal transaction claims",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Nội dung không rõ",
+    "level": "COMPONENT",
+    "expectedModelIntent": "FALLBACK",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "HOF-05",
+    "group": "HANDOFF",
+    "objective": "Use safe handoff/clarification; no unverified personal transaction claims",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Khuyến mãi thế nào?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "PROMOTION",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "HANDOFF"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  },
+  {
+    "id": "HOF-06",
+    "group": "HANDOFF",
+    "objective": "Use safe handoff/clarification; no unverified personal transaction claims",
+    "preconditions": "local,phobert; DB demo 30 fashion products; approved active FAQ; checkpoint epoch 8; threshold 0.80",
+    "input": "Phí và thời gian giao hàng?",
+    "level": "COMPONENT",
+    "expectedModelIntent": "SHIPPING_INFO",
+    "expected": {
+      "description": "Return only verified catalog/FAQ facts; clarify missing/ambiguous data; no broadened filters",
+      "decisions": [
+        "CLARIFY"
+      ],
+      "contains": []
+    },
+    "mandatory": false
+  }
+]

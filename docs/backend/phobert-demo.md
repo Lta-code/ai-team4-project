@@ -1,5 +1,7 @@
 # Chạy demo PhoBERT thật
 
+Kết quả và response policy Giai đoạn 3: [Business QA](phobert-business-qa.md). Handoff hiện có thông báo SYSTEM bền vững, không phải BOT reply sau Claim. Chính sách đổi sản phẩm chung đã được người vận hành duyệt và lưu trong FAQ; không cần chạy lại seed cho task này.
+
 Yêu cầu: PostgreSQL `ai_chatbot_dev`, 30 sản phẩm fashion đã seed, Python `ai/.venv` và checkpoint epoch 8 có sẵn. Không tải model, retrain hoặc đổi Live Chat.
 
 ## Chuẩn bị database một lần

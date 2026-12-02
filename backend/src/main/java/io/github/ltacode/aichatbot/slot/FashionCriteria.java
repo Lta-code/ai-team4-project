@@ -51,6 +51,11 @@ public record FashionCriteria(boolean requested, String category, String color, 
         return CATEGORIES.containsKey(text);
     }
 
+    static boolean categorySkuPhrase(String text) {
+        return CATEGORIES.keySet().stream().anyMatch(category ->
+                text.matches(Pattern.quote(category) + " (?:mã |sku )?fp-[0-9]{3}"));
+    }
+
     // Only a complete category + known color phrase is a filter, not an arbitrary product name.
     private static final Set<String> DEMO_COLORS = Set.of("đen", "trắng", "be", "hồng", "nâu", "xám",
             "xanh denim", "xanh navy", "xanh nhạt", "xanh rêu");

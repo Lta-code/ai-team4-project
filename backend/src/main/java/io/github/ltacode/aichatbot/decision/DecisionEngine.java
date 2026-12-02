@@ -26,7 +26,7 @@ import static io.github.ltacode.aichatbot.prediction.PredictionDecision.*;
 
 /** Pure policy. The worker owns conversation eligibility and the provider prepares catalog evidence. */
 final class DecisionEngine {
-    static final String GREETING = "Xin chào! Tôi là trợ lý tư vấn sản phẩm và hỗ trợ khách hàng. Tôi có thể giúp gì cho bạn?";
+    static final String GREETING = "Xin chào bạn! ATELIER 4 có thể giúp bạn tìm sản phẩm thời trang hoặc hỗ trợ mua sắm ạ.";
 
     private final DecisionThreshold threshold;
 
@@ -74,7 +74,7 @@ final class DecisionEngine {
             case PARTIAL_COMPARISON -> result(CLARIFY, PARTIAL_COMPARISON, intent, context);
             case DUPLICATE_PRODUCT -> result(CLARIFY, DUPLICATE_COMPARISON, intent, context);
             case UNSUPPORTED_CRITERIA -> result(HANDOFF, UNSUPPORTED_CRITERIA, intent, context);
-            case NOT_FOUND -> request.fashion() ? result(CLARIFY, MISSING_REQUIRED_SLOT, intent, context)
+            case NOT_FOUND -> request.fashion() ? result(CLARIFY, NO_MATCHING_PRODUCTS, intent, context)
                     : result(HANDOFF, PRODUCT_NOT_FOUND, intent, context);
             case DATABASE_FAILURE -> result(HANDOFF, DATABASE_FAILURE, intent, context);
             case RESOLVED, RECOMMENDATION_RESULTS -> verifiedProducts(intent, request, context);
@@ -111,7 +111,7 @@ final class DecisionEngine {
                 || !CustomerText.valid(product.name()) || !CustomerText.valid(product.sku()))) {
             return result(HANDOFF, PRODUCT_NOT_FOUND, intent, context);
         }
-        boolean recommendation = intent == Intent.PRODUCT_RECOMMENDATION;
+        boolean recommendation = intent == Intent.PRODUCT_RECOMMENDATION || sizeAdvice(request, lookup);
         if (!recommendation || lookup.outcome() == ProductLookupResult.Outcome.RESOLVED) {
             ReasonCode identityProblem = identityProblem(intent, lookup);
             if (identityProblem != null) {
@@ -162,6 +162,11 @@ final class DecisionEngine {
             return DUPLICATE_COMPARISON;
         }
         return ids.equals(referenceIds) ? null : incomplete;
+    }
+
+    private static boolean sizeAdvice(ProductFactRequest request, ProductLookupResult lookup) {
+        return lookup.outcome() == ProductLookupResult.Outcome.RECOMMENDATION_RESULTS && request.fashion()
+                && request.facts().contains(ProductFact.FASHION_SELECTION) && lookup.references().isEmpty();
     }
 
     private static boolean hasFact(ProductFacts product, ProductFact fact) {

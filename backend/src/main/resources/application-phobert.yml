@@ -1,6 +1,8 @@
 # Opt-in demo overlay: start with --spring.profiles.active=local,phobert.
 # The default local/test configuration remains AI-disabled.
 chatbot:
+  decision:
+    fashion-only: true
   ai-processing:
     enabled: ${AI_PROCESSING_ENABLED:true}
   ml:

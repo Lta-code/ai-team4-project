@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-03",
+  "baseline": "ac1130c",
+  "branch": "integration/phobert",
+  "modelVersion": "phobert-joint-v1",
+  "checkpointChanged": false,
+  "backendRegression": {
+    "passed": 548,
+    "failed": 0
+  },
+  "frontendRegression": {
+    "mode": "mock",
+    "passed": 108
+  },
+  "pythonRegression": {
+    "passed": 6
+  },
+  "businessMatrix": {
+    "cases": 115,
+    "realAnalysis": 28,
+    "explicitSyntheticComponent": 87,
+    "businessPass": 114,
+    "businessFail": [
+      "INT-09"
+    ],
+    "strictModelPass": 22,
+    "strictModelFail": [
+      "INT-09",
+      "INT-10",
+      "INT-11",
+      "NER-05",
+      "NER-06",
+      "NER-10"
+    ],
+    "responsePass": 104,
+    "handoffNoticeNotRunAtComponentLevel": 11
+  },
+  "e2e": {
+    "coreAndBaseline": 10,
+    "operatorAuthenticatedLiveChat": 10,
+    "aiUnavailable": 1
+  },
+  "browser": "NOT_RUN",
+  "build": "Frontend typecheck+Vite; Backend package with executable repackage skipped",
+  "files": {
+    "ai-unavailable.json": "37dac6deebbb438bbf49f2c035022188c31ac00285cfd01d7e94ee04318d1ecb",
+    "before.json": "51e5e7f0da7c250e34b24611841b35a5cb09e7483a6fec6b07885939f24cddd3",
+    "database.json": "c3ddb2ea21fe2aa3afa785ed37aa7bf72065dffd38ed3233c9590f9ad1810e8a",
+    "e2e.json": "086f1dddd2521932b60e835a91543f430d523cf95f2c5f4203238d7c01966b0f",
+    "live-chat.json": "8293a6785ff9ca3bec621f6df0666e23f1409d597af0179dfa334db6db480343",
+    "matrix.csv": "7d4416700f417a38a8fb743562d898a0abdc23f9ff0e59a7b215a45d86cc028a",
+    "runtime.json": "3ce5d8de7ff380807a64cca171e4974594968de1a6c3f5a0494ecae81d7ecf56",
+    "state-database.json": "5eaa598732e18cf2259460bc2df3ce08361b356e4a275b1173e43a5c784f7f53"
+  },
+  "hashNormalization": "CRLF normalized to LF"
+}

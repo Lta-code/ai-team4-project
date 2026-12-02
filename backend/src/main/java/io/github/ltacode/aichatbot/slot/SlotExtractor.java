@@ -32,7 +32,8 @@ public final class SlotExtractor {
                 if (hasQualifiedOccurrence(text, mention.normalized())) {
                     issues.add(Issue.COLOR_NEGATION_OR_ALTERNATIVE);
                 }
-            } else if (!CatalogCriteria.genericProductTerm(mention.normalized())) {
+            } else if (!CatalogCriteria.genericProductTerm(mention.normalized())
+                    && !FashionCriteria.categorySkuPhrase(mention.normalized())) {
                 if (hasQualifiedOccurrence(text, mention.normalized())) {
                     issues.add(Issue.QUALIFIED_CATALOG_CRITERIA);
                     unresolved.add(new RequestedCriterion(Criterion.PRODUCT, mention.original()));
@@ -140,7 +141,7 @@ public final class SlotExtractor {
                                         References references, FashionCriteria fashion, Set<Issue> issues) {
         switch (intent) {
             case PRODUCT_INFO -> {
-                if (!references.present) {
+                if (!references.present && !(fashion.category() != null && fashion.fitRequested())) {
                     issues.add(Issue.PRODUCT_REQUIRED);
                 }
             }

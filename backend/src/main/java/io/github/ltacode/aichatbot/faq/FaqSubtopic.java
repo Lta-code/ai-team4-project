@@ -13,7 +13,7 @@ public enum FaqSubtopic {
             + "|phí và thời gian (?:giao hàng|vận chuyển)"),
     SHIPPING_TIME(SHIPPING_POLICY, "bao lâu (?:thì )?(?:nhận(?: được)? hàng|giao(?: hàng)?|hàng đến)"
             + "|(?:mất )?(?:mấy|bao nhiêu) ngày (?:thì )?(?:giao(?: hàng)?|nhận(?: được)? hàng)"
-            + "|giao(?: hàng)? (?:trong )?(?:bao lâu|mấy ngày|bao nhiêu ngày)"
+            + "|giao(?: hàng)? (?:(?:trong|mất) )?(?:bao lâu|mấy ngày|bao nhiêu ngày)"
             + "|thời (?:gian|lượng) (?:giao hàng|vận chuyển) (?:là )?(?:bao lâu|mấy ngày|bao nhiêu ngày)"
             + "|phí và thời gian (?:giao hàng|vận chuyển)|thời gian và phí (?:ship|giao hàng|vận chuyển)"),
     SHIPPING_SCHEDULE(SHIPPING_POLICY, "(?:chọn|đặt) (?:giờ|khung giờ) giao(?: hàng)?"

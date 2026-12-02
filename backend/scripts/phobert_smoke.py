@@ -24,10 +24,10 @@ def run(base, output, ai_down=False):
         ("recommendation", "Tìm áo thun đen size L dưới 300k", "BOT_ACTIVE", "Sản phẩm phù hợp"),
         ("variant", "Áo thun nam Regular Logo màu đen size L còn hàng không?", "BOT_ACTIVE", "Tồn kho"),
         ("price", "Giá áo thun nam Regular Logo màu đen size L bao nhiêu?", "BOT_ACTIVE", "Giá ghi nhận"),
-        ("fit", "Tìm áo thun cho người cao 175cm nặng 70kg", "BOT_ACTIVE", "Size phù hợp"),
+        ("fit", "Tìm áo thun cho người cao 175cm nặng 70kg", "BOT_ACTIVE", "bảng size"),
         ("shipping", "Shop giao hàng bao lâu?", "BOT_ACTIVE", None),
         ("returns", "Shop có cho đổi trả không?", "BOT_ACTIVE", None),
-        ("clarify", "asdfgh qwerty", "BOT_ACTIVE", "cung cấp thêm thông tin"),
+        ("clarify", "asdfgh qwerty", "BOT_ACTIVE", "loại sản phẩm"),
         ("human", "Tôi muốn gặp nhân viên", "WAITING_AGENT", None),
         ("complaint", "Tôi rất thất vọng và muốn khiếu nại", "WAITING_AGENT", None),
     ]

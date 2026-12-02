@@ -63,7 +63,7 @@ UNAVAILABLE = "Tôi muốn xem thêm thông tin."
 ADMIN_SKU = "RT-PK-990"
 ADMIN_PRODUCT_ASK = f"Giá {ADMIN_SKU} là bao nhiêu?"
 ADMIN_FAQ_ASK = "Giao hàng trong bao lâu?"
-STATIC_GREETING = "Xin chào! Tôi là trợ lý tư vấn sản phẩm và hỗ trợ khách hàng. Tôi có thể giúp gì cho bạn?"
+STATIC_GREETING = "Xin chào bạn! ATELIER 4 có thể giúp bạn tìm sản phẩm thời trang hoặc hỗ trợ mua sắm ạ."
 CLARIFICATION = "Bạn có thể cung cấp thêm thông tin về sản phẩm cần tư vấn không?"
 
 JAVA_TOOLS = """

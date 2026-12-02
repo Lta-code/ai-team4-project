@@ -113,7 +113,7 @@ class DecisionEngineTest {
         var equal = engine.beforeLookup("Xin chào", analysis(GREETING, "0.80000")).orElseThrow();
         assertDecision(equal, AUTO_REPLY, APPROVED_GREETING);
         assertThat(((GreetingEvidence) equal.evidence()).template()).isEqualTo(
-                "Xin chào! Tôi là trợ lý tư vấn sản phẩm và hỗ trợ khách hàng. Tôi có thể giúp gì cho bạn?");
+                "Xin chào bạn! ATELIER 4 có thể giúp bạn tìm sản phẩm thời trang hoặc hỗ trợ mua sắm ạ.");
         assertThat(equal.toString()).doesNotContain("Xin chào");
         assertDecision(engine.beforeLookup("Hỏi chính sách", analysis(PROMOTION, "0")).orElseThrow(),
                 HANDOFF, UNSUPPORTED_INTENT);

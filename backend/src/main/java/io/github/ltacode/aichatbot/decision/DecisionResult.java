@@ -22,7 +22,7 @@ public record DecisionResult(PredictionDecision decision, ReasonCode reasonCode,
         REQUIRED_PRICE_UNKNOWN, REQUIRED_STOCK_UNKNOWN, REQUIRED_ATTRIBUTE_UNKNOWN,
         MULTIPLE_FAQ_TOPICS, FAQ_UNCLEAR, UNSUPPORTED_FAQ_SUBTOPIC, FAQ_NOT_AVAILABLE, FAQ_CATALOG_INCONSISTENCY,
         UNUSABLE_TEMPLATE, DATABASE_FAILURE,
-        VERIFIED_PRODUCT_FACTS, VERIFIED_FAQ_TEMPLATE, APPROVED_GREETING
+        VERIFIED_PRODUCT_FACTS, VERIFIED_FAQ_TEMPLATE, APPROVED_GREETING, NO_MATCHING_PRODUCTS, OUTSIDE_DEMO_CATALOG
     }
 
     public enum ProductFact {
@@ -33,7 +33,11 @@ public record DecisionResult(PredictionDecision decision, ReasonCode reasonCode,
     public sealed interface Evidence permits ProductEvidence, FaqEvidence, GreetingEvidence { }
 
     public record ProductEvidence(ProductLookupResult lookup, List<ProductFact> requestedFacts,
-                                  List<ProductFact> missingFacts) implements Evidence {
+                                  List<ProductFact> missingFacts,
+                                  io.github.ltacode.aichatbot.slot.SlotExtractionResult slots) implements Evidence {
+        public ProductEvidence(ProductLookupResult lookup, List<ProductFact> requestedFacts, List<ProductFact> missingFacts) {
+            this(lookup, requestedFacts, missingFacts, null);
+        }
         public ProductEvidence {
             requestedFacts = List.copyOf(requestedFacts);
             missingFacts = List.copyOf(missingFacts);

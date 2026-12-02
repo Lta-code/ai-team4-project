@@ -41,6 +41,7 @@ class InternalHandoffServiceTest {
         when(conversations.lockOwnedForSend(CONVERSATION, OWNER.sessionId()))
                 .thenReturn(Optional.of(bot)).thenReturn(Optional.of(waiting));
         when(conversations.moveBotActiveToWaiting(CONVERSATION)).thenReturn(1);
+        when(conversations.updateOwnedMessageSequence(CONVERSATION, OWNER.sessionId(), 1)).thenReturn(1);
         var service = new InternalHandoffService(conversations, messages, audit);
 
         assertThat(service.requestGuest(CONVERSATION, OWNER)).isEqualTo(InternalHandoffService.GuestOutcome.ACCEPTED);
@@ -48,19 +49,22 @@ class InternalHandoffServiceTest {
 
         verify(conversations, times(2)).lockOwnedForSend(CONVERSATION, OWNER.sessionId());
         verify(conversations).moveBotActiveToWaiting(CONVERSATION);
+        verify(conversations).updateOwnedMessageSequence(CONVERSATION, OWNER.sessionId(), 1);
         verifyRequestedAudit("GUEST_REQUEST");
         verifyNoMoreInteractions(conversations);
-        verifyNoInteractions(messages);
+        verifySystemNotice();
     }
 
     @Test
     void internalHandoffFromAValidCustomerMessageRequestsOneTransitionAndAudit() {
         var bot = mock(ConversationRepository.BotSendState.class);
         when(bot.getStatus()).thenReturn(ConversationStatus.BOT_ACTIVE.name());
+        when(bot.getSessionId()).thenReturn(OWNER.sessionId());
         when(conversations.lockForBotReply(CONVERSATION)).thenReturn(Optional.of(bot));
         when(messages.existsByIdAndConversationIdAndSenderType(CUSTOMER_MESSAGE, CONVERSATION, SenderType.CUSTOMER))
                 .thenReturn(true);
         when(conversations.moveBotActiveToWaiting(CONVERSATION)).thenReturn(1);
+        when(conversations.updateOwnedMessageSequence(CONVERSATION, OWNER.sessionId(), 1)).thenReturn(1);
         var service = new InternalHandoffService(conversations, messages, audit);
 
         assertThat(service.request(CONVERSATION, CUSTOMER_MESSAGE, "PRE_ML_HUMAN_SUPPORT_REQUESTED"))
@@ -68,8 +72,10 @@ class InternalHandoffServiceTest {
 
         verify(conversations).lockForBotReply(CONVERSATION);
         verify(conversations).moveBotActiveToWaiting(CONVERSATION);
+        verify(conversations).updateOwnedMessageSequence(CONVERSATION, OWNER.sessionId(), 1);
         verify(messages).existsByIdAndConversationIdAndSenderType(CUSTOMER_MESSAGE, CONVERSATION, SenderType.CUSTOMER);
         verifyRequestedAudit("PRE_ML_HUMAN_SUPPORT_REQUESTED");
+        verifySystemNotice();
         verifyNoMoreInteractions(conversations, messages);
     }
 
@@ -102,5 +108,27 @@ class InternalHandoffServiceTest {
         assertThat(event.getValue().getReason()).isEqualTo(reason);
         assertThat(event.getValue().getStaffUserId()).isNull();
         verifyNoMoreInteractions(audit);
+    }
+
+    private void verifySystemNotice() {
+        var notice = ArgumentCaptor.forClass(io.github.ltacode.aichatbot.message.Message.class);
+        verify(messages).saveAndFlush(notice.capture());
+        assertThat(notice.getValue().getSenderType()).isEqualTo(SenderType.SYSTEM);
+        assertThat(notice.getValue().getSequenceNo()).isEqualTo(1L);
+        assertThat(notice.getValue().getContent()).contains("chuyển", "nhân viên");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"AGENT_ACTIVE", "CLOSED", "WAITING_AGENT"})
+    void internalHandoffNeverAppendsAnotherNoticeOutsideBotActive(String status) {
+        var state = mock(ConversationRepository.BotSendState.class);
+        when(state.getStatus()).thenReturn(status);
+        when(conversations.lockForBotReply(CONVERSATION)).thenReturn(Optional.of(state));
+        when(messages.existsByIdAndConversationIdAndSenderType(CUSTOMER_MESSAGE, CONVERSATION, SenderType.CUSTOMER)).thenReturn(true);
+        new InternalHandoffService(conversations, messages, audit).request(CONVERSATION, CUSTOMER_MESSAGE, "ML_CONNECTION_FAILURE");
+        verify(conversations).lockForBotReply(CONVERSATION);
+        verify(messages).existsByIdAndConversationIdAndSenderType(CUSTOMER_MESSAGE, CONVERSATION, SenderType.CUSTOMER);
+        verifyNoMoreInteractions(conversations, messages);
+        verifyNoInteractions(audit);
     }
 }

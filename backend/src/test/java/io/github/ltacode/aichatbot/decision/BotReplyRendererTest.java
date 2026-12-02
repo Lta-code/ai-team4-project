@@ -49,15 +49,15 @@ class BotReplyRendererTest {
     }
 
     @ParameterizedTest
-    @CsvSource({
-            "LOW_CONFIDENCE,GREETING,Bạn có thể mô tả rõ hơn nội dung cần hỗ trợ không?",
-            "MODEL_FALLBACK,FALLBACK,Bạn có thể mô tả rõ hơn nội dung cần hỗ trợ không?",
-            "MISSING_REQUIRED_SLOT,PRODUCT_INFO,Bạn có thể cung cấp thêm thông tin về sản phẩm cần tư vấn không?",
-            "AMBIGUOUS_PRODUCT,PRODUCT_RECOMMENDATION,Bạn có thể cho biết tên hoặc mã sản phẩm chính xác không?",
-            "MULTIPLE_FAQ_TOPICS,RETURN_REFUND,Bạn muốn được hỗ trợ về nội dung nào trước?",
-            "MISSING_REQUIRED_SLOT,GREETING,Bạn có thể cung cấp thêm thông tin để tôi hiểu rõ yêu cầu của bạn không?",
-            "PARTIAL_COMPARISON,PRODUCT_COMPARISON,Bạn có thể cung cấp thêm thông tin để tôi hiểu rõ yêu cầu của bạn không?",
-            "FAQ_UNCLEAR,SHIPPING_INFO,Bạn có thể cung cấp thêm thông tin để tôi hiểu rõ yêu cầu của bạn không?"
+    @CsvSource(delimiter = '|', value = {
+            "LOW_CONFIDENCE|GREETING|Dạ, shop chưa hiểu rõ nội dung. Bạn diễn đạt lại hoặc chọn gặp nhân viên để được hỗ trợ nhé.",
+            "MODEL_FALLBACK|FALLBACK|Dạ, shop chưa hiểu rõ nội dung. Bạn diễn đạt lại hoặc chọn gặp nhân viên để được hỗ trợ nhé.",
+            "MISSING_REQUIRED_SLOT|PRODUCT_INFO|Dạ, bạn cho shop biết tên, mã hoặc loại sản phẩm cần tư vấn nhé.",
+            "AMBIGUOUS_PRODUCT|PRODUCT_RECOMMENDATION|Dạ, bạn cho shop biết tên hoặc mã sản phẩm cụ thể để tư vấn chính xác nhé.",
+            "MULTIPLE_FAQ_TOPICS|RETURN_REFUND|Dạ, bạn muốn shop hỗ trợ nội dung nào trước ạ?",
+            "MISSING_REQUIRED_SLOT|GREETING|Dạ, bạn cho shop biết tên, mã hoặc loại sản phẩm cần tư vấn nhé.",
+            "PARTIAL_COMPARISON|PRODUCT_COMPARISON|Dạ, shop chưa xác định rõ yêu cầu. Bạn mô tả thêm sản phẩm hoặc nội dung cần hỗ trợ giúp shop nhé.",
+            "FAQ_UNCLEAR|SHIPPING_INFO|Dạ, bạn muốn hỏi thời gian giao hàng, phí vận chuyển hay điều kiện đổi trả ạ?"
     })
     void clarificationUsesOnlyApprovedReasonSpecificOrGenericTemplates(DecisionResult.ReasonCode reason,
                                                                           Intent intent, String expected) {

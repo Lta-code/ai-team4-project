@@ -14,10 +14,11 @@ import org.springframework.context.annotation.Profile;
 class DecisionProviderConfiguration {
     @Bean
     AiDecisionProvider businessAiDecisionProvider(@Value("${chatbot.decision.confidence-threshold}") String configured,
-                                                   ProductLookupService products, FaqMatchingService faqs) {
+                                                   ProductLookupService products, FaqMatchingService faqs,
+                                                   @Value("${chatbot.decision.fashion-only:false}") boolean fashionOnly) {
         try {
             var threshold = new DecisionThreshold(new BigDecimal(configured));
-            return new BusinessAiDecisionProvider(new DecisionEngine(threshold), products, faqs);
+            return new BusinessAiDecisionProvider(new DecisionEngine(threshold), products, faqs, fashionOnly);
         } catch (NumberFormatException invalid) {
             throw new IllegalArgumentException("AI confidence threshold must be a decimal in (0,1]");
         }

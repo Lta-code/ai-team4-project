@@ -48,23 +48,45 @@ public final class BotReplyRenderer {
     }
 
     private static String renderClarification(DecisionResult decision) {
-        final String generic = "Bạn có thể cung cấp thêm thông tin để tôi hiểu rõ yêu cầu của bạn không?";
+        final String generic = "Dạ, shop chưa xác định rõ yêu cầu. Bạn mô tả thêm sản phẩm hoặc nội dung cần hỗ trợ giúp shop nhé.";
         boolean product = switch (decision.originalIntent()) {
             case PRODUCT_INFO, PRODUCT_COMPARISON, PRODUCT_RECOMMENDATION -> true;
             default -> false;
         };
         return switch (decision.reasonCode()) {
-            case LOW_CONFIDENCE, MODEL_FALLBACK -> "Bạn có thể mô tả rõ hơn nội dung cần hỗ trợ không?";
-            case MISSING_REQUIRED_SLOT -> product ? "Bạn có thể cung cấp thêm thông tin về sản phẩm cần tư vấn không?" : generic;
-            case AMBIGUOUS_PRODUCT -> product ? "Bạn có thể cho biết tên hoặc mã sản phẩm chính xác không?" : generic;
+            case LOW_CONFIDENCE, MODEL_FALLBACK -> "Dạ, shop chưa hiểu rõ nội dung. Bạn diễn đạt lại hoặc chọn gặp nhân viên để được hỗ trợ nhé.";
+            case NO_MATCHING_PRODUCTS -> decision.evidence() instanceof ProductEvidence evidence
+                    && !evidence.lookup().references().isEmpty()
+                    ? "Dạ, shop chưa tìm thấy sản phẩm theo mã hoặc tên bạn cung cấp. Bạn kiểm tra lại giúp shop nhé."
+                    : "Dạ, rất tiếc shop chưa có sản phẩm phù hợp với các tiêu chí bạn yêu cầu. Bạn có muốn điều chỉnh ngân sách, màu hoặc size không ạ?";
+            case OUTSIDE_DEMO_CATALOG -> "Dạ, ATELIER 4 hiện chuyên kinh doanh sản phẩm thời trang và chưa cung cấp mặt hàng này ạ.";
+            case MISSING_REQUIRED_SLOT -> missingInformation(decision, generic);
+            case AMBIGUOUS_PRODUCT -> product ? "Dạ, bạn cho shop biết tên hoặc mã sản phẩm cụ thể để tư vấn chính xác nhé." : generic;
             case MULTIPLE_FAQ_TOPICS -> switch (decision.originalIntent()) {
-                case SHIPPING_INFO, RETURN_REFUND -> "Bạn muốn được hỗ trợ về nội dung nào trước?";
+                case SHIPPING_INFO, RETURN_REFUND -> "Dạ, bạn muốn shop hỗ trợ nội dung nào trước ạ?";
                 default -> generic;
             };
-            case INVALID_INPUT, INVALID_CRITERIA, UNCLEAR_REQUESTED_FACTS, FAQ_UNCLEAR,
+            case FAQ_UNCLEAR -> "Dạ, bạn muốn hỏi thời gian giao hàng, phí vận chuyển hay điều kiện đổi trả ạ?";
+            case INVALID_INPUT, INVALID_CRITERIA, UNCLEAR_REQUESTED_FACTS,
                     PARTIAL_COMPARISON, DUPLICATE_COMPARISON -> generic;
             default -> null;
         };
+    }
+
+    private static String missingInformation(DecisionResult decision, String generic) {
+        if (!(decision.evidence() instanceof ProductEvidence evidence) || evidence.slots() == null) {
+            return "Dạ, bạn cho shop biết tên, mã hoặc loại sản phẩm cần tư vấn nhé.";
+        }
+        var slots = evidence.slots();
+        var fashion = slots.fashion();
+        if (slots.issues().contains(Issue.FASHION_MEASUREMENTS_REQUIRED)) {
+            String missing = fashion.heightCm() == null && fashion.weightKg() == null ? "chiều cao (cm) và cân nặng (kg)"
+                    : fashion.heightCm() == null ? "chiều cao (cm)" : "cân nặng (kg)";
+            return "Dạ, bạn cho shop biết thêm " + missing + " để đối chiếu bảng size nhé.";
+        }
+        return fashion.fitRequested() && fashion.category() == null
+                ? "Dạ, bạn muốn shop tư vấn size cho loại hoặc mã sản phẩm nào ạ?"
+                : "Dạ, bạn cho shop biết tên, mã hoặc loại sản phẩm cần tư vấn nhé.";
     }
 
     private static String renderFaq(DecisionResult decision) {
@@ -90,7 +112,7 @@ public final class BotReplyRenderer {
             return null;
         }
         var lookup = evidence.lookup();
-        boolean recommendation = intent == Intent.PRODUCT_RECOMMENDATION;
+        boolean recommendation = listing(intent, evidence);
         int displayed = recommendation ? Math.min(lookup.products().size(), MAX_RECOMMENDATIONS) : lookup.products().size();
         StringBuilder reply = new StringBuilder(heading);
         for (int index = 0; index < lookup.products().size(); index++) {
@@ -117,7 +139,7 @@ public final class BotReplyRenderer {
 
     private static boolean validProducts(Intent intent, ProductEvidence evidence) {
         var lookup = evidence.lookup();
-        boolean recommendation = intent == Intent.PRODUCT_RECOMMENDATION;
+        boolean recommendation = listing(intent, evidence);
         if (lookup == null || lookup.products().isEmpty() || lookup.products().size() > 20
                 || !lookup.unresolved().isEmpty() || !evidence.missingFacts().isEmpty()
                 || lookup.issues().stream().anyMatch(issue -> issue != Issue.MULTIPLE_PRODUCT_REFERENCES)
@@ -139,6 +161,12 @@ public final class BotReplyRenderer {
         }
         return DecisionEngine.identityProblem(intent, lookup) == null && lookup.references().stream()
                 .allMatch(ref -> lookup.products().contains(ref.candidates().getFirst()));
+    }
+
+    private static boolean listing(Intent intent, ProductEvidence evidence) {
+        return intent == Intent.PRODUCT_RECOMMENDATION || intent == Intent.PRODUCT_INFO
+                && evidence.lookup() != null && evidence.lookup().outcome() == ProductLookupResult.Outcome.RECOMMENDATION_RESULTS
+                && evidence.requestedFacts().contains(DecisionResult.ProductFact.FASHION_SELECTION);
     }
 
     private static String renderFact(ProductFacts product, ProductFact fact) {
@@ -169,7 +197,8 @@ public final class BotReplyRenderer {
                         || fashion.variantStock() < 0) {
                     yield null;
                 }
-                yield selection + " | Tồn kho của cặp màu–size: " + fashion.variantStock();
+                yield selection + " | Tồn kho của cặp màu–size: " + fashion.variantStock()
+                        + (fashion.variantStock() == 0 ? " (biến thể này hiện hết hàng)" : "");
             }
             case UNSUPPORTED_SPECIFICATION -> null;
         };
@@ -180,7 +209,7 @@ public final class BotReplyRenderer {
             return null;
         }
         if (match.color() == null) {
-            return "Size phù hợp: " + match.size();
+            return "Size tham khảo theo bảng size: " + match.size() + "; bạn nên đối chiếu thêm số đo thực tế";
         }
         return match.size() == null ? "Màu phù hợp: " + match.color()
                 : "Màu–size phù hợp: " + match.color() + " / " + match.size();

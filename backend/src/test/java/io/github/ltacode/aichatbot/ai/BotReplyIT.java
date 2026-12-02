@@ -82,7 +82,7 @@ class BotReplyIT {
     private static final String URL = "jdbc:postgresql://127.0.0.1:5432/" + DB;
     private static final String MODEL = "synthetic-be25";
     private static final String REPLY = "Phản hồi tổng hợp 📦";
-    private static final String GREETING = "Xin chào! Tôi là trợ lý tư vấn sản phẩm và hỗ trợ khách hàng. Tôi có thể giúp gì cho bạn?";
+    private static final String GREETING = "Xin chào bạn! ATELIER 4 có thể giúp bạn tìm sản phẩm thời trang hoặc hỗ trợ mua sắm ạ.";
     private static final String FAQ = "  Nội dung xác nhận phí giao hàng 📦.\n  ";
     static final AtomicReference<Consumer<UUID>> AFTER_LOCK = new AtomicReference<>();
     static final AtomicReference<Consumer<UUID>> AFTER_GUEST_LOCK = new AtomicReference<>();
