@@ -857,6 +857,33 @@ paths:
               sample:
                 value: {}
   /staff/conversations/{conversationId}/messages:
+    get:
+      tags:
+      - Staff Conversation Management
+      operationId: readStaffHistory
+      summary: STAFF assignee đọc history của hội thoại AGENT_ACTIVE
+      description: Read-only. Chỉ STAFF active đúng assignee; ADMIN và Staff ngoài scope bị từ chối. Trả thêm status để đồng bộ REST polling.
+      parameters:
+      - $ref: '#/components/parameters/ConversationId'
+      - $ref: '#/components/parameters/AfterSeq'
+      - $ref: '#/components/parameters/HistoryPageSize'
+      security:
+      - StaffBearer: []
+      responses:
+        '200':
+          description: Trang history theo exclusive sequence cursor, status AGENT_ACTIVE.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/History'
+        '400':
+          description: Pagination hoặc conversation ID không hợp lệ.
+        '401':
+          description: Credential không hợp lệ.
+        '403':
+          description: Không phải STAFF assignee của hội thoại AGENT_ACTIVE.
+        '503':
+          description: History tạm thời không khả dụng.
     post:
       tags:
       - Staff Conversation Management
@@ -2096,6 +2123,10 @@ components:
     History:
       type: object
       properties:
+        status:
+          type: string
+          enum: [BOT_ACTIVE, WAITING_AGENT, AGENT_ACTIVE, CLOSED]
+          description: Trạng thái hiện tại trong cùng snapshot history; dùng cho REST polling.
         messages:
           type: array
           maxItems: 100

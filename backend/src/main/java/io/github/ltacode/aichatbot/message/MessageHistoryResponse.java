@@ -1,5 +1,11 @@
 package io.github.ltacode.aichatbot.message;
 
 import java.util.List;
+import com.fasterxml.jackson.annotation.JsonInclude;
 
-public record MessageHistoryResponse(List<CustomerMessageResponse> messages, String nextSeq, boolean hasMore) { }
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public record MessageHistoryResponse(List<CustomerMessageResponse> messages, String nextSeq, boolean hasMore, String status) {
+    public MessageHistoryResponse(List<CustomerMessageResponse> messages, String nextSeq, boolean hasMore) {
+        this(messages, nextSeq, hasMore, null);
+    }
+}

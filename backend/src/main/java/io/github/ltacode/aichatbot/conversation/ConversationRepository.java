@@ -16,6 +16,9 @@ public interface ConversationRepository extends JpaRepository<Conversation, UUID
 
     boolean existsByIdAndCustomerSessionId(UUID id, UUID customerSessionId);
 
+    @Query(value = "SELECT status FROM public.conversations WHERE id = :id AND customer_session_id = :sessionId", nativeQuery = true)
+    Optional<String> findOwnedStatus(@Param("id") UUID id, @Param("sessionId") UUID sessionId);
+
     boolean existsByIdAndAssignedStaffIdAndStatus(UUID id, UUID assignedStaffId, ConversationStatus status);
 
     @Query(value = """

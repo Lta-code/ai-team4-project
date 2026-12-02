@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createStaffApiClient } from './staffApiClient';
-import type { ConversationState, StaffAuthSession } from '../types/contracts';
+import type { ConversationState, ConversationSummaryDto, StaffAuthSession } from '../types/contracts';
 
 const fetchMock = vi.fn();
 const id = '00000001-1111-4111-8111-000000000001';
@@ -65,9 +65,21 @@ describe('INT-FE-P0.3B real Staff Queue / Claim / Reply contracts', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('reports unavailable Staff History without sending Bearer credentials to Guest History', async () => {
-    await expect(createStaffApiClient('real').getConversationDetail(session, id)).rejects.toMatchObject({ httpStatus: 501 });
-    expect(fetchMock).not.toHaveBeenCalled();
+  it('loads Staff History with Bearer auth and maps string sequences across pages', async () => {
+    const summary: ConversationSummaryDto = {
+      id, state: 'AGENT_ACTIVE', assignedStaffId: staffId, assignedStaffName: 'Demo Staff',
+      customerSessionId: '', guestDisplayName: 'Guest', lastSeq: 0, lastMessagePreview: '',
+      lastIntent: null, lastDecision: null, unreadForStaff: 0, updatedAt: createdAt
+    };
+    const message = { messageId: 'customer-1', conversationId: id, sequenceNo: '1', content: 'Customer', senderType: 'CUSTOMER', createdAt };
+    respond({ messages: [message], nextSeq: '1', hasMore: true, status: 'AGENT_ACTIVE' });
+    respond({ messages: [message], nextSeq: '1', hasMore: false, status: 'AGENT_ACTIVE' });
+    const detail = await createStaffApiClient('real').getConversationDetail(session, id, summary);
+    expect(detail.messages).toHaveLength(1);
+    expect(detail.messages[0]).toMatchObject({ seq: 1, content: 'Customer' });
+    expect(fetchMock.mock.calls[0][0]).toContain(`/staff/conversations/${id}/messages?afterSeq=0&pageSize=100`);
+    expect(fetchMock.mock.calls[1][0]).toContain('afterSeq=1');
+    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe(`Bearer ${session.token}`);
   });
 
   it('maps the real Reply ACK string sequence and retains committed content', async () => {

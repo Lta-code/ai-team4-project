@@ -2,6 +2,10 @@ package io.github.ltacode.aichatbot.message;
 
 import io.github.ltacode.aichatbot.conversation.ConversationRepository;
 import io.github.ltacode.aichatbot.session.GuestPrincipal;
+import io.github.ltacode.aichatbot.staff.StaffConversationAccess;
+import io.github.ltacode.aichatbot.staff.StaffPrincipal;
+import io.github.ltacode.aichatbot.staff.StaffRole;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
@@ -16,10 +20,12 @@ public class MessageHistoryService {
 
     private final ConversationRepository conversations;
     private final MessageRepository messages;
+    private final StaffConversationAccess staffAccess;
 
-    public MessageHistoryService(ConversationRepository conversations, MessageRepository messages) {
+    public MessageHistoryService(ConversationRepository conversations, MessageRepository messages, StaffConversationAccess staffAccess) {
         this.conversations = conversations;
         this.messages = messages;
+        this.staffAccess = staffAccess;
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ, timeout = 5)
@@ -27,15 +33,33 @@ public class MessageHistoryService {
         if (afterSeq < 0 || pageSize < 1 || pageSize > MAX_PAGE_SIZE) {
             throw new IllegalArgumentException("Invalid message history pagination");
         }
-        if (principal == null || !conversations.existsByIdAndCustomerSessionId(conversationId, principal.sessionId())) {
+        if (principal == null) {
             throw new ConversationNotFound();
         }
-
+        String status = conversations.findOwnedStatus(conversationId, principal.sessionId()).orElseThrow(ConversationNotFound::new);
         var rows = messages.findOwnedHistoryPage(conversationId, principal.sessionId(), afterSeq, pageSize + 1);
+        return page(rows, afterSeq, pageSize, status);
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ, timeout = 5)
+    public MessageHistoryResponse readStaff(UUID conversationId, StaffPrincipal principal, long afterSeq, int pageSize) {
+        if (afterSeq < 0 || pageSize < 1 || pageSize > MAX_PAGE_SIZE) {
+            throw new IllegalArgumentException("Invalid message history pagination");
+        }
+        if (principal == null || principal.role() != StaffRole.STAFF
+                || !staffAccess.canAccessAssignedActive(conversationId, principal)) {
+            throw new StaffHistoryForbidden();
+        }
+        return page(messages.findAssignedHistoryPage(conversationId, principal.staffId(), afterSeq, pageSize + 1),
+                afterSeq, pageSize, "AGENT_ACTIVE");
+    }
+
+    private MessageHistoryResponse page(List<Message> rows, long afterSeq, int pageSize, String status) {
         var page = rows.stream().limit(pageSize).map(CustomerMessageResponse::from).toList();
         String nextSeq = page.isEmpty() ? Long.toString(afterSeq) : page.getLast().sequenceNo();
-        return new MessageHistoryResponse(page, nextSeq, rows.size() > pageSize);
+        return new MessageHistoryResponse(page, nextSeq, rows.size() > pageSize, status);
     }
 
     static final class ConversationNotFound extends RuntimeException { }
+    static final class StaffHistoryForbidden extends RuntimeException { }
 }

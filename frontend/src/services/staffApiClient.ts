@@ -581,15 +581,39 @@ function createRealStaffApiClient(): StaffApiClient {
     },
 
     async getConversationDetail(
-      _session: StaffAuthSession,
-      _conversationId: string,
-      _fallbackSummary?: ConversationSummaryDto
+      session: StaffAuthSession,
+      conversationId: string,
+      fallbackSummary?: ConversationSummaryDto
     ): Promise<StaffConversationDetailResponse> {
-      throw new ApiException(501, {
-        code: 'VALIDATION_ERROR',
-        message: 'Chưa thể tải lịch sử hội thoại cho nhân viên. Bạn vẫn có thể tiếp nhận và gửi phản hồi.',
-        requestId: `req_staff_history_${Date.now()}`
-      });
+      if (!fallbackSummary || fallbackSummary.id !== conversationId) throw invalidStaffResponse('hội thoại');
+      const messages = new Map<string, MessageDto>();
+      let afterSeq = 0;
+      for (let page = 0; page < 20; page += 1) {
+        const raw = await apiFetch<{ messages: RestMessageDto[]; nextSeq: string; hasMore: boolean; status: string }>(
+          `/api/v1/staff/conversations/${encodeURIComponent(conversationId)}/messages?afterSeq=${afterSeq}&pageSize=100`,
+          { method: 'GET', staffToken: session.token }
+        );
+        if (!Array.isArray(raw?.messages) || raw.status !== 'AGENT_ACTIVE'
+          || !Number.isFinite(staffSequence(raw.nextSeq)) || typeof raw.hasMore !== 'boolean') {
+          throw invalidStaffResponse('lịch sử');
+        }
+        for (const message of raw.messages) {
+          const sequenceNo = staffSequence(message.sequenceNo);
+          if (message.conversationId !== conversationId || typeof message.messageId !== 'string'
+            || typeof message.content !== 'string' || !Number.isFinite(sequenceNo) || sequenceNo < 1) {
+            throw invalidStaffResponse('lịch sử');
+          }
+          messages.set(message.messageId, restMessageToStaffMessage({ ...message, sequenceNo }));
+        }
+        const next = staffSequence(raw.nextSeq);
+        if (!raw.hasMore) return {
+          conversation: { ...fallbackSummary, state: 'AGENT_ACTIVE', lastSeq: Math.max(fallbackSummary.lastSeq, next) },
+          messages: [...messages.values()].sort((a, b) => a.seq - b.seq), handoffEvents: []
+        };
+        if (next <= afterSeq) throw invalidStaffResponse('phân trang lịch sử');
+        afterSeq = next;
+      }
+      throw invalidStaffResponse('phân trang lịch sử');
     },
 
     async claimConversation(

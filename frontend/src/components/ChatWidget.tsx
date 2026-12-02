@@ -649,6 +649,41 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({
     [apiClient, handleSessionExpired, notifyError]
   );
 
+  const isConversationClosed = conversationStatus === 'CLOSED';
+
+  useEffect(() => {
+    if (apiClient.mode !== 'real' || !conversationId || !sessionToken || sessionExpired || isLoadingSession
+      || isConversationClosed) return;
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const poll = async () => {
+      try {
+        const page = await backfillAllPages(apiClient, conversationId, sessionToken, 0);
+        if (stopped || conversationIdRef.current !== conversationId || sessionTokenRef.current !== sessionToken) return;
+        setMessages((previous) => {
+          const acknowledged = new Set(previous.filter((message) => message.deliveryStatus === 'acked').map((message) => message.messageId));
+          return page.messages.every((message) => acknowledged.has(message.messageId))
+            ? previous : mergeWidgetMessages(previous, page.messages.map(toAckedWidgetItem));
+        });
+        lastSeenSeqRef.current = Math.max(lastSeenSeqRef.current, page.latestSeq);
+        if (page.status) {
+          setConversationStatus(page.status);
+          writeStoredGuestSession({ sessionToken, conversationId, status: page.status });
+        }
+      } catch (err) {
+        if (!stopped && err instanceof ApiException) {
+          if (err.payload.code === 'SESSION_EXPIRED') handleSessionExpired(err.payload);
+          else notifyError(err.payload);
+        }
+      } finally {
+        if (!stopped) timer = setTimeout(() => { void poll(); }, 3000);
+      }
+    };
+    timer = setTimeout(() => { void poll(); }, 3000);
+    return () => { stopped = true; clearTimeout(timer); };
+  }, [apiClient, conversationId, sessionToken, sessionExpired, isLoadingSession,
+    isConversationClosed, handleSessionExpired, notifyError]);
+
   useEffect(() => {
     if (!conversationId || !sessionToken || sessionExpired) {
       setWsState('DISCONNECTED');

@@ -60,4 +60,10 @@ describe('INT-FE-P0.1 Guest History REST contract', () => {
       .rejects.toMatchObject({ payload: { code: 'VALIDATION_ERROR', requestId: 'history-invalid' } });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+
+  it('maps backend string sequence numbers and current conversation status', async () => {
+    respond({ messages: [{ messageId: 'staff-2', sequenceNo: '2', senderType: 'STAFF' }], nextSeq: '2', hasMore: false, status: 'AGENT_ACTIVE' });
+    await expect(createRealChatApiClient().getMessages('conversation', 'token', 0))
+      .resolves.toMatchObject({ messages: [{ sequenceNo: 2 }], nextSeq: 2, status: 'AGENT_ACTIVE' });
+  });
 });

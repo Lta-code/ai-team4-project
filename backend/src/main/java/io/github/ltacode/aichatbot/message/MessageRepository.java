@@ -41,4 +41,14 @@ public interface MessageRepository extends JpaRepository<Message, UUID> {
             """, nativeQuery = true)
     List<Message> findOwnedHistoryPage(@Param("conversationId") UUID conversationId, @Param("sessionId") UUID sessionId,
                                        @Param("afterSeq") long afterSeq, @Param("rowLimit") int rowLimit);
+
+    @Query(value = """
+            SELECT m.* FROM public.messages m
+            JOIN public.conversations c ON c.id = m.conversation_id
+            WHERE m.conversation_id = :conversationId AND c.assigned_staff_id = :staffId
+                AND c.status = 'AGENT_ACTIVE' AND m.sequence_no > :afterSeq
+            ORDER BY m.sequence_no ASC LIMIT :rowLimit
+            """, nativeQuery = true)
+    List<Message> findAssignedHistoryPage(@Param("conversationId") UUID conversationId, @Param("staffId") UUID staffId,
+                                         @Param("afterSeq") long afterSeq, @Param("rowLimit") int rowLimit);
 }

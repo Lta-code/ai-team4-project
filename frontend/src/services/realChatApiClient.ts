@@ -210,7 +210,8 @@ export function createRealChatApiClient(): ChatApiClient {
           guestToken: token
         }
       );
-      const messages = Array.isArray(raw?.messages) ? raw.messages : [];
+      const messages = Array.isArray(raw?.messages)
+        ? raw.messages.map((message) => ({ ...message, sequenceNo: Number(message.sequenceNo) })) : [];
       const maxSeq = messages.reduce(
         (acc, item) => (item.sequenceNo > acc ? item.sequenceNo : acc),
         afterSeq
@@ -219,7 +220,7 @@ export function createRealChatApiClient(): ChatApiClient {
         conversationId: raw?.conversationId || conversationId,
         status: raw?.status,
         messages,
-        nextSeq: typeof raw?.nextSeq === 'number' ? raw.nextSeq : maxSeq,
+        nextSeq: Number.isSafeInteger(Number(raw?.nextSeq)) ? Number(raw?.nextSeq) : maxSeq,
         hasMore: Boolean(raw?.hasMore)
       };
     },

@@ -151,12 +151,19 @@ export function useStaffQueue(
     setSelectedConvId(summary.id);
     setConvDetail(summary);
     setHistoryError(null);
+    if (staffClient.mode === 'real' && summary.state !== 'AGENT_ACTIVE') return;
     try {
       const detail = await staffClient.getConversationDetail(session, summary.id, summary);
       if (request !== detailRequestRef.current || sessionRef.current !== session) return;
       setConvDetail(activeConversationRef.current?.id === summary.id
-        ? activeConversationRef.current : detail.conversation);
-      setConvMessages(detail.messages);
+        ? activeConversationRef.current : staffClient.mode === 'real' ? summary : detail.conversation);
+      if (activeConversationRef.current?.id === summary.id) {
+        const merged = new Map([...detail.messages, ...activeMessagesRef.current].map((message) => [message.id, message]));
+        activeMessagesRef.current = [...merged.values()].sort((a, b) => a.seq - b.seq);
+        setConvMessages(activeMessagesRef.current);
+      } else {
+        setConvMessages(detail.messages);
+      }
       setHandoffEvents(detail.handoffEvents);
     } catch (err) {
       if (request !== detailRequestRef.current || sessionRef.current !== session) return;
@@ -169,6 +176,22 @@ export function useStaffQueue(
       }
     }
   }, [handleApiError, session, staffClient]);
+
+  const activeConversationId = activeConversation?.id;
+  useEffect(() => {
+    if (staffClient.mode !== 'real' || !session || !activeConversationId
+      || selectedConvId !== activeConversationId) return;
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const poll = async () => {
+      const active = activeConversationRef.current;
+      if (stopped || !active) return;
+      await loadSelectedSummary(active);
+      if (!stopped) timer = setTimeout(() => { void poll(); }, 3000);
+    };
+    timer = setTimeout(() => { void poll(); }, 3000);
+    return () => { stopped = true; clearTimeout(timer); };
+  }, [activeConversationId, selectedConvId, session, staffClient.mode, loadSelectedSummary]);
 
   const reloadQueue = useCallback(
     async (opts?: { preserveFeedback?: boolean }): Promise<void> => {
