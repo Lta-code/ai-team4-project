@@ -32,11 +32,14 @@ export interface UseStaffQueueResult {
   conversations: ConversationSummaryDto[];
   selectedConvId: string;
   convDetail: ConversationSummaryDto | null;
+  activeConversation: ConversationSummaryDto | null;
   convMessages: MessageDto[];
   handoffEvents: HandoffEventDto[];
   wsState: WsConnectionState;
   isLoading: boolean;
+  isClaiming: boolean;
   error: ApiErrorResponse | null;
+  historyError: ApiErrorResponse | null;
   replyValidationError: string | null;
   notice: string | null;
   clearFeedback: () => void;
@@ -60,20 +63,56 @@ export function useStaffQueue(
     onSessionExpired
   } = options;
 
-  const [stateFilter, setStateFilter] = useState<ConversationState | 'ALL'>('ALL');
+  const [stateFilter, setStateFilter] = useState<ConversationState | 'ALL'>(
+    staffClient.mode === 'real' ? 'WAITING_AGENT' : 'ALL'
+  );
   const [conversations, setConversations] = useState<ConversationSummaryDto[]>([]);
   const [selectedConvId, setSelectedConvId] = useState<string>('');
   const [convDetail, setConvDetail] = useState<ConversationSummaryDto | null>(null);
+  const [activeConversation, setActiveConversation] = useState<ConversationSummaryDto | null>(null);
   const [convMessages, setConvMessages] = useState<MessageDto[]>([]);
   const [handoffEvents, setHandoffEvents] = useState<HandoffEventDto[]>([]);
   const [wsState, setWsState] = useState<WsConnectionState>('DISCONNECTED');
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isClaiming, setIsClaiming] = useState(false);
   const [error, setError] = useState<ApiErrorResponse | null>(null);
+  const [historyError, setHistoryError] = useState<ApiErrorResponse | null>(null);
   const [replyValidationError, setReplyValidationError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const selectedConvIdRef = useRef<string>('');
   selectedConvIdRef.current = selectedConvId;
+  const activeConversationRef = useRef<ConversationSummaryDto | null>(null);
+  const activeMessagesRef = useRef<MessageDto[]>([]);
+  const queueRequestRef = useRef(0);
+  const detailRequestRef = useRef(0);
+  const claimInFlightRef = useRef(false);
+  const sessionRef = useRef(session);
+  sessionRef.current = session;
+
+  useEffect(() => {
+    queueRequestRef.current += 1;
+    detailRequestRef.current += 1;
+    activeConversationRef.current = null;
+    activeMessagesRef.current = [];
+    claimInFlightRef.current = false;
+    setActiveConversation(null);
+    setIsClaiming(false);
+    selectedConvIdRef.current = '';
+    setSelectedConvId('');
+    setConversations([]);
+    setConvDetail(null);
+    setConvMessages([]);
+    setHandoffEvents([]);
+    setHistoryError(null);
+    setError(null);
+    setNotice(null);
+    setReplyValidationError(null);
+    return () => {
+      queueRequestRef.current += 1;
+      detailRequestRef.current += 1;
+    };
+  }, [session]);
 
   const handleApiError = useCallback(
     (err: unknown): ApiErrorResponse | null => {
@@ -101,6 +140,36 @@ export function useStaffQueue(
     setReplyValidationError(null);
   }, []);
 
+  const loadSelectedSummary = useCallback(async (summary: ConversationSummaryDto): Promise<void> => {
+    if (!session) return;
+    const request = ++detailRequestRef.current;
+    if (selectedConvIdRef.current !== summary.id) {
+      setConvMessages(activeConversationRef.current?.id === summary.id ? activeMessagesRef.current : []);
+      setHandoffEvents([]);
+    }
+    selectedConvIdRef.current = summary.id;
+    setSelectedConvId(summary.id);
+    setConvDetail(summary);
+    setHistoryError(null);
+    try {
+      const detail = await staffClient.getConversationDetail(session, summary.id, summary);
+      if (request !== detailRequestRef.current || sessionRef.current !== session) return;
+      setConvDetail(activeConversationRef.current?.id === summary.id
+        ? activeConversationRef.current : detail.conversation);
+      setConvMessages(detail.messages);
+      setHandoffEvents(detail.handoffEvents);
+    } catch (err) {
+      if (request !== detailRequestRef.current || sessionRef.current !== session) return;
+      if (err instanceof ApiException && err.payload.code === 'SESSION_EXPIRED') {
+        handleApiError(err);
+      } else {
+        setHistoryError(err instanceof ApiException ? sanitizeSafeErrorForDisplay(err.payload) : {
+          code: 'VALIDATION_ERROR', message: 'Không thể tải lịch sử hội thoại.', requestId: `req_history_${Date.now()}`
+        });
+      }
+    }
+  }, [handleApiError, session, staffClient]);
+
   const reloadQueue = useCallback(
     async (opts?: { preserveFeedback?: boolean }): Promise<void> => {
       if (!session) {
@@ -114,38 +183,34 @@ export function useStaffQueue(
       if (!opts?.preserveFeedback) {
         setError(null);
       }
+      const request = ++queueRequestRef.current;
       setIsLoading(true);
       try {
         const list = await staffClient.getQueue(session, stateFilter);
-        setConversations(list);
-
-        if (list.length === 0) {
+        if (request !== queueRequestRef.current || sessionRef.current !== session) return;
+        const active = activeConversationRef.current;
+        setConversations(active ? list.filter((item) => item.id !== active.id) : list);
+        const currentId = selectedConvIdRef.current;
+        const matched = (active?.id === currentId ? active : list.find((item) => item.id === currentId))
+          || list[0] || active;
+        if (!matched) {
+          detailRequestRef.current += 1;
+          selectedConvIdRef.current = '';
           setSelectedConvId('');
           setConvDetail(null);
           setConvMessages([]);
           setHandoffEvents([]);
+          setHistoryError(null);
           return;
         }
-
-        const currentId = selectedConvIdRef.current;
-        const matched = list.find((c) => c.id === currentId) || list[0];
-        setSelectedConvId(matched.id);
-
-        const detail = await staffClient.getConversationDetail(
-          session,
-          matched.id,
-          matched
-        );
-        setConvDetail(detail.conversation);
-        setConvMessages(detail.messages);
-        setHandoffEvents(detail.handoffEvents);
+        void loadSelectedSummary(matched);
       } catch (err) {
-        handleApiError(err);
+        if (request === queueRequestRef.current && sessionRef.current === session) handleApiError(err);
       } finally {
-        setIsLoading(false);
+        if (request === queueRequestRef.current && sessionRef.current === session) setIsLoading(false);
       }
     },
-    [handleApiError, session, staffClient, stateFilter]
+    [handleApiError, loadSelectedSummary, session, staffClient, stateFilter]
   );
 
   useEffect(() => {
@@ -181,43 +246,54 @@ export function useStaffQueue(
       if (!session) {
         return;
       }
-      setSelectedConvId(convId);
       setError(null);
       setReplyValidationError(null);
       setNotice(null);
-      try {
-        const summary = conversations.find((c) => c.id === convId);
-        const detail = await staffClient.getConversationDetail(
-          session,
-          convId,
-          summary
-        );
-        setConvDetail(detail.conversation);
-        setConvMessages(detail.messages);
-        setHandoffEvents(detail.handoffEvents);
-      } catch (err) {
-        handleApiError(err);
-      }
+      const summary = conversations.find((c) => c.id === convId)
+        || (activeConversationRef.current?.id === convId ? activeConversationRef.current : null);
+      if (summary) await loadSelectedSummary(summary);
     },
-    [conversations, handleApiError, session, staffClient]
+    [conversations, loadSelectedSummary, session]
   );
 
   const claimSelected = useCallback(async (): Promise<void> => {
-    if (!session || !convDetail) {
+    if (!session || !convDetail || claimInFlightRef.current) {
       return;
     }
+    if (staffClient.mode === 'real' && (session.user.role !== 'STAFF' || convDetail.state !== 'WAITING_AGENT')) return;
+    claimInFlightRef.current = true;
+    setIsClaiming(true);
     setError(null);
     setNotice(null);
     try {
-      await staffClient.claimConversation(session, convDetail.id);
+      const claimed = await staffClient.claimConversation(session, convDetail.id);
+      if (sessionRef.current !== session) return;
+      if (staffClient.mode === 'real') {
+        const active = { ...convDetail, ...claimed,
+          guestDisplayName: convDetail.guestDisplayName, lastMessagePreview: convDetail.lastMessagePreview };
+        if (activeConversationRef.current?.id !== active.id) activeMessagesRef.current = [];
+        activeConversationRef.current = active;
+        setActiveConversation(active);
+        detailRequestRef.current += 1;
+        queueRequestRef.current += 1;
+        selectedConvIdRef.current = active.id;
+        setSelectedConvId(active.id);
+        setConvDetail(active);
+      }
       setNotice(
         `Đã tiếp nhận hội thoại ${convDetail.id} dưới tên ${session.user.fullName}.`
       );
       await reloadQueue({ preserveFeedback: true });
     } catch (err) {
+      if (sessionRef.current !== session) return;
       const safe = handleApiError(err);
       if (safe && (safe.code === 'CONFLICT' || safe.code === 'NOT_FOUND')) {
         await reloadQueue({ preserveFeedback: true });
+      }
+    } finally {
+      if (sessionRef.current === session) {
+        claimInFlightRef.current = false;
+        setIsClaiming(false);
       }
     }
   }, [convDetail, handleApiError, reloadQueue, session, staffClient]);
@@ -225,6 +301,11 @@ export function useStaffQueue(
   const sendReply = useCallback(
     async (content: string): Promise<boolean> => {
       if (!session || !convDetail) {
+        return false;
+      }
+      if (staffClient.mode === 'real' && (session.user.role !== 'STAFF'
+        || convDetail.state !== 'AGENT_ACTIVE' || activeConversationRef.current?.id !== convDetail.id)) {
+        setError({ code: 'FORBIDDEN', message: 'Cần tiếp nhận hội thoại trước khi gửi phản hồi.', requestId: `req_reply_${Date.now()}` });
         return false;
       }
       const trimmed = content.trim();
@@ -243,10 +324,16 @@ export function useStaffQueue(
       setError(null);
       setNotice(null);
       try {
-        await staffClient.sendStaffMessage(session, convDetail.id, {
+        const sent = await staffClient.sendStaffMessage(session, convDetail.id, {
           clientMessageId: generateClientMessageId(),
           content: trimmed
         });
+        if (sessionRef.current !== session) return false;
+        if (staffClient.mode === 'real' && activeConversationRef.current?.id === convDetail.id) {
+          activeMessagesRef.current = [...activeMessagesRef.current.filter((item) => item.id !== sent.id), sent]
+            .sort((a, b) => a.seq - b.seq);
+          if (selectedConvIdRef.current === convDetail.id) setConvMessages(activeMessagesRef.current);
+        }
         await reloadQueue({ preserveFeedback: true });
         return true;
       } catch (err) {
@@ -312,11 +399,14 @@ export function useStaffQueue(
     conversations,
     selectedConvId,
     convDetail,
+    activeConversation,
     convMessages,
     handoffEvents,
     wsState,
     isLoading,
+    isClaiming,
     error,
+    historyError,
     replyValidationError,
     notice,
     clearFeedback,

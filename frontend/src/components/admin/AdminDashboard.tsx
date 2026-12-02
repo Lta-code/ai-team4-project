@@ -147,7 +147,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   }
 
   const isAdmin = session.user.role === 'ADMIN';
-  const activeError = activeTab === 'QUEUE' ? queue.error : catalog.error;
+  const activeError = activeTab === 'QUEUE' ? queue.error || queue.historyError : catalog.error;
   const activeNotice = activeTab === 'QUEUE' ? queue.notice : catalog.notice;
   const isStaffWsOffline =
     queue.wsState === 'DISCONNECTED' || queue.wsState === 'RECONNECTING';
@@ -347,7 +347,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <aside aria-label="Danh sách hàng đợi hội thoại" className="queue-sidebar">
             <div className="filter-pills">
               {(
-                ['ALL', 'WAITING_AGENT', 'AGENT_ACTIVE', 'BOT_ACTIVE', 'CLOSED'] as const
+                staffClient.mode === 'real' ? ['WAITING_AGENT'] as const
+                  : ['ALL', 'WAITING_AGENT', 'AGENT_ACTIVE', 'BOT_ACTIVE', 'CLOSED'] as const
               ).map((st: ConversationState | 'ALL') => (
                 <button
                   key={st}
@@ -359,6 +360,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </button>
               ))}
             </div>
+            {queue.activeConversation && (
+              <button type="button" className="queue-item"
+                data-testid={`active-conversation-${queue.activeConversation.id}`}
+                onClick={() => { void queue.selectConversation(queue.activeConversation!.id); }}>
+                Đang xử lý: {queue.activeConversation.guestDisplayName}
+              </button>
+            )}
             <div className="queue-list" data-testid="staff-queue-list">
               {queue.conversations.map((c) => (
                 <button
@@ -413,7 +421,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       type="button"
                       className="btn-claim"
                       data-testid="btn-claim-conversation"
-                      disabled={queue.convDetail.state === 'CLOSED'}
+                      disabled={queue.convDetail.state === 'CLOSED' || (staffClient.mode === 'real'
+                        && (queue.isClaiming || session.user.role !== 'STAFF' || queue.convDetail.state !== 'WAITING_AGENT'))}
                       onClick={() => {
                         void queue.claimSelected();
                       }}
@@ -424,7 +433,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       type="button"
                       className="btn-secondary-xs"
                       data-testid="btn-return-to-bot"
-                      disabled={queue.convDetail.state === 'CLOSED'}
+                      disabled={queue.convDetail.state === 'CLOSED' || staffClient.mode === 'real'}
                       onClick={() => {
                         void queue.returnToBot();
                       }}
@@ -435,7 +444,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       type="button"
                       className="btn-danger-xs"
                       data-testid="btn-close-conversation"
-                      disabled={queue.convDetail.state === 'CLOSED'}
+                      disabled={queue.convDetail.state === 'CLOSED' || staffClient.mode === 'real'}
                       onClick={() => {
                         void queue.closeSelected();
                       }}
@@ -511,13 +520,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             queue.clearReplyValidationError();
                           }
                         }}
-                        disabled={queue.convDetail.state === 'CLOSED'}
+                        disabled={queue.convDetail.state === 'CLOSED' || (staffClient.mode === 'real'
+                          && queue.activeConversation?.id !== queue.convDetail.id)}
                       />
                       <button
                         type="submit"
                         className="btn-primary"
                         data-testid="staff-reply-submit"
-                        disabled={queue.convDetail.state === 'CLOSED'}
+                        disabled={queue.convDetail.state === 'CLOSED' || (staffClient.mode === 'real'
+                          && queue.activeConversation?.id !== queue.convDetail.id)}
                       >
                         <Send size={14} aria-hidden="true" /> Gửi Staff
                       </button>

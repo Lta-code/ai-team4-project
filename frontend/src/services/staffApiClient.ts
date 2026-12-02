@@ -10,7 +10,6 @@ import type {
   ProductDto,
   ProductUpsertRequest,
   RestMessageDto,
-  RestMessagesPageResponse,
   StaffAuthSession,
   StaffLoginRequest,
   StaffUserDto
@@ -192,15 +191,34 @@ function normalizeConversationSummary(raw: unknown): ConversationSummaryDto | nu
         ? obj.lastSeq
         : typeof obj.lastMessageSeq === 'number'
           ? obj.lastMessageSeq
-          : 0,
+          : typeof obj.lastMessageSeq === 'string' && Number.isSafeInteger(Number(obj.lastMessageSeq))
+            ? Number(obj.lastMessageSeq)
+            : 0,
     lastMessagePreview:
       typeof obj.lastMessagePreview === 'string' ? obj.lastMessagePreview : '',
     lastIntent: (obj.lastIntent as ConversationSummaryDto['lastIntent']) ?? null,
     lastDecision: (obj.lastDecision as ConversationSummaryDto['lastDecision']) ?? null,
     unreadForStaff: typeof obj.unreadForStaff === 'number' ? obj.unreadForStaff : 0,
     updatedAt:
-      typeof obj.updatedAt === 'string' ? obj.updatedAt : new Date().toISOString()
+      typeof obj.updatedAt === 'string' ? obj.updatedAt
+        : typeof obj.createdAt === 'string' ? obj.createdAt : new Date().toISOString()
   };
+}
+
+function invalidStaffResponse(resource: string): ApiException {
+  return new ApiException(502, {
+    code: 'VALIDATION_ERROR',
+    message: `Phản hồi ${resource} từ máy chủ không đúng định dạng.`,
+    requestId: `req_staff_${Date.now()}`
+  });
+}
+
+function staffSequence(value: unknown): number {
+  if (typeof value !== 'string' || !/^(0|[1-9][0-9]*)$/.test(value)) {
+    return NaN;
+  }
+  const sequence = Number(value);
+  return Number.isSafeInteger(sequence) ? sequence : NaN;
 }
 
 function restMessageToStaffMessage(msg: RestMessageDto): MessageDto {
@@ -525,7 +543,7 @@ function createRealStaffApiClient(): StaffApiClient {
               ? rawUser.id
               : typeof rawUser?.staffUserId === 'string'
                 ? rawUser.staffUserId
-                : email,
+                : typeof rawUser?.staffId === 'string' ? rawUser.staffId : email,
           fullName:
             typeof rawUser?.fullName === 'string'
               ? rawUser.fullName
@@ -540,64 +558,38 @@ function createRealStaffApiClient(): StaffApiClient {
 
     async getQueue(
       session: StaffAuthSession,
-      stateFilter: ConversationState | 'ALL' = 'ALL'
+      _stateFilter: ConversationState | 'ALL' = 'ALL'
     ): Promise<ConversationSummaryDto[]> {
-      const query =
-        stateFilter !== 'ALL' ? `?status=${encodeURIComponent(stateFilter)}` : '';
-      const raw = await apiFetch<unknown>(`/api/v1/staff/queue${query}`, {
+      const raw = await apiFetch<{ conversations?: unknown[] } | null>('/api/v1/staff/queue?page=0&pageSize=50', {
         method: 'GET',
         staffToken: session.token
       });
+      if (!Array.isArray(raw?.conversations)) {
+        throw invalidStaffResponse('hàng chờ');
+      }
       const list: ConversationSummaryDto[] = [];
-      for (const item of unwrapArray(raw)) {
+      for (const item of raw.conversations) {
         const normalized = normalizeConversationSummary(item);
-        if (normalized) {
-          list.push(normalized);
+        if (!normalized || !item || typeof item !== 'object'
+          || !('status' in item) || item.status !== 'WAITING_AGENT'
+          || !('createdAt' in item) || typeof item.createdAt !== 'string') {
+          throw invalidStaffResponse('hàng chờ');
         }
+        list.push(normalized);
       }
       return list;
     },
 
     async getConversationDetail(
-      session: StaffAuthSession,
-      conversationId: string,
-      fallbackSummary?: ConversationSummaryDto
+      _session: StaffAuthSession,
+      _conversationId: string,
+      _fallbackSummary?: ConversationSummaryDto
     ): Promise<StaffConversationDetailResponse> {
-      const encoded = encodeURIComponent(conversationId);
-      const raw = await apiFetch<Partial<RestMessagesPageResponse>>(
-        `/api/v1/conversations/${encoded}/messages?afterSeq=0&limit=100`,
-        {
-          method: 'GET',
-          staffToken: session.token
-        }
-      );
-      const messages = Array.isArray(raw?.messages)
-        ? raw.messages.map(restMessageToStaffMessage)
-        : [];
-      const summary: ConversationSummaryDto = fallbackSummary
-        ? Object.assign({}, fallbackSummary, {
-            state: raw?.status || fallbackSummary.state
-          })
-        : {
-            id: conversationId,
-            customerSessionId: '',
-            guestDisplayName: `Khách ${conversationId.slice(0, 8)}`,
-            state: raw?.status || 'WAITING_AGENT',
-            assignedStaffId: null,
-            assignedStaffName: null,
-            lastSeq: raw?.nextSeq || 0,
-            lastMessagePreview:
-              messages.length > 0 ? messages[messages.length - 1].content : '',
-            lastIntent: null,
-            lastDecision: null,
-            unreadForStaff: 0,
-            updatedAt: new Date().toISOString()
-          };
-      return {
-        conversation: summary,
-        messages,
-        handoffEvents: []
-      };
+      throw new ApiException(501, {
+        code: 'VALIDATION_ERROR',
+        message: 'Chưa thể tải lịch sử hội thoại cho nhân viên. Bạn vẫn có thể tiếp nhận và gửi phản hồi.',
+        requestId: `req_staff_history_${Date.now()}`
+      });
     },
 
     async claimConversation(
@@ -605,29 +597,20 @@ function createRealStaffApiClient(): StaffApiClient {
       conversationId: string
     ): Promise<ConversationSummaryDto> {
       const encoded = encodeURIComponent(conversationId);
-      const raw = await apiFetch<unknown>(
+      const raw = await apiFetch<Record<string, unknown> | null>(
         `/api/v1/staff/conversations/${encoded}/claim`,
         {
           method: 'POST',
           staffToken: session.token
         }
       );
-      return (
-        normalizeConversationSummary(raw) || {
-          id: conversationId,
-          customerSessionId: '',
-          guestDisplayName: `Khách ${conversationId.slice(0, 8)}`,
-          state: 'AGENT_ACTIVE',
-          assignedStaffId: session.user.id,
-          assignedStaffName: session.user.fullName,
-          lastSeq: 0,
-          lastMessagePreview: '',
-          lastIntent: null,
-          lastDecision: null,
-          unreadForStaff: 0,
-          updatedAt: new Date().toISOString()
-        }
-      );
+      if (!raw || raw.conversationId !== conversationId || raw.status !== 'AGENT_ACTIVE'
+        || raw.assignedToMe !== true || typeof raw.assignedStaffId !== 'string' || !raw.assignedStaffId
+        || !Number.isFinite(staffSequence(raw.lastMessageSeq))
+        || typeof raw.createdAt !== 'string' || typeof raw.updatedAt !== 'string') {
+        throw invalidStaffResponse('tiếp nhận hội thoại');
+      }
+      return { ...normalizeConversationSummary(raw)!, assignedStaffName: session.user.fullName };
     },
 
     async sendStaffMessage(
@@ -644,7 +627,14 @@ function createRealStaffApiClient(): StaffApiClient {
           body: payload
         }
       );
-      return restMessageToStaffMessage(raw);
+      const sequenceNo = staffSequence(raw?.sequenceNo);
+      if (!raw || typeof raw.messageId !== 'string' || !raw.messageId
+        || raw.conversationId !== conversationId || raw.clientMessageId !== payload.clientMessageId
+        || raw.senderType !== 'STAFF' || raw.content !== payload.content
+        || typeof raw.createdAt !== 'string' || !Number.isFinite(sequenceNo) || sequenceNo < 1) {
+        throw invalidStaffResponse('gửi phản hồi');
+      }
+      return restMessageToStaffMessage({ ...raw, sequenceNo, senderName: session.user.fullName });
     },
 
     async returnToBot(
