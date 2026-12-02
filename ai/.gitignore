@@ -1,0 +1,14 @@
+# Môi trường Python và cấu hình máy cá nhân
+/.venv/
+/.env
+
+# Cache và file tạm từ Jupyter, VS Code
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+tempCodeRunnerFile.py
+
+# Checkpoint PhoBERT và file ZIP để chia sẻ riêng
+/artifacts/
+joint_model.pt
+phobert_intent_ner_8epoch.zip

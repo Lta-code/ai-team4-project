@@ -1,0 +1,31 @@
+{
+  "method": "POST",
+  "path": "/v1/analyze",
+  "request": {
+    "text": "Tìm áo thun đen size L dưới 300k"
+  },
+  "response_status": 200,
+  "response": {
+    "intent": "PRODUCT_RECOMMENDATION",
+    "confidence": 0.96,
+    "model_version": "phobert-joint-v1",
+    "entities": [
+      {
+        "type": "PRODUCT",
+        "text": "áo thun"
+      },
+      {
+        "type": "COLOR",
+        "text": "đen"
+      }
+    ],
+    "filters": {
+      "size": "L",
+      "height_cm": null,
+      "weight_kg": null,
+      "price_min": null,
+      "price_max": 299999,
+      "order_code": null
+    }
+  }
+}
