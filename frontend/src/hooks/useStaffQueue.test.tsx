@@ -165,6 +165,27 @@ describe('INT-FE-P0.3B waiting queue and claimed conversation lifecycle', () => 
     expect(result.current.conversations).toEqual([]);
   });
 
+  it('updates active customer identity and existing sender labels after Guest login without duplicate messages or reconnect', async () => {
+    const message = { id: 'customer-m1', conversationId: waiting.id, seq: 1, clientMessageId: 'customer-key', senderType: 'CUSTOMER' as const,
+      senderName: 'Khách vãng lai', content: 'Xin chào', createdAt: waiting.updatedAt, prediction: null, suggestedProducts: [], quickReplies: [] };
+    vi.mocked(client.getConversationDetail).mockResolvedValue({ conversation: claimed, messages: [message], handoffEvents: [] });
+    const { result } = renderHook(useQueue);
+    await waitFor(() => expect(result.current.convDetail?.id).toBe(waiting.id));
+    await act(async () => { await result.current.claimSelected(); });
+    await waitFor(() => expect(result.current.convMessages[0]?.senderName).toBe('Khách vãng lai'));
+    const customer = { id: 'customer-a', fullName: 'Nguyễn Văn An', username: 'an.one' };
+    vi.mocked(client.getConversationDetail).mockResolvedValue({
+      conversation: { ...claimed, customer, guestDisplayName: customer.fullName },
+      messages: [{ ...message, senderName: 'Nguyễn Văn An (@an.one)' }], handoffEvents: []
+    });
+    await act(async () => { await result.current.selectConversation(waiting.id); });
+    expect(result.current.activeConversation).toMatchObject({ customer, assignedStaffId: 'staff-id', state: 'AGENT_ACTIVE' });
+    expect(result.current.convDetail?.customer).toEqual(customer);
+    expect(result.current.convMessages).toHaveLength(1);
+    expect(result.current.convMessages[0].senderName).toBe('Nguyễn Văn An (@an.one)');
+    expect(connect).toHaveBeenCalledTimes(1);
+  });
+
   it('shows only the waiting filter in real mode and exposes the claimed session outside the queue', async () => {
     render(<AdminDashboard syncRevision={0} staffClient={client} stompConnect={connect} initialSession={session} />);
     expect(screen.queryByRole('button', { name: /^BOT_ACTIVE$/ })).not.toBeInTheDocument();

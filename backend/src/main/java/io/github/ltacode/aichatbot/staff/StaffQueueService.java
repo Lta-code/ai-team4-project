@@ -32,5 +32,7 @@ class StaffQueueService {
 
     record QueuePage(List<QueueItem> conversations, int page, int pageSize, boolean hasMore) { }
 
-    record QueueItem(UUID conversationId, String status, Instant createdAt) { }
+    record QueueItem(UUID conversationId, String status, Instant createdAt, io.github.ltacode.aichatbot.customer.CustomerIdentity customer) {
+        QueueItem(UUID id,String status,Instant created) { this(id,status,created,null); }
+    }
 }

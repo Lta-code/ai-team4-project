@@ -24,11 +24,20 @@ public class GuestSessionService {
 
     @Transactional
     public GuestSessionResponse create() {
+        return create(null);
+    }
+
+    @Transactional
+    public GuestSessionResponse create(io.github.ltacode.aichatbot.customer.CustomerAuthService.Login login) {
         var issued = tokens.issue();
         CustomerSession session = new CustomerSession();
         session.setPublicTokenHash(issued.tokenHash());
         session.setCreatedAt(issued.createdAt());
         session.setExpiresAt(issued.expiresAt());
+        if (login!=null) {
+            session.setCustomerId(login.account().id());
+            session.setAccountSessionId(login.sessionId());
+        }
         // The conversation holds a scalar FK, so flush its parent first in this transaction.
         UUID sessionId = sessions.saveAndFlush(session).getId();
 

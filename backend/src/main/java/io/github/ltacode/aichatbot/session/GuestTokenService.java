@@ -91,6 +91,10 @@ public class GuestTokenService {
         if (!clock.instant().isBefore(expiresAt)) {
             return Validation.EXPIRED;
         }
+        if (session.getCustomerId()!=null && (session.getAccountSessionId()==null
+                || !sessions.accountSessionActive(session.getAccountSessionId(),session.getCustomerId()))) {
+            return Validation.EXPIRED;
+        }
         return new Validation(Optional.ofNullable(session.getId()), false);
     }
 

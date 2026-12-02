@@ -26,12 +26,17 @@ public class GuestConversationInterceptor implements HandlerInterceptor {
     private final GuestAuthenticationService authentication;
     private final ConversationOwnershipService ownership;
     private final ObjectMapper mapper;
+    private io.github.ltacode.aichatbot.customer.CustomerAuthService customers;
 
     public GuestConversationInterceptor(GuestAuthenticationService authentication,
                                         ConversationOwnershipService ownership, ObjectMapper mapper) {
         this.authentication = authentication;
         this.ownership = ownership;
         this.mapper = mapper;
+    }
+
+    public GuestConversationInterceptor customerIdentity(io.github.ltacode.aichatbot.customer.CustomerAuthService service) {
+        customers=service; return this;
     }
 
     @Override
@@ -62,6 +67,10 @@ public class GuestConversationInterceptor implements HandlerInterceptor {
                 return deny(response, HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "conversationId phải là UUID hợp lệ", requestId);
             }
             GuestPrincipal principal = result.principal().orElseThrow();
+            if (customers!=null && !customers.mayUseGuest(principal.sessionId(),
+                    io.github.ltacode.aichatbot.customer.CustomerAuthController.cookie(request))) {
+                return deny(response,HttpStatus.NOT_FOUND,"NOT_FOUND","Không tìm thấy conversation",requestId);
+            }
             if (ownership.findOwned(conversationId, principal).isEmpty()) {
                 return deny(response, HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy conversation", requestId);
             }

@@ -11,10 +11,12 @@ import org.springframework.stereotype.Repository;
 @Profile("(local | test) & !migration")
 class StaffQueueRepository {
     static final String QUERY = """
-            SELECT id, status, created_at
-            FROM public.conversations
-            WHERE status = 'WAITING_AGENT' AND assigned_staff_id IS NULL
-            ORDER BY created_at, id
+            SELECT c.id, c.status, c.created_at, a.id AS account_id, a.full_name, a.username
+            FROM public.conversations c
+            JOIN public.customer_sessions s ON s.id=c.customer_session_id
+            LEFT JOIN public.customers a ON a.id=s.customer_id
+            WHERE c.status = 'WAITING_AGENT' AND c.assigned_staff_id IS NULL
+            ORDER BY c.created_at, c.id
             LIMIT :limit OFFSET :offset
             """;
 
@@ -27,7 +29,9 @@ class StaffQueueRepository {
     List<StaffQueueService.QueueItem> list(int limit, long offset) {
         return db.sql(QUERY).param("limit", limit).param("offset", offset)
                 .query((row, index) -> new StaffQueueService.QueueItem(row.getObject("id", UUID.class),
-                        row.getString("status"), row.getObject("created_at", OffsetDateTime.class).toInstant()))
+                        row.getString("status"), row.getObject("created_at", OffsetDateTime.class).toInstant(),
+                        row.getObject("account_id",UUID.class)==null ? null : new io.github.ltacode.aichatbot.customer.CustomerIdentity(
+                                row.getObject("account_id",UUID.class),row.getString("full_name"),row.getString("username"))))
                 .list();
     }
 }

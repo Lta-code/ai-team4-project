@@ -34,11 +34,15 @@ public class GuestSessionController {
 
     private final GuestSessionService sessions;
     private final JsonFactory json;
+    private io.github.ltacode.aichatbot.customer.CustomerAuthService customers;
 
     public GuestSessionController(GuestSessionService sessions, ObjectMapper mapper) {
         this.sessions = sessions;
         this.json = mapper.getFactory();
     }
+
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    void customerIdentity(io.github.ltacode.aichatbot.customer.CustomerAuthService customers) { this.customers=customers; }
 
     @PostMapping(path = "/api/v1/guest-sessions", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> create(HttpServletRequest request) {
@@ -60,7 +64,8 @@ public class GuestSessionController {
 
         try {
             // The transactional service proxy commits before returning the response to this controller.
-            return response(HttpStatus.CREATED, requestId).body(sessions.create());
+            var login=customers==null ? null : customers.resolve(io.github.ltacode.aichatbot.customer.CustomerAuthController.cookie(request));
+            return response(HttpStatus.CREATED, requestId).body(login==null ? sessions.create() : sessions.create(login));
         } catch (CannotCreateTransactionException | DataAccessResourceFailureException
                  | TransientDataAccessResourceException failure) {
             log.warn("Guest session unavailable requestId={}", requestId);

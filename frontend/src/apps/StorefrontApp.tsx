@@ -32,8 +32,10 @@ import { ProductCatalog } from '../components/storefront/ProductCatalog';
 import { ProductDetailModal } from '../components/storefront/ProductDetailModal';
 import { CartCheckoutDrawer } from '../components/storefront/CartCheckoutDrawer';
 import { OrderTrackerModal } from '../components/storefront/OrderTrackerModal';
+import { CustomerAccountMenu, useCustomerAuth } from '../customer/CustomerAuth';
 
 export function StorefrontApp() {
+  const customerAuth = useCustomerAuth();
   const [faultConfig, setFaultConfig] = useState<MockNetworkFaultConfig>(() =>
     getFaultConfig()
   );
@@ -116,6 +118,7 @@ export function StorefrontApp() {
           </nav>
 
           <div className="topbar-actions">
+            <CustomerAccountMenu />
             <button
               type="button"
               className="btn-ghost"
@@ -299,7 +302,8 @@ export function StorefrontApp() {
           </div>
         </section>
 
-        <ChatWidget
+        {customerAuth.ready && <ChatWidget
+          key={customerAuth.chatEpoch}
           variant="floating"
           defaultCollapsed={true}
           openTrigger={chatOpenTrigger}
@@ -311,7 +315,7 @@ export function StorefrontApp() {
           qaAction={qaAction}
           onQaActionConsumed={() => setQaAction(null)}
           onLastAttemptChange={setHasLastAttempt}
-        />
+        />}
 
         <ProductDetailModal
           product={selectedProduct}

@@ -24,7 +24,7 @@ function dualWebRouteRewritePlugin(): Plugin {
       res.end();
       return;
     }
-    if (pathname === '/client4' || pathname === '/client4/') {
+    if (pathname === '/client4' || pathname === '/client4/' || pathname === '/login' || pathname === '/register') {
       req.url = query ? `/client4.html?${query}` : '/client4.html';
     } else if (pathname === '/admin4' || pathname === '/admin4/') {
       req.url = query ? `/admin4.html?${query}` : '/admin4.html';

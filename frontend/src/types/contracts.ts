@@ -316,6 +316,7 @@ export interface MessageDto {
 }
 
 export interface ConversationSummaryDto {
+  customer?: { id: string; fullName: string; username: string } | null;
   id: string;
   customerSessionId: string;
   guestDisplayName: string;

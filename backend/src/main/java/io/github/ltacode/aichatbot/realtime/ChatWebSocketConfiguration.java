@@ -50,6 +50,16 @@ class ChatWebSocketConfiguration implements WebSocketMessageBrokerConfigurer {
     private final TaskScheduler scheduler;
     private final List<String> origins;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    ChatWebSocketConfiguration(GuestAuthenticationService guests, StaffAuthentication staff, ConversationRepository conversations,
+                               PlatformTransactionManager transactions,
+                               @Lazy @Qualifier("messageBrokerTaskScheduler") TaskScheduler scheduler,
+                               @Value("${chatbot.websocket.allowed-origins}") String configuredOrigins,
+                               io.github.ltacode.aichatbot.customer.CustomerAuthService customers) {
+        this(guests,staff,conversations,transactions,scheduler,configuredOrigins);
+        inbound.customerIdentity(customers::mayUseGuest);
+    }
+
     ChatWebSocketConfiguration(GuestAuthenticationService guests, StaffAuthentication staff, ConversationRepository conversations,
                                PlatformTransactionManager transactions,
                                @Lazy @Qualifier("messageBrokerTaskScheduler") TaskScheduler scheduler,
@@ -131,6 +141,8 @@ class ChatWebSocketConfiguration implements WebSocketMessageBrokerConfigurer {
                 response.setStatusCode(HttpStatus.BAD_REQUEST);
                 return false;
             }
+            String cookie=io.github.ltacode.aichatbot.customer.CustomerAuthController.cookieHeader(request.getHeaders().getFirst(HttpHeaders.COOKIE));
+            if (cookie!=null) attributes.put(ChatStompInterceptor.CUSTOMER_COOKIE,cookie);
             return true;
         }
 

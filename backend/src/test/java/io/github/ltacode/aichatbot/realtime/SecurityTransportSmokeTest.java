@@ -76,6 +76,7 @@ import static org.mockito.Mockito.when;
 @ActiveProfiles("test")
 @ExtendWith(OutputCaptureExtension.class)
 class SecurityTransportSmokeTest {
+    @MockitoBean private io.github.ltacode.aichatbot.customer.CustomerAuthService customerAuth;
     private static final String ORIGIN = "http://localhost:8080";
     private static final String GUEST_TOKEN = "A".repeat(43);
     private static final UUID CHAT_ID = UUID.fromString("00000001-1111-4111-8111-000000000001");
@@ -103,6 +104,7 @@ class SecurityTransportSmokeTest {
 
     @BeforeEach
     void useSyntheticGuest() {
+        when(customerAuth.mayUseGuest(GUEST.sessionId(),null)).thenReturn(true);
         events.subscribers.clear();
         when(guestAuthentication.authenticate(GUEST_TOKEN))
                 .thenReturn(new GuestAuthenticationService.Authentication(Optional.of(GUEST), false));

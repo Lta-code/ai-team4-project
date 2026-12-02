@@ -28,6 +28,10 @@ final class ChatStompInterceptor implements ChannelInterceptor {
     private final GuestAuthenticationService guests;
     private final StaffAuthentication staff;
     private final ChatSubscriptionAuthorization subscriptions;
+    static final String CUSTOMER_COOKIE = ChatStompInterceptor.class.getName()+".customerCookie";
+    private java.util.function.BiPredicate<UUID,String> customerIdentity = (id,cookie) -> true;
+
+    void customerIdentity(java.util.function.BiPredicate<UUID,String> guard) { customerIdentity=guard; }
 
     ChatStompInterceptor(GuestAuthenticationService guests, StaffAuthentication staff,
                          ChatSubscriptionAuthorization subscriptions) {
@@ -67,8 +71,9 @@ final class ChatStompInterceptor implements ChannelInterceptor {
                 }
                 String token = match.group(2);
                 boolean guest = match.group(1).equalsIgnoreCase("Guest");
-                var identity = verify(token, guest);
-                var connection = new SocketIdentity(token, guest, identity);
+                String customerCookie=(String)attributes.get(CUSTOMER_COOKIE);
+                var identity = verify(token, guest,customerCookie);
+                var connection = new SocketIdentity(token, guest, identity,customerCookie);
                 attributes.put(SOCKET, connection);
                 frame.setUser(connection);
             }
@@ -79,7 +84,7 @@ final class ChatStompInterceptor implements ChannelInterceptor {
                 if (frame.getAck() != null && !"auto".equals(frame.getAck())) {
                     throw rejected("FORBIDDEN");
                 }
-                var current = verify(socket.token, socket.guest);
+                var current = verify(socket.token, socket.guest,socket.customerCookie);
                 if (!socket.identity.equals(current)) {
                     throw rejected("UNAUTHENTICATED");
                 }
@@ -110,17 +115,19 @@ final class ChatStompInterceptor implements ChannelInterceptor {
         if (socket == null || !socket.hasSubscription(subscriptionId, destination)) {
             return false;
         }
-        var current = verify(socket.token, socket.guest);
+        var current = verify(socket.token, socket.guest,socket.customerCookie);
         return socket.identity.equals(current) && subscriptions.permits(destination, current.id(), current.staffRole());
     }
 
-    private Identity verify(String token, boolean guest) {
+    private Identity verify(String token, boolean guest,String customerCookie) {
         if (guest) {
             var result = guests.authenticate(token);
             if (result.expired()) {
                 throw rejected("SESSION_EXPIRED");
             }
-            return new Identity(result.principal().orElseThrow(() -> rejected("UNAUTHENTICATED")).sessionId(), null);
+            var principal=result.principal().orElseThrow(() -> rejected("UNAUTHENTICATED"));
+            if (!customerIdentity.test(principal.sessionId(),customerCookie)) throw rejected("FORBIDDEN");
+            return new Identity(principal.sessionId(), null);
         }
         var principal = staff.resolve(token);
         if (principal == null) {
@@ -172,13 +179,15 @@ final class ChatStompInterceptor implements ChannelInterceptor {
         private final String token;
         private final boolean guest;
         private final Identity identity;
+        private final String customerCookie;
         private final Map<String, String> destinations = new ConcurrentHashMap<>();
         private volatile boolean connected;
 
-        private SocketIdentity(String token, boolean guest, Identity identity) {
+        private SocketIdentity(String token, boolean guest, Identity identity,String customerCookie) {
             this.token = token;
             this.guest = guest;
             this.identity = identity;
+            this.customerCookie = customerCookie;
         }
 
         void connected() {

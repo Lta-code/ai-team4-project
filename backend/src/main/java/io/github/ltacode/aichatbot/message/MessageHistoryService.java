@@ -21,6 +21,10 @@ public class MessageHistoryService {
     private final ConversationRepository conversations;
     private final MessageRepository messages;
     private final StaffConversationAccess staffAccess;
+    private io.github.ltacode.aichatbot.customer.CustomerIdentityQuery identities;
+
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    void customerIdentity(io.github.ltacode.aichatbot.customer.CustomerIdentityQuery query) { identities=query; }
 
     public MessageHistoryService(ConversationRepository conversations, MessageRepository messages, StaffConversationAccess staffAccess) {
         this.conversations = conversations;
@@ -50,8 +54,10 @@ public class MessageHistoryService {
                 || !staffAccess.canAccessAssignedActive(conversationId, principal)) {
             throw new StaffHistoryForbidden();
         }
-        return page(messages.findAssignedHistoryPage(conversationId, principal.staffId(), afterSeq, pageSize + 1),
+        var result=page(messages.findAssignedHistoryPage(conversationId, principal.staffId(), afterSeq, pageSize + 1),
                 afterSeq, pageSize, "AGENT_ACTIVE");
+        return new MessageHistoryResponse(result.messages(),result.nextSeq(),result.hasMore(),result.status(),
+                identities==null ? null : identities.forConversation(conversationId));
     }
 
     private MessageHistoryResponse page(List<Message> rows, long afterSeq, int pageSize, String status) {

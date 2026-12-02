@@ -40,6 +40,34 @@ describe('INT-FE-P0.3B real Staff Queue / Claim / Reply contracts', () => {
     await expect(createStaffApiClient('real').getQueue(session)).rejects.toMatchObject({ httpStatus: 502 });
   });
 
+  it('keeps distinct customer IDs/usernames for equal full names in the real queue', async () => {
+    const customer = { id: staffId, fullName: 'Nguyễn Văn An', username: 'an.one' };
+    respond({ conversations: [
+      { conversationId: id, status: 'WAITING_AGENT', createdAt, customer },
+      { conversationId: staffId, status: 'WAITING_AGENT', createdAt, customer: { ...customer, id, username: 'an.two' } },
+      { conversationId: 'guest-demo-id', status: 'WAITING_AGENT', createdAt, customer: null }
+    ] });
+    const rows = await createStaffApiClient('real').getQueue(session);
+    expect(rows[0].guestDisplayName).toBe(rows[1].guestDisplayName);
+    expect(rows.map(row => row.customer?.username)).toEqual(['an.one', 'an.two', undefined]);
+    expect(rows[0].customer?.id).not.toBe(rows[1].customer?.id);
+    expect(rows[2].guestDisplayName).toBe('Khách vãng lai #guest-de');
+  });
+
+  it('refreshes active identity and customer sender from authorized Staff History after Guest login', async () => {
+    const summary: ConversationSummaryDto = {
+      id, state: 'AGENT_ACTIVE', assignedStaffId: staffId, assignedStaffName: 'Demo Staff',
+      customerSessionId: '', guestDisplayName: 'Khách vãng lai', lastSeq: 0, lastMessagePreview: '',
+      lastIntent: null, lastDecision: null, unreadForStaff: 0, updatedAt: createdAt
+    };
+    const customer = { id: staffId, fullName: 'Nguyễn Văn An', username: 'an.one' };
+    respond({ messages: [{ messageId: 'm1', conversationId: id, sequenceNo: '1', content: 'Xin chào', senderType: 'CUSTOMER', createdAt }],
+      nextSeq: '1', hasMore: false, status: 'AGENT_ACTIVE', customer });
+    const detail = await createStaffApiClient('real').getConversationDetail(session, id, summary);
+    expect(detail.conversation).toMatchObject({ customer, guestDisplayName: customer.fullName, assignedStaffId: staffId });
+    expect(detail.messages[0].senderName).toBe('Nguyễn Văn An (@an.one)');
+  });
+
   it('maps the committed claim snapshot without inventing assignment or sequence', async () => {
     respond(claim);
     const result = await createStaffApiClient('real').claimConversation(session, id);

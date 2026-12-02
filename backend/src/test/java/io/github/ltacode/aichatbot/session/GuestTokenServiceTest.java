@@ -86,6 +86,21 @@ class GuestTokenServiceTest {
     }
 
     @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void boundGuestRequiresAnActiveCustomerLogin(boolean active) {
+        UUID customer = UUID.randomUUID(), login = UUID.randomUUID(), guest = UUID.randomUUID();
+        when(sessions.findByPublicTokenHash(HASH)).thenReturn(Optional.of(session));
+        when(session.getExpiresAt()).thenReturn(NOW.plusSeconds(1));
+        when(session.getCustomerId()).thenReturn(customer);
+        when(session.getAccountSessionId()).thenReturn(login);
+        when(sessions.accountSessionActive(login, customer)).thenReturn(active);
+        if (active) when(session.getId()).thenReturn(guest);
+        var result = service("PT5M").validateWithStatus(TOKEN);
+        assertThat(result.sessionId()).isEqualTo(active ? Optional.of(guest) : Optional.empty());
+        assertThat(result.expired()).isEqualTo(!active);
+    }
+
+    @ParameterizedTest
     @ValueSource(longs = {-1, 0})
     void rejectsExpiredTokenIncludingAtTheExactBoundary(long nanosFromNow) {
         when(sessions.findByPublicTokenHash(HASH)).thenReturn(Optional.of(session));

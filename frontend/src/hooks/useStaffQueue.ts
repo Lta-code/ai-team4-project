@@ -155,10 +155,17 @@ export function useStaffQueue(
     try {
       const detail = await staffClient.getConversationDetail(session, summary.id, summary);
       if (request !== detailRequestRef.current || sessionRef.current !== session) return;
+      if (activeConversationRef.current?.id === summary.id && staffClient.mode === 'real') {
+        activeConversationRef.current = { ...activeConversationRef.current,
+          customer: detail.conversation.customer, guestDisplayName: detail.conversation.guestDisplayName };
+        setActiveConversation(activeConversationRef.current);
+      }
       setConvDetail(activeConversationRef.current?.id === summary.id
-        ? activeConversationRef.current : staffClient.mode === 'real' ? summary : detail.conversation);
+        ? activeConversationRef.current : staffClient.mode === 'real'
+          ? { ...summary, customer: detail.conversation.customer, guestDisplayName: detail.conversation.guestDisplayName }
+          : detail.conversation);
       if (activeConversationRef.current?.id === summary.id) {
-        const merged = new Map([...detail.messages, ...activeMessagesRef.current].map((message) => [message.id, message]));
+        const merged = new Map([...activeMessagesRef.current, ...detail.messages].map((message) => [message.id, message]));
         activeMessagesRef.current = [...merged.values()].sort((a, b) => a.seq - b.seq);
         setConvMessages(activeMessagesRef.current);
       } else {

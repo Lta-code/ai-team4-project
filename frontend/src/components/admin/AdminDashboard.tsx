@@ -365,6 +365,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 data-testid={`active-conversation-${queue.activeConversation.id}`}
                 onClick={() => { void queue.selectConversation(queue.activeConversation!.id); }}>
                 Đang xử lý: {queue.activeConversation.guestDisplayName}
+                {queue.activeConversation.customer && <small> @{queue.activeConversation.customer.username}</small>}
               </button>
             )}
             <div className="queue-list" data-testid="staff-queue-list">
@@ -382,6 +383,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 >
                   <div className="queue-item-top">
                     <strong>{c.guestDisplayName}</strong>
+                    {c.customer && <small>@{c.customer.username}</small>}
                     <span className={`state-badge state-${c.state.toLowerCase()}`}>
                       {c.state}
                     </span>
@@ -411,7 +413,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <>
                 <div className="detail-toolbar">
                   <div>
-                    <strong>{queue.convDetail.id}</strong> — Phụ trách:{' '}
+                    <strong>{queue.convDetail.guestDisplayName}</strong>
+                    {queue.convDetail.customer && <small> @{queue.convDetail.customer.username}</small>}
+                    {' '}<code>#{queue.convDetail.id.slice(0, 8)}</code> — Phụ trách:{' '}
                     <code data-testid="assigned-staff-name">
                       {queue.convDetail.assignedStaffName || 'Chưa gán'}
                     </code>

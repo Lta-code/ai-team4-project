@@ -31,6 +31,16 @@ public class CustomerSession {
     @Column(name = "expires_at", nullable = false, columnDefinition = "timestamp with time zone")
     private Instant expiresAt;
 
+    @Column(name = "customer_id")
+    private UUID customerId;
+    @Column(name = "account_session_id")
+    private UUID accountSessionId;
+
+    public UUID getCustomerId() { return customerId; }
+    public void setCustomerId(UUID value) { customerId=value; }
+    public UUID getAccountSessionId() { return accountSessionId; }
+    public void setAccountSessionId(UUID value) { accountSessionId=value; }
+
     public CustomerSession() {
     }
 

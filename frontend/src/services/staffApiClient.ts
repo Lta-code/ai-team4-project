@@ -174,14 +174,16 @@ function normalizeConversationSummary(raw: unknown): ConversationSummaryDto | nu
     return null;
   }
   const rawState = (obj.state ?? obj.status ?? 'BOT_ACTIVE') as ConversationState;
+  const customer = obj.customer && typeof obj.customer === 'object' ? obj.customer as ConversationSummaryDto['customer'] : null;
   return {
     id,
+    customer,
     customerSessionId:
       typeof obj.customerSessionId === 'string' ? obj.customerSessionId : '',
     guestDisplayName:
-      typeof obj.guestDisplayName === 'string'
+      customer?.fullName ? customer.fullName : typeof obj.guestDisplayName === 'string'
         ? obj.guestDisplayName
-        : `Khách ${id.slice(0, 8)}`,
+        : `Khách vãng lai #${id.slice(0, 8)}`,
     state: rawState,
     assignedStaffId:
       typeof obj.assignedStaffId === 'string' ? obj.assignedStaffId : null,
@@ -593,7 +595,7 @@ function createRealStaffApiClient(): StaffApiClient {
       const messages = new Map<string, MessageDto>();
       let afterSeq = 0;
       for (let page = 0; page < 20; page += 1) {
-        const raw = await apiFetch<{ messages: RestMessageDto[]; nextSeq: string; hasMore: boolean; status: string }>(
+        const raw = await apiFetch<{ messages: RestMessageDto[]; nextSeq: string; hasMore: boolean; status: string; customer?: ConversationSummaryDto['customer'] }>(
           `/api/v1/staff/conversations/${encodeURIComponent(conversationId)}/messages?afterSeq=${afterSeq}&pageSize=100`,
           { method: 'GET', staffToken: session.token }
         );
@@ -607,11 +609,15 @@ function createRealStaffApiClient(): StaffApiClient {
             || typeof message.content !== 'string' || !Number.isFinite(sequenceNo) || sequenceNo < 1) {
             throw invalidStaffResponse('lịch sử');
           }
-          messages.set(message.messageId, restMessageToStaffMessage({ ...message, sequenceNo }));
+          const name = raw.customer ? `${raw.customer.fullName} (@${raw.customer.username})` : `Khách vãng lai #${conversationId.slice(0, 8)}`;
+          messages.set(message.messageId, restMessageToStaffMessage({ ...message, sequenceNo,
+            senderName: message.senderType === 'CUSTOMER' ? name : message.senderName }));
         }
         const next = staffSequence(raw.nextSeq);
         if (!raw.hasMore) return {
-          conversation: { ...fallbackSummary, state: 'AGENT_ACTIVE', lastSeq: Math.max(fallbackSummary.lastSeq, next) },
+          conversation: { ...fallbackSummary, state: 'AGENT_ACTIVE', lastSeq: Math.max(fallbackSummary.lastSeq, next),
+            customer: raw.customer ?? null,
+            guestDisplayName: raw.customer?.fullName ?? `Khách vãng lai #${conversationId.slice(0, 8)}` },
           messages: [...messages.values()].sort((a, b) => a.seq - b.seq), handoffEvents: []
         };
         if (next <= afterSeq) throw invalidStaffResponse('phân trang lịch sử');
