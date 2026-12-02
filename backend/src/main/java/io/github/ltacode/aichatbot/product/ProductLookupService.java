@@ -76,7 +76,7 @@ public class ProductLookupService {
 
         ProductLookupCriteria criteria;
         try {
-            criteria = ProductLookupCriteria.from(slots);
+            criteria = ProductLookupCriteria.from(slots, intent == Intent.PRODUCT_RECOMMENDATION);
         } catch (IllegalArgumentException | ArithmeticException invalid) {
             return evidence.empty(INVALID_CRITERIA);
         }

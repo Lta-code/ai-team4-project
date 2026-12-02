@@ -14,13 +14,21 @@ import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 record ProductLookupCriteria(List<Reference> references, Category category, ProductFacts.Attributes attributes,
-                             ProductPriceBounds price, FashionCriteria fashion) {
+                             ProductPriceBounds price, FashionCriteria fashion, boolean availableOnly) {
+    ProductLookupCriteria(List<Reference> references, Category category, ProductFacts.Attributes attributes,
+                          ProductPriceBounds price, FashionCriteria fashion) {
+        this(references, category, attributes, price, fashion, false);
+    }
     static final int MAX_REFERENCES = 5;
     private static final int MAX_PRICE_EXPRESSIONS = 32;
     private static final Pattern SKU = Pattern.compile("RT-(?:DT|LT|PC|TB|MH|PK)-[0-9]{3}");
     private static final Pattern SPACE = Pattern.compile("\\p{IsWhite_Space}+");
 
     static ProductLookupCriteria from(SlotExtractionResult slots) {
+        return from(slots, false);
+    }
+
+    static ProductLookupCriteria from(SlotExtractionResult slots, boolean availableOnly) {
         if (!validText(slots.customerText(), 4_000) || slots.attributes() == null
                 || slots.productTerms().size() + (long) slots.skus().size() > MAX_REFERENCES * 2L
                 || slots.prices().size() > MAX_PRICE_EXPRESSIONS || !slots.fashion().valid()) {
@@ -49,12 +57,16 @@ record ProductLookupCriteria(List<Reference> references, Category category, Prod
             throw new IllegalArgumentException("Too many product references");
         }
         var attrs = slots.attributes();
+        var price = ProductPriceBounds.from(slots.prices());
+        if (slots.fashion().requested()) {
+            price = price.wholeVnd();
+        }
         return new ProductLookupCriteria(List.copyOf(references), single(slots.categories(), category -> true),
                 new ProductFacts.Attributes(single(attrs.accessoryTypes(), CatalogVocabulary::supportsAccessoryType),
                         single(attrs.connections(), CatalogVocabulary::supportsConnection),
                         single(attrs.ramGb(), value -> value > 0),
                         single(attrs.storageGb(), value -> value > 0)),
-                ProductPriceBounds.from(slots.prices()), slots.fashion());
+                price, slots.fashion(), availableOnly);
     }
 
     boolean hasFilters() {

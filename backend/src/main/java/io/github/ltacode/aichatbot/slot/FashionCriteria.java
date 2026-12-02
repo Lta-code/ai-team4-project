@@ -51,6 +51,22 @@ public record FashionCriteria(boolean requested, String category, String color, 
         return CATEGORIES.containsKey(text);
     }
 
+    // Only a complete category + known color phrase is a filter, not an arbitrary product name.
+    private static final Set<String> DEMO_COLORS = Set.of("đen", "trắng", "be", "hồng", "nâu", "xám",
+            "xanh denim", "xanh navy", "xanh nhạt", "xanh rêu");
+
+    static boolean categoryColorPhrase(String term, Set<String> colors) {
+        for (String category : CATEGORIES.keySet()) {
+            for (String color : DEMO_COLORS) {
+                if (term.equals(category + " " + color) || term.equals(category + " màu " + color)) {
+                    colors.add(color);
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     static FashionCriteria read(String text, Collection<String> skus, Set<String> products, Set<String> colors,
                                 boolean electronics, Set<SlotExtractionResult.Issue> issues) {
         var categoryMentions = CATEGORY.matcher(text).results().toList();
@@ -67,6 +83,22 @@ public record FashionCriteria(boolean requested, String category, String color, 
         if (!explicit && !SIZE_LABEL.matcher(text).find()
                 && !(WEAR.matcher(text).find() && BODY_MEASUREMENT.matcher(text).find())) {
             return NONE;
+        }
+
+        // Recover omitted COLOR tags only from explicit category/color or 'màu <color>' phrases.
+        var colorCandidates = new LinkedHashSet<String>(colors);
+        for (String color : DEMO_COLORS) {
+            var pattern = Pattern.compile(SlotText.bounded("(?:màu|" + String.join("|", CATEGORIES.keySet())
+                    + ")(?: màu)? " + color));
+            pattern.matcher(text).results().forEach(match -> {
+                colorCandidates.add(color);
+                var alternative = Pattern.compile("^ *(?:và|hoặc|hay|/|,) *(?:màu )?(?:"
+                        + String.join("|", DEMO_COLORS) + ")(?![\\p{L}\\p{M}\\p{N}_])");
+                if (SlotText.qualified(text, match.start(), match.end())
+                        || alternative.matcher(text).region(match.end(), text.length()).lookingAt()) {
+                    issues.add(AMBIGUOUS_FASHION_CRITERIA);
+                }
+            });
         }
 
         if (categories.size() > 1) {
@@ -110,11 +142,11 @@ public record FashionCriteria(boolean requested, String category, String color, 
                 || heights.isEmpty() && BODY_MEASUREMENT.matcher(text).find()) {
             issues.add(FASHION_MEASUREMENTS_REQUIRED);
         }
-        if (sizes.size() > 1 || heights.size() > 1 || weights.size() > 1 || colors.size() > 1) {
+        if (sizes.size() > 1 || heights.size() > 1 || weights.size() > 1 || colorCandidates.size() > 1) {
             issues.add(AMBIGUOUS_FASHION_CRITERIA);
         }
 
-        String color = first(colors);
+        String color = first(colorCandidates);
         if (color != null && !validColor(color)) {
             issues.add(INVALID_FASHION_CRITERIA);
         }

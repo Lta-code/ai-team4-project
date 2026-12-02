@@ -1,0 +1,9 @@
+# Opt-in demo overlay: start with --spring.profiles.active=local,phobert.
+# The default local/test configuration remains AI-disabled.
+chatbot:
+  ai-processing:
+    enabled: ${AI_PROCESSING_ENABLED:true}
+  ml:
+    base-url: ${ML_SERVICE_BASE_URL:http://127.0.0.1:8000}
+    connect-timeout: ${ML_CONNECT_TIMEOUT:500ms}
+    read-timeout: ${ML_READ_TIMEOUT:5s}

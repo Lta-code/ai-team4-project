@@ -20,7 +20,7 @@ public enum FaqSubtopic {
             + "|(?:những )?khung giờ giao(?: hàng)? nào"),
     SHIPPING_MULTIPLE_ITEMS(SHIPPING_POLICY, "giao (?:chung|cùng (?:một )?lần)|gộp đơn(?: giao chung)?"),
     RETURN_CONDITIONS(RETURN_POLICY, "điều kiện (?:đổi trả|đổi hàng|trả hàng|đổi hoặc trả sản phẩm)"
-            + "|chính sách đổi trả|(?:có thể|có được|được) (?:đổi hoặc trả sản phẩm|đổi trả(?: hàng| sản phẩm)?"
+            + "|chính sách đổi trả|(?:có thể|có được|có cho|được) (?:đổi hoặc trả sản phẩm|đổi trả(?: hàng| sản phẩm)?"
             + "|trả sản phẩm|trả hàng|đổi sản phẩm|đổi hàng)(?: không)?"),
     INSPECT_ON_DELIVERY(RETURN_POLICY, "kiểm tra (?:(?:những )?gì )?khi nhận hàng|kiểm hàng khi nhận"
             + "|nhận hàng(?: điện tử)?(?: thì)? (?:cần|nên|phải) kiểm tra(?: (?:những )?gì)?"),

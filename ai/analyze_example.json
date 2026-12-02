@@ -8,7 +8,7 @@
   "response": {
     "intent": "PRODUCT_RECOMMENDATION",
     "confidence": 0.96,
-    "model_version": "phobert-joint-v1",
+    "modelVersion": "phobert-joint-v1",
     "entities": [
       {
         "type": "PRODUCT",

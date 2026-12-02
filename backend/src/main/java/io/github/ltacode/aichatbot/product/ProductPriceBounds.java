@@ -3,10 +3,13 @@ package io.github.ltacode.aichatbot.product;
 import io.github.ltacode.aichatbot.slot.SlotExtractionResult.Price;
 import io.github.ltacode.aichatbot.slot.VndPrice;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 
 import static io.github.ltacode.aichatbot.slot.SlotExtractionResult.Comparison.GT;
 import static io.github.ltacode.aichatbot.slot.SlotExtractionResult.Comparison.LT;
+import static io.github.ltacode.aichatbot.slot.SlotExtractionResult.Comparison.GTE;
+import static io.github.ltacode.aichatbot.slot.SlotExtractionResult.Comparison.LTE;
 
 record ProductPriceBounds(Price lower, Price upper) {
     private static final BigDecimal CENT = new BigDecimal("0.01");
@@ -43,5 +46,22 @@ record ProductPriceBounds(Price lower, Price upper) {
             throw new IllegalArgumentException("Empty catalog price interval");
         }
         return new ProductPriceBounds(lower, upper);
+    }
+
+    ProductPriceBounds wholeVnd() {
+        var prices = new java.util.ArrayList<Price>();
+        if (lower != null) {
+            BigDecimal value = lower.comparison() == GT
+                    ? lower.vnd().setScale(0, RoundingMode.FLOOR).add(BigDecimal.ONE)
+                    : lower.vnd().setScale(0, RoundingMode.CEILING);
+            prices.add(new Price(GTE, value));
+        }
+        if (upper != null) {
+            BigDecimal value = upper.comparison() == LT
+                    ? upper.vnd().setScale(0, RoundingMode.CEILING).subtract(BigDecimal.ONE)
+                    : upper.vnd().setScale(0, RoundingMode.FLOOR);
+            prices.add(new Price(LTE, value));
+        }
+        return from(prices);
     }
 }

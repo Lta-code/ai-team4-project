@@ -5,6 +5,7 @@ import io.github.ltacode.aichatbot.message.SenderType;
 import io.github.ltacode.aichatbot.ml.MlAnalysis;
 import io.github.ltacode.aichatbot.model.ModelVersionRepository;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.util.Collections;
@@ -103,11 +104,11 @@ public class PredictionPersistenceService {
         if (confidence == null || confidence.signum() < 0 || confidence.compareTo(BigDecimal.ONE) > 0) {
             throw new PredictionPersistenceException(INVALID_PREDICTION);
         }
-        BigDecimal exact = confidence.stripTrailingZeros();
-        if (exact.scale() > CONFIDENCE_SCALE) {
-            throw new PredictionPersistenceException(CONFIDENCE_PRECISION);
-        }
-        return exact.setScale(CONFIDENCE_SCALE);
+        // Keep the original score for decisions; only the NUMERIC(6,5) audit value is rounded.
+        // Avoid constructing a huge power of ten for an arbitrarily small valid decimal.
+        return confidence.compareTo(new BigDecimal("0.000005")) < 0
+                ? BigDecimal.ZERO.setScale(CONFIDENCE_SCALE)
+                : confidence.setScale(CONFIDENCE_SCALE, RoundingMode.HALF_UP);
     }
 
     private static boolean validVersion(String version) {

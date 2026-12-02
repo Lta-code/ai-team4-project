@@ -30,6 +30,31 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertTimeout;
 
 class SlotExtractorTest {
+    @Test
+    void splitsOnlyExactCategoryColorPhraseFromMergedRealNer() {
+        var result = extractor.extract("Tìm áo thun đen size L dưới 300k",
+                analysis(Intent.PRODUCT_RECOMMENDATION, new Entity(PRODUCT, "áo thun đen")));
+        assertThat(result.productTerms()).isEmpty();
+        assertThat(result.fashion().category()).isEqualTo("ao_thun");
+        assertThat(result.fashion().color()).isEqualTo("đen");
+        assertThat(result.fashion().size()).isEqualTo("L");
+        assertThat(result.prices()).containsExactly(new SlotExtractionResult.Price(
+                SlotExtractionResult.Comparison.LT, new BigDecimal("300000.00")));
+        assertThat(result.issues()).isEmpty();
+    }
+
+    @Test
+    void doesNotGuessColorForArbitraryProductNamesOrColorAlternatives() {
+        var name = extractor.extract("Áo thun nam Regular Logo size L",
+                analysis(Intent.PRODUCT_INFO, new Entity(PRODUCT, "Áo thun nam Regular Logo")));
+        assertThat(name.productTerms()).containsExactly("áo thun nam regular logo");
+        assertThat(name.fashion().color()).isNull();
+        for (String text : List.of("Áo thun đen hoặc trắng size L", "Không lấy áo thun đen size L",
+                "Áo thun đen và trắng size L", "Áo thun đen/trắng size L")) {
+            assertThat(recommended(text).issues()).contains(Issue.AMBIGUOUS_FASHION_CRITERIA);
+        }
+    }
+
     private final SlotExtractor extractor = new SlotExtractor();
 
     @Test

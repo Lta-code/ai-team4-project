@@ -124,7 +124,7 @@ class PhoBERTPredictor:
         return {
             "intent": self.id2intent[intent_id.item()],
             "confidence": confidence.item(),
-            "Model_version": MODEL_VERSION,
+            "modelVersion": MODEL_VERSION,
             "entities": _decode_entities(message, tokens, tags),
             "filters": extract_filters(message),
         }

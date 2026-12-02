@@ -24,6 +24,8 @@ AI Service nhận tin nhắn tiếng Việt, dùng PhoBERT để nhận diện �
    .\.venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 8000
    ```
 
+Service nạp checkpoint và chạy warmup trước khi nhận request; chờ `Application startup complete`. Môi trường hiện có không cần cài lại dependency hoặc tải lại model. Cấu hình Backend và migration V2: [PhoBERT demo](../docs/backend/phobert-demo.md).
+
 ## Gọi API
 
 | Mục | Giá trị |
@@ -43,7 +45,7 @@ Nếu Backend và AI Service chạy trên hai máy khác nhau, Backend dùng đ�
 {
   "intent": "PRODUCT_RECOMMENDATION",
   "confidence": 0.96,
-  "model_version": "phobert-joint-v1",
+  "modelVersion": "phobert-joint-v1",
   "entities": [
     {"type": "PRODUCT", "text": "áo thun"},
     {"type": "COLOR", "text": "đen"}
@@ -62,7 +64,7 @@ Nếu Backend và AI Service chạy trên hai máy khác nhau, Backend dùng đ�
 - `confidence` là điểm softmax của intent được chọn. Giá trị trên chỉ để minh họa định dạng.
 - `entities` là mảng rỗng khi mô hình không nhận diện sản phẩm hoặc màu sắc.
 - `filters` dùng `null` khi chưa xác định được điều kiện lọc. Giá tính theo đồng Việt Nam, cả hai cận đều bao gồm. Ví dụ “dưới 300k” cho `price_max = 299999`.
-- Với câu hỏi trạng thái đơn, Backend dùng `intent` và `filters.order_code` để tra đơn trong database.
+- Backend demo dùng Java SlotExtractor làm nguồn điều kiện duy nhất từ tin nhắn gốc; `filters` Python chỉ là thông tin bổ trợ, không ghi đè bộ lọc Java. Mã đơn demo vẫn tra bằng Mock Order; intent ORDER_STATUS chuyển nhân viên, không có Backend đơn hàng.
 
 Mẫu request và response nằm trong [analyze_example.json](analyze_example.json).
 

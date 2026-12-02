@@ -50,6 +50,24 @@ import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 class ProductLookupServiceTest {
+    @Test
+    void recommendationFiltersStockOnSameColorSizeWithoutBroadeningPrice() {
+        var jdbc = mock(JdbcClient.class);
+        var statement = mock(JdbcClient.StatementSpec.class, RETURNS_DEEP_STUBS);
+        when(jdbc.sql(anyString())).thenReturn(statement);
+        when(statement.params(anyMap())).thenReturn(statement);
+        when(statement.query(ArgumentMatchers.<RowMapper<Object>>any()).list()).thenReturn(List.of());
+        var criteria = ProductLookupCriteria.from(new SlotExtractor().extract("Áo thun đen size L dưới 300k",
+                synthetic(Intent.PRODUCT_RECOMMENDATION, new MlAnalysis.Entity(MlAnalysis.EntityType.PRODUCT, "Áo thun đen"))), true);
+        new ProductCatalogQuery(jdbc).find(criteria, null, null);
+        var sql = ArgumentCaptor.forClass(String.class);
+        verify(jdbc).sql(sql.capture());
+        assertThat(sql.getValue()).contains("v.entry -> 'stock_qty' > '0'::jsonb", "p.price <= :high",
+                "v.entry -> 'size' = s.entry -> 'code'", "v.entry -> 'color' = to_jsonb(CAST(:fashionColor AS text))");
+        verify(statement).params(ArgumentMatchers.<Map<String, ?>>argThat(params -> "đen".equals(params.get("fashionColor"))
+                && "L".equals(params.get("fashionSize")) && new BigDecimal("299999.00").equals(params.get("high"))));
+    }
+
     static final Attributes EMPTY_ATTRIBUTES = new Attributes(List.of(), List.of(), List.of(), List.of());
     private final ProductCatalogQuery catalog = mock(ProductCatalogQuery.class);
     private final PlatformTransactionManager transactions = mock(PlatformTransactionManager.class);
@@ -189,7 +207,8 @@ class ProductLookupServiceTest {
         assertThat(service.lookup(Intent.PRODUCT_INFO, slots).outcome()).isEqualTo(RESOLVED);
         assertThat(criteria.fashion().color()).isEqualTo("đen");
         assertThat(criteria.fashion().size()).isEqualTo("L");
-        assertThat(criteria.price().upper().vnd()).isEqualByComparingTo("300000");
+        assertThat(criteria.price().upper().vnd()).isEqualByComparingTo("299999");
+        assertThat(criteria.price().upper().comparison()).isEqualTo(SlotExtractionResult.Comparison.LTE);
         verify(catalog).find(criteria, "FP-001", null);
     }
 
@@ -214,7 +233,7 @@ class ProductLookupServiceTest {
         var sql = ArgumentCaptor.forClass(String.class);
         verify(jdbc).sql(sql.capture());
         assertThat(sql.getValue()).containsSubsequence("AS s(entry)", ":fashionHeight", ":fashionWeight",
-                "AS v(entry)", "v.entry -> 'size' = s.entry -> 'code'", "p.price < :high", "LIMIT :limit");
+                "AS v(entry)", "v.entry -> 'size' = s.entry -> 'code'", "p.price <= :high", "LIMIT :limit");
         verify(statement).params(Map.of("fashionCategory", "ao_thun", "fashionColor", "đen",
                 "fashionSize", "L", "fashionHeight", criteria.fashion().heightCm(),
                 "fashionWeight", criteria.fashion().weightKg(), "high", criteria.price().upper().vnd(), "limit", 21));
@@ -262,7 +281,7 @@ class ProductLookupServiceTest {
         verify(jdbc).sql(query.capture());
         assertThat(query.getValue()).contains("p.attributes_json -> 'source' -> 'aliases'", "jsonb_array_elements",
                         "a.entry ->> 'alias'", "n.is_active IS TRUE", "n.name")
-                .containsSubsequence("p.is_active IS TRUE", "p.category = :fashionCategory", "p.price < :high",
+                .containsSubsequence("p.is_active IS TRUE", "p.category = :fashionCategory", "p.price <= :high",
                         "ORDER BY exact_name DESC", "LIMIT :limit");
         verify(statement).params(org.mockito.ArgumentMatchers.<Map<String, ?>>argThat(params ->
                 reference.equals(params.get("name")) && "ao_polo".equals(params.get("fashionCategory"))));

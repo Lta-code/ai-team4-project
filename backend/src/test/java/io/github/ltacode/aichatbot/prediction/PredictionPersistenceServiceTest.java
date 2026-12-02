@@ -39,6 +39,21 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class PredictionPersistenceServiceTest {
+    @Test
+    void quantizesRealConfidenceOnlyAtPersistenceBoundary() {
+        openTransaction();
+        stubMessageAndModel();
+        var rounded = new BigDecimal("0.99755");
+        var row = persisted();
+        row.setConfidence(rounded);
+        when(predictions.insertIfAbsent(messageId, modelId, "FALLBACK", rounded, "CLARIFY")).thenReturn(1);
+        when(predictions.findByMessageId(messageId)).thenReturn(Optional.of(row));
+        var analysis = analysis(VERSION, new BigDecimal("0.9975520968437195"));
+        assertThat(service().persist(messageId, analysis, PredictionDecision.CLARIFY).confidence()).isEqualTo(rounded);
+        assertThat(analysis.confidence()).isEqualByComparingTo("0.9975520968437195");
+        verify(predictions).insertIfAbsent(messageId, modelId, "FALLBACK", rounded, "CLARIFY");
+    }
+
     private static final String VERSION = "fixture-model";
     private static final BigDecimal STORED = new BigDecimal("0.12500");
     private final UUID messageId = UUID.randomUUID();
@@ -69,9 +84,21 @@ class PredictionPersistenceServiceTest {
                 Arguments.of(analysis("bad\u0000version", STORED), PredictionDecision.CLARIFY, INVALID_PREDICTION),
                 Arguments.of(analysis(VERSION, null), PredictionDecision.CLARIFY, INVALID_PREDICTION),
                 Arguments.of(analysis(VERSION, new BigDecimal("-0.000001")), PredictionDecision.CLARIFY, INVALID_PREDICTION),
-                Arguments.of(analysis(VERSION, new BigDecimal("1.000001")), PredictionDecision.CLARIFY, INVALID_PREDICTION),
-                Arguments.of(analysis(VERSION, new BigDecimal("0.125001")), PredictionDecision.CLARIFY, CONFIDENCE_PRECISION),
-                Arguments.of(analysis(VERSION, new BigDecimal("1e-10000000")), PredictionDecision.CLARIFY, CONFIDENCE_PRECISION));
+                Arguments.of(analysis(VERSION, new BigDecimal("1.000001")), PredictionDecision.CLARIFY, INVALID_PREDICTION));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0.125001,0.12500", "0.125005,0.12501", "0.99999999,1.00000", "1e-10000000,0.00000"})
+    void roundsValidScoresWithoutRejectingSoftmaxPrecision(String input, String expected) {
+        openTransaction();
+        stubMessageAndModel();
+        var score = new BigDecimal(expected);
+        var row = persisted();
+        row.setConfidence(score);
+        when(predictions.insertIfAbsent(messageId, modelId, "FALLBACK", score, "CLARIFY")).thenReturn(1);
+        when(predictions.findByMessageId(messageId)).thenReturn(Optional.of(row));
+        assertThat(service().persist(messageId, analysis(VERSION, new BigDecimal(input)), PredictionDecision.CLARIFY).confidence())
+                .isEqualTo(score);
     }
 
     @Test

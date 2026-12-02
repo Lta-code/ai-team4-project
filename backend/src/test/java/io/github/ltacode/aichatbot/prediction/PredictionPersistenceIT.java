@@ -148,12 +148,20 @@ class PredictionPersistenceIT {
         }
         assertFailure(() -> service.persist(bot.id(), analysis(ACTIVE_MODEL, SCORE), PredictionDecision.CLARIFY), INVALID_MESSAGE_SENDER);
         assertFailure(() -> service.persist(UUID.randomUUID(), analysis(ACTIVE_MODEL, SCORE), PredictionDecision.CLARIFY), MESSAGE_NOT_FOUND);
-        assertFailure(() -> service.persist(customer.id(), analysis(ACTIVE_MODEL, new BigDecimal("0.914251")), PredictionDecision.CLARIFY),
-                CONFIDENCE_PRECISION);
         assertThat(count(customer)).isZero();
         assertThat(count(bot)).isZero();
         assertThat(fixture.queryForObject("SELECT count(*) FROM public.model_versions", Long.class)).isEqualTo(registrySize);
         assertThat(activeCount()).isEqualTo(1);
+    }
+
+    @Test
+    void storesQuantizedSoftmaxWithoutChangingOriginalScore() {
+        var customer = message("CUSTOMER");
+        var analysis = analysis(ACTIVE_MODEL, new BigDecimal("0.9975520968437195"));
+        var result = service.persist(customer.id(), analysis, PredictionDecision.CLARIFY);
+        assertThat(result.confidence()).isEqualByComparingTo("0.99755");
+        assertThat(analysis.confidence()).isEqualByComparingTo("0.9975520968437195");
+        assertThat(count(customer)).isEqualTo(1);
     }
 
     @Test

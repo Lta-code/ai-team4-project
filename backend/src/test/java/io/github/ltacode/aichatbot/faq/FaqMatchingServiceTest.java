@@ -102,6 +102,8 @@ class FaqMatchingServiceTest {
                 Arguments.of(Normalizer.normalize("PHÍ\u00a0\tGIAO HÀNG bao nhiêu?", Normalizer.Form.NFD),
                         SHIPPING_INFO, SHIPPING_FEE),
                 Arguments.of("Bao lâu thì nhận được hàng?", SHIPPING_INFO, SHIPPING_TIME),
+                Arguments.of("Shop giao hàng bao lâu?", SHIPPING_INFO, SHIPPING_TIME),
+                Arguments.of("Shop có cho đổi trả không?", RETURN_REFUND, RETURN_CONDITIONS),
                 Arguments.of("Mất mấy ngày giao hàng?", SHIPPING_INFO, SHIPPING_TIME),
                 Arguments.of("Thời gian giao hàng là bao lâu?", SHIPPING_INFO, SHIPPING_TIME),
                 Arguments.of("Giao mấy ngày?", SHIPPING_INFO, SHIPPING_TIME),

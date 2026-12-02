@@ -33,6 +33,26 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 class MlHttpClientTest {
+    @Test
+    void rejectsConflictingVersionAliases() {
+        reply.set(exchange -> respond(exchange, 200, "application/json",
+                VALID.replace("\"modelVersion\":\"fixture-v1\"", "\"modelVersion\":\"fixture-v1\",\"Model_version\":\"other\"")));
+        assertThatThrownBy(() -> client.analyze(TEXT)).isInstanceOf(MlIntegrationException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"modelVersion", "model_version", "Model_version"})
+    void acceptsRealPhoBertVersionAndPreservesDecisionPrecision(String key) {
+        reply.set(exchange -> respond(exchange, 200, "application/json", """
+                {"intent":"PRODUCT_RECOMMENDATION","confidence":0.9975520968437195,"%s":"phobert-joint-v1",
+                 "entities":[{"type":"PRODUCT","text":"áo thun đen"}],"filters":{"size":"L","price_max":299999}}
+                """.formatted(key)));
+        var result = client.analyze("Tìm áo thun đen size L dưới 300k");
+        assertThat(result.modelVersion()).isEqualTo("phobert-joint-v1");
+        assertThat(result.confidence()).isEqualByComparingTo("0.9975520968437195");
+        assertThat(result.entities()).containsExactly(new MlAnalysis.Entity(MlAnalysis.EntityType.PRODUCT, "áo thun đen"));
+    }
+
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private static final String TEXT = "  Chào shop, iPhone 17 màu đen 🎧\n";
     private static final String VALID = """

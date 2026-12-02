@@ -36,7 +36,7 @@ public final class SlotExtractor {
                 if (hasQualifiedOccurrence(text, mention.normalized())) {
                     issues.add(Issue.QUALIFIED_CATALOG_CRITERIA);
                     unresolved.add(new RequestedCriterion(Criterion.PRODUCT, mention.original()));
-                } else {
+                } else if (!FashionCriteria.categoryColorPhrase(mention.normalized(), colors)) {
                     productTerms.add(mention.normalized());
                 }
             }

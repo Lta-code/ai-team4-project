@@ -141,7 +141,7 @@ public final class MlHttpClient implements AutoCloseable {
             throw new MlIntegrationException(INVALID_PREDICTION, OK);
         }
         BigDecimal confidence = score.decimalValue();
-        String version = stringField(root, "modelVersion");
+        String version = modelVersion(root);
         JsonNode wireEntities = root.path("entities");
         if (confidence.signum() < 0 || confidence.compareTo(BigDecimal.ONE) > 0
                 || !validText(version, MAX_VERSION_SCALARS) || "active".equals(version) || !wireEntities.isArray()) {
@@ -166,6 +166,20 @@ public final class MlHttpClient implements AutoCloseable {
     private static String stringField(JsonNode object, String field) {
         JsonNode value = object.path(field);
         return value.isTextual() ? value.textValue() : null;
+    }
+
+    private static String modelVersion(JsonNode root) {
+        String version = null;
+        for (String key : List.of("modelVersion", "model_version", "Model_version")) {
+            if (root.has(key)) {
+                String value = stringField(root, key);
+                if (value == null || version != null && !version.equals(value)) {
+                    throw new MlIntegrationException(INVALID_PREDICTION, OK);
+                }
+                version = value;
+            }
+        }
+        return version;
     }
 
     private static <E extends Enum<E>> E readEnum(Class<E> type, String value) {

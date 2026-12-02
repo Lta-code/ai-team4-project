@@ -1,6 +1,10 @@
 # BE-04 — Hợp đồng tích hợp Machine Learning Service
 
-**Trạng thái hiện tại:** Backend Owner đã duyệt hướng BE-CR-01 bên dưới. Wire contract vẫn chờ ML Owner xác nhận trước tích hợp. Các ví dụ là mock. Từ mục 1 trở đi là profile BE-04 legacy `/predict` và bằng chứng lịch sử tương ứng.
+**Tích hợp demo PhoBERT:** `POST /v1/analyze` dùng checkpoint epoch 8 thật, version `phobert-joint-v1`. Xem [hướng dẫn chạy demo](phobert-demo.md). Các phần BE-04 bên dưới là contract legacy và bằng chứng lịch sử.
+
+Contract demo thống nhất `modelVersion`; Java tạm chấp nhận `model_version` và `Model_version` để tương thích service cũ, nhưng từ chối các alias mâu thuẫn. Score gốc trong [0,1] dùng cho quyết định; chỉ khi lưu prediction mới làm tròn HALF_UP tới 5 chữ số thập phân. Registry phải có đúng version và database phải áp dụng migration V2 hiện có.
+
+Python vẫn trả `filters` để chẩn đoán. Backend dùng Java SlotExtractor trên nguyên văn CUSTOMER làm nguồn duy nhất cho lookup, không trộn hai bộ điều kiện. Java giữ PRODUCT/COLOR transient, nhận diện cụm danh mục–màu đầy đủ khi NER gộp, yêu cầu làm rõ lựa chọn mơ hồ. Với thời trang, cận giá dùng VND nguyên: “dưới 300k” là `<= 299999`. Giá và số lượng trả lời lấy từ PostgreSQL; recommendation cần biến thể đúng màu/size còn hàng. Các biến thể trong dataset demo hiện có cùng giá cho từng sản phẩm.
 
 ## BE-CR-01 — Draft PhoBERT `POST /v1/analyze`
 

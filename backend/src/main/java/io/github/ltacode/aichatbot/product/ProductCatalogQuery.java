@@ -113,7 +113,7 @@ final class ProductCatalogQuery {
         sql.append("AND ").append(lookupScope(criteria, sku, name, fashionScope, exactReference)).append('\n');
         if (fashionScope) {
             sql.append("AND jsonb_typeof(p.attributes_json -> 'fashion') = 'object'\n");
-            addFashionFilters(sql, parameters, fashion);
+            addFashionFilters(sql, parameters, fashion, criteria.availableOnly());
         }
         if (sku != null) {
             add(sql, parameters, "AND p.sku = :sku", "sku", sku);
@@ -168,11 +168,12 @@ final class ProductCatalogQuery {
                 || attributes.ramGb() != null || attributes.storageGb() != null;
     }
 
-    private static void addFashionFilters(StringBuilder sql, Map<String, Object> params, FashionCriteria criteria) {
+    private static void addFashionFilters(StringBuilder sql, Map<String, Object> params, FashionCriteria criteria,
+                                          boolean availableOnly) {
         add(sql, params, "AND p.category = :fashionCategory", "fashionCategory", criteria.category());
         add(sql, params, "AND (p.attributes_json -> 'fashion' -> 'colors') @> jsonb_build_array(CAST(:fashionColor AS text))",
                 "fashionColor", criteria.color());
-        if (criteria.size() == null && !criteria.fitRequested()) {
+        if (criteria.size() == null && !criteria.fitRequested() && !availableOnly) {
             return;
         }
 
@@ -183,10 +184,15 @@ final class ProductCatalogQuery {
             addFitRange(sql, params, "height_cm", "fashionHeight", criteria.heightCm());
             addFitRange(sql, params, "weight_kg", "fashionWeight", criteria.weightKg());
         }
-        if (criteria.color() != null) {
+        if (criteria.color() != null || availableOnly) {
             sql.append("AND EXISTS (SELECT 1 FROM ").append(fashionArray("variants"))
-                    .append(" AS v(entry) WHERE v.entry -> 'color' = to_jsonb(CAST(:fashionColor AS text))")
-                    .append(" AND v.entry -> 'size' = s.entry -> 'code')\n");
+                    .append(" AS v(entry) WHERE v.entry -> 'size' = s.entry -> 'code'");
+            add(sql, params, "AND v.entry -> 'color' = to_jsonb(CAST(:fashionColor AS text))", "fashionColor", criteria.color());
+            if (availableOnly) {
+                sql.append(" AND jsonb_typeof(v.entry -> 'stock_qty') = 'number'")
+                        .append(" AND v.entry -> 'stock_qty' > '0'::jsonb");
+            }
+            sql.append(")\n");
         }
         sql.append(")\n");
     }
