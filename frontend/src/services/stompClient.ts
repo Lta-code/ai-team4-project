@@ -1,4 +1,4 @@
-import { Client, type IMessage } from '@stomp/stompjs';
+import { Client, Versions, type IMessage } from '@stomp/stompjs';
 import type {
   ConversationState,
   RestMessageDto,
@@ -324,7 +324,9 @@ function createRealStompConnection(
 
   const client = new Client({
     brokerURL,
+    stompVersions: new Versions(['1.2']),
     connectHeaders: {
+      host: new URL(brokerURL).hostname,
       Authorization: authHeader
     },
     reconnectDelay: 0,
