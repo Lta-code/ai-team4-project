@@ -50,9 +50,9 @@ public class GuestHandoffController {
 
     @PostMapping(path = "/api/v1/conversations/{conversationId}/handoff", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> request(@PathVariable UUID conversationId,
-                                      @RequestAttribute(GuestPrincipal.REQUEST_ATTRIBUTE) GuestPrincipal principal,
-                                      @RequestAttribute(ApiResponses.REQUEST_ID_ATTRIBUTE) UUID requestId,
-                                      HttpServletRequest request) {
+            @RequestAttribute(GuestPrincipal.REQUEST_ATTRIBUTE) GuestPrincipal principal,
+            @RequestAttribute(ApiResponses.REQUEST_ID_ATTRIBUTE) UUID requestId,
+            HttpServletRequest request) {
         if (request.getQueryString() != null && !request.getQueryString().isEmpty()) {
             return invalidRequest(requestId);
         }
@@ -79,7 +79,8 @@ public class GuestHandoffController {
         }
 
         try {
-            // Success is emitted after the transactional proxy returns from commit or an authorized no-op.
+            // Success is emitted after the transactional proxy returns from commit or an
+            // authorized no-op.
             return switch (handoffs.requestGuest(conversationId, principal)) {
                 case ACCEPTED -> ApiResponses.response(HttpStatus.ACCEPTED, requestId)
                         .body(new HandoffResponse(ConversationStatus.WAITING_AGENT));
@@ -94,8 +95,9 @@ public class GuestHandoffController {
                 return error(HttpStatus.SERVICE_UNAVAILABLE, "SERVICE_UNAVAILABLE",
                         "Dịch vụ tạm thời không khả dụng", requestId);
             }
-            LOG.warn("Guest handoff did not complete requestId={}", requestId);
-            return error(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "Không thể xử lý yêu cầu hỗ trợ", requestId);
+            LOG.warn("Guest handoff did not complete requestId={}", requestId, failure);
+            return error(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "Không thể xử lý yêu cầu hỗ trợ",
+                    requestId);
         }
     }
 
@@ -109,10 +111,12 @@ public class GuestHandoffController {
                 }
                 confirmedRollback |= state != null && state.startsWith("23");
             }
-            confirmedRollback |= cause instanceof DataIntegrityViolationException || cause instanceof UnexpectedRollbackException;
+            confirmedRollback |= cause instanceof DataIntegrityViolationException
+                    || cause instanceof UnexpectedRollbackException;
         }
         return !confirmedRollback && (failure instanceof TransactionException
-                || failure instanceof DataAccessResourceFailureException || failure instanceof TransientDataAccessException);
+                || failure instanceof DataAccessResourceFailureException
+                || failure instanceof TransientDataAccessException);
     }
 
     private static ResponseEntity<?> invalidRequest(UUID requestId) {
@@ -120,8 +124,10 @@ public class GuestHandoffController {
     }
 
     private static ResponseEntity<?> unsupportedMediaType(UUID requestId) {
-        return error(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "UNSUPPORTED_MEDIA_TYPE", "Body phải là application/json", requestId);
+        return error(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "UNSUPPORTED_MEDIA_TYPE", "Body phải là application/json",
+                requestId);
     }
 
-    record HandoffResponse(ConversationStatus status) { }
+    record HandoffResponse(ConversationStatus status) {
+    }
 }
