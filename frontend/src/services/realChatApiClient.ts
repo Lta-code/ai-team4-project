@@ -204,7 +204,7 @@ export function createRealChatApiClient(): ChatApiClient {
     ): Promise<RestMessagesPageResponse> {
       const encodedId = encodeURIComponent(conversationId);
       const raw = await apiFetch<Partial<RestMessagesPageResponse>>(
-        `/api/v1/conversations/${encodedId}/messages?afterSeq=${afterSeq}&limit=${limit}`,
+        `/api/v1/conversations/${encodedId}/messages?afterSeq=${afterSeq}&pageSize=${limit}`,
         {
           method: 'GET',
           guestToken: token

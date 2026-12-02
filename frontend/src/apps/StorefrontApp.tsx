@@ -305,7 +305,7 @@ export function StorefrontApp() {
           openTrigger={chatOpenTrigger}
           faultConfig={faultConfig}
           syncRevision={syncRevision}
-          onErrorNotice={(err) => setLastWidgetError(err)}
+          onErrorNotice={setLastWidgetError}
           pendingPrompt={pendingPrompt}
           onPendingPromptConsumed={() => setPendingPrompt(null)}
           qaAction={qaAction}
