@@ -37,8 +37,10 @@ export interface UseStaffQueueResult {
   handoffEvents: HandoffEventDto[];
   wsState: WsConnectionState;
   isLoading: boolean;
+  isLoadingHistory: boolean;
   isClaiming: boolean;
   error: ApiErrorResponse | null;
+  queueError: ApiErrorResponse | null;
   historyError: ApiErrorResponse | null;
   replyValidationError: string | null;
   notice: string | null;
@@ -74,8 +76,10 @@ export function useStaffQueue(
   const [handoffEvents, setHandoffEvents] = useState<HandoffEventDto[]>([]);
   const [wsState, setWsState] = useState<WsConnectionState>('DISCONNECTED');
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoadingHistory, setIsLoadingHistory] = useState(false);
   const [isClaiming, setIsClaiming] = useState(false);
   const [error, setError] = useState<ApiErrorResponse | null>(null);
+  const [queueError, setQueueError] = useState<ApiErrorResponse | null>(null);
   const [historyError, setHistoryError] = useState<ApiErrorResponse | null>(null);
   const [replyValidationError, setReplyValidationError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -105,6 +109,8 @@ export function useStaffQueue(
     setConvMessages([]);
     setHandoffEvents([]);
     setHistoryError(null);
+    setIsLoadingHistory(false);
+    setQueueError(null);
     setError(null);
     setNotice(null);
     setReplyValidationError(null);
@@ -140,7 +146,7 @@ export function useStaffQueue(
     setReplyValidationError(null);
   }, []);
 
-  const loadSelectedSummary = useCallback(async (summary: ConversationSummaryDto): Promise<void> => {
+  const loadSelectedSummary = useCallback(async (summary: ConversationSummaryDto, background = false): Promise<void> => {
     if (!session) return;
     const request = ++detailRequestRef.current;
     if (selectedConvIdRef.current !== summary.id) {
@@ -150,11 +156,16 @@ export function useStaffQueue(
     selectedConvIdRef.current = summary.id;
     setSelectedConvId(summary.id);
     setConvDetail(summary);
-    setHistoryError(null);
-    if (staffClient.mode === 'real' && summary.state !== 'AGENT_ACTIVE') return;
+    if (!background) setHistoryError(null);
+    if (staffClient.mode === 'real' && summary.state !== 'AGENT_ACTIVE') {
+      setIsLoadingHistory(false);
+      return;
+    }
+    if (!background) setIsLoadingHistory(true);
     try {
       const detail = await staffClient.getConversationDetail(session, summary.id, summary);
       if (request !== detailRequestRef.current || sessionRef.current !== session) return;
+      setHistoryError(null);
       if (activeConversationRef.current?.id === summary.id && staffClient.mode === 'real') {
         activeConversationRef.current = { ...activeConversationRef.current,
           customer: detail.conversation.customer, guestDisplayName: detail.conversation.guestDisplayName };
@@ -181,6 +192,8 @@ export function useStaffQueue(
           code: 'VALIDATION_ERROR', message: 'Không thể tải lịch sử hội thoại.', requestId: `req_history_${Date.now()}`
         });
       }
+    } finally {
+      if (request === detailRequestRef.current && sessionRef.current === session) setIsLoadingHistory(false);
     }
   }, [handleApiError, session, staffClient]);
 
@@ -193,7 +206,7 @@ export function useStaffQueue(
     const poll = async () => {
       const active = activeConversationRef.current;
       if (stopped || !active) return;
-      await loadSelectedSummary(active);
+      await loadSelectedSummary(active, true);
       if (!stopped) timer = setTimeout(() => { void poll(); }, 3000);
     };
     timer = setTimeout(() => { void poll(); }, 3000);
@@ -218,6 +231,7 @@ export function useStaffQueue(
       try {
         const list = await staffClient.getQueue(session, stateFilter);
         if (request !== queueRequestRef.current || sessionRef.current !== session) return;
+        setQueueError(null);
         const active = activeConversationRef.current;
         setConversations(active ? list.filter((item) => item.id !== active.id) : list);
         const currentId = selectedConvIdRef.current;
@@ -231,11 +245,15 @@ export function useStaffQueue(
           setConvMessages([]);
           setHandoffEvents([]);
           setHistoryError(null);
+          setIsLoadingHistory(false);
           return;
         }
         void loadSelectedSummary(matched);
       } catch (err) {
-        if (request === queueRequestRef.current && sessionRef.current === session) handleApiError(err);
+        if (request === queueRequestRef.current && sessionRef.current === session) {
+          const safe = handleApiError(err);
+          setQueueError(safe ?? { code: 'VALIDATION_ERROR', message: 'Không thể tải hàng đợi.', requestId: `req_queue_${Date.now()}` });
+        }
       } finally {
         if (request === queueRequestRef.current && sessionRef.current === session) setIsLoading(false);
       }
@@ -434,8 +452,10 @@ export function useStaffQueue(
     handoffEvents,
     wsState,
     isLoading,
+    isLoadingHistory,
     isClaiming,
     error,
+    queueError,
     historyError,
     replyValidationError,
     notice,

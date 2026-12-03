@@ -4,6 +4,7 @@ import { ApiException, type StaffAuthSession, type StaffRole } from '../types/co
 import { roleRoutes } from '../services/authRoutes';
 import { clearStoredStaffSession, createStaffApiClient, readStoredStaffSession, staffSessionApi } from '../services/staffApiClient';
 import { AdminApp } from './AdminApp';
+import { StaffWorkspace } from './StaffWorkspace';
 
 const realStaffClient = createStaffApiClient('real');
 type InternalDestination = '/login' | '/staff4' | '/admin4';
@@ -80,6 +81,9 @@ export function InternalPortal({ role, redirect = replaceRoute }: { role: StaffR
   if (!session) return error
     ? <main><p role="alert">{error}</p><button type="button" onClick={() => { void verify(); }}>Thử lại</button></main>
     : <p role="status">Đang kiểm tra phiên đăng nhập…</p>;
+
+  if (session.user.role === 'STAFF') return <StaffWorkspace key={session.user.id} session={session}
+    staffClient={realStaffClient} onSessionExpired={leave} onLogout={() => { void logout(); }} loggingOut={loggingOut} logoutError={error} />;
 
   return <>
     {error && <p role="alert">{error}</p>}

@@ -12,6 +12,9 @@ vi.mock('./AdminApp', () => ({
   AdminApp: ({ session, onLogout }: { session: StaffAuthSession; onLogout: () => void }) =>
     <div><h1>{session.user.role} workspace</h1><button onClick={onLogout}>Đăng xuất</button></div>
 }));
+vi.mock('./StaffWorkspace', () => ({
+  StaffWorkspace: () => <h1>STAFF workspace</h1>
+}));
 const staff: StaffAuthSession = { token: 'st_' + 'A'.repeat(43), user: { id: 'staff-a', email: 's@example.test', fullName: 'Staff', role: 'STAFF' } };
 const admin: StaffAuthSession = { ...staff, user: { ...staff.user, role: 'ADMIN' } };
 const expired = new ApiException(401, { code: 'SESSION_EXPIRED', message: 'Hết hạn', requestId: 'qa' });
