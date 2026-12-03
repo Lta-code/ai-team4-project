@@ -16,6 +16,9 @@ import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import java.util.List;
+import io.github.ltacode.aichatbot.message.BotResponseMetadata;
+import io.github.ltacode.aichatbot.message.BotResponseMetadata.*;
 public final class BotReplyRenderer {
     private static final int MAX_RECOMMENDATIONS = 5;
     private static final BigDecimal MAX_PRICE = new BigDecimal("9999999999.99");
@@ -33,7 +36,57 @@ public final class BotReplyRenderer {
             return new Result(Status.INVALID_EVIDENCE, null);
         }
         return CustomerText.usableLiteral(text)
-                ? new Result(Status.RENDERED, text) : new Result(Status.INVALID_CONTENT, null);
+                ? new Result(Status.RENDERED, text, safeMetadata(decision)) : new Result(Status.INVALID_CONTENT, null);
+    }
+
+    private static BotResponseMetadata safeMetadata(DecisionResult decision) {
+        try { return metadata(decision); }
+        catch (IllegalArgumentException | NullPointerException invalid) {
+            org.slf4j.LoggerFactory.getLogger(BotReplyRenderer.class).warn("Skipping invalid optional BOT response metadata");
+            return null; // Preserve the independently validated baseline text.
+        }
+    }
+
+    private static BotResponseMetadata metadata(DecisionResult decision) {
+        String kind = decision.decision() == PredictionDecision.CLARIFY ? "CLARIFY"
+                : decision.reasonCode() == DecisionResult.ReasonCode.VERIFIED_FAQ_TEMPLATE ? "FAQ" : "GENERAL";
+        List<ProductSnapshot> cards = List.of();
+        List<QuickReply> actions = List.of();
+        ResultInfo info = null;
+        if (decision.decision() == PredictionDecision.AUTO_REPLY
+                && decision.reasonCode() == DecisionResult.ReasonCode.VERIFIED_PRODUCT_FACTS
+                && decision.evidence() instanceof ProductEvidence evidence
+                && validProducts(decision.effectiveIntent(), evidence)
+                && evidence.lookup().products().stream().allMatch(p -> p.sku().matches("FP-[0-9]{3}"))) {
+            cards = evidence.lookup().products().stream().limit(3).map(p -> {
+                var inventory = p.inventory();
+                var facts = inventory.facts();
+                MatchedVariant pair = null;
+                var match = p.fashion();
+                if (match != null && match.color() != null && match.size() != null) {
+                    var stock = inventory.stock(match.color(),match.size());
+                    if (stock.quantity() != null) pair = new MatchedVariant(match.color(),match.size(),stock.quantity());
+                }
+                return new ProductSnapshot(p.id(),p.sku(),p.name(),p.category(),p.price(),p.stockQty(),
+                        facts == null ? List.of() : facts.colors().stream().sorted().toList(),
+                        facts == null ? List.of() : facts.sizes().keySet().stream().sorted().toList(),pair);
+            }).toList();
+            kind = "PRODUCT";
+            boolean more = evidence.lookup().truncated() || cards.size() < evidence.lookup().products().size();
+            info = new ResultInfo(cards.size(), evidence.lookup().truncated() ? null : evidence.lookup().products().size(),more);
+            if (cards.size() == 1) {
+                String sku = cards.getFirst().sku();
+                actions = List.of(new QuickReply("Xem chất liệu",sku+" có chất liệu gì?"),
+                        new QuickReply("Xem màu sắc",sku+" có những màu gì?"),
+                        new QuickReply("Xem kích thước",sku+" có những size gì?"));
+            }
+        } else if (decision.decision() == PredictionDecision.AUTO_REPLY
+                && decision.reasonCode() == DecisionResult.ReasonCode.APPROVED_GREETING) {
+            actions = List.of(new QuickReply("Xem áo thun","Tìm áo thun"),
+                    new QuickReply("Quần jeans nam","Tìm quần jeans nam"),
+                    new QuickReply("Áo khoác dưới 500k","Tìm áo khoác dưới 500k"));
+        }
+        return new BotResponseMetadata(1,kind,cards,actions,info);
     }
 
     private static String renderGrounded(DecisionResult decision) {
@@ -256,7 +309,8 @@ public final class BotReplyRenderer {
 
     public enum Status { RENDERED, INVALID_EVIDENCE, INVALID_CONTENT }
 
-    public record Result(Status status, String content) {
+    public record Result(Status status, String content, BotResponseMetadata metadata) {
+        public Result(Status status, String content) { this(status,content,null); }
         @Override
         public String toString() {
             return "BotReplyRenderResult[status=" + status + "]";

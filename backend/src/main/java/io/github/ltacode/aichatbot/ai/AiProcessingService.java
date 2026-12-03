@@ -231,7 +231,7 @@ final class AiProcessingService implements AutoCloseable {
         try {
             work.stage = Stage.BOT;
             work.botAttempts++;
-            delivery = botReplies.persist(conversationId, work.id, rendered.content());
+            delivery = botReplies.persist(conversationId, work.id, rendered.content(), rendered.metadata());
         } catch (RuntimeException failure) {
             if (confirmedRollback(failure)) {
                 requestHandoff(work, "BOT_WRITE_ROLLED_BACK");

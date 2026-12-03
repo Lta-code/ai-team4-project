@@ -189,7 +189,7 @@ class AiProcessingServiceTest {
         when(persistence.persist(id, analysis, PredictionDecision.AUTO_REPLY))
                 .thenThrow(lockFailure).thenReturn(null);
         when(messages.findCustomerConversationId(id)).thenReturn(Optional.of(conversation));
-        when(botReplies.persist(conversation, id, greeting)).thenThrow(new IllegalStateException("Synthetic BOT failure"));
+        when(botReplies.persist(org.mockito.ArgumentMatchers.eq(conversation), org.mockito.ArgumentMatchers.eq(id), org.mockito.ArgumentMatchers.eq(greeting), any())).thenThrow(new IllegalStateException("Synthetic BOT failure"));
 
         try (var processor = service(SETTINGS)) {
             processor.submit(id);
@@ -197,7 +197,8 @@ class AiProcessingServiceTest {
             verify(ml).analyze(TEXT);
             verify(decisions).decide(TEXT, analysis);
             verify(persistence, times(2)).persist(id, analysis, PredictionDecision.AUTO_REPLY);
-            verify(botReplies).persist(conversation, id, greeting);
+            verify(botReplies).persist(org.mockito.ArgumentMatchers.eq(conversation), org.mockito.ArgumentMatchers.eq(id),
+                    org.mockito.ArgumentMatchers.eq(greeting), any(io.github.ltacode.aichatbot.message.BotResponseMetadata.class));
             verifyNoInteractions(handoffs);
         }
     }
@@ -364,7 +365,7 @@ class AiProcessingServiceTest {
 
     private void stubDelivery() {
         when(messages.findCustomerConversationId(any())).thenReturn(Optional.of(replyConversation));
-        when(botReplies.persist(any(), any(), anyString())).thenReturn(BotReplyPersistence.Outcome.CREATED);
+        when(botReplies.persist(any(), any(), anyString(), any())).thenReturn(BotReplyPersistence.Outcome.CREATED);
         when(handoffs.request(any(), any(), anyString())).thenReturn(InternalHandoffService.Outcome.COMMITTED);
     }
 

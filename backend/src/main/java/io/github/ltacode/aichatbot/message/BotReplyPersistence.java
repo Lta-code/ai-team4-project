@@ -33,6 +33,12 @@ public class BotReplyPersistence {
 
     @Transactional(timeout = 5, isolation = Isolation.READ_COMMITTED, propagation = Propagation.REQUIRES_NEW)
     public Outcome persist(UUID conversationId, UUID targetId, String content) {
+        return persist(conversationId,targetId,content,null);
+    }
+
+    @Transactional(timeout = 5, isolation = Isolation.READ_COMMITTED, propagation = Propagation.REQUIRES_NEW)
+    public Outcome persist(UUID conversationId, UUID targetId, String content, BotResponseMetadata metadata) {
+        var snapshot = metadata == null ? null : metadata.toJson();
         if (!CustomerText.usableLiteral(content)) {
             return Outcome.INVALID_CONTENT;
         }
@@ -59,7 +65,9 @@ public class BotReplyPersistence {
             return replies.size() == 1 && (keyOwner == null || prior.getId().equals(keyOwner.getId()))
                     && prior.getSenderType() == SenderType.BOT && conversationId.equals(prior.getConversationId())
                     && targetId.equals(prior.getRepliedToMessageId()) && prior.getSenderStaffUserId() == null
-                    && content.equals(prior.getContent()) ? Outcome.ALREADY_EXISTS : Outcome.CONFLICT;
+                    && content.equals(prior.getContent())
+                    && (metadata == null ? prior.getResponseMetadata() == null
+                        : metadata.equals(BotResponseMetadata.read(prior.getResponseMetadata()))) ? Outcome.ALREADY_EXISTS : Outcome.CONFLICT;
         }
         if (keyOwner != null) {
             return Outcome.CONFLICT;
@@ -76,6 +84,7 @@ public class BotReplyPersistence {
         reply.setSequenceNo(sequence);
         reply.setSenderType(SenderType.BOT);
         reply.setContent(content);
+        reply.setResponseMetadata(snapshot);
         var inserted = messages.saveAndFlush(reply);
         registerNotification(new BotMessageCommitted(inserted.getId(), conversationId, sequence));
         return Outcome.CREATED;

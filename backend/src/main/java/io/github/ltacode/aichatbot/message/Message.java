@@ -48,6 +48,16 @@ public class Message {
     private String content;
 
     @JsonIgnore
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "response_metadata", columnDefinition = "jsonb")
+    private com.fasterxml.jackson.databind.JsonNode responseMetadata;
+
+    public com.fasterxml.jackson.databind.JsonNode getResponseMetadata() { return responseMetadata; }
+    public void setResponseMetadata(com.fasterxml.jackson.databind.JsonNode metadata) {
+        responseMetadata = metadata == null ? null : metadata.deepCopy();
+    }
+
+    @JsonIgnore
     @JdbcTypeCode(SqlTypes.CHAR)
     @Column(name = "request_payload_hash", nullable = true, length = 64)
     private String requestPayloadHash;
