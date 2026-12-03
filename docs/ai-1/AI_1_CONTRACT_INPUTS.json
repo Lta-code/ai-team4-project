@@ -1,0 +1,30 @@
+[
+  {
+    "id": "A1-CONTRACT-01",
+    "input": "Cho tôi xem sản phẩm FP-001 có tên Áo thun nữ Boxy cơ bản"
+  },
+  {
+    "id": "A1-CONTRACT-02",
+    "input": "Cho tôi xem sản phẩm FP-001 tên Áo thun nam Regular Logo"
+  },
+  {
+    "id": "A1-CONTRACT-03",
+    "input": "Giá áo phông nam logo bao nhiêu?"
+  },
+  {
+    "id": "A1-CONTRACT-04",
+    "input": "FP-001 có khuyến mãi không?"
+  },
+  {
+    "id": "A1-CONTRACT-05",
+    "input": "Tìm áo thun nữ giá tối đa 350000 đồng"
+  },
+  {
+    "id": "A1-CONTRACT-06",
+    "input": "Tìm áo thun nam giá dưới 350k"
+  },
+  {
+    "id": "A1-CONTRACT-07",
+    "input": "Tôi muốn xem đồ thể thao nam"
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "A1-V3-01",
+    "input": "AI hỗ trợ mình chọn áo sơ mi nam dưới 600k với."
+  },
+  {
+    "id": "A1-V3-02",
+    "input": "Cho mình liên hệ với nhân viên tư vấn."
+  },
+  {
+    "id": "A1-V3-03",
+    "input": "Tôi chưa muốn nói chuyện với tư vấn viên nhé."
+  },
+  {
+    "id": "A1-V3-04",
+    "input": "Đừng chuyển chị sang người thật, chị hỏi AI thôi."
+  },
+  {
+    "id": "A1-V3-05",
+    "input": "Người khác nói 'cần gặp nhân viên'; tôi muốn tìm váy dưới 450k."
+  },
+  {
+    "id": "A1-V3-06",
+    "input": "Mình không cần tiếp tục nói chuyện với AI nữa."
+  },
+  {
+    "id": "A1-V3-07",
+    "input": "Bạn có FP-025 không, giá thế nào?"
+  },
+  {
+    "id": "A1-V3-08",
+    "input": "Tìm áo khoác nữ màu hồng size S không quá 450k."
+  },
+  {
+    "id": "A1-V3-09",
+    "input": "Tư vấn quần jeans nam, tôi có 750 nghìn."
+  },
+  {
+    "id": "A1-V3-10",
+    "input": "Giới thiệu áo polo trong khoảng 100k đến 400k."
+  },
+  {
+    "id": "A1-V3-11",
+    "input": "FP-777 giá hiện tại là bao nhiêu?"
+  },
+  {
+    "id": "A1-V3-12",
+    "input": "Tôi muốn khiếu nại mã đơn DH550."
+  }
+]

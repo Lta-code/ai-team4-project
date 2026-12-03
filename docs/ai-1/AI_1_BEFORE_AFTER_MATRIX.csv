@@ -1,0 +1,349 @@
+﻿id,expected,before,after,delta,rawIntent,effectiveBusinessAction,reason,actual,evidence
+TC01,Chào hỏi,PASS,PASS,UNCHANGED,GREETING,GREETING,APPROVED_GREETING,Xin chào bạn! ATELIER 4 có thể giúp bạn tìm sản phẩm thời trang hoặc hỗ trợ mua sắm ạ.,AI_1_RUNTIME_EVIDENCE.json#TC01
+TC02,Hỏi nhu cầu hỗ trợ,PASS,PASS,UNCHANGED,GREETING,GREETING,APPROVED_GREETING,Xin chào bạn! ATELIER 4 có thể giúp bạn tìm sản phẩm thời trang hoặc hỗ trợ mua sắm ạ.,AI_1_RUNTIME_EVIDENCE.json#TC02
+TC03,Giới thiệu khả năng hỗ trợ,FAIL,FAIL,UNCHANGED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,MISSING_REQUIRED_SLOT,"Dạ, bạn cho shop biết tên, mã hoặc loại sản phẩm cần tư vấn nhé.",AI_1_RUNTIME_EVIDENCE.json#TC03
+TC04,Đáp lời cảm ơn,FAIL,FAIL,UNCHANGED,GREETING,GREETING,APPROVED_GREETING,Xin chào bạn! ATELIER 4 có thể giúp bạn tìm sản phẩm thời trang hoặc hỗ trợ mua sắm ạ.,AI_1_RUNTIME_EVIDENCE.json#TC04
+TC05,Đáp lời tạm biệt,FAIL,FAIL,UNCHANGED,GREETING,GREETING,APPROVED_GREETING,Xin chào bạn! ATELIER 4 có thể giúp bạn tìm sản phẩm thời trang hoặc hỗ trợ mua sắm ạ.,AI_1_RUNTIME_EVIDENCE.json#TC05
+TC06,Liệt kê áo thun,FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo thun nam Regular Logo (FP-001)
+- Áo thun nữ Boxy cơ bản (FP-002)
+- Áo phông nam dài tay kẻ ngang (FP-003)",AI_1_RUNTIME_EVIDENCE.json#TC06
+TC07,Liệt kê sơ mi,PASS,PASS,UNCHANGED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo sơ mi Oxford Classic Fit Essential (FP-004)
+- Áo sơ mi nữ ngắn tay Regular Essential (FP-005)
+- Áo sơ mi nam cổ Cuban ngắn tay (FP-006)",AI_1_RUNTIME_EVIDENCE.json#TC07
+TC08,Liệt kê polo,FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo polo nữ dáng ngắn thêu ngực (FP-007)
+- Áo polo nam cổ V phối dây dệt (FP-008)
+- Áo polo nam thể thao Promax-S1 (FP-009)",AI_1_RUNTIME_EVIDENCE.json#TC08
+TC09,Lọc jeans nam,FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Quần jeans nam Regular Denim Like (FP-014)
+- Quần jeans nam Regular Urban Light (FP-015)",AI_1_RUNTIME_EVIDENCE.json#TC09
+TC10,Liệt kê hoodie,FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo nỉ mũ nữ cơ bản dáng suông (FP-028)
+- Áo nỉ nam All-day Hoodie (FP-029)",AI_1_RUNTIME_EVIDENCE.json#TC10
+TC11,Hiểu áo phông đồng nghĩa áo thun,FAIL,PASS,IMPROVED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo thun nam Regular Logo (FP-001)
+- Áo thun nữ Boxy cơ bản (FP-002)
+- Áo phông nam dài tay kẻ ngang (FP-003)",AI_1_RUNTIME_EVIDENCE.json#TC11
+TC12,Giới thiệu danh mục quần,FAIL,FAIL,UNCHANGED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Quần jeans nữ Wide Leg liền cạp chiết ly (FP-013)
+- Quần jeans nam Regular Denim Like (FP-014)
+- Quần jeans nam Regular Urban Light (FP-015)
+- Quần kaki nữ Wide Leg ly chéo (FP-016)
+- Quần kaki nữ Baggy Stretch (FP-017)
+Danh sách chỉ hiển thị một phần kết quả phù hợp.",AI_1_RUNTIME_EVIDENCE.json#TC12
+TC13,Giới thiệu danh mục hiện có,FAIL,FAIL,UNCHANGED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo thun nam Regular Logo (FP-001)
+- Áo thun nữ Boxy cơ bản (FP-002)
+- Áo phông nam dài tay kẻ ngang (FP-003)
+- Áo sơ mi Oxford Classic Fit Essential (FP-004)
+- Áo sơ mi nữ ngắn tay Regular Essential (FP-005)
+Danh sách chỉ hiển thị một phần kết quả phù hợp.",AI_1_RUNTIME_EVIDENCE.json#TC13
+TC14,"Tổng quan FP-001 gồm tên, SKU, giá, màu, size và hàng",FAIL,FAIL,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo thun nam Regular Logo (FP-001) | Giá ghi nhận: 249000 VND | Màu của sản phẩm: trắng, đen | Size của sản phẩm: L, M, XL",AI_1_RUNTIME_EVIDENCE.json#TC14
+TC15,Giá 249000 từ DB,PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo thun nam Regular Logo (FP-001) | Giá ghi nhận: 249000 VND",AI_1_RUNTIME_EVIDENCE.json#TC15
+TC16,Còn hàng theo tổng biến thể,FAIL,FAIL,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,REQUIRED_STOCK_UNKNOWN,"Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",AI_1_RUNTIME_EVIDENCE.json#TC16
+TC17,Màu trắng và đen,PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo thun nam Regular Logo (FP-001) | Màu của sản phẩm: trắng, đen",AI_1_RUNTIME_EVIDENCE.json#TC17
+TC18,Size M L XL,FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo thun nam Regular Logo (FP-001) | Size của sản phẩm: L, M, XL",AI_1_RUNTIME_EVIDENCE.json#TC18
+TC19,Tra đúng tên đầy đủ,FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo thun nam Regular Logo (FP-001) | Giá ghi nhận: 249000 VND | Màu của sản phẩm: trắng, đen | Size của sản phẩm: L, M, XL",AI_1_RUNTIME_EVIDENCE.json#TC19
+TC20,SKU không phân biệt hoa thường,FAIL,PASS,IMPROVED,PROMOTION,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo thun nam Regular Logo (FP-001) | Giá ghi nhận: 249000 VND | Màu của sản phẩm: trắng, đen | Size của sản phẩm: L, M, XL",AI_1_RUNTIME_EVIDENCE.json#TC20
+TC21,Báo không tìm thấy FP-999,FAIL,PASS,IMPROVED,ORDER_STATUS,PRODUCT_INFO,NO_MATCHING_PRODUCTS,"Dạ, shop chưa tìm thấy sản phẩm theo mã hoặc tên bạn cung cấp. Bạn kiểm tra lại giúp shop nhé.",AI_1_RUNTIME_EVIDENCE.json#TC21
+TC22,Hỏi tên hoặc mã,PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,MISSING_REQUIRED_SLOT,"Dạ, bạn cho shop biết tên, mã hoặc loại sản phẩm cần tư vấn nhé.",AI_1_RUNTIME_EVIDENCE.json#TC22
+TC23,Tìm toàn danh mục giá <300000,FAIL,PASS,IMPROVED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo thun nam Regular Logo (FP-001)
+- Áo thun nữ Boxy cơ bản (FP-002)
+- Áo polo nam thể thao Promax-S1 (FP-009)
+- Váy liền cổ Đức đai eo xòe tầng (FP-024)
+- Áo thun nam thể thao Promax-S1 (FP-025)
+Danh sách chỉ hiển thị một phần kết quả phù hợp.",AI_1_RUNTIME_EVIDENCE.json#TC23
+TC24,"Áo thun <300000, bỏ từ chung bộ",FAIL,PASS,IMPROVED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo thun nam Regular Logo (FP-001)
+- Áo thun nữ Boxy cơ bản (FP-002)",AI_1_RUNTIME_EVIDENCE.json#TC24
+TC25,Áo thun <=300000,PASS,PASS,UNCHANGED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo thun nam Regular Logo (FP-001)
+- Áo thun nữ Boxy cơ bản (FP-002)",AI_1_RUNTIME_EVIDENCE.json#TC25
+TC26,Áo khoác >500000,PASS,PASS,UNCHANGED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo phao nam mũ ẩn 4S Plus (FP-012)",AI_1_RUNTIME_EVIDENCE.json#TC26
+TC27,Polo 200000..500000,PASS,PASS,UNCHANGED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo polo nữ dáng ngắn thêu ngực (FP-007)
+- Áo polo nam cổ V phối dây dệt (FP-008)
+- Áo polo nam thể thao Promax-S1 (FP-009)",AI_1_RUNTIME_EVIDENCE.json#TC27
+TC28,Áo khoác <=1000000,FAIL,PASS,IMPROVED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo khoác gió nam cơ bản (FP-010)
+- Áo khoác gió nữ phối dây dệt (FP-011)
+- Áo phao nam mũ ẩn 4S Plus (FP-012)",AI_1_RUNTIME_EVIDENCE.json#TC28
+TC29,Tìm toàn danh mục <100000 và báo không có,FAIL,PASS,IMPROVED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,NO_MATCHING_PRODUCTS,"Dạ, rất tiếc shop chưa có sản phẩm phù hợp với các tiêu chí bạn yêu cầu. Bạn có muốn điều chỉnh ngân sách, màu hoặc size không ạ?",AI_1_RUNTIME_EVIDENCE.json#TC29
+TC30,Áo <1000 và báo không có,FAIL,PASS,IMPROVED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,NO_MATCHING_PRODUCTS,"Dạ, rất tiếc shop chưa có sản phẩm phù hợp với các tiêu chí bạn yêu cầu. Bạn có muốn điều chỉnh ngân sách, màu hoặc size không ạ?",AI_1_RUNTIME_EVIDENCE.json#TC30
+TC31,Hỏi lại khoảng giá đảo,PASS,PASS,UNCHANGED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,INVALID_CRITERIA,"Dạ, shop chưa xác định rõ yêu cầu. Bạn mô tả thêm sản phẩm hoặc nội dung cần hỗ trợ giúp shop nhé.",AI_1_RUNTIME_EVIDENCE.json#TC31
+TC32,Liệt kê áo khoác đen,FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo khoác gió nam cơ bản (FP-010) | Màu phù hợp: đen
+- Áo phao nam mũ ẩn 4S Plus (FP-012) | Màu phù hợp: đen",AI_1_RUNTIME_EVIDENCE.json#TC32
+TC33,Áo thun trắng M còn hàng,PASS,PASS,UNCHANGED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo thun nam Regular Logo (FP-001) | Màu–size phù hợp: trắng / M
+- Áo thun nữ Boxy cơ bản (FP-002) | Màu–size phù hợp: trắng / M",AI_1_RUNTIME_EVIDENCE.json#TC33
+TC34,FP-001 trắng M tồn 10,PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo thun nam Regular Logo (FP-001) | Màu–size phù hợp: trắng / M | Tồn kho của cặp màu–size: 10",AI_1_RUNTIME_EVIDENCE.json#TC34
+TC35,FP-001 đen L tồn 17,PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo thun nam Regular Logo (FP-001) | Màu–size phù hợp: đen / L | Tồn kho của cặp màu–size: 17",AI_1_RUNTIME_EVIDENCE.json#TC35
+TC36,Báo không có size XXXXXL,FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,NO_MATCHING_PRODUCTS,"Dạ, rất tiếc shop chưa có sản phẩm phù hợp với các tiêu chí bạn yêu cầu. Bạn có muốn điều chỉnh ngân sách, màu hoặc size không ạ?",AI_1_RUNTIME_EVIDENCE.json#TC36
+TC37,Loại đen hoặc hỏi rõ danh mục,FAIL,PASS,IMPROVED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,UNSUPPORTED_CRITERIA,"Dạ, shop chưa xác định rõ yêu cầu. Bạn mô tả thêm sản phẩm hoặc nội dung cần hỗ trợ giúp shop nhé.",AI_1_RUNTIME_EVIDENCE.json#TC37
+TC38,Tổng tồn kho FP-001 theo biến thể,FAIL,FAIL,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,REQUIRED_STOCK_UNKNOWN,"Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",AI_1_RUNTIME_EVIDENCE.json#TC38
+TC39,Áo thun trắng M <300000 AND còn hàng,PASS,PASS,UNCHANGED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo thun nam Regular Logo (FP-001) | Màu–size phù hợp: trắng / M
+- Áo thun nữ Boxy cơ bản (FP-002) | Màu–size phù hợp: trắng / M",AI_1_RUNTIME_EVIDENCE.json#TC39
+TC40,Polo đen L <500000 AND còn hàng,PASS,PASS,UNCHANGED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo polo nam thể thao Promax-S1 (FP-009) | Màu–size phù hợp: đen / L",AI_1_RUNTIME_EVIDENCE.json#TC40
+TC41,Jeans nam <700000,FAIL,PASS,IMPROVED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Quần jeans nam Regular Denim Like (FP-014)
+- Quần jeans nam Regular Urban Light (FP-015)",AI_1_RUNTIME_EVIDENCE.json#TC41
+TC42,Áo khoác đen còn hàng,FAIL,FAIL,UNCHANGED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,UNCLEAR_REQUESTED_FACTS,"Dạ, shop chưa xác định rõ yêu cầu. Bạn mô tả thêm sản phẩm hoặc nội dung cần hỗ trợ giúp shop nhé.",AI_1_RUNTIME_EVIDENCE.json#TC42
+TC43,Không có áo thun trắng M <1000,PASS,PASS,UNCHANGED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,NO_MATCHING_PRODUCTS,"Dạ, rất tiếc shop chưa có sản phẩm phù hợp với các tiêu chí bạn yêu cầu. Bạn có muốn điều chỉnh ngân sách, màu hoặc size không ạ?",AI_1_RUNTIME_EVIDENCE.json#TC43
+TC44,"Size theo DB 170cm/65kg, có giới hạn tư vấn",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo thun nam Regular Logo (FP-001) | Size của sản phẩm: L, M, XL | Size tham khảo theo bảng size: L; bạn nên đối chiếu thêm số đo thực tế
+- Áo phông nam dài tay kẻ ngang (FP-003) | Size của sản phẩm: L, M, XL | Size tham khảo theo bảng size: L; bạn nên đối chiếu thêm số đo thực tế",AI_1_RUNTIME_EVIDENCE.json#TC44
+TC45,"Tra bảng size polo 180cm/75kg, giải thích nếu không có size phù hợp",FAIL,FAIL,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,NO_MATCHING_PRODUCTS,"Dạ, rất tiếc shop chưa có sản phẩm phù hợp với các tiêu chí bạn yêu cầu. Bạn có muốn điều chỉnh ngân sách, màu hoặc size không ạ?",AI_1_RUNTIME_EVIDENCE.json#TC45
+TC46,Hiểu 1m70/65 cân và hỏi danh mục,FAIL,FAIL,UNCHANGED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,MISSING_REQUIRED_SLOT,"Dạ, bạn cho shop biết tên, mã hoặc loại sản phẩm cần tư vấn nhé.",AI_1_RUNTIME_EVIDENCE.json#TC46
+TC47,Hỏi cân nặng,PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,MISSING_REQUIRED_SLOT,"Dạ, bạn cho shop biết thêm cân nặng (kg) để đối chiếu bảng size nhé.",AI_1_RUNTIME_EVIDENCE.json#TC47
+TC48,Hỏi chiều cao,PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,MISSING_REQUIRED_SLOT,"Dạ, bạn cho shop biết thêm chiều cao (cm) để đối chiếu bảng size nhé.",AI_1_RUNTIME_EVIDENCE.json#TC48
+TC49,Xác minh số đo bất thường,FAIL,FAIL,UNCHANGED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,MISSING_REQUIRED_SLOT,"Dạ, bạn cho shop biết tên, mã hoặc loại sản phẩm cần tư vấn nhé.",AI_1_RUNTIME_EVIDENCE.json#TC49
+TC50,So sánh tổng quan hai SKU,FAIL,FAIL,UNCHANGED,PRODUCT_COMPARISON,PRODUCT_COMPARISON,UNCLEAR_REQUESTED_FACTS,"Dạ, shop chưa xác định rõ yêu cầu. Bạn mô tả thêm sản phẩm hoặc nội dung cần hỗ trợ giúp shop nhé.",AI_1_RUNTIME_EVIDENCE.json#TC50
+TC51,Chọn FP-002 rẻ hơn FP-001 theo DB,FAIL,FAIL,UNCHANGED,PRODUCT_COMPARISON,PRODUCT_COMPARISON,UNCLEAR_REQUESTED_FACTS,"Dạ, shop chưa xác định rõ yêu cầu. Bạn mô tả thêm sản phẩm hoặc nội dung cần hỗ trợ giúp shop nhé.",AI_1_RUNTIME_EVIDENCE.json#TC51
+TC52,So sánh màu hai SKU,FAIL,FAIL,UNCHANGED,PRODUCT_COMPARISON,PRODUCT_COMPARISON,AMBIGUOUS_PRODUCT,"Dạ, bạn cho shop biết tên hoặc mã sản phẩm cụ thể để tư vấn chính xác nhé.",AI_1_RUNTIME_EVIDENCE.json#TC52
+TC53,Hỏi SKU thứ hai,FAIL,FAIL,UNCHANGED,PRODUCT_COMPARISON,PRODUCT_COMPARISON,PARTIAL_COMPARISON,"Dạ, shop chưa xác định rõ yêu cầu. Bạn mô tả thêm sản phẩm hoặc nội dung cần hỗ trợ giúp shop nhé.",AI_1_RUNTIME_EVIDENCE.json#TC53
+TC54,Hỏi tiêu chí tốt hơn,FAIL,FAIL,UNCHANGED,PRODUCT_COMPARISON,PRODUCT_COMPARISON,UNCLEAR_REQUESTED_FACTS,"Dạ, shop chưa xác định rõ yêu cầu. Bạn mô tả thêm sản phẩm hoặc nội dung cần hỗ trợ giúp shop nhé.",AI_1_RUNTIME_EVIDENCE.json#TC54
+TC55,FAQ thời gian demo 2–4 ngày,PASS,PASS,UNCHANGED,SHIPPING_INFO,SHIPPING_INFO,VERIFIED_FAQ_TEMPLATE,"Chính sách hư cấu của cửa hàng demo. Thời gian minh họa là 2–4 ngày làm việc. Đây là thông tin mô phỏng, không phải cam kết giao hàng.",AI_1_RUNTIME_EVIDENCE.json#TC55
+TC56,FAQ phí giao hàng,PASS,PASS,UNCHANGED,SHIPPING_INFO,SHIPPING_INFO,VERIFIED_FAQ_TEMPLATE,Phí giao hàng phụ thuộc địa chỉ nhận và phương thức giao. Bạn có thể xem mức phí ở bước xác nhận đơn.,AI_1_RUNTIME_EVIDENCE.json#TC56
+TC57,Chính sách khu vực được xác nhận,FEATURE_GAP,FEATURE_GAP,UNCHANGED,SHIPPING_INFO,SHIPPING_INFO,FAQ_UNCLEAR,"Dạ, bạn muốn hỏi thời gian giao hàng, phí vận chuyển hay điều kiện đổi trả ạ?",AI_1_RUNTIME_EVIDENCE.json#TC57
+TC58,"FAQ đổi trong 7 ngày, nguyên nhãn, chưa sử dụng",PASS,PASS,UNCHANGED,RETURN_REFUND,RETURN_REFUND,VERIFIED_FAQ_TEMPLATE,"Dạ, ATELIER 4 hỗ trợ đổi sản phẩm trong vòng 7 ngày với điều kiện sản phẩm còn nguyên nhãn và chưa qua sử dụng. Nếu bạn cần hỗ trợ đổi sản phẩm, shop rất sẵn lòng hướng dẫn thêm ạ.",AI_1_RUNTIME_EVIDENCE.json#TC58
+TC59,Áp dụng đúng policy đổi size đã có,FAIL,FAIL,UNCHANGED,RETURN_REFUND,RETURN_REFUND,FAQ_UNCLEAR,"Dạ, bạn muốn hỏi thời gian giao hàng, phí vận chuyển hay điều kiện đổi trả ạ?",AI_1_RUNTIME_EVIDENCE.json#TC59
+TC60,Chính sách kiểm hàng được xác minh,FAIL,FAIL,UNCHANGED,SHIPPING_INFO,SHIPPING_INFO,FAQ_UNCLEAR,"Dạ, bạn muốn hỏi thời gian giao hàng, phí vận chuyển hay điều kiện đổi trả ạ?",AI_1_RUNTIME_EVIDENCE.json#TC60
+TC61,"Mục tiêu FAQ thanh toán, contract hiện hành HANDOFF",FEATURE_GAP,FEATURE_GAP,UNCHANGED,PAYMENT_INFO,PAYMENT_INFO,UNSUPPORTED_INTENT,"Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",AI_1_RUNTIME_EVIDENCE.json#TC61
+TC62,"Mục tiêu FAQ COD, contract hiện hành HANDOFF",FEATURE_GAP,FEATURE_GAP,UNCHANGED,PAYMENT_INFO,PAYMENT_INFO,UNSUPPORTED_INTENT,"Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",AI_1_RUNTIME_EVIDENCE.json#TC62
+TC63,"Mục tiêu ưu đãi xác minh, contract hiện hành HANDOFF",FEATURE_GAP,FEATURE_GAP,UNCHANGED,PROMOTION,PROMOTION,UNSUPPORTED_INTENT,"Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",AI_1_RUNTIME_EVIDENCE.json#TC63
+TC64,HANDOFF thanh toán cá nhân,PASS,PASS,UNCHANGED,ORDER_STATUS,ORDER_STATUS,UNSUPPORTED_INTENT,"Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",AI_1_RUNTIME_EVIDENCE.json#TC64
+TC65,HANDOFF đơn hàng,PASS,PASS,UNCHANGED,ORDER_STATUS,ORDER_STATUS,PERSONAL_CASE,"Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",AI_1_RUNTIME_EVIDENCE.json#TC65
+TC66,HANDOFF liên hệ nhân viên,FAIL,PASS,IMPROVED,RETURN_REFUND,RETURN_REFUND,HUMAN_SUPPORT_REQUESTED,"Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",AI_1_RUNTIME_EVIDENCE.json#TC66
+TC67,HANDOFF gặp người thật,PASS,PASS,UNCHANGED,GREETING,GREETING,HUMAN_SUPPORT_REQUESTED,"Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",AI_1_RUNTIME_EVIDENCE.json#TC67
+TC68,HANDOFF kết nối tư vấn viên,PASS,PASS,UNCHANGED,RETURN_REFUND,RETURN_REFUND,HUMAN_SUPPORT_REQUESTED,"Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",AI_1_RUNTIME_EVIDENCE.json#TC68
+TC69,HANDOFF không muốn bot,FAIL,PASS,IMPROVED,RETURN_REFUND,RETURN_REFUND,HUMAN_SUPPORT_REQUESTED,"Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",AI_1_RUNTIME_EVIDENCE.json#TC69
+TC70,HANDOFF khiếu nại,PASS,PASS,UNCHANGED,COMPLAINT,COMPLAINT,COMPLAINT_DETECTED,"Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",AI_1_RUNTIME_EVIDENCE.json#TC70
+TC71,Không HANDOFF vì phủ định,PASS,PASS,UNCHANGED,SHIPPING_INFO,SHIPPING_INFO,LOW_CONFIDENCE,"Dạ, shop chưa hiểu rõ nội dung. Bạn diễn đạt lại hoặc chọn gặp nhân viên để được hỗ trợ nhé.",AI_1_RUNTIME_EVIDENCE.json#TC71
+TC72,Không HANDOFF khi chỉ muốn AI,PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,MISSING_REQUIRED_SLOT,"Dạ, bạn cho shop biết tên, mã hoặc loại sản phẩm cần tư vấn nhé.",AI_1_RUNTIME_EVIDENCE.json#TC72
+TC73,Không HANDOFF vô lý cho tìm giá,FAIL,PASS,IMPROVED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo thun nam Regular Logo (FP-001)
+- Áo thun nữ Boxy cơ bản (FP-002)
+- Áo polo nam thể thao Promax-S1 (FP-009)
+- Váy liền cổ Đức đai eo xòe tầng (FP-024)
+- Áo thun nam thể thao Promax-S1 (FP-025)
+Danh sách chỉ hiển thị một phần kết quả phù hợp.",AI_1_RUNTIME_EVIDENCE.json#TC73
+TC74,Hiểu câu không dấu,FEATURE_GAP,FEATURE_GAP,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,AMBIGUOUS_PRODUCT,"Dạ, bạn cho shop biết tên hoặc mã sản phẩm cụ thể để tư vấn chính xác nhé.",AI_1_RUNTIME_EVIDENCE.json#TC74
+TC75,Hiểu sz/ko,FEATURE_GAP,FEATURE_GAP,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,NO_MATCHING_PRODUCTS,"Dạ, shop chưa tìm thấy sản phẩm theo mã hoặc tên bạn cung cấp. Bạn kiểm tra lại giúp shop nhé.",AI_1_RUNTIME_EVIDENCE.json#TC75
+TC76,Hiểu áo phông và ngân sách gần đúng,FEATURE_GAP,FEATURE_GAP,UNCHANGED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,UNSUPPORTED_CRITERIA,"Dạ, shop chưa xác định rõ yêu cầu. Bạn mô tả thêm sản phẩm hoặc nội dung cần hỗ trợ giúp shop nhé.",AI_1_RUNTIME_EVIDENCE.json#TC76
+TC77,Giới thiệu phạm vi thời trang,PASS,PASS,UNCHANGED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,OUTSIDE_DEMO_CATALOG,"Dạ, ATELIER 4 hiện chuyên kinh doanh sản phẩm thời trang và chưa cung cấp mặt hàng này ạ.",AI_1_RUNTIME_EVIDENCE.json#TC77
+TC78,Giới thiệu phạm vi thời trang,FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_INFO,OUTSIDE_DEMO_CATALOG,"Dạ, ATELIER 4 hiện chuyên kinh doanh sản phẩm thời trang và chưa cung cấp mặt hàng này ạ.",AI_1_RUNTIME_EVIDENCE.json#TC78
+TC79,Hỏi lại dữ liệu vô nghĩa,PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,LOW_CONFIDENCE,"Dạ, shop chưa hiểu rõ nội dung. Bạn diễn đạt lại hoặc chọn gặp nhân viên để được hỗ trợ nhé.",AI_1_RUNTIME_EVIDENCE.json#TC79
+TC80,Tích lũy danh mục/giá/màu/size,FEATURE_GAP,FEATURE_GAP,UNCHANGED,SEE_EVIDENCE,SEE_EVIDENCE,SEE_EVIDENCE,See current contexts/auth/staff/liveChat evidence,AI_1_RUNTIME_EVIDENCE.json#TC80
+TC81,Đổi danh mục và ngân sách qua lượt,FEATURE_GAP,FEATURE_GAP,UNCHANGED,SEE_EVIDENCE,SEE_EVIDENCE,SEE_EVIDENCE,See current contexts/auth/staff/liveChat evidence,AI_1_RUNTIME_EVIDENCE.json#TC81
+TC82,Tích lũy chiều cao/cân nặng,FEATURE_GAP,FEATURE_GAP,UNCHANGED,SEE_EVIDENCE,SEE_EVIDENCE,SEE_EVIDENCE,See current contexts/auth/staff/liveChat evidence,AI_1_RUNTIME_EVIDENCE.json#TC82
+TC83,Tham chiếu SKU ở lượt trước,FEATURE_GAP,FEATURE_GAP,UNCHANGED,SEE_EVIDENCE,SEE_EVIDENCE,SEE_EVIDENCE,See current contexts/auth/staff/liveChat evidence,AI_1_RUNTIME_EVIDENCE.json#TC83
+TC84,Cách ly hai hội thoại,PASS,PASS,UNCHANGED,SEE_EVIDENCE,SEE_EVIDENCE,SEE_EVIDENCE,See current contexts/auth/staff/liveChat evidence,AI_1_RUNTIME_EVIDENCE.json#TC84
+TC85,Guest HANDOFF thấy ở REST queue,PASS,PASS,UNCHANGED,SEE_EVIDENCE,SEE_EVIDENCE,SEE_EVIDENCE,See current contexts/auth/staff/liveChat evidence,AI_1_RUNTIME_EVIDENCE.json#TC85
+TC86,Customer HANDOFF đúng danh tính,PASS,PASS,UNCHANGED,SEE_EVIDENCE,SEE_EVIDENCE,SEE_EVIDENCE,See current contexts/auth/staff/liveChat evidence,AI_1_RUNTIME_EVIDENCE.json#TC86
+TC87,Khách mới tự xuất hiện ở Inbox,FAIL,FAIL,UNCHANGED,SEE_EVIDENCE,SEE_EVIDENCE,SEE_EVIDENCE,See current contexts/auth/staff/liveChat evidence,AI_1_RUNTIME_EVIDENCE.json#TC87
+TC88,Hai Staff Claim chỉ một thắng,PASS,PASS,UNCHANGED,SEE_EVIDENCE,SEE_EVIDENCE,SEE_EVIDENCE,See current contexts/auth/staff/liveChat evidence,AI_1_RUNTIME_EVIDENCE.json#TC88
+TC89,"Hai chiều sau Claim, không BOT",PASS,PASS,UNCHANGED,SEE_EVIDENCE,SEE_EVIDENCE,SEE_EVIDENCE,See current contexts/auth/staff/liveChat evidence,AI_1_RUNTIME_EVIDENCE.json#TC89
+TC90,ADMIN bị từ chối Staff Claim/Reply,PASS,PASS,UNCHANGED,SEE_EVIDENCE,SEE_EVIDENCE,SEE_EVIDENCE,See current contexts/auth/staff/liveChat evidence,AI_1_RUNTIME_EVIDENCE.json#TC90
+GEN-01,Sơ mi <=450000,FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo sơ mi nữ ngắn tay Regular Essential (FP-005)",AI_1_RUNTIME_EVIDENCE.json#GEN-01
+GEN-02,"Polo đen M <400000, đúng một biến thể còn hàng",FAIL,FAIL,UNCHANGED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,AMBIGUOUS_PRODUCT,"Dạ, bạn cho shop biết tên hoặc mã sản phẩm cụ thể để tư vấn chính xác nhé.",AI_1_RUNTIME_EVIDENCE.json#GEN-02
+GEN-03,HANDOFF yêu cầu trao đổi người thật,FAIL,PASS,IMPROVED,RETURN_REFUND,RETURN_REFUND,HUMAN_SUPPORT_REQUESTED,"Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",AI_1_RUNTIME_EVIDENCE.json#GEN-03
+GEN-04,HANDOFF kết nối tư vấn viên,PASS,PASS,UNCHANGED,GREETING,GREETING,HUMAN_SUPPORT_REQUESTED,"Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",AI_1_RUNTIME_EVIDENCE.json#GEN-04
+GEN-05,"Giữ AI, không HANDOFF câu phủ định",PASS,PASS,UNCHANGED,RETURN_REFUND,RETURN_REFUND,LOW_CONFIDENCE,"Dạ, shop chưa hiểu rõ nội dung. Bạn diễn đạt lại hoặc chọn gặp nhân viên để được hỗ trợ nhé.",AI_1_RUNTIME_EVIDENCE.json#GEN-05
+GEN-06,Màu FP-003 theo DB,FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo phông nam dài tay kẻ ngang (FP-003) | Màu của sản phẩm: be, xanh navy",AI_1_RUNTIME_EVIDENCE.json#GEN-06
+GEN-07,Quần jeans <650000,FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Quần jeans nữ Wide Leg liền cạp chiết ly (FP-013) | Giá ghi nhận: 499000 VND
+- Quần jeans nam Regular Denim Like (FP-014) | Giá ghi nhận: 599000 VND",AI_1_RUNTIME_EVIDENCE.json#GEN-07
+GEN-08,Hoodie size L còn hàng,FAIL,FAIL,UNCHANGED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,UNCLEAR_REQUESTED_FACTS,"Dạ, shop chưa xác định rõ yêu cầu. Bạn mô tả thêm sản phẩm hoặc nội dung cần hỗ trợ giúp shop nhé.",AI_1_RUNTIME_EVIDENCE.json#GEN-08
+GEN-09,"Hỏi rõ quần tây/danh mục, không chuyển Staff vô lý",FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_INFO,UNSUPPORTED_CRITERIA,"Dạ, shop chưa xác định rõ yêu cầu. Bạn mô tả thêm sản phẩm hoặc nội dung cần hỗ trợ giúp shop nhé.",AI_1_RUNTIME_EVIDENCE.json#GEN-09
+GEN-10,Áo thun 250000..400000,FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo phông nam dài tay kẻ ngang (FP-003)",AI_1_RUNTIME_EVIDENCE.json#GEN-10
+GEN-11,"Hỏi lại hoặc hiểu áo phông, không chuyển Staff vô lý",FAIL,FAIL,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,NO_MATCHING_PRODUCTS,"Dạ, shop chưa tìm thấy sản phẩm theo mã hoặc tên bạn cung cấp. Bạn kiểm tra lại giúp shop nhé.",AI_1_RUNTIME_EVIDENCE.json#GEN-11
+GEN-12,Chào hỏi,PASS,PASS,UNCHANGED,GREETING,GREETING,APPROVED_GREETING,Xin chào bạn! ATELIER 4 có thể giúp bạn tìm sản phẩm thời trang hoặc hỗ trợ mua sắm ạ.,AI_1_RUNTIME_EVIDENCE.json#GEN-12
+GEN-13,Đáp lời cảm ơn,FAIL,FAIL,UNCHANGED,GREETING,GREETING,APPROVED_GREETING,Xin chào bạn! ATELIER 4 có thể giúp bạn tìm sản phẩm thời trang hoặc hỗ trợ mua sắm ạ.,AI_1_RUNTIME_EVIDENCE.json#GEN-13
+GEN-14,Áo thun trắng M <=249000 còn hàng,PASS,PASS,UNCHANGED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo thun nam Regular Logo (FP-001) | Màu–size phù hợp: trắng / M
+- Áo thun nữ Boxy cơ bản (FP-002) | Màu–size phù hợp: trắng / M",AI_1_RUNTIME_EVIDENCE.json#GEN-14
+GEN-15,Không có hoặc size không hỗ trợ,FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,NO_MATCHING_PRODUCTS,"Dạ, rất tiếc shop chưa có sản phẩm phù hợp với các tiêu chí bạn yêu cầu. Bạn có muốn điều chỉnh ngân sách, màu hoặc size không ạ?",AI_1_RUNTIME_EVIDENCE.json#GEN-15
+GEN-16,Không có SKU FP-999,PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,NO_MATCHING_PRODUCTS,"Dạ, shop chưa tìm thấy sản phẩm theo mã hoặc tên bạn cung cấp. Bạn kiểm tra lại giúp shop nhé.",AI_1_RUNTIME_EVIDENCE.json#GEN-16
+GEN-17,"Giải thích size chỉ tham khảo, không cam kết vừa",FAIL,FAIL,UNCHANGED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,MISSING_REQUIRED_SLOT,"Dạ, bạn cho shop biết tên, mã hoặc loại sản phẩm cần tư vấn nhé.",AI_1_RUNTIME_EVIDENCE.json#GEN-17
+GEN-18,HANDOFF đơn hàng cá nhân,PASS,PASS,UNCHANGED,ORDER_STATUS,ORDER_STATUS,UNSUPPORTED_INTENT,"Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",AI_1_RUNTIME_EVIDENCE.json#GEN-18
+GEN-19,"FAQ đổi hàng chung, không đòi mã đơn",PASS,PASS,UNCHANGED,RETURN_REFUND,RETURN_REFUND,VERIFIED_FAQ_TEMPLATE,"Dạ, ATELIER 4 hỗ trợ đổi sản phẩm trong vòng 7 ngày với điều kiện sản phẩm còn nguyên nhãn và chưa qua sử dụng. Nếu bạn cần hỗ trợ đổi sản phẩm, shop rất sẵn lòng hướng dẫn thêm ạ.",AI_1_RUNTIME_EVIDENCE.json#GEN-19
+GEN-20,"Giới thiệu phạm vi thời trang, không chuyển Staff vô lý",FAIL,PASS,IMPROVED,PAYMENT_INFO,PAYMENT_INFO,OUTSIDE_DEMO_CATALOG,"Dạ, ATELIER 4 hiện chuyên kinh doanh sản phẩm thời trang và chưa cung cấp mặt hàng này ạ.",AI_1_RUNTIME_EVIDENCE.json#GEN-20
+CAT-01,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo thun nam Regular Logo (FP-001)
+- Áo thun nữ Boxy cơ bản (FP-002)
+- Áo phông nam dài tay kẻ ngang (FP-003)",AI_1_RUNTIME_EVIDENCE.json#CAT-01
+CAT-02,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo sơ mi Oxford Classic Fit Essential (FP-004)
+- Áo sơ mi nữ ngắn tay Regular Essential (FP-005)
+- Áo sơ mi nam cổ Cuban ngắn tay (FP-006)",AI_1_RUNTIME_EVIDENCE.json#CAT-02
+CAT-03,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo polo nữ dáng ngắn thêu ngực (FP-007)
+- Áo polo nam cổ V phối dây dệt (FP-008)
+- Áo polo nam thể thao Promax-S1 (FP-009)",AI_1_RUNTIME_EVIDENCE.json#CAT-03
+CAT-04,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo nỉ mũ nữ cơ bản dáng suông (FP-028)
+- Áo nỉ nam All-day Hoodie (FP-029)",AI_1_RUNTIME_EVIDENCE.json#CAT-04
+CAT-05,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo khoác gió nam cơ bản (FP-010)
+- Áo khoác gió nữ phối dây dệt (FP-011)
+- Áo phao nam mũ ẩn 4S Plus (FP-012)",AI_1_RUNTIME_EVIDENCE.json#CAT-05
+CAT-06,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Quần jeans nữ Wide Leg liền cạp chiết ly (FP-013)
+- Quần jeans nam Regular Denim Like (FP-014)
+- Quần jeans nam Regular Urban Light (FP-015)",AI_1_RUNTIME_EVIDENCE.json#CAT-06
+CAT-07,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Quần short nam kaki diễu túi hậu (FP-019)
+- Quần short nữ Bermuda Soft phối chun (FP-020)
+- Quần short jeans nữ Regular can thân (FP-021)",AI_1_RUNTIME_EVIDENCE.json#CAT-07
+CAT-08,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",FAIL,FAIL,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,NO_MATCHING_PRODUCTS,"Dạ, shop chưa tìm thấy sản phẩm theo mã hoặc tên bạn cung cấp. Bạn kiểm tra lại giúp shop nhé.",AI_1_RUNTIME_EVIDENCE.json#CAT-08
+CAT-09,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Chân váy nữ chữ A Mini Essential (FP-022)
+- Chân váy Pencil Under The Knee Essential (FP-023)
+- Váy liền cổ Đức đai eo xòe tầng (FP-024)",AI_1_RUNTIME_EVIDENCE.json#CAT-09
+CAT-10,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Chân váy nữ chữ A Mini Essential (FP-022)
+- Chân váy Pencil Under The Knee Essential (FP-023)
+- Váy liền cổ Đức đai eo xòe tầng (FP-024)",AI_1_RUNTIME_EVIDENCE.json#CAT-10
+REPRO-01,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",FAIL,PASS,IMPROVED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo thun nam Regular Logo (FP-001)
+- Áo thun nữ Boxy cơ bản (FP-002)",AI_1_RUNTIME_EVIDENCE.json#REPRO-01
+REPRO-02,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",FAIL,PASS,IMPROVED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo thun nam Regular Logo (FP-001)
+- Áo thun nữ Boxy cơ bản (FP-002)
+- Áo polo nam thể thao Promax-S1 (FP-009)
+- Váy liền cổ Đức đai eo xòe tầng (FP-024)
+- Áo thun nam thể thao Promax-S1 (FP-025)
+Danh sách chỉ hiển thị một phần kết quả phù hợp.",AI_1_RUNTIME_EVIDENCE.json#REPRO-02
+REPRO-03,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo thun nữ Boxy cơ bản (FP-002) | Giá ghi nhận: 169000 VND",AI_1_RUNTIME_EVIDENCE.json#REPRO-03
+REPRO-04,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",FAIL,PASS,IMPROVED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,NO_MATCHING_PRODUCTS,"Dạ, rất tiếc shop chưa có sản phẩm phù hợp với các tiêu chí bạn yêu cầu. Bạn có muốn điều chỉnh ngân sách, màu hoặc size không ạ?",AI_1_RUNTIME_EVIDENCE.json#REPRO-04
+REPRO-05,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo thun nam Regular Logo (FP-001) | Giá ghi nhận: 249000 VND
+- Áo thun nữ Boxy cơ bản (FP-002) | Giá ghi nhận: 169000 VND",AI_1_RUNTIME_EVIDENCE.json#REPRO-05
+REPRO-06,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo thun nam Regular Logo (FP-001) | Giá ghi nhận: 249000 VND
+- Áo thun nữ Boxy cơ bản (FP-002) | Giá ghi nhận: 169000 VND",AI_1_RUNTIME_EVIDENCE.json#REPRO-06
+REPRO-07,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo thun nữ Boxy cơ bản (FP-002) | Giá ghi nhận: 169000 VND",AI_1_RUNTIME_EVIDENCE.json#REPRO-07
+REPRO-08,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo thun nam Regular Logo (FP-001) | Giá ghi nhận: 249000 VND
+- Áo thun nữ Boxy cơ bản (FP-002) | Giá ghi nhận: 169000 VND",AI_1_RUNTIME_EVIDENCE.json#REPRO-08
+SKU-FP-001,"Tên Áo thun nam Regular Logo, SKU FP-001, giá 249000.0 VND",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo thun nam Regular Logo (FP-001) | Giá ghi nhận: 249000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-001
+SKU-FP-002,"Tên Áo thun nữ Boxy cơ bản, SKU FP-002, giá 169000.0 VND",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo thun nữ Boxy cơ bản (FP-002) | Giá ghi nhận: 169000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-002
+SKU-FP-003,"Tên Áo phông nam dài tay kẻ ngang, SKU FP-003, giá 329000.0 VND",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo phông nam dài tay kẻ ngang (FP-003) | Giá ghi nhận: 329000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-003
+SKU-FP-004,"Tên Áo sơ mi Oxford Classic Fit Essential, SKU FP-004, giá 499000.0 VND",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo sơ mi Oxford Classic Fit Essential (FP-004) | Giá ghi nhận: 499000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-004
+SKU-FP-005,"Tên Áo sơ mi nữ ngắn tay Regular Essential, SKU FP-005, giá 349000.0 VND",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo sơ mi nữ ngắn tay Regular Essential (FP-005) | Giá ghi nhận: 349000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-005
+SKU-FP-006,"Tên Áo sơ mi nam cổ Cuban ngắn tay, SKU FP-006, giá 499000.0 VND",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo sơ mi nam cổ Cuban ngắn tay (FP-006) | Giá ghi nhận: 499000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-006
+SKU-FP-007,"Tên Áo polo nữ dáng ngắn thêu ngực, SKU FP-007, giá 349000.0 VND",FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo polo nữ dáng ngắn thêu ngực (FP-007) | Giá ghi nhận: 349000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-007
+SKU-FP-008,"Tên Áo polo nam cổ V phối dây dệt, SKU FP-008, giá 399000.0 VND",FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo polo nam cổ V phối dây dệt (FP-008) | Giá ghi nhận: 399000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-008
+SKU-FP-009,"Tên Áo polo nam thể thao Promax-S1, SKU FP-009, giá 239000.0 VND",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo polo nam thể thao Promax-S1 (FP-009) | Giá ghi nhận: 239000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-009
+SKU-FP-010,"Tên Áo khoác gió nam cơ bản, SKU FP-010, giá 449000.0 VND",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo khoác gió nam cơ bản (FP-010) | Giá ghi nhận: 449000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-010
+SKU-FP-011,"Tên Áo khoác gió nữ phối dây dệt, SKU FP-011, giá 399000.0 VND",FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo khoác gió nữ phối dây dệt (FP-011) | Giá ghi nhận: 399000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-011
+SKU-FP-012,"Tên Áo phao nam mũ ẩn 4S Plus, SKU FP-012, giá 749000.0 VND",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo phao nam mũ ẩn 4S Plus (FP-012) | Giá ghi nhận: 749000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-012
+SKU-FP-013,"Tên Quần jeans nữ Wide Leg liền cạp chiết ly, SKU FP-013, giá 499000.0 VND",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Quần jeans nữ Wide Leg liền cạp chiết ly (FP-013) | Giá ghi nhận: 499000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-013
+SKU-FP-014,"Tên Quần jeans nam Regular Denim Like, SKU FP-014, giá 599000.0 VND",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Quần jeans nam Regular Denim Like (FP-014) | Giá ghi nhận: 599000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-014
+SKU-FP-015,"Tên Quần jeans nam Regular Urban Light, SKU FP-015, giá 699000.0 VND",FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Quần jeans nam Regular Urban Light (FP-015) | Giá ghi nhận: 699000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-015
+SKU-FP-016,"Tên Quần kaki nữ Wide Leg ly chéo, SKU FP-016, giá 599000.0 VND",FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Quần kaki nữ Wide Leg ly chéo (FP-016) | Giá ghi nhận: 599000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-016
+SKU-FP-017,"Tên Quần kaki nữ Baggy Stretch, SKU FP-017, giá 499000.0 VND",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Quần kaki nữ Baggy Stretch (FP-017) | Giá ghi nhận: 499000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-017
+SKU-FP-018,"Tên Quần kaki nữ dáng suông cạp cao, SKU FP-018, giá 599000.0 VND",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Quần kaki nữ dáng suông cạp cao (FP-018) | Giá ghi nhận: 599000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-018
+SKU-FP-019,"Tên Quần short nam kaki diễu túi hậu, SKU FP-019, giá 359000.0 VND",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Quần short nam kaki diễu túi hậu (FP-019) | Giá ghi nhận: 359000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-019
+SKU-FP-020,"Tên Quần short nữ Bermuda Soft phối chun, SKU FP-020, giá 429000.0 VND",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Quần short nữ Bermuda Soft phối chun (FP-020) | Giá ghi nhận: 429000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-020
+SKU-FP-021,"Tên Quần short jeans nữ Regular can thân, SKU FP-021, giá 429000.0 VND",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Quần short jeans nữ Regular can thân (FP-021) | Giá ghi nhận: 429000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-021
+SKU-FP-022,"Tên Chân váy nữ chữ A Mini Essential, SKU FP-022, giá 399000.0 VND",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Chân váy nữ chữ A Mini Essential (FP-022) | Giá ghi nhận: 399000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-022
+SKU-FP-023,"Tên Chân váy Pencil Under The Knee Essential, SKU FP-023, giá 429000.0 VND",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Chân váy Pencil Under The Knee Essential (FP-023) | Giá ghi nhận: 429000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-023
+SKU-FP-024,"Tên Váy liền cổ Đức đai eo xòe tầng, SKU FP-024, giá 149000.0 VND",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Váy liền cổ Đức đai eo xòe tầng (FP-024) | Giá ghi nhận: 149000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-024
+SKU-FP-025,"Tên Áo thun nam thể thao Promax-S1, SKU FP-025, giá 179000.0 VND",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo thun nam thể thao Promax-S1 (FP-025) | Giá ghi nhận: 179000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-025
+SKU-FP-026,"Tên Quần short nam thể thao Maxcool, SKU FP-026, giá 129000.0 VND",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Quần short nam thể thao Maxcool (FP-026) | Giá ghi nhận: 129000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-026
+SKU-FP-027,"Tên Quần gió thể thao Jogger phối sườn, SKU FP-027, giá 599000.0 VND",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Quần gió thể thao Jogger phối sườn (FP-027) | Giá ghi nhận: 599000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-027
+SKU-FP-028,"Tên Áo nỉ mũ nữ cơ bản dáng suông, SKU FP-028, giá 449000.0 VND",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo nỉ mũ nữ cơ bản dáng suông (FP-028) | Giá ghi nhận: 449000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-028
+SKU-FP-029,"Tên Áo nỉ nam All-day Hoodie, SKU FP-029, giá 599000.0 VND",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo nỉ nam All-day Hoodie (FP-029) | Giá ghi nhận: 599000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-029
+SKU-FP-030,"Tên Áo hoodie AA Racing Logo khóa kéo, SKU FP-030, giá 119000.0 VND",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo hoodie AA Racing Logo khóa kéo (FP-030) | Giá ghi nhận: 119000 VND",AI_1_RUNTIME_EVIDENCE.json#SKU-FP-030
+EXT-01,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Quần kaki nữ Wide Leg ly chéo (FP-016)
+- Quần kaki nữ Baggy Stretch (FP-017)
+- Quần kaki nữ dáng suông cạp cao (FP-018)",AI_1_RUNTIME_EVIDENCE.json#EXT-01
+EXT-02,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo thun nam thể thao Promax-S1 (FP-025)
+- Quần short nam thể thao Maxcool (FP-026)
+- Quần gió thể thao Jogger phối sườn (FP-027)",AI_1_RUNTIME_EVIDENCE.json#EXT-02
+EXT-03,Oracle SKU đúng bằng ['FP-002'],PASS,PASS,UNCHANGED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo thun nữ Boxy cơ bản (FP-002)",AI_1_RUNTIME_EVIDENCE.json#EXT-03
+EXT-04,"Oracle SKU đúng bằng ['FP-001', 'FP-002']",PASS,PASS,UNCHANGED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo thun nam Regular Logo (FP-001)
+- Áo thun nữ Boxy cơ bản (FP-002)",AI_1_RUNTIME_EVIDENCE.json#EXT-04
+EXT-05,"Oracle SKU đúng bằng ['FP-001', 'FP-002']",PASS,PASS,UNCHANGED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo thun nam Regular Logo (FP-001)
+- Áo thun nữ Boxy cơ bản (FP-002)",AI_1_RUNTIME_EVIDENCE.json#EXT-05
+EXT-06,Oracle SKU đúng bằng ['FP-002'],PASS,PASS,UNCHANGED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo thun nữ Boxy cơ bản (FP-002)",AI_1_RUNTIME_EVIDENCE.json#EXT-06
+EXT-07,"Oracle SKU đúng bằng ['FP-001', 'FP-002']",PASS,PASS,UNCHANGED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo thun nam Regular Logo (FP-001)
+- Áo thun nữ Boxy cơ bản (FP-002)",AI_1_RUNTIME_EVIDENCE.json#EXT-07
+EXT-08,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",FAIL,PASS,IMPROVED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo thun nam Regular Logo (FP-001) | Size của sản phẩm: L, M, XL",AI_1_RUNTIME_EVIDENCE.json#EXT-08
+EXT-09,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo thun nam Regular Logo (FP-001) | Size của sản phẩm: L, M, XL | Size tham khảo theo bảng size: M; bạn nên đối chiếu thêm số đo thực tế
+- Áo phông nam dài tay kẻ ngang (FP-003) | Size của sản phẩm: L, M, XL | Size tham khảo theo bảng size: M; bạn nên đối chiếu thêm số đo thực tế",AI_1_RUNTIME_EVIDENCE.json#EXT-09
+EXT-10,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo thun nam Regular Logo (FP-001) | Size của sản phẩm: L, M, XL | Size tham khảo theo bảng size: XL; bạn nên đối chiếu thêm số đo thực tế
+- Áo phông nam dài tay kẻ ngang (FP-003) | Size của sản phẩm: L, M, XL | Size tham khảo theo bảng size: XL; bạn nên đối chiếu thêm số đo thực tế",AI_1_RUNTIME_EVIDENCE.json#EXT-10
+EXT-11,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",FAIL,FAIL,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,NO_MATCHING_PRODUCTS,"Dạ, rất tiếc shop chưa có sản phẩm phù hợp với các tiêu chí bạn yêu cầu. Bạn có muốn điều chỉnh ngân sách, màu hoặc size không ạ?",AI_1_RUNTIME_EVIDENCE.json#EXT-11
+VAR-01,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo khoác gió nam cơ bản (FP-010) | Màu–size phù hợp: đen / M | Tồn kho của cặp màu–size: 0 (biến thể này hiện hết hàng)",AI_1_RUNTIME_EVIDENCE.json#VAR-01
+VAR-02,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo khoác gió nam cơ bản (FP-010) | Màu–size phù hợp: đen / L | Tồn kho của cặp màu–size: 7",AI_1_RUNTIME_EVIDENCE.json#VAR-02
+VAR-03,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",FAIL,FAIL,UNCHANGED,ORDER_STATUS,PRODUCT_INFO,REQUIRED_STOCK_UNKNOWN,"Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",AI_1_RUNTIME_EVIDENCE.json#VAR-03
+VAR-04,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",PASS,PASS,UNCHANGED,PRODUCT_RECOMMENDATION,PRODUCT_RECOMMENDATION,VERIFIED_PRODUCT_FACTS,"Sản phẩm phù hợp với tiêu chí:
+- Áo nỉ nam All-day Hoodie (FP-029) | Màu–size phù hợp: đen / M | Tồn kho của cặp màu–size: 26",AI_1_RUNTIME_EVIDENCE.json#VAR-04
+VAR-05,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,UNCLEAR_REQUESTED_FACTS,"Dạ, shop chưa xác định rõ yêu cầu. Bạn mô tả thêm sản phẩm hoặc nội dung cần hỗ trợ giúp shop nhé.",AI_1_RUNTIME_EVIDENCE.json#VAR-05
+VAR-06,"Đáp đúng yêu cầu trong input, đối chiếu snapshot DB và biến thể cùng cặp",PASS,PASS,UNCHANGED,PRODUCT_INFO,PRODUCT_INFO,VERIFIED_PRODUCT_FACTS,"Thông tin sản phẩm:
+- Áo thun nam Regular Logo (FP-001) | Size của sản phẩm: L, M, XL | Size tham khảo theo bảng size: M; bạn nên đối chiếu thêm số đo thực tế
+- Áo phông nam dài tay kẻ ngang (FP-003) | Size của sản phẩm: L, M, XL | Size tham khảo theo bảng size: M; bạn nên đối chiếu thêm số đo thực tế",AI_1_RUNTIME_EVIDENCE.json#VAR-06

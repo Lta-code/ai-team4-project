@@ -8,14 +8,17 @@ import java.util.List;
 import java.util.Objects;
 
 public record DecisionResult(PredictionDecision decision, ReasonCode reasonCode, Intent originalIntent,
-                             Evidence evidence) {
+                             Evidence evidence, Intent effectiveIntent) {
+    public DecisionResult(PredictionDecision decision, ReasonCode reasonCode, Intent originalIntent, Evidence evidence) {
+        this(decision, reasonCode, originalIntent, evidence, originalIntent);
+    }
     public DecisionResult {
         Objects.requireNonNull(decision);
         Objects.requireNonNull(reasonCode);
     }
 
     public enum ReasonCode {
-        INVALID_INPUT, HUMAN_SUPPORT_REQUESTED, COMPLAINT_DETECTED, PERSONAL_CASE,
+        INVALID_INPUT, HUMAN_SUPPORT_REQUESTED, HUMAN_SUPPORT_DECLINED, COMPLAINT_DETECTED, PERSONAL_CASE,
         ML_FAILURE, INVALID_ML_ANALYSIS, MODEL_FALLBACK, LOW_CONFIDENCE, UNSUPPORTED_INTENT,
         MISSING_REQUIRED_SLOT, INVALID_CRITERIA, AMBIGUOUS_PRODUCT, PARTIAL_COMPARISON, DUPLICATE_COMPARISON,
         UNCLEAR_REQUESTED_FACTS, UNSUPPORTED_CRITERIA, PRODUCT_NOT_FOUND,

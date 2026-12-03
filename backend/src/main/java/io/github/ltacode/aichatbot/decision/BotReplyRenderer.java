@@ -21,7 +21,7 @@ public final class BotReplyRenderer {
     private static final BigDecimal MAX_PRICE = new BigDecimal("9999999999.99");
 
     public Result render(DecisionResult decision) {
-        if (decision == null || decision.originalIntent() == null) {
+        if (decision == null || decision.effectiveIntent() == null) {
             return new Result(Status.INVALID_EVIDENCE, null);
         }
         String text = switch (decision.decision()) {
@@ -38,7 +38,7 @@ public final class BotReplyRenderer {
 
     private static String renderGrounded(DecisionResult decision) {
         return switch (decision.reasonCode()) {
-            case APPROVED_GREETING -> decision.originalIntent() == Intent.GREETING
+            case APPROVED_GREETING -> decision.effectiveIntent() == Intent.GREETING
                     && decision.evidence() instanceof GreetingEvidence evidence
                     && DecisionEngine.GREETING.equals(evidence.template()) ? DecisionEngine.GREETING : null;
             case VERIFIED_FAQ_TEMPLATE -> renderFaq(decision);
@@ -49,11 +49,12 @@ public final class BotReplyRenderer {
 
     private static String renderClarification(DecisionResult decision) {
         final String generic = "Dạ, shop chưa xác định rõ yêu cầu. Bạn mô tả thêm sản phẩm hoặc nội dung cần hỗ trợ giúp shop nhé.";
-        boolean product = switch (decision.originalIntent()) {
+        boolean product = switch (decision.effectiveIntent()) {
             case PRODUCT_INFO, PRODUCT_COMPARISON, PRODUCT_RECOMMENDATION -> true;
             default -> false;
         };
         return switch (decision.reasonCode()) {
+            case HUMAN_SUPPORT_DECLINED -> "Dạ, shop tiếp tục hỗ trợ bạn bằng AI. Bạn muốn tìm sản phẩm hoặc cần tư vấn nội dung gì ạ?";
             case LOW_CONFIDENCE, MODEL_FALLBACK -> "Dạ, shop chưa hiểu rõ nội dung. Bạn diễn đạt lại hoặc chọn gặp nhân viên để được hỗ trợ nhé.";
             case NO_MATCHING_PRODUCTS -> decision.evidence() instanceof ProductEvidence evidence
                     && !evidence.lookup().references().isEmpty()
@@ -62,12 +63,12 @@ public final class BotReplyRenderer {
             case OUTSIDE_DEMO_CATALOG -> "Dạ, ATELIER 4 hiện chuyên kinh doanh sản phẩm thời trang và chưa cung cấp mặt hàng này ạ.";
             case MISSING_REQUIRED_SLOT -> missingInformation(decision, generic);
             case AMBIGUOUS_PRODUCT -> product ? "Dạ, bạn cho shop biết tên hoặc mã sản phẩm cụ thể để tư vấn chính xác nhé." : generic;
-            case MULTIPLE_FAQ_TOPICS -> switch (decision.originalIntent()) {
+            case MULTIPLE_FAQ_TOPICS -> switch (decision.effectiveIntent()) {
                 case SHIPPING_INFO, RETURN_REFUND -> "Dạ, bạn muốn shop hỗ trợ nội dung nào trước ạ?";
                 default -> generic;
             };
             case FAQ_UNCLEAR -> "Dạ, bạn muốn hỏi thời gian giao hàng, phí vận chuyển hay điều kiện đổi trả ạ?";
-            case INVALID_INPUT, INVALID_CRITERIA, UNCLEAR_REQUESTED_FACTS,
+            case INVALID_INPUT, INVALID_CRITERIA, UNSUPPORTED_CRITERIA, UNCLEAR_REQUESTED_FACTS,
                     PARTIAL_COMPARISON, DUPLICATE_COMPARISON -> generic;
             default -> null;
         };
@@ -90,17 +91,17 @@ public final class BotReplyRenderer {
     }
 
     private static String renderFaq(DecisionResult decision) {
-        if ((decision.originalIntent() != Intent.SHIPPING_INFO && decision.originalIntent() != Intent.RETURN_REFUND)
+        if ((decision.effectiveIntent() != Intent.SHIPPING_INFO && decision.effectiveIntent() != Intent.RETURN_REFUND)
                 || !(decision.evidence() instanceof FaqEvidence evidence) || evidence.match() == null
                 || evidence.match().outcome() != FaqMatchResult.Outcome.MATCHED
-                || DecisionEngine.verifiedFaq(decision.originalIntent(), evidence).decision() != PredictionDecision.AUTO_REPLY) {
+                || DecisionEngine.verifiedFaq(decision.effectiveIntent(), evidence).decision() != PredictionDecision.AUTO_REPLY) {
             return null;
         }
         return evidence.match().evidence().answerTemplate();
     }
 
     private static String renderProducts(DecisionResult decision) {
-        var intent = decision.originalIntent();
+        var intent = decision.effectiveIntent();
         String heading = switch (intent) {
             case PRODUCT_INFO -> "Thông tin sản phẩm:";
             case PRODUCT_COMPARISON -> "So sánh theo thông tin đã ghi nhận:";

@@ -90,6 +90,20 @@ final class ProductCatalogQuery {
         this.jdbc = jdbc;
     }
 
+    List<String> fashionReferences() {
+        return jdbc.sql("""
+                SELECT p.name AS reference FROM public.products p
+                WHERE p.is_active IS TRUE AND p.sku LIKE 'FP-%'
+                UNION
+                SELECT a.entry ->> 'alias' AS reference FROM public.products p
+                CROSS JOIN LATERAL jsonb_array_elements(CASE
+                    WHEN jsonb_typeof(p.attributes_json #> '{source,aliases}') = 'array'
+                    THEN p.attributes_json #> '{source,aliases}' ELSE '[]'::jsonb END) a(entry)
+                WHERE p.is_active IS TRUE AND p.sku LIKE 'FP-%'
+                    AND jsonb_typeof(a.entry -> 'alias') = 'string'
+                """).query(String.class).list();
+    }
+
     Rows find(ProductLookupCriteria criteria, String sku, String name) {
         var fashion = criteria.fashion();
         boolean fashionScope = fashion.requested() || FashionCriteria.isSku(sku);
@@ -171,6 +185,12 @@ final class ProductCatalogQuery {
     private static void addFashionFilters(StringBuilder sql, Map<String, Object> params, FashionCriteria criteria,
                                           boolean availableOnly) {
         add(sql, params, "AND p.category = :fashionCategory", "fashionCategory", criteria.category());
+        if (!criteria.categoryGroup().isEmpty()) {
+            sql.append("AND p.category IN (:fashionCategories)\n");
+            params.put("fashionCategories", criteria.categoryGroup());
+        }
+        add(sql, params, "AND lower(p.attributes_json #>> '{source,product,gender_target}') = :fashionGender",
+                "fashionGender", criteria.gender());
         add(sql, params, "AND (p.attributes_json -> 'fashion' -> 'colors') @> jsonb_build_array(CAST(:fashionColor AS text))",
                 "fashionColor", criteria.color());
         if (criteria.size() == null && !criteria.fitRequested() && !availableOnly) {

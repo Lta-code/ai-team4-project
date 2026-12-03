@@ -49,6 +49,9 @@ final class DecisionEngine {
         if (!validAnalysis(analysis)) {
             return Optional.of(result(HANDOFF, INVALID_ML_ANALYSIS, intent, null));
         }
+        if (intent == Intent.COMPLAINT && SafetyOverrideRules.declinesHuman(SafetyOverrideRules.unquotedText(customerText))) {
+            return Optional.of(result(CLARIFY, HUMAN_SUPPORT_DECLINED, intent, null));
+        }
         return switch (intent) {
             case PAYMENT_INFO, PROMOTION, ORDER_STATUS, COMPLAINT ->
                     Optional.of(result(HANDOFF, UNSUPPORTED_INTENT, intent, null));

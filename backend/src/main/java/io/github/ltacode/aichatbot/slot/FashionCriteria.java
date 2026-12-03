@@ -13,7 +13,14 @@ import java.util.regex.Pattern;
 import static io.github.ltacode.aichatbot.slot.SlotExtractionResult.Issue.*;
 
 public record FashionCriteria(boolean requested, String category, String color, String size,
-                              BigDecimal heightCm, BigDecimal weightKg) {
+                              BigDecimal heightCm, BigDecimal weightKg, List<String> categoryGroup, String gender) {
+    public FashionCriteria(boolean requested, String category, String color, String size, BigDecimal heightCm, BigDecimal weightKg) {
+        this(requested, category, color, size, heightCm, weightKg, List.of(), null);
+    }
+
+    public FashionCriteria {
+        categoryGroup = List.copyOf(categoryGroup);
+    }
     public static final FashionCriteria NONE = new FashionCriteria(false, null, null, null, null, null);
     public static final String SKU_PREFIX = "FP-";
     private static final Pattern SKU = Pattern.compile("FP-[0-9]{3}");
@@ -27,7 +34,10 @@ public record FashionCriteria(boolean requested, String category, String color, 
             Map.entry("quần short", "quan_short"), Map.entry("quan_short", "quan_short"),
             Map.entry("váy", "vay"), Map.entry("vay", "vay"),
             Map.entry("đồ thể thao", "do_the_thao"), Map.entry("do_the_thao", "do_the_thao"),
-            Map.entry("hoodie", "hoodie"));
+            Map.entry("hoodie", "hoodie"), Map.entry("áo phông", "ao_thun"),
+            Map.entry("sơ mi", "ao_so_mi"), Map.entry("polo", "ao_polo"),
+            Map.entry("quần jean", "quan_jeans"), Map.entry("quần bò", "quan_jeans"),
+            Map.entry("chân váy", "vay"));
     private static final Pattern CATEGORY = Pattern.compile(SlotText.bounded(String.join("|", CATEGORIES.keySet())));
     private static final Pattern SIZE_LABEL = Pattern.compile(SlotText.bounded("size|cỡ"));
     private static final Pattern SIZE_VALUE = Pattern.compile(" *(?:[:=] *)?([a-z0-9]{1,8})(?![\\p{L}\\p{M}\\p{N}_-])");
@@ -186,6 +196,8 @@ public record FashionCriteria(boolean requested, String category, String color, 
     public boolean valid() {
         return (requested || category == null && !hasSelection())
                 && (category == null || CATEGORIES.containsValue(category))
+                && categoryGroup.stream().allMatch(CATEGORIES::containsValue)
+                && (gender == null || Set.of("nam", "nữ", "unisex").contains(gender))
                 && (color == null || validColor(color))
                 && (size == null || size.matches("[A-Z0-9]{1,8}"))
                 && (!fitRequested() || validMeasurement(heightCm) && validMeasurement(weightKg));

@@ -70,7 +70,7 @@ record ProductLookupCriteria(List<Reference> references, Category category, Prod
     }
 
     boolean hasFilters() {
-        return category != null || fashion.category() != null || fashion.hasSelection()
+        return category != null || fashion.category() != null || !fashion.categoryGroup().isEmpty() || fashion.gender() != null || fashion.hasSelection()
                 || price.lower() != null || price.upper() != null
                 || attributes.accessoryType() != null || attributes.connection() != null
                 || attributes.ramGb() != null || attributes.storageGb() != null;

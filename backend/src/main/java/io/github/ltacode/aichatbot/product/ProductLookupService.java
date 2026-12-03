@@ -36,6 +36,10 @@ public class ProductLookupService {
     private final ProductCatalogQuery catalog;
     private final TransactionTemplate readTransaction;
 
+    public List<String> fashionReferences() {
+        return readTransaction.execute(status -> catalog.fashionReferences());
+    }
+
     ProductLookupService(ProductCatalogQuery catalog, PlatformTransactionManager transactions) {
         this.catalog = catalog;
         this.readTransaction = new TransactionTemplate(transactions);

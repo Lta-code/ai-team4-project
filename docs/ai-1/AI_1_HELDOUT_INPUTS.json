@@ -1,0 +1,82 @@
+[
+  {
+    "id": "A1-HOLD-01",
+    "input": "Mình cần nói với nhân viên bên bạn về việc mua áo"
+  },
+  {
+    "id": "A1-HOLD-02",
+    "input": "Shop chuyển em qua người thật giúp với"
+  },
+  {
+    "id": "A1-HOLD-03",
+    "input": "Tôi muốn ngừng trò chuyện với AI và nhờ nhân viên"
+  },
+  {
+    "id": "A1-HOLD-04",
+    "input": "Chưa cần liên hệ nhân viên đâu, AI giúp mình nhé"
+  },
+  {
+    "id": "A1-HOLD-05",
+    "input": "Người khác bảo “tôi cần gặp nhân viên”, còn tôi muốn xem quần"
+  },
+  {
+    "id": "A1-HOLD-06",
+    "input": "Có áo sơ mi nam giá không quá 550 nghìn không shop?"
+  },
+  {
+    "id": "A1-HOLD-07",
+    "input": "Đưa mình xem các mẫu đồ thể thao nữ"
+  },
+  {
+    "id": "A1-HOLD-08",
+    "input": "Gợi ý hoodie với mức chi 600k"
+  },
+  {
+    "id": "A1-HOLD-09",
+    "input": "Cho xem những món giá thấp hơn 150 nghìn"
+  },
+  {
+    "id": "A1-HOLD-10",
+    "input": "Shop còn những kiểu quần bò nữ nào?"
+  },
+  {
+    "id": "A1-HOLD-11",
+    "input": "Áo phông trắng cỡ L giá dưới 350 nghìn có không?"
+  },
+  {
+    "id": "A1-HOLD-12",
+    "input": "fp-018 giá hiện tại là bao nhiêu vậy?"
+  },
+  {
+    "id": "A1-HOLD-13",
+    "input": "FP-032 là sản phẩm nào?"
+  },
+  {
+    "id": "A1-HOLD-14",
+    "input": "Mình muốn mua quần short, mình có 450 nghìn"
+  },
+  {
+    "id": "A1-HOLD-15",
+    "input": "Tôi đã trả 450 nghìn cho đơn hàng rồi"
+  },
+  {
+    "id": "A1-HOLD-16",
+    "input": "Cho mình xem hàng thời trang của cửa hàng"
+  },
+  {
+    "id": "A1-HOLD-17",
+    "input": "Vì sao trời có mưa?"
+  },
+  {
+    "id": "A1-HOLD-18",
+    "input": "Có mẫu FP-024 dành cho nữ không?"
+  },
+  {
+    "id": "A1-HOLD-19",
+    "input": "Tìm sản phẩm màu be cỡ M dưới 600k"
+  },
+  {
+    "id": "A1-HOLD-20",
+    "input": "Nếu sau này cần thì tôi sẽ nhờ tư vấn viên"
+  }
+]

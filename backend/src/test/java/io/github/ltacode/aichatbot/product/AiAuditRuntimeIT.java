@@ -51,6 +51,10 @@ class AiAuditRuntimeIT {
                 row.put("slots", slots);
                 var decision = provider.decide(test.path("input").asText(), analysis);
                 row.put("decision", decision);
+                row.put("effectiveBusinessAction", decision.effectiveIntent());
+                if (decision.evidence() instanceof io.github.ltacode.aichatbot.decision.DecisionResult.ProductEvidence evidence) {
+                    row.put("normalizedBusinessCriteria", evidence.slots());
+                }
                 row.put("renderer", new BotReplyRenderer().render(decision));
                 row.put("execution", "EXECUTED_REAL_MODEL_DB");
             } catch (Exception error) {

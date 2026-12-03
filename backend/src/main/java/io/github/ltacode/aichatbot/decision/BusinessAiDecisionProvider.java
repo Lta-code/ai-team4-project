@@ -5,6 +5,10 @@ import io.github.ltacode.aichatbot.faq.FaqMatchingService;
 import io.github.ltacode.aichatbot.ml.MlAnalysis;
 import io.github.ltacode.aichatbot.product.ProductLookupService;
 import io.github.ltacode.aichatbot.slot.SlotExtractor;
+import io.github.ltacode.aichatbot.slot.SlotExtractionResult;
+import java.util.List;
+import org.springframework.dao.DataAccessException;
+import org.springframework.transaction.TransactionException;
 
 final class BusinessAiDecisionProvider implements AiDecisionProvider {
     private final DecisionEngine engine;
@@ -27,6 +31,30 @@ final class BusinessAiDecisionProvider implements AiDecisionProvider {
     @Override
     public DecisionResult decide(String customerText, MlAnalysis analysis) {
         var terminal = engine.beforeLookup(customerText, analysis);
+        boolean semanticAllowed = terminal.isEmpty() || terminal.get().reasonCode() == DecisionResult.ReasonCode.UNSUPPORTED_INTENT
+                || terminal.get().reasonCode() == DecisionResult.ReasonCode.APPROVED_GREETING;
+        if (fashionOnly && analysis != null && semanticAllowed && FashionSemanticResolver.candidate(customerText, analysis)) {
+            FashionSemanticResolver.Resolution resolved;
+            try {
+                resolved = new FashionSemanticResolver().resolve(customerText, analysis, products.fashionReferences());
+            } catch (DataAccessException | TransactionException failure) {
+                return new DecisionResult(io.github.ltacode.aichatbot.prediction.PredictionDecision.HANDOFF,
+                        DecisionResult.ReasonCode.DATABASE_FAILURE, analysis.intent(), null);
+            }
+            if (resolved.outsideDomain()) {
+                return new DecisionResult(io.github.ltacode.aichatbot.prediction.PredictionDecision.CLARIFY,
+                        DecisionResult.ReasonCode.OUTSIDE_DEMO_CATALOG, analysis.intent(), null);
+            }
+            if (resolved.active()) {
+                var effective = new MlAnalysis(resolved.intent(), analysis.confidence(), analysis.modelVersion(), analysis.entities());
+                var policy = engine.beforeLookup(customerText, effective);
+                if (policy.isPresent()) {
+                    var result = policy.get();
+                    return new DecisionResult(result.decision(), result.reasonCode(), analysis.intent(), result.evidence(), resolved.intent());
+                }
+                return product(customerText, analysis.intent(), resolved.intent(), resolved.slots());
+            }
+        }
         if (terminal.isPresent()) {
             return terminal.get();
         }
@@ -41,22 +69,34 @@ final class BusinessAiDecisionProvider implements AiDecisionProvider {
                     yield new DecisionResult(io.github.ltacode.aichatbot.prediction.PredictionDecision.CLARIFY,
                             DecisionResult.ReasonCode.OUTSIDE_DEMO_CATALOG, intent, null);
                 }
-                boolean sizeAdvice = intent == MlAnalysis.Intent.PRODUCT_INFO && extracted.fashion().fitRequested()
-                        && extracted.fashion().category() != null && extracted.productTerms().isEmpty() && extracted.skus().isEmpty();
-                var lookup = products.lookup(sizeAdvice ? MlAnalysis.Intent.PRODUCT_RECOMMENDATION : intent, extracted);
-                boolean fashion = extracted.fashion().requested() || !lookup.products().isEmpty()
-                        && lookup.products().stream().allMatch(product -> product.fashion() != null);
-                var requested = ProductFactRequest.from(SafetyOverrideRules.unquotedText(customerText),
-                        fashion, extracted.fashion().hasSelection());
-                var result = engine.product(intent, requested, lookup);
-                if (result.evidence() instanceof DecisionResult.ProductEvidence evidence) {
-                    yield new DecisionResult(result.decision(), result.reasonCode(), result.originalIntent(),
-                            new DecisionResult.ProductEvidence(lookup, evidence.requestedFacts(), evidence.missingFacts(), extracted));
-                }
-                yield result;
+                yield product(customerText, intent, intent, extracted);
             }
             case SHIPPING_INFO, RETURN_REFUND -> engine.faq(intent, faqs.match(customerText, intent));
             default -> throw new IllegalStateException("Unexpected intent after policy precheck");
         };
+    }
+
+    private DecisionResult product(String text, MlAnalysis.Intent raw, MlAnalysis.Intent intent, SlotExtractionResult extracted) {
+        boolean sizeAdvice = intent == MlAnalysis.Intent.PRODUCT_INFO && extracted.fashion().fitRequested()
+                && extracted.fashion().category() != null && extracted.productTerms().isEmpty() && extracted.skus().isEmpty();
+        var lookup = products.lookup(sizeAdvice ? MlAnalysis.Intent.PRODUCT_RECOMMENDATION : intent, extracted);
+        boolean fashion = extracted.fashion().requested() || !lookup.products().isEmpty()
+                && lookup.products().stream().allMatch(product -> product.fashion() != null);
+        var requested = ProductFactRequest.from(SafetyOverrideRules.unquotedText(text), fashion, extracted.fashion().hasSelection());
+        if (fashionOnly && intent == MlAnalysis.Intent.PRODUCT_INFO && requested.facts().isEmpty()
+                && !requested.unclear() && !extracted.fashion().hasSelection()) {
+            requested = new ProductFactRequest(List.of(DecisionResult.ProductFact.PRICE,
+                    DecisionResult.ProductFact.FASHION_COLORS, DecisionResult.ProductFact.FASHION_SIZES), false, true);
+        }
+        var result = engine.product(intent, requested, lookup);
+        var decision = result.decision();
+        if (fashionOnly && result.reasonCode() == DecisionResult.ReasonCode.UNSUPPORTED_CRITERIA) {
+            decision = io.github.ltacode.aichatbot.prediction.PredictionDecision.CLARIFY;
+        }
+        if (result.evidence() instanceof DecisionResult.ProductEvidence evidence) {
+            return new DecisionResult(decision, result.reasonCode(), raw,
+                    new DecisionResult.ProductEvidence(lookup, evidence.requestedFacts(), evidence.missingFacts(), extracted), intent);
+        }
+        return new DecisionResult(decision, result.reasonCode(), raw, result.evidence(), intent);
     }
 }
