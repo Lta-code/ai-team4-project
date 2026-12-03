@@ -4,6 +4,7 @@ import io.github.ltacode.aichatbot.ai.AiDecisionProvider;
 import io.github.ltacode.aichatbot.faq.FaqMatchingService;
 import io.github.ltacode.aichatbot.ml.MlAnalysis;
 import io.github.ltacode.aichatbot.product.ProductLookupService;
+import io.github.ltacode.aichatbot.product.LegacyProductIdentity;
 import io.github.ltacode.aichatbot.slot.SlotExtractor;
 import io.github.ltacode.aichatbot.slot.SlotExtractionResult;
 import java.util.List;
@@ -36,7 +37,23 @@ final class BusinessAiDecisionProvider implements AiDecisionProvider {
         if (fashionOnly && analysis != null && semanticAllowed && FashionSemanticResolver.candidate(customerText, analysis)) {
             FashionSemanticResolver.Resolution resolved;
             try {
-                resolved = new FashionSemanticResolver().resolve(customerText, analysis, products.fashionReferences());
+                var tokens = LegacyProductIdentity.tokens(SafetyOverrideRules.unquotedText(customerText));
+                String semanticText = customerText;
+                var semanticAnalysis = analysis;
+                if (!tokens.isEmpty()) {
+                    var verified = products.verifiedLegacySkus(tokens);
+                    try {
+                        semanticText = LegacyProductIdentity.translate(customerText, verified);
+                        semanticAnalysis = new MlAnalysis(analysis.intent(), analysis.confidence(), analysis.modelVersion(),
+                                analysis.entities().stream().map(e -> new MlAnalysis.Entity(e.type(),
+                                        LegacyProductIdentity.translate(e.text(), verified))).toList());
+                    } catch (IllegalArgumentException unverified) {
+                        return new DecisionResult(io.github.ltacode.aichatbot.prediction.PredictionDecision.CLARIFY,
+                                DecisionResult.ReasonCode.AMBIGUOUS_PRODUCT, analysis.intent(), null,
+                                MlAnalysis.Intent.PRODUCT_INFO);
+                    }
+                }
+                resolved = new FashionSemanticResolver().resolve(semanticText, semanticAnalysis, products.fashionReferences());
             } catch (DataAccessException | TransactionException failure) {
                 return new DecisionResult(io.github.ltacode.aichatbot.prediction.PredictionDecision.HANDOFF,
                         DecisionResult.ReasonCode.DATABASE_FAILURE, analysis.intent(), null);

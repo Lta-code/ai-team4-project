@@ -40,6 +40,14 @@ public class ProductLookupService {
         return readTransaction.execute(status -> catalog.fashionReferences());
     }
 
+    public java.util.Map<String, List<String>> verifiedLegacySkus(List<String> legacy) {
+        return readTransaction.execute(status -> {
+            var result = new java.util.HashMap<String, List<String>>();
+            legacy.forEach(code -> result.put(code, catalog.verifiedLegacySkus(code)));
+            return java.util.Map.copyOf(result);
+        });
+    }
+
     ProductLookupService(ProductCatalogQuery catalog, PlatformTransactionManager transactions) {
         this.catalog = catalog;
         this.readTransaction = new TransactionTemplate(transactions);

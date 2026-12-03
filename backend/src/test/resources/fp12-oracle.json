@@ -1,0 +1,5132 @@
+[
+  {
+    "sku": "FP-001",
+    "name": "Áo thun nam Regular Logo",
+    "category": "ao_thun",
+    "price": 249000.0,
+    "legacy": "P001",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "M",
+          "height_cm": {
+            "max": 166,
+            "min": 161
+          },
+          "weight_kg": {
+            "max": 60,
+            "min": 54
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "max": 171,
+            "min": 166
+          },
+          "weight_kg": {
+            "max": 66,
+            "min": 60
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "max": 176,
+            "min": 171
+          },
+          "weight_kg": {
+            "max": 72,
+            "min": 66
+          }
+        }
+      ],
+      "colors": [
+        "trắng",
+        "đen"
+      ],
+      "variants": [
+        {
+          "size": "M",
+          "color": "trắng",
+          "stock_qty": 10
+        },
+        {
+          "size": "L",
+          "color": "trắng",
+          "stock_qty": 4
+        },
+        {
+          "size": "XL",
+          "color": "trắng",
+          "stock_qty": 20
+        },
+        {
+          "size": "M",
+          "color": "đen",
+          "stock_qty": 18
+        },
+        {
+          "size": "L",
+          "color": "đen",
+          "stock_qty": 17
+        },
+        {
+          "size": "XL",
+          "color": "đen",
+          "stock_qty": 11
+        }
+      ]
+    },
+    "material": "Cotton pha",
+    "description": "Áo thun nam, dáng regular, điểm nhấn logo ngực; phù hợp mặc hằng ngày.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "áo phông nam logo",
+          "product_id": "P001"
+        },
+        {
+          "alias": "tee regular nam",
+          "product_id": "P001"
+        }
+      ],
+      "product": {
+        "style": "Basic",
+        "season": "Quanh năm",
+        "category": "Áo thun",
+        "material": "Cotton pha",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://buggy.yodycdn.com/images/product/ef33a605425462cb78f52ac1b2308f61.webp?height=1316&width=987",
+        "product_id": "P001",
+        "source_url": "https://yody.vn/product/ao-phong-nam-regular-logo",
+        "description": "Áo thun nam, dáng regular, điểm nhấn logo ngực; phù hợp mặc hằng ngày.",
+        "image_color": "Trắng",
+        "product_name": "Áo thun nam Regular Logo",
+        "source_brand": "YODY",
+        "gender_target": "Nam",
+        "specifications": {
+          "fit": "regular",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "logo ngực"
+        },
+        "image_source_url": "https://yody.vn/product/ao-phong-nam-regular-logo"
+      },
+      "variants": [
+        {
+          "sku": "P001-WHT-M",
+          "size": "M",
+          "color": "Trắng",
+          "price": 249000,
+          "product_id": "P001",
+          "stock_quantity": 10,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/ef33a605425462cb78f52ac1b2308f61.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P001-WHT-L",
+          "size": "L",
+          "color": "Trắng",
+          "price": 249000,
+          "product_id": "P001",
+          "stock_quantity": 4,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/ef33a605425462cb78f52ac1b2308f61.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P001-WHT-XL",
+          "size": "XL",
+          "color": "Trắng",
+          "price": 249000,
+          "product_id": "P001",
+          "stock_quantity": 20,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/ef33a605425462cb78f52ac1b2308f61.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P001-BLK-M",
+          "size": "M",
+          "color": "Đen",
+          "price": 249000,
+          "product_id": "P001",
+          "stock_quantity": 18,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P001-BLK-L",
+          "size": "L",
+          "color": "Đen",
+          "price": 249000,
+          "product_id": "P001",
+          "stock_quantity": 17,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P001-BLK-XL",
+          "size": "XL",
+          "color": "Đen",
+          "price": 249000,
+          "product_id": "P001",
+          "stock_quantity": 11,
+          "variant_image_url": null
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-002",
+    "name": "Áo thun nữ Boxy cơ bản",
+    "category": "ao_thun",
+    "price": 169000.0,
+    "legacy": "P002",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "XS",
+          "height_cm": {
+            "max": 148,
+            "min": 143
+          },
+          "weight_kg": {
+            "max": 40,
+            "min": 34
+          }
+        },
+        {
+          "code": "S",
+          "height_cm": {
+            "max": 153,
+            "min": 148
+          },
+          "weight_kg": {
+            "max": 46,
+            "min": 40
+          }
+        },
+        {
+          "code": "M",
+          "height_cm": {
+            "max": 158,
+            "min": 153
+          },
+          "weight_kg": {
+            "max": 52,
+            "min": 46
+          }
+        }
+      ],
+      "colors": [
+        "hồng",
+        "trắng"
+      ],
+      "variants": [
+        {
+          "size": "XS",
+          "color": "hồng",
+          "stock_qty": 9
+        },
+        {
+          "size": "S",
+          "color": "hồng",
+          "stock_qty": 37
+        },
+        {
+          "size": "M",
+          "color": "hồng",
+          "stock_qty": 8
+        },
+        {
+          "size": "XS",
+          "color": "trắng",
+          "stock_qty": 40
+        },
+        {
+          "size": "S",
+          "color": "trắng",
+          "stock_qty": 30
+        },
+        {
+          "size": "M",
+          "color": "trắng",
+          "stock_qty": 5
+        }
+      ]
+    },
+    "material": "Cotton pha",
+    "description": "Áo thun nữ, dáng boxy, điểm nhấn trơn; phù hợp mặc hằng ngày hoặc đi chơi.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "áo phông nữ form rộng",
+          "product_id": "P002"
+        },
+        {
+          "alias": "tee boxy",
+          "product_id": "P002"
+        }
+      ],
+      "product": {
+        "style": "Casual",
+        "season": "Xuân hè",
+        "category": "Áo thun",
+        "material": "Cotton pha",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://buggy.yodycdn.com/images/product/725bdc30698aa2fd04f87d020bc5f533.webp?height=1316&width=987",
+        "product_id": "P002",
+        "source_url": "https://yody.vn/product/ao-phong-nu-form-boxy-co-ban?color=2038&size=1",
+        "description": "Áo thun nữ, dáng boxy, điểm nhấn trơn; phù hợp mặc hằng ngày hoặc đi chơi.",
+        "image_color": "Hồng nhạt",
+        "product_name": "Áo thun nữ Boxy cơ bản",
+        "source_brand": "YODY",
+        "gender_target": "Nữ",
+        "specifications": {
+          "fit": "boxy",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "trơn"
+        },
+        "image_source_url": "https://yody.vn/product/ao-phong-nu-form-boxy-co-ban?color=2038&size=1"
+      },
+      "variants": [
+        {
+          "sku": "P002-PNK-XS",
+          "size": "XS",
+          "color": "Hồng",
+          "price": 169000,
+          "product_id": "P002",
+          "stock_quantity": 9,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/725bdc30698aa2fd04f87d020bc5f533.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P002-PNK-S",
+          "size": "S",
+          "color": "Hồng",
+          "price": 169000,
+          "product_id": "P002",
+          "stock_quantity": 37,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/725bdc30698aa2fd04f87d020bc5f533.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P002-PNK-M",
+          "size": "M",
+          "color": "Hồng",
+          "price": 169000,
+          "product_id": "P002",
+          "stock_quantity": 8,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/725bdc30698aa2fd04f87d020bc5f533.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P002-WHT-XS",
+          "size": "XS",
+          "color": "Trắng",
+          "price": 169000,
+          "product_id": "P002",
+          "stock_quantity": 40,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P002-WHT-S",
+          "size": "S",
+          "color": "Trắng",
+          "price": 169000,
+          "product_id": "P002",
+          "stock_quantity": 30,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P002-WHT-M",
+          "size": "M",
+          "color": "Trắng",
+          "price": 169000,
+          "product_id": "P002",
+          "stock_quantity": 5,
+          "variant_image_url": null
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-003",
+    "name": "Áo phông nam dài tay kẻ ngang",
+    "category": "ao_thun",
+    "price": 329000.0,
+    "legacy": "P003",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "M",
+          "height_cm": {
+            "max": 166,
+            "min": 161
+          },
+          "weight_kg": {
+            "max": 60,
+            "min": 54
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "max": 171,
+            "min": 166
+          },
+          "weight_kg": {
+            "max": 66,
+            "min": 60
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "max": 176,
+            "min": 171
+          },
+          "weight_kg": {
+            "max": 72,
+            "min": 66
+          }
+        }
+      ],
+      "colors": [
+        "be",
+        "xanh navy"
+      ],
+      "variants": [
+        {
+          "size": "M",
+          "color": "xanh navy",
+          "stock_qty": 4
+        },
+        {
+          "size": "L",
+          "color": "xanh navy",
+          "stock_qty": 8
+        },
+        {
+          "size": "XL",
+          "color": "xanh navy",
+          "stock_qty": 16
+        },
+        {
+          "size": "M",
+          "color": "be",
+          "stock_qty": 17
+        },
+        {
+          "size": "L",
+          "color": "be",
+          "stock_qty": 35
+        },
+        {
+          "size": "XL",
+          "color": "be",
+          "stock_qty": 41
+        }
+      ]
+    },
+    "material": "Cotton pha",
+    "description": "Áo thun nam, dáng regular, điểm nhấn kẻ ngang; phù hợp mặc hằng ngày hoặc đi chơi.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "áo thun kẻ dài tay",
+          "product_id": "P003"
+        },
+        {
+          "alias": "áo phông sọc nam",
+          "product_id": "P003"
+        }
+      ],
+      "product": {
+        "style": "Casual",
+        "season": "Thu đông",
+        "category": "Áo thun",
+        "material": "Cotton pha",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://buggy.yodycdn.com/images/product/e1fbb6a3532d446ff49831797d4e3d7c.webp?height=1316&width=987",
+        "product_id": "P003",
+        "source_url": "https://yody.vn/product/ao-phong-dai-tay-nam-hoa-tiet-ke?color=2139&size=4",
+        "description": "Áo thun nam, dáng regular, điểm nhấn kẻ ngang; phù hợp mặc hằng ngày hoặc đi chơi.",
+        "image_color": "Be kẻ nâu",
+        "product_name": "Áo phông nam dài tay kẻ ngang",
+        "source_brand": "YODY",
+        "gender_target": "Nam",
+        "specifications": {
+          "fit": "regular",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "kẻ ngang"
+        },
+        "image_source_url": "https://yody.vn/product/ao-phong-dai-tay-nam-hoa-tiet-ke?color=2139&size=4"
+      },
+      "variants": [
+        {
+          "sku": "P003-NVY-M",
+          "size": "M",
+          "color": "Xanh navy",
+          "price": 329000,
+          "product_id": "P003",
+          "stock_quantity": 4,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P003-NVY-L",
+          "size": "L",
+          "color": "Xanh navy",
+          "price": 329000,
+          "product_id": "P003",
+          "stock_quantity": 8,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P003-NVY-XL",
+          "size": "XL",
+          "color": "Xanh navy",
+          "price": 329000,
+          "product_id": "P003",
+          "stock_quantity": 16,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P003-BEG-M",
+          "size": "M",
+          "color": "Be",
+          "price": 329000,
+          "product_id": "P003",
+          "stock_quantity": 17,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/e1fbb6a3532d446ff49831797d4e3d7c.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P003-BEG-L",
+          "size": "L",
+          "color": "Be",
+          "price": 329000,
+          "product_id": "P003",
+          "stock_quantity": 35,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/e1fbb6a3532d446ff49831797d4e3d7c.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P003-BEG-XL",
+          "size": "XL",
+          "color": "Be",
+          "price": 329000,
+          "product_id": "P003",
+          "stock_quantity": 41,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/e1fbb6a3532d446ff49831797d4e3d7c.webp?height=1316&width=987"
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-004",
+    "name": "Áo sơ mi Oxford Classic Fit Essential",
+    "category": "ao_so_mi",
+    "price": 499000.0,
+    "legacy": "P004",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "S",
+          "height_cm": {
+            "max": 153,
+            "min": 148
+          },
+          "weight_kg": {
+            "max": 48,
+            "min": 42
+          }
+        },
+        {
+          "code": "M",
+          "height_cm": {
+            "max": 158,
+            "min": 153
+          },
+          "weight_kg": {
+            "max": 54,
+            "min": 48
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "max": 163,
+            "min": 158
+          },
+          "weight_kg": {
+            "max": 60,
+            "min": 54
+          }
+        }
+      ],
+      "colors": [
+        "trắng",
+        "xanh nhạt"
+      ],
+      "variants": [
+        {
+          "size": "S",
+          "color": "trắng",
+          "stock_qty": 4
+        },
+        {
+          "size": "M",
+          "color": "trắng",
+          "stock_qty": 38
+        },
+        {
+          "size": "L",
+          "color": "trắng",
+          "stock_qty": 15
+        },
+        {
+          "size": "S",
+          "color": "xanh nhạt",
+          "stock_qty": 37
+        },
+        {
+          "size": "M",
+          "color": "xanh nhạt",
+          "stock_qty": 29
+        },
+        {
+          "size": "L",
+          "color": "xanh nhạt",
+          "stock_qty": 17
+        }
+      ]
+    },
+    "material": "Oxford cotton pha",
+    "description": "Áo sơ mi nữ, dáng classic, điểm nhấn dài tay; phù hợp đi làm hoặc phối trang phục lịch sự.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "sơ mi oxford nữ",
+          "product_id": "P004"
+        },
+        {
+          "alias": "áo sơ mi cổ đức",
+          "product_id": "P004"
+        }
+      ],
+      "product": {
+        "style": "Công sở",
+        "season": "Quanh năm",
+        "category": "Áo sơ mi",
+        "material": "Oxford cotton pha",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://buggy.yodycdn.com/images/product/15285d1d5fc3099f66eb24106687a1e2.webp?height=1316&width=987",
+        "product_id": "P004",
+        "source_url": "https://yody.vn/product/ao-so-mi-classic-fit-oxford-essential?color=2128&size=1",
+        "description": "Áo sơ mi nữ, dáng classic, điểm nhấn dài tay; phù hợp đi làm hoặc phối trang phục lịch sự.",
+        "image_color": "Kẻ tím",
+        "product_name": "Áo sơ mi Oxford Classic Fit Essential",
+        "source_brand": "YODY",
+        "gender_target": "Nữ",
+        "specifications": {
+          "fit": "classic",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "dài tay"
+        },
+        "image_source_url": "https://yody.vn/product/ao-so-mi-classic-fit-oxford-essential?color=2128&size=1"
+      },
+      "variants": [
+        {
+          "sku": "P004-WHT-S",
+          "size": "S",
+          "color": "Trắng",
+          "price": 499000,
+          "product_id": "P004",
+          "stock_quantity": 4,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P004-WHT-M",
+          "size": "M",
+          "color": "Trắng",
+          "price": 499000,
+          "product_id": "P004",
+          "stock_quantity": 38,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P004-WHT-L",
+          "size": "L",
+          "color": "Trắng",
+          "price": 499000,
+          "product_id": "P004",
+          "stock_quantity": 15,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P004-LBL-S",
+          "size": "S",
+          "color": "Xanh nhạt",
+          "price": 499000,
+          "product_id": "P004",
+          "stock_quantity": 37,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P004-LBL-M",
+          "size": "M",
+          "color": "Xanh nhạt",
+          "price": 499000,
+          "product_id": "P004",
+          "stock_quantity": 29,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P004-LBL-L",
+          "size": "L",
+          "color": "Xanh nhạt",
+          "price": 499000,
+          "product_id": "P004",
+          "stock_quantity": 17,
+          "variant_image_url": null
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-005",
+    "name": "Áo sơ mi nữ ngắn tay Regular Essential",
+    "category": "ao_so_mi",
+    "price": 349000.0,
+    "legacy": "P005",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "S",
+          "height_cm": {
+            "max": 153,
+            "min": 148
+          },
+          "weight_kg": {
+            "max": 48,
+            "min": 42
+          }
+        },
+        {
+          "code": "M",
+          "height_cm": {
+            "max": 158,
+            "min": 153
+          },
+          "weight_kg": {
+            "max": 54,
+            "min": 48
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "max": 163,
+            "min": 158
+          },
+          "weight_kg": {
+            "max": 60,
+            "min": 54
+          }
+        }
+      ],
+      "colors": [
+        "be",
+        "trắng"
+      ],
+      "variants": [
+        {
+          "size": "S",
+          "color": "trắng",
+          "stock_qty": 31
+        },
+        {
+          "size": "M",
+          "color": "trắng",
+          "stock_qty": 40
+        },
+        {
+          "size": "L",
+          "color": "trắng",
+          "stock_qty": 20
+        },
+        {
+          "size": "S",
+          "color": "be",
+          "stock_qty": 3
+        },
+        {
+          "size": "M",
+          "color": "be",
+          "stock_qty": 13
+        },
+        {
+          "size": "L",
+          "color": "be",
+          "stock_qty": 30
+        }
+      ]
+    },
+    "material": "Polyester pha",
+    "description": "Áo sơ mi nữ, dáng regular, điểm nhấn ngắn tay; phù hợp đi làm hoặc phối trang phục lịch sự.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "sơ mi nữ tay ngắn",
+          "product_id": "P005"
+        },
+        {
+          "alias": "áo sơ mi công sở nữ",
+          "product_id": "P005"
+        }
+      ],
+      "product": {
+        "style": "Công sở",
+        "season": "Xuân hè",
+        "category": "Áo sơ mi",
+        "material": "Polyester pha",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://buggy.yodycdn.com/images/product/e3f17704ca947024e9ca7a80cb38b6e6.webp?height=1316&width=987",
+        "product_id": "P005",
+        "source_url": "https://yody.vn/product/ao-so-mi-nu-ngan-tay-regular-essential-co-gian-chong-nhan?color=1903&size=1",
+        "description": "Áo sơ mi nữ, dáng regular, điểm nhấn ngắn tay; phù hợp đi làm hoặc phối trang phục lịch sự.",
+        "image_color": "Xanh da trời",
+        "product_name": "Áo sơ mi nữ ngắn tay Regular Essential",
+        "source_brand": "YODY",
+        "gender_target": "Nữ",
+        "specifications": {
+          "fit": "regular",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "ngắn tay"
+        },
+        "image_source_url": "https://yody.vn/product/ao-so-mi-nu-ngan-tay-regular-essential-co-gian-chong-nhan?color=1903&size=1"
+      },
+      "variants": [
+        {
+          "sku": "P005-WHT-S",
+          "size": "S",
+          "color": "Trắng",
+          "price": 349000,
+          "product_id": "P005",
+          "stock_quantity": 31,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P005-WHT-M",
+          "size": "M",
+          "color": "Trắng",
+          "price": 349000,
+          "product_id": "P005",
+          "stock_quantity": 40,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P005-WHT-L",
+          "size": "L",
+          "color": "Trắng",
+          "price": 349000,
+          "product_id": "P005",
+          "stock_quantity": 20,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P005-BEG-S",
+          "size": "S",
+          "color": "Be",
+          "price": 349000,
+          "product_id": "P005",
+          "stock_quantity": 3,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P005-BEG-M",
+          "size": "M",
+          "color": "Be",
+          "price": 349000,
+          "product_id": "P005",
+          "stock_quantity": 13,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P005-BEG-L",
+          "size": "L",
+          "color": "Be",
+          "price": 349000,
+          "product_id": "P005",
+          "stock_quantity": 30,
+          "variant_image_url": null
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-006",
+    "name": "Áo sơ mi nam cổ Cuban ngắn tay",
+    "category": "ao_so_mi",
+    "price": 499000.0,
+    "legacy": "P006",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "M",
+          "height_cm": {
+            "max": 166,
+            "min": 161
+          },
+          "weight_kg": {
+            "max": 60,
+            "min": 54
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "max": 171,
+            "min": 166
+          },
+          "weight_kg": {
+            "max": 66,
+            "min": 60
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "max": 176,
+            "min": 171
+          },
+          "weight_kg": {
+            "max": 72,
+            "min": 66
+          }
+        }
+      ],
+      "colors": [
+        "be",
+        "xanh navy"
+      ],
+      "variants": [
+        {
+          "size": "M",
+          "color": "xanh navy",
+          "stock_qty": 24
+        },
+        {
+          "size": "L",
+          "color": "xanh navy",
+          "stock_qty": 20
+        },
+        {
+          "size": "XL",
+          "color": "xanh navy",
+          "stock_qty": 12
+        },
+        {
+          "size": "M",
+          "color": "be",
+          "stock_qty": 16
+        },
+        {
+          "size": "L",
+          "color": "be",
+          "stock_qty": 24
+        },
+        {
+          "size": "XL",
+          "color": "be",
+          "stock_qty": 9
+        }
+      ]
+    },
+    "material": "Vải co giãn pha",
+    "description": "Áo sơ mi nam, dáng regular, điểm nhấn cổ cuban; phù hợp đi làm và gặp gỡ.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "sơ mi cổ cuba",
+          "product_id": "P006"
+        },
+        {
+          "alias": "áo sơ mi nam cổ mở",
+          "product_id": "P006"
+        }
+      ],
+      "product": {
+        "style": "Smart casual",
+        "season": "Xuân hè",
+        "category": "Áo sơ mi",
+        "material": "Vải co giãn pha",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://buggy.yodycdn.com/images/product/2e4047ed885641d8ab6245280fae9413.webp?height=1316&width=987",
+        "product_id": "P006",
+        "source_url": "https://yody.vn/product/ao-so-mi-ngan-nam-tay-co-cuban-co-ban-co-gian-4-chieu-chong-nhan?color=791&size=4",
+        "description": "Áo sơ mi nam, dáng regular, điểm nhấn cổ cuban; phù hợp đi làm và gặp gỡ.",
+        "image_color": "Xanh navy",
+        "product_name": "Áo sơ mi nam cổ Cuban ngắn tay",
+        "source_brand": "YODY",
+        "gender_target": "Nam",
+        "specifications": {
+          "fit": "regular",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "cổ cuban"
+        },
+        "image_source_url": "https://yody.vn/product/ao-so-mi-ngan-nam-tay-co-cuban-co-ban-co-gian-4-chieu-chong-nhan?color=791&size=4"
+      },
+      "variants": [
+        {
+          "sku": "P006-NVY-M",
+          "size": "M",
+          "color": "Xanh navy",
+          "price": 499000,
+          "product_id": "P006",
+          "stock_quantity": 24,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/2e4047ed885641d8ab6245280fae9413.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P006-NVY-L",
+          "size": "L",
+          "color": "Xanh navy",
+          "price": 499000,
+          "product_id": "P006",
+          "stock_quantity": 20,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/2e4047ed885641d8ab6245280fae9413.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P006-NVY-XL",
+          "size": "XL",
+          "color": "Xanh navy",
+          "price": 499000,
+          "product_id": "P006",
+          "stock_quantity": 12,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/2e4047ed885641d8ab6245280fae9413.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P006-BEG-M",
+          "size": "M",
+          "color": "Be",
+          "price": 499000,
+          "product_id": "P006",
+          "stock_quantity": 16,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P006-BEG-L",
+          "size": "L",
+          "color": "Be",
+          "price": 499000,
+          "product_id": "P006",
+          "stock_quantity": 24,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P006-BEG-XL",
+          "size": "XL",
+          "color": "Be",
+          "price": 499000,
+          "product_id": "P006",
+          "stock_quantity": 9,
+          "variant_image_url": null
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-007",
+    "name": "Áo polo nữ dáng ngắn thêu ngực",
+    "category": "ao_polo",
+    "price": 349000.0,
+    "legacy": "P007",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "XS",
+          "height_cm": {
+            "max": 148,
+            "min": 143
+          },
+          "weight_kg": {
+            "max": 41,
+            "min": 35
+          }
+        },
+        {
+          "code": "S",
+          "height_cm": {
+            "max": 153,
+            "min": 148
+          },
+          "weight_kg": {
+            "max": 47,
+            "min": 41
+          }
+        },
+        {
+          "code": "M",
+          "height_cm": {
+            "max": 158,
+            "min": 153
+          },
+          "weight_kg": {
+            "max": 53,
+            "min": 47
+          }
+        }
+      ],
+      "colors": [
+        "trắng",
+        "xanh nhạt"
+      ],
+      "variants": [
+        {
+          "size": "XS",
+          "color": "xanh nhạt",
+          "stock_qty": 8
+        },
+        {
+          "size": "S",
+          "color": "xanh nhạt",
+          "stock_qty": 27
+        },
+        {
+          "size": "M",
+          "color": "xanh nhạt",
+          "stock_qty": 9
+        },
+        {
+          "size": "XS",
+          "color": "trắng",
+          "stock_qty": 25
+        },
+        {
+          "size": "S",
+          "color": "trắng",
+          "stock_qty": 25
+        },
+        {
+          "size": "M",
+          "color": "trắng",
+          "stock_qty": 41
+        }
+      ]
+    },
+    "material": "Cotton pique pha",
+    "description": "Áo polo nữ, dáng cropped, điểm nhấn thêu ngực; phù hợp mặc hằng ngày hoặc đi chơi.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "áo thun có cổ nữ dáng ngắn",
+          "product_id": "P007"
+        },
+        {
+          "alias": "polo nữ crop",
+          "product_id": "P007"
+        }
+      ],
+      "product": {
+        "style": "Casual",
+        "season": "Xuân hè",
+        "category": "Áo polo",
+        "material": "Cotton pique pha",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://buggy.yodycdn.com/images/product/f40c5fe509842c49fbd89581e9386ad2.webp?height=1316&width=987",
+        "product_id": "P007",
+        "source_url": "https://yody.vn/product/ao-polo-nu-dang-ngan-theu-nguc?color=1286&size=1",
+        "description": "Áo polo nữ, dáng cropped, điểm nhấn thêu ngực; phù hợp mặc hằng ngày hoặc đi chơi.",
+        "image_color": "Xanh da trời",
+        "product_name": "Áo polo nữ dáng ngắn thêu ngực",
+        "source_brand": "YODY",
+        "gender_target": "Nữ",
+        "specifications": {
+          "fit": "cropped",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "thêu ngực"
+        },
+        "image_source_url": "https://yody.vn/product/ao-polo-nu-dang-ngan-theu-nguc?color=1286&size=1"
+      },
+      "variants": [
+        {
+          "sku": "P007-LBL-XS",
+          "size": "XS",
+          "color": "Xanh nhạt",
+          "price": 349000,
+          "product_id": "P007",
+          "stock_quantity": 8,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/f40c5fe509842c49fbd89581e9386ad2.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P007-LBL-S",
+          "size": "S",
+          "color": "Xanh nhạt",
+          "price": 349000,
+          "product_id": "P007",
+          "stock_quantity": 27,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/f40c5fe509842c49fbd89581e9386ad2.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P007-LBL-M",
+          "size": "M",
+          "color": "Xanh nhạt",
+          "price": 349000,
+          "product_id": "P007",
+          "stock_quantity": 9,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/f40c5fe509842c49fbd89581e9386ad2.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P007-WHT-XS",
+          "size": "XS",
+          "color": "Trắng",
+          "price": 349000,
+          "product_id": "P007",
+          "stock_quantity": 25,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P007-WHT-S",
+          "size": "S",
+          "color": "Trắng",
+          "price": 349000,
+          "product_id": "P007",
+          "stock_quantity": 25,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P007-WHT-M",
+          "size": "M",
+          "color": "Trắng",
+          "price": 349000,
+          "product_id": "P007",
+          "stock_quantity": 41,
+          "variant_image_url": null
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-008",
+    "name": "Áo polo nam cổ V phối dây dệt",
+    "category": "ao_polo",
+    "price": 399000.0,
+    "legacy": "P008",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "M",
+          "height_cm": {
+            "max": 166,
+            "min": 161
+          },
+          "weight_kg": {
+            "max": 60,
+            "min": 54
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "max": 171,
+            "min": 166
+          },
+          "weight_kg": {
+            "max": 66,
+            "min": 60
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "max": 176,
+            "min": 171
+          },
+          "weight_kg": {
+            "max": 72,
+            "min": 66
+          }
+        }
+      ],
+      "colors": [
+        "trắng",
+        "xanh navy"
+      ],
+      "variants": [
+        {
+          "size": "M",
+          "color": "trắng",
+          "stock_qty": 19
+        },
+        {
+          "size": "L",
+          "color": "trắng",
+          "stock_qty": 5
+        },
+        {
+          "size": "XL",
+          "color": "trắng",
+          "stock_qty": 32
+        },
+        {
+          "size": "M",
+          "color": "xanh navy",
+          "stock_qty": 37
+        },
+        {
+          "size": "L",
+          "color": "xanh navy",
+          "stock_qty": 10
+        },
+        {
+          "size": "XL",
+          "color": "xanh navy",
+          "stock_qty": 0
+        }
+      ]
+    },
+    "material": "Cotton pique pha",
+    "description": "Áo polo nam, dáng regular, điểm nhấn cổ V; phù hợp đi làm và gặp gỡ.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "polo nam cổ chữ v",
+          "product_id": "P008"
+        },
+        {
+          "alias": "áo thun cổ bẻ nam",
+          "product_id": "P008"
+        }
+      ],
+      "product": {
+        "style": "Smart casual",
+        "season": "Quanh năm",
+        "category": "Áo polo",
+        "material": "Cotton pique pha",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://buggy.yodycdn.com/images/product/3adec08b2f284b18538b1bd6badbd2c1.webp?height=1316&width=987",
+        "product_id": "P008",
+        "source_url": "https://yody.vn/product/ao-polo-nam-co-v-phoi-day-det-mem-mat-thoang-khi-giu-phom-chong-nhan?color=1286&size=4",
+        "description": "Áo polo nam, dáng regular, điểm nhấn cổ V; phù hợp đi làm và gặp gỡ.",
+        "image_color": "Xanh da trời",
+        "product_name": "Áo polo nam cổ V phối dây dệt",
+        "source_brand": "YODY",
+        "gender_target": "Nam",
+        "specifications": {
+          "fit": "regular",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "cổ V"
+        },
+        "image_source_url": "https://yody.vn/product/ao-polo-nam-co-v-phoi-day-det-mem-mat-thoang-khi-giu-phom-chong-nhan?color=1286&size=4"
+      },
+      "variants": [
+        {
+          "sku": "P008-WHT-M",
+          "size": "M",
+          "color": "Trắng",
+          "price": 399000,
+          "product_id": "P008",
+          "stock_quantity": 19,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P008-WHT-L",
+          "size": "L",
+          "color": "Trắng",
+          "price": 399000,
+          "product_id": "P008",
+          "stock_quantity": 5,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P008-WHT-XL",
+          "size": "XL",
+          "color": "Trắng",
+          "price": 399000,
+          "product_id": "P008",
+          "stock_quantity": 32,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P008-NVY-M",
+          "size": "M",
+          "color": "Xanh navy",
+          "price": 399000,
+          "product_id": "P008",
+          "stock_quantity": 37,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P008-NVY-L",
+          "size": "L",
+          "color": "Xanh navy",
+          "price": 399000,
+          "product_id": "P008",
+          "stock_quantity": 10,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P008-NVY-XL",
+          "size": "XL",
+          "color": "Xanh navy",
+          "price": 399000,
+          "product_id": "P008",
+          "stock_quantity": 0,
+          "variant_image_url": null
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-009",
+    "name": "Áo polo nam thể thao Promax-S1",
+    "category": "ao_polo",
+    "price": 239000.0,
+    "legacy": "P009",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "M",
+          "height_cm": {
+            "max": 166,
+            "min": 161
+          },
+          "weight_kg": {
+            "max": 60,
+            "min": 54
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "max": 171,
+            "min": 166
+          },
+          "weight_kg": {
+            "max": 66,
+            "min": 60
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "max": 176,
+            "min": 171
+          },
+          "weight_kg": {
+            "max": 72,
+            "min": 66
+          }
+        }
+      ],
+      "colors": [
+        "xanh navy",
+        "đen"
+      ],
+      "variants": [
+        {
+          "size": "M",
+          "color": "đen",
+          "stock_qty": 27
+        },
+        {
+          "size": "L",
+          "color": "đen",
+          "stock_qty": 8
+        },
+        {
+          "size": "XL",
+          "color": "đen",
+          "stock_qty": 38
+        },
+        {
+          "size": "M",
+          "color": "xanh navy",
+          "stock_qty": 21
+        },
+        {
+          "size": "L",
+          "color": "xanh navy",
+          "stock_qty": 0
+        },
+        {
+          "size": "XL",
+          "color": "xanh navy",
+          "stock_qty": 42
+        }
+      ]
+    },
+    "material": "Polyester pha",
+    "description": "Áo polo nam, dáng regular, điểm nhấn thể thao; phù hợp vận động và tập luyện.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "polo promax",
+          "product_id": "P009"
+        },
+        {
+          "alias": "áo cổ bẻ tập gym",
+          "product_id": "P009"
+        }
+      ],
+      "product": {
+        "style": "Thể thao",
+        "season": "Quanh năm",
+        "category": "Áo polo",
+        "material": "Polyester pha",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://mcdn.coolmate.me/image/July2025/ao-polo-the-thao-promaxS1.jpg",
+        "product_id": "P009",
+        "source_url": "https://www.coolmate.me/product/ao-polo-the-thao-nam-promax-s1-logo-1",
+        "description": "Áo polo nam, dáng regular, điểm nhấn thể thao; phù hợp vận động và tập luyện.",
+        "image_color": "Trắng",
+        "product_name": "Áo polo nam thể thao Promax-S1",
+        "source_brand": "Coolmate",
+        "gender_target": "Nam",
+        "specifications": {
+          "fit": "regular",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "thể thao"
+        },
+        "image_source_url": "https://www.coolmate.me/product/ao-polo-the-thao-nam-promax-s1-logo-1"
+      },
+      "variants": [
+        {
+          "sku": "P009-BLK-M",
+          "size": "M",
+          "color": "Đen",
+          "price": 239000,
+          "product_id": "P009",
+          "stock_quantity": 27,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P009-BLK-L",
+          "size": "L",
+          "color": "Đen",
+          "price": 239000,
+          "product_id": "P009",
+          "stock_quantity": 8,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P009-BLK-XL",
+          "size": "XL",
+          "color": "Đen",
+          "price": 239000,
+          "product_id": "P009",
+          "stock_quantity": 38,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P009-NVY-M",
+          "size": "M",
+          "color": "Xanh navy",
+          "price": 239000,
+          "product_id": "P009",
+          "stock_quantity": 21,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P009-NVY-L",
+          "size": "L",
+          "color": "Xanh navy",
+          "price": 239000,
+          "product_id": "P009",
+          "stock_quantity": 0,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P009-NVY-XL",
+          "size": "XL",
+          "color": "Xanh navy",
+          "price": 239000,
+          "product_id": "P009",
+          "stock_quantity": 42,
+          "variant_image_url": null
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-010",
+    "name": "Áo khoác gió nam cơ bản",
+    "category": "ao_khoac",
+    "price": 449000.0,
+    "legacy": "P010",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "M",
+          "height_cm": {
+            "max": 167,
+            "min": 162
+          },
+          "weight_kg": {
+            "max": 62,
+            "min": 56
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "max": 172,
+            "min": 167
+          },
+          "weight_kg": {
+            "max": 68,
+            "min": 62
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "max": 177,
+            "min": 172
+          },
+          "weight_kg": {
+            "max": 74,
+            "min": 68
+          }
+        }
+      ],
+      "colors": [
+        "xanh navy",
+        "đen"
+      ],
+      "variants": [
+        {
+          "size": "M",
+          "color": "xanh navy",
+          "stock_qty": 26
+        },
+        {
+          "size": "L",
+          "color": "xanh navy",
+          "stock_qty": 39
+        },
+        {
+          "size": "XL",
+          "color": "xanh navy",
+          "stock_qty": 15
+        },
+        {
+          "size": "M",
+          "color": "đen",
+          "stock_qty": 0
+        },
+        {
+          "size": "L",
+          "color": "đen",
+          "stock_qty": 7
+        },
+        {
+          "size": "XL",
+          "color": "đen",
+          "stock_qty": 5
+        }
+      ]
+    },
+    "material": "Polyester",
+    "description": "Áo khoác nam, dáng regular, điểm nhấn khóa kéo; phù hợp mặc hằng ngày hoặc đi chơi.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "áo gió nam",
+          "product_id": "P010"
+        },
+        {
+          "alias": "áo khoác nhẹ nam",
+          "product_id": "P010"
+        }
+      ],
+      "product": {
+        "style": "Casual",
+        "season": "Thu đông",
+        "category": "Áo khoác",
+        "material": "Polyester",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://buggy.yodycdn.com/images/product/ccbdd182648d1645721bc835b8d18c13.webp?height=1316&width=987",
+        "product_id": "P010",
+        "source_url": "https://yody.vn/product/ao-khoac-gio-nam-co-ban-can-gio-giu-am?color=791&size=4",
+        "description": "Áo khoác nam, dáng regular, điểm nhấn khóa kéo; phù hợp mặc hằng ngày hoặc đi chơi.",
+        "image_color": "Xanh navy",
+        "product_name": "Áo khoác gió nam cơ bản",
+        "source_brand": "YODY",
+        "gender_target": "Nam",
+        "specifications": {
+          "fit": "regular",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "khóa kéo"
+        },
+        "image_source_url": "https://yody.vn/product/ao-khoac-gio-nam-co-ban-can-gio-giu-am?color=791&size=4"
+      },
+      "variants": [
+        {
+          "sku": "P010-NVY-M",
+          "size": "M",
+          "color": "Xanh navy",
+          "price": 449000,
+          "product_id": "P010",
+          "stock_quantity": 26,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/ccbdd182648d1645721bc835b8d18c13.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P010-NVY-L",
+          "size": "L",
+          "color": "Xanh navy",
+          "price": 449000,
+          "product_id": "P010",
+          "stock_quantity": 39,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/ccbdd182648d1645721bc835b8d18c13.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P010-NVY-XL",
+          "size": "XL",
+          "color": "Xanh navy",
+          "price": 449000,
+          "product_id": "P010",
+          "stock_quantity": 15,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/ccbdd182648d1645721bc835b8d18c13.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P010-BLK-M",
+          "size": "M",
+          "color": "Đen",
+          "price": 449000,
+          "product_id": "P010",
+          "stock_quantity": 0,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P010-BLK-L",
+          "size": "L",
+          "color": "Đen",
+          "price": 449000,
+          "product_id": "P010",
+          "stock_quantity": 7,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P010-BLK-XL",
+          "size": "XL",
+          "color": "Đen",
+          "price": 449000,
+          "product_id": "P010",
+          "stock_quantity": 5,
+          "variant_image_url": null
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-011",
+    "name": "Áo khoác gió nữ phối dây dệt",
+    "category": "ao_khoac",
+    "price": 399000.0,
+    "legacy": "P011",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "S",
+          "height_cm": {
+            "max": 154,
+            "min": 149
+          },
+          "weight_kg": {
+            "max": 50,
+            "min": 44
+          }
+        },
+        {
+          "code": "M",
+          "height_cm": {
+            "max": 159,
+            "min": 154
+          },
+          "weight_kg": {
+            "max": 56,
+            "min": 50
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "max": 164,
+            "min": 159
+          },
+          "weight_kg": {
+            "max": 62,
+            "min": 56
+          }
+        }
+      ],
+      "colors": [
+        "be",
+        "hồng"
+      ],
+      "variants": [
+        {
+          "size": "S",
+          "color": "be",
+          "stock_qty": 17
+        },
+        {
+          "size": "M",
+          "color": "be",
+          "stock_qty": 21
+        },
+        {
+          "size": "L",
+          "color": "be",
+          "stock_qty": 0
+        },
+        {
+          "size": "S",
+          "color": "hồng",
+          "stock_qty": 8
+        },
+        {
+          "size": "M",
+          "color": "hồng",
+          "stock_qty": 17
+        },
+        {
+          "size": "L",
+          "color": "hồng",
+          "stock_qty": 9
+        }
+      ]
+    },
+    "material": "Polyester",
+    "description": "Áo khoác nữ, dáng regular, điểm nhấn dây dệt; phù hợp mặc hằng ngày hoặc đi chơi.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "áo gió nữ",
+          "product_id": "P011"
+        },
+        {
+          "alias": "áo khoác gió nữ nhẹ",
+          "product_id": "P011"
+        }
+      ],
+      "product": {
+        "style": "Casual",
+        "season": "Thu đông",
+        "category": "Áo khoác",
+        "material": "Polyester",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://buggy.yodycdn.com/images/product/d87c02635abdfc31477c5bdc4f0f0f79.webp?height=1316&width=987",
+        "product_id": "P011",
+        "source_url": "https://yody.vn/product/ao-khoac-gio-nu-co-ban-phoi-day-det?color=829&size=1",
+        "description": "Áo khoác nữ, dáng regular, điểm nhấn dây dệt; phù hợp mặc hằng ngày hoặc đi chơi.",
+        "image_color": "Xám nhạt",
+        "product_name": "Áo khoác gió nữ phối dây dệt",
+        "source_brand": "YODY",
+        "gender_target": "Nữ",
+        "specifications": {
+          "fit": "regular",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "dây dệt"
+        },
+        "image_source_url": "https://yody.vn/product/ao-khoac-gio-nu-co-ban-phoi-day-det?color=829&size=1"
+      },
+      "variants": [
+        {
+          "sku": "P011-BEG-S",
+          "size": "S",
+          "color": "Be",
+          "price": 399000,
+          "product_id": "P011",
+          "stock_quantity": 17,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P011-BEG-M",
+          "size": "M",
+          "color": "Be",
+          "price": 399000,
+          "product_id": "P011",
+          "stock_quantity": 21,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P011-BEG-L",
+          "size": "L",
+          "color": "Be",
+          "price": 399000,
+          "product_id": "P011",
+          "stock_quantity": 0,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P011-PNK-S",
+          "size": "S",
+          "color": "Hồng",
+          "price": 399000,
+          "product_id": "P011",
+          "stock_quantity": 8,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P011-PNK-M",
+          "size": "M",
+          "color": "Hồng",
+          "price": 399000,
+          "product_id": "P011",
+          "stock_quantity": 17,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P011-PNK-L",
+          "size": "L",
+          "color": "Hồng",
+          "price": 399000,
+          "product_id": "P011",
+          "stock_quantity": 9,
+          "variant_image_url": null
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-012",
+    "name": "Áo phao nam mũ ẩn 4S Plus",
+    "category": "ao_khoac",
+    "price": 749000.0,
+    "legacy": "P012",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "L",
+          "height_cm": {
+            "max": 172,
+            "min": 167
+          },
+          "weight_kg": {
+            "max": 68,
+            "min": 62
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "max": 177,
+            "min": 172
+          },
+          "weight_kg": {
+            "max": 74,
+            "min": 68
+          }
+        },
+        {
+          "code": "XXL",
+          "height_cm": {
+            "max": 182,
+            "min": 177
+          },
+          "weight_kg": {
+            "max": 80,
+            "min": 74
+          }
+        }
+      ],
+      "colors": [
+        "xanh navy",
+        "đen"
+      ],
+      "variants": [
+        {
+          "size": "L",
+          "color": "đen",
+          "stock_qty": 27
+        },
+        {
+          "size": "XL",
+          "color": "đen",
+          "stock_qty": 0
+        },
+        {
+          "size": "XXL",
+          "color": "đen",
+          "stock_qty": 20
+        },
+        {
+          "size": "L",
+          "color": "xanh navy",
+          "stock_qty": 32
+        },
+        {
+          "size": "XL",
+          "color": "xanh navy",
+          "stock_qty": 26
+        },
+        {
+          "size": "XXL",
+          "color": "xanh navy",
+          "stock_qty": 13
+        }
+      ]
+    },
+    "material": "Polyester pha",
+    "description": "Áo khoác nam, dáng regular, điểm nhấn mũ ẩn; phù hợp mặc hằng ngày hoặc đi chơi.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "áo khoác phao nam",
+          "product_id": "P012"
+        },
+        {
+          "alias": "áo phao 4s",
+          "product_id": "P012"
+        }
+      ],
+      "product": {
+        "style": "Casual",
+        "season": "Thu đông",
+        "category": "Áo khoác",
+        "material": "Polyester pha",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://buggy.yodycdn.com/images/product/a4180edb72545b17c84d65ba78ff51a9.webp?height=1316&width=987",
+        "product_id": "P012",
+        "source_url": "https://yody.vn/product/ao-phao-nam-mu-an-4splus?color=1699&size=4",
+        "description": "Áo khoác nam, dáng regular, điểm nhấn mũ ẩn; phù hợp mặc hằng ngày hoặc đi chơi.",
+        "image_color": "Be nhạt",
+        "product_name": "Áo phao nam mũ ẩn 4S Plus",
+        "source_brand": "YODY",
+        "gender_target": "Nam",
+        "specifications": {
+          "fit": "regular",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "mũ ẩn"
+        },
+        "image_source_url": "https://yody.vn/product/ao-phao-nam-mu-an-4splus?color=1699&size=4"
+      },
+      "variants": [
+        {
+          "sku": "P012-BLK-L",
+          "size": "L",
+          "color": "Đen",
+          "price": 749000,
+          "product_id": "P012",
+          "stock_quantity": 27,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P012-BLK-XL",
+          "size": "XL",
+          "color": "Đen",
+          "price": 749000,
+          "product_id": "P012",
+          "stock_quantity": 0,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P012-BLK-XXL",
+          "size": "XXL",
+          "color": "Đen",
+          "price": 749000,
+          "product_id": "P012",
+          "stock_quantity": 20,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P012-NVY-L",
+          "size": "L",
+          "color": "Xanh navy",
+          "price": 749000,
+          "product_id": "P012",
+          "stock_quantity": 32,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P012-NVY-XL",
+          "size": "XL",
+          "color": "Xanh navy",
+          "price": 749000,
+          "product_id": "P012",
+          "stock_quantity": 26,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P012-NVY-XXL",
+          "size": "XXL",
+          "color": "Xanh navy",
+          "price": 749000,
+          "product_id": "P012",
+          "stock_quantity": 13,
+          "variant_image_url": null
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-013",
+    "name": "Quần jeans nữ Wide Leg liền cạp chiết ly",
+    "category": "quan_jeans",
+    "price": 499000.0,
+    "legacy": "P013",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "S",
+          "height_cm": {
+            "max": 152,
+            "min": 147
+          },
+          "weight_kg": {
+            "max": 47,
+            "min": 41
+          }
+        },
+        {
+          "code": "M",
+          "height_cm": {
+            "max": 157,
+            "min": 152
+          },
+          "weight_kg": {
+            "max": 53,
+            "min": 47
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "max": 162,
+            "min": 157
+          },
+          "weight_kg": {
+            "max": 59,
+            "min": 53
+          }
+        }
+      ],
+      "colors": [
+        "xanh denim",
+        "xanh nhạt"
+      ],
+      "variants": [
+        {
+          "size": "S",
+          "color": "xanh denim",
+          "stock_qty": 0
+        },
+        {
+          "size": "M",
+          "color": "xanh denim",
+          "stock_qty": 26
+        },
+        {
+          "size": "L",
+          "color": "xanh denim",
+          "stock_qty": 25
+        },
+        {
+          "size": "S",
+          "color": "xanh nhạt",
+          "stock_qty": 16
+        },
+        {
+          "size": "M",
+          "color": "xanh nhạt",
+          "stock_qty": 20
+        },
+        {
+          "size": "L",
+          "color": "xanh nhạt",
+          "stock_qty": 7
+        }
+      ]
+    },
+    "material": "Denim cotton pha",
+    "description": "Quần jeans nữ, dáng wide leg, điểm nhấn chiết ly; phù hợp mặc hằng ngày hoặc đi chơi.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "quần bò nữ ống rộng",
+          "product_id": "P013"
+        },
+        {
+          "alias": "jean wide leg",
+          "product_id": "P013"
+        }
+      ],
+      "product": {
+        "style": "Casual",
+        "season": "Quanh năm",
+        "category": "Quần jeans",
+        "material": "Denim cotton pha",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://buggy.yodycdn.com/images/product/b324782db33dae60059671f98dd37e75.webp?height=1316&width=987",
+        "product_id": "P013",
+        "source_url": "https://yody.vn/product/quan-jeans-nu-wide-leg-lien-cap-chiet-ly?color=915&size=19",
+        "description": "Quần jeans nữ, dáng wide leg, điểm nhấn chiết ly; phù hợp mặc hằng ngày hoặc đi chơi.",
+        "image_color": "Xanh jean (chàm 001)",
+        "product_name": "Quần jeans nữ Wide Leg liền cạp chiết ly",
+        "source_brand": "YODY",
+        "gender_target": "Nữ",
+        "specifications": {
+          "fit": "wide leg",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "chiết ly"
+        },
+        "image_source_url": "https://yody.vn/product/quan-jeans-nu-wide-leg-lien-cap-chiet-ly?color=915&size=19"
+      },
+      "variants": [
+        {
+          "sku": "P013-DNM-S",
+          "size": "S",
+          "color": "Xanh denim",
+          "price": 499000,
+          "product_id": "P013",
+          "stock_quantity": 0,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/b324782db33dae60059671f98dd37e75.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P013-DNM-M",
+          "size": "M",
+          "color": "Xanh denim",
+          "price": 499000,
+          "product_id": "P013",
+          "stock_quantity": 26,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/b324782db33dae60059671f98dd37e75.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P013-DNM-L",
+          "size": "L",
+          "color": "Xanh denim",
+          "price": 499000,
+          "product_id": "P013",
+          "stock_quantity": 25,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/b324782db33dae60059671f98dd37e75.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P013-LBL-S",
+          "size": "S",
+          "color": "Xanh nhạt",
+          "price": 499000,
+          "product_id": "P013",
+          "stock_quantity": 16,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P013-LBL-M",
+          "size": "M",
+          "color": "Xanh nhạt",
+          "price": 499000,
+          "product_id": "P013",
+          "stock_quantity": 20,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P013-LBL-L",
+          "size": "L",
+          "color": "Xanh nhạt",
+          "price": 499000,
+          "product_id": "P013",
+          "stock_quantity": 7,
+          "variant_image_url": null
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-014",
+    "name": "Quần jeans nam Regular Denim Like",
+    "category": "quan_jeans",
+    "price": 599000.0,
+    "legacy": "P014",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "L",
+          "height_cm": {
+            "max": 170,
+            "min": 165
+          },
+          "weight_kg": {
+            "max": 66,
+            "min": 60
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "max": 175,
+            "min": 170
+          },
+          "weight_kg": {
+            "max": 72,
+            "min": 66
+          }
+        },
+        {
+          "code": "XXL",
+          "height_cm": {
+            "max": 180,
+            "min": 175
+          },
+          "weight_kg": {
+            "max": 78,
+            "min": 72
+          }
+        }
+      ],
+      "colors": [
+        "xanh denim",
+        "đen"
+      ],
+      "variants": [
+        {
+          "size": "L",
+          "color": "xanh denim",
+          "stock_qty": 41
+        },
+        {
+          "size": "XL",
+          "color": "xanh denim",
+          "stock_qty": 13
+        },
+        {
+          "size": "XXL",
+          "color": "xanh denim",
+          "stock_qty": 37
+        },
+        {
+          "size": "L",
+          "color": "đen",
+          "stock_qty": 18
+        },
+        {
+          "size": "XL",
+          "color": "đen",
+          "stock_qty": 13
+        },
+        {
+          "size": "XXL",
+          "color": "đen",
+          "stock_qty": 32
+        }
+      ]
+    },
+    "material": "Denim pha",
+    "description": "Quần jeans nam, dáng regular, điểm nhấn 5 túi; phù hợp mặc hằng ngày.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "quần bò nam regular",
+          "product_id": "P014"
+        },
+        {
+          "alias": "jeans nam ống đứng",
+          "product_id": "P014"
+        }
+      ],
+      "product": {
+        "style": "Basic",
+        "season": "Quanh năm",
+        "category": "Quần jeans",
+        "material": "Denim pha",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://buggy.yodycdn.com/images/product/31059cd263fcc0c16379b92a37fd2538.webp?height=1316&width=987",
+        "product_id": "P014",
+        "source_url": "https://yody.vn/product/quan-jeans-nam-regular-denim-like?color=1297&size=21",
+        "description": "Quần jeans nam, dáng regular, điểm nhấn 5 túi; phù hợp mặc hằng ngày.",
+        "image_color": "Nâu",
+        "product_name": "Quần jeans nam Regular Denim Like",
+        "source_brand": "YODY",
+        "gender_target": "Nam",
+        "specifications": {
+          "fit": "regular",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "5 túi"
+        },
+        "image_source_url": "https://yody.vn/product/quan-jeans-nam-regular-denim-like?color=1297&size=21"
+      },
+      "variants": [
+        {
+          "sku": "P014-DNM-L",
+          "size": "L",
+          "color": "Xanh denim",
+          "price": 599000,
+          "product_id": "P014",
+          "stock_quantity": 41,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P014-DNM-XL",
+          "size": "XL",
+          "color": "Xanh denim",
+          "price": 599000,
+          "product_id": "P014",
+          "stock_quantity": 13,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P014-DNM-XXL",
+          "size": "XXL",
+          "color": "Xanh denim",
+          "price": 599000,
+          "product_id": "P014",
+          "stock_quantity": 37,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P014-BLK-L",
+          "size": "L",
+          "color": "Đen",
+          "price": 599000,
+          "product_id": "P014",
+          "stock_quantity": 18,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P014-BLK-XL",
+          "size": "XL",
+          "color": "Đen",
+          "price": 599000,
+          "product_id": "P014",
+          "stock_quantity": 13,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P014-BLK-XXL",
+          "size": "XXL",
+          "color": "Đen",
+          "price": 599000,
+          "product_id": "P014",
+          "stock_quantity": 32,
+          "variant_image_url": null
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-015",
+    "name": "Quần jeans nam Regular Urban Light",
+    "category": "quan_jeans",
+    "price": 699000.0,
+    "legacy": "P015",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "M",
+          "height_cm": {
+            "max": 165,
+            "min": 160
+          },
+          "weight_kg": {
+            "max": 60,
+            "min": 54
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "max": 170,
+            "min": 165
+          },
+          "weight_kg": {
+            "max": 66,
+            "min": 60
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "max": 175,
+            "min": 170
+          },
+          "weight_kg": {
+            "max": 72,
+            "min": 66
+          }
+        }
+      ],
+      "colors": [
+        "xanh denim",
+        "xanh nhạt"
+      ],
+      "variants": [
+        {
+          "size": "M",
+          "color": "xanh nhạt",
+          "stock_qty": 27
+        },
+        {
+          "size": "L",
+          "color": "xanh nhạt",
+          "stock_qty": 20
+        },
+        {
+          "size": "XL",
+          "color": "xanh nhạt",
+          "stock_qty": 38
+        },
+        {
+          "size": "M",
+          "color": "xanh denim",
+          "stock_qty": 17
+        },
+        {
+          "size": "L",
+          "color": "xanh denim",
+          "stock_qty": 23
+        },
+        {
+          "size": "XL",
+          "color": "xanh denim",
+          "stock_qty": 6
+        }
+      ]
+    },
+    "material": "Denim nhẹ",
+    "description": "Quần jeans nam, dáng regular, điểm nhấn ống đứng; phù hợp mặc hằng ngày hoặc đi chơi.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "quần jean nam nhẹ",
+          "product_id": "P015"
+        },
+        {
+          "alias": "quần bò urban light",
+          "product_id": "P015"
+        }
+      ],
+      "product": {
+        "style": "Casual",
+        "season": "Quanh năm",
+        "category": "Quần jeans",
+        "material": "Denim nhẹ",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://buggy.yodycdn.com/images/product/b775ead5a0d789e502b3a975ab95bed9.webp?height=1316&width=987",
+        "product_id": "P015",
+        "source_url": "https://yody.vn/product/quan-jeans-nam-regular-urban-light",
+        "description": "Quần jeans nam, dáng regular, điểm nhấn ống đứng; phù hợp mặc hằng ngày hoặc đi chơi.",
+        "image_color": "Xanh jean (chàm 002)",
+        "product_name": "Quần jeans nam Regular Urban Light",
+        "source_brand": "YODY",
+        "gender_target": "Nam",
+        "specifications": {
+          "fit": "regular",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "ống đứng"
+        },
+        "image_source_url": "https://yody.vn/product/quan-jeans-nam-regular-urban-light"
+      },
+      "variants": [
+        {
+          "sku": "P015-LBL-M",
+          "size": "M",
+          "color": "Xanh nhạt",
+          "price": 699000,
+          "product_id": "P015",
+          "stock_quantity": 27,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P015-LBL-L",
+          "size": "L",
+          "color": "Xanh nhạt",
+          "price": 699000,
+          "product_id": "P015",
+          "stock_quantity": 20,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P015-LBL-XL",
+          "size": "XL",
+          "color": "Xanh nhạt",
+          "price": 699000,
+          "product_id": "P015",
+          "stock_quantity": 38,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P015-DNM-M",
+          "size": "M",
+          "color": "Xanh denim",
+          "price": 699000,
+          "product_id": "P015",
+          "stock_quantity": 17,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/b775ead5a0d789e502b3a975ab95bed9.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P015-DNM-L",
+          "size": "L",
+          "color": "Xanh denim",
+          "price": 699000,
+          "product_id": "P015",
+          "stock_quantity": 23,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/b775ead5a0d789e502b3a975ab95bed9.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P015-DNM-XL",
+          "size": "XL",
+          "color": "Xanh denim",
+          "price": 699000,
+          "product_id": "P015",
+          "stock_quantity": 6,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/b775ead5a0d789e502b3a975ab95bed9.webp?height=1316&width=987"
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-016",
+    "name": "Quần kaki nữ Wide Leg ly chéo",
+    "category": "quan_kaki",
+    "price": 599000.0,
+    "legacy": "P016",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "S",
+          "height_cm": {
+            "max": 152,
+            "min": 147
+          },
+          "weight_kg": {
+            "max": 47,
+            "min": 41
+          }
+        },
+        {
+          "code": "M",
+          "height_cm": {
+            "max": 157,
+            "min": 152
+          },
+          "weight_kg": {
+            "max": 53,
+            "min": 47
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "max": 162,
+            "min": 157
+          },
+          "weight_kg": {
+            "max": 59,
+            "min": 53
+          }
+        }
+      ],
+      "colors": [
+        "be",
+        "đen"
+      ],
+      "variants": [
+        {
+          "size": "S",
+          "color": "be",
+          "stock_qty": 17
+        },
+        {
+          "size": "M",
+          "color": "be",
+          "stock_qty": 5
+        },
+        {
+          "size": "L",
+          "color": "be",
+          "stock_qty": 23
+        },
+        {
+          "size": "S",
+          "color": "đen",
+          "stock_qty": 28
+        },
+        {
+          "size": "M",
+          "color": "đen",
+          "stock_qty": 20
+        },
+        {
+          "size": "L",
+          "color": "đen",
+          "stock_qty": 7
+        }
+      ]
+    },
+    "material": "Kaki cotton pha",
+    "description": "Quần kaki nữ, dáng wide leg, điểm nhấn ly chéo; phù hợp đi làm hoặc phối trang phục lịch sự.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "quần kaki nữ ống rộng",
+          "product_id": "P016"
+        },
+        {
+          "alias": "quần khaki ly chéo",
+          "product_id": "P016"
+        }
+      ],
+      "product": {
+        "style": "Công sở",
+        "season": "Quanh năm",
+        "category": "Quần kaki",
+        "material": "Kaki cotton pha",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://buggy.yodycdn.com/images/product/d8705782446f002e239f75799522a728.webp?height=1316&width=987",
+        "product_id": "P016",
+        "source_url": "https://yody.vn/product/quan-khaki-nu-wide-leg-ly-cheo-thanh-lich-co-gian-nhe",
+        "description": "Quần kaki nữ, dáng wide leg, điểm nhấn ly chéo; phù hợp đi làm hoặc phối trang phục lịch sự.",
+        "image_color": "Xám nhạt",
+        "product_name": "Quần kaki nữ Wide Leg ly chéo",
+        "source_brand": "YODY",
+        "gender_target": "Nữ",
+        "specifications": {
+          "fit": "wide leg",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "ly chéo"
+        },
+        "image_source_url": "https://yody.vn/product/quan-khaki-nu-wide-leg-ly-cheo-thanh-lich-co-gian-nhe"
+      },
+      "variants": [
+        {
+          "sku": "P016-BEG-S",
+          "size": "S",
+          "color": "Be",
+          "price": 599000,
+          "product_id": "P016",
+          "stock_quantity": 17,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P016-BEG-M",
+          "size": "M",
+          "color": "Be",
+          "price": 599000,
+          "product_id": "P016",
+          "stock_quantity": 5,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P016-BEG-L",
+          "size": "L",
+          "color": "Be",
+          "price": 599000,
+          "product_id": "P016",
+          "stock_quantity": 23,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P016-BLK-S",
+          "size": "S",
+          "color": "Đen",
+          "price": 599000,
+          "product_id": "P016",
+          "stock_quantity": 28,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P016-BLK-M",
+          "size": "M",
+          "color": "Đen",
+          "price": 599000,
+          "product_id": "P016",
+          "stock_quantity": 20,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P016-BLK-L",
+          "size": "L",
+          "color": "Đen",
+          "price": 599000,
+          "product_id": "P016",
+          "stock_quantity": 7,
+          "variant_image_url": null
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-017",
+    "name": "Quần kaki nữ Baggy Stretch",
+    "category": "quan_kaki",
+    "price": 499000.0,
+    "legacy": "P017",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "S",
+          "height_cm": {
+            "max": 152,
+            "min": 147
+          },
+          "weight_kg": {
+            "max": 46,
+            "min": 40
+          }
+        },
+        {
+          "code": "M",
+          "height_cm": {
+            "max": 157,
+            "min": 152
+          },
+          "weight_kg": {
+            "max": 52,
+            "min": 46
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "max": 162,
+            "min": 157
+          },
+          "weight_kg": {
+            "max": 58,
+            "min": 52
+          }
+        }
+      ],
+      "colors": [
+        "be",
+        "xanh rêu"
+      ],
+      "variants": [
+        {
+          "size": "S",
+          "color": "be",
+          "stock_qty": 16
+        },
+        {
+          "size": "M",
+          "color": "be",
+          "stock_qty": 39
+        },
+        {
+          "size": "L",
+          "color": "be",
+          "stock_qty": 23
+        },
+        {
+          "size": "S",
+          "color": "xanh rêu",
+          "stock_qty": 16
+        },
+        {
+          "size": "M",
+          "color": "xanh rêu",
+          "stock_qty": 34
+        },
+        {
+          "size": "L",
+          "color": "xanh rêu",
+          "stock_qty": 28
+        }
+      ]
+    },
+    "material": "Kaki co giãn",
+    "description": "Quần kaki nữ, dáng baggy, điểm nhấn cạp cao; phù hợp mặc hằng ngày hoặc đi chơi.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "quần baggy kaki",
+          "product_id": "P017"
+        },
+        {
+          "alias": "quần kaki co giãn nữ",
+          "product_id": "P017"
+        }
+      ],
+      "product": {
+        "style": "Casual",
+        "season": "Quanh năm",
+        "category": "Quần kaki",
+        "material": "Kaki co giãn",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://buggy.yodycdn.com/images/product/3f7ce0f4a150966a52769437e5437953.webp?height=1316&width=987",
+        "product_id": "P017",
+        "source_url": "https://yody.vn/product/quan-khaki-nu-baggy-stretch?color=1140&size=19",
+        "description": "Quần kaki nữ, dáng baggy, điểm nhấn cạp cao; phù hợp mặc hằng ngày hoặc đi chơi.",
+        "image_color": "Xanh navy",
+        "product_name": "Quần kaki nữ Baggy Stretch",
+        "source_brand": "YODY",
+        "gender_target": "Nữ",
+        "specifications": {
+          "fit": "baggy",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "cạp cao"
+        },
+        "image_source_url": "https://yody.vn/product/quan-khaki-nu-baggy-stretch?color=1140&size=19"
+      },
+      "variants": [
+        {
+          "sku": "P017-BEG-S",
+          "size": "S",
+          "color": "Be",
+          "price": 499000,
+          "product_id": "P017",
+          "stock_quantity": 16,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P017-BEG-M",
+          "size": "M",
+          "color": "Be",
+          "price": 499000,
+          "product_id": "P017",
+          "stock_quantity": 39,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P017-BEG-L",
+          "size": "L",
+          "color": "Be",
+          "price": 499000,
+          "product_id": "P017",
+          "stock_quantity": 23,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P017-OLV-S",
+          "size": "S",
+          "color": "Xanh rêu",
+          "price": 499000,
+          "product_id": "P017",
+          "stock_quantity": 16,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P017-OLV-M",
+          "size": "M",
+          "color": "Xanh rêu",
+          "price": 499000,
+          "product_id": "P017",
+          "stock_quantity": 34,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P017-OLV-L",
+          "size": "L",
+          "color": "Xanh rêu",
+          "price": 499000,
+          "product_id": "P017",
+          "stock_quantity": 28,
+          "variant_image_url": null
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-018",
+    "name": "Quần kaki nữ dáng suông cạp cao",
+    "category": "quan_kaki",
+    "price": 599000.0,
+    "legacy": "P018",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "S",
+          "height_cm": {
+            "max": 152,
+            "min": 147
+          },
+          "weight_kg": {
+            "max": 48,
+            "min": 42
+          }
+        },
+        {
+          "code": "M",
+          "height_cm": {
+            "max": 157,
+            "min": 152
+          },
+          "weight_kg": {
+            "max": 54,
+            "min": 48
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "max": 162,
+            "min": 157
+          },
+          "weight_kg": {
+            "max": 60,
+            "min": 54
+          }
+        }
+      ],
+      "colors": [
+        "nâu",
+        "đen"
+      ],
+      "variants": [
+        {
+          "size": "S",
+          "color": "đen",
+          "stock_qty": 32
+        },
+        {
+          "size": "M",
+          "color": "đen",
+          "stock_qty": 12
+        },
+        {
+          "size": "L",
+          "color": "đen",
+          "stock_qty": 19
+        },
+        {
+          "size": "S",
+          "color": "nâu",
+          "stock_qty": 11
+        },
+        {
+          "size": "M",
+          "color": "nâu",
+          "stock_qty": 18
+        },
+        {
+          "size": "L",
+          "color": "nâu",
+          "stock_qty": 38
+        }
+      ]
+    },
+    "material": "Kaki cotton pha",
+    "description": "Quần kaki nữ, dáng straight, điểm nhấn cạp cao; phù hợp đi làm hoặc phối trang phục lịch sự.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "quần khaki nữ cạp cao",
+          "product_id": "P018"
+        },
+        {
+          "alias": "quần kaki ống suông",
+          "product_id": "P018"
+        }
+      ],
+      "product": {
+        "style": "Công sở",
+        "season": "Quanh năm",
+        "category": "Quần kaki",
+        "material": "Kaki cotton pha",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://buggy.yodycdn.com/images/product/d7a7de94023f3a1cb2d216a8552e3bf3.webp?height=1316&width=987",
+        "product_id": "P018",
+        "source_url": "https://yody.vn/product/quan-khaki-dang-suong-cap-cao-co-ban",
+        "description": "Quần kaki nữ, dáng straight, điểm nhấn cạp cao; phù hợp đi làm hoặc phối trang phục lịch sự.",
+        "image_color": "Đen",
+        "product_name": "Quần kaki nữ dáng suông cạp cao",
+        "source_brand": "YODY",
+        "gender_target": "Nữ",
+        "specifications": {
+          "fit": "straight",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "cạp cao"
+        },
+        "image_source_url": "https://yody.vn/product/quan-khaki-dang-suong-cap-cao-co-ban"
+      },
+      "variants": [
+        {
+          "sku": "P018-BLK-S",
+          "size": "S",
+          "color": "Đen",
+          "price": 599000,
+          "product_id": "P018",
+          "stock_quantity": 32,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/d7a7de94023f3a1cb2d216a8552e3bf3.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P018-BLK-M",
+          "size": "M",
+          "color": "Đen",
+          "price": 599000,
+          "product_id": "P018",
+          "stock_quantity": 12,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/d7a7de94023f3a1cb2d216a8552e3bf3.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P018-BLK-L",
+          "size": "L",
+          "color": "Đen",
+          "price": 599000,
+          "product_id": "P018",
+          "stock_quantity": 19,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/d7a7de94023f3a1cb2d216a8552e3bf3.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P018-BRN-S",
+          "size": "S",
+          "color": "Nâu",
+          "price": 599000,
+          "product_id": "P018",
+          "stock_quantity": 11,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P018-BRN-M",
+          "size": "M",
+          "color": "Nâu",
+          "price": 599000,
+          "product_id": "P018",
+          "stock_quantity": 18,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P018-BRN-L",
+          "size": "L",
+          "color": "Nâu",
+          "price": 599000,
+          "product_id": "P018",
+          "stock_quantity": 38,
+          "variant_image_url": null
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-019",
+    "name": "Quần short nam kaki diễu túi hậu",
+    "category": "quan_short",
+    "price": 359000.0,
+    "legacy": "P019",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "M",
+          "height_cm": {
+            "max": 165,
+            "min": 160
+          },
+          "weight_kg": {
+            "max": 60,
+            "min": 54
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "max": 170,
+            "min": 165
+          },
+          "weight_kg": {
+            "max": 66,
+            "min": 60
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "max": 175,
+            "min": 170
+          },
+          "weight_kg": {
+            "max": 72,
+            "min": 66
+          }
+        }
+      ],
+      "colors": [
+        "be",
+        "xanh navy"
+      ],
+      "variants": [
+        {
+          "size": "M",
+          "color": "be",
+          "stock_qty": 37
+        },
+        {
+          "size": "L",
+          "color": "be",
+          "stock_qty": 19
+        },
+        {
+          "size": "XL",
+          "color": "be",
+          "stock_qty": 40
+        },
+        {
+          "size": "M",
+          "color": "xanh navy",
+          "stock_qty": 30
+        },
+        {
+          "size": "L",
+          "color": "xanh navy",
+          "stock_qty": 40
+        },
+        {
+          "size": "XL",
+          "color": "xanh navy",
+          "stock_qty": 28
+        }
+      ]
+    },
+    "material": "Kaki cotton pha",
+    "description": "Quần short nam, dáng regular, điểm nhấn túi hậu; phù hợp mặc hằng ngày hoặc đi chơi.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "quần soóc kaki nam",
+          "product_id": "P019"
+        },
+        {
+          "alias": "quần đùi kaki",
+          "product_id": "P019"
+        }
+      ],
+      "product": {
+        "style": "Casual",
+        "season": "Xuân hè",
+        "category": "Quần short",
+        "material": "Kaki cotton pha",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://buggy.yodycdn.com/images/product/4d334fc919691ad452727b5dd2853c7b.webp?height=1316&width=987",
+        "product_id": "P019",
+        "source_url": "https://yody.vn/product/quan-shorts-nam-kaki-dieu-tui-hau-qsm5057",
+        "description": "Quần short nam, dáng regular, điểm nhấn túi hậu; phù hợp mặc hằng ngày hoặc đi chơi.",
+        "image_color": "Be",
+        "product_name": "Quần short nam kaki diễu túi hậu",
+        "source_brand": "YODY",
+        "gender_target": "Nam",
+        "specifications": {
+          "fit": "regular",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "túi hậu"
+        },
+        "image_source_url": "https://yody.vn/product/quan-shorts-nam-kaki-dieu-tui-hau-qsm5057"
+      },
+      "variants": [
+        {
+          "sku": "P019-BEG-M",
+          "size": "M",
+          "color": "Be",
+          "price": 359000,
+          "product_id": "P019",
+          "stock_quantity": 37,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/4d334fc919691ad452727b5dd2853c7b.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P019-BEG-L",
+          "size": "L",
+          "color": "Be",
+          "price": 359000,
+          "product_id": "P019",
+          "stock_quantity": 19,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/4d334fc919691ad452727b5dd2853c7b.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P019-BEG-XL",
+          "size": "XL",
+          "color": "Be",
+          "price": 359000,
+          "product_id": "P019",
+          "stock_quantity": 40,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/4d334fc919691ad452727b5dd2853c7b.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P019-NVY-M",
+          "size": "M",
+          "color": "Xanh navy",
+          "price": 359000,
+          "product_id": "P019",
+          "stock_quantity": 30,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P019-NVY-L",
+          "size": "L",
+          "color": "Xanh navy",
+          "price": 359000,
+          "product_id": "P019",
+          "stock_quantity": 40,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P019-NVY-XL",
+          "size": "XL",
+          "color": "Xanh navy",
+          "price": 359000,
+          "product_id": "P019",
+          "stock_quantity": 28,
+          "variant_image_url": null
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-020",
+    "name": "Quần short nữ Bermuda Soft phối chun",
+    "category": "quan_short",
+    "price": 429000.0,
+    "legacy": "P020",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "S",
+          "height_cm": {
+            "max": 152,
+            "min": 147
+          },
+          "weight_kg": {
+            "max": 48,
+            "min": 42
+          }
+        },
+        {
+          "code": "M",
+          "height_cm": {
+            "max": 157,
+            "min": 152
+          },
+          "weight_kg": {
+            "max": 54,
+            "min": 48
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "max": 162,
+            "min": 157
+          },
+          "weight_kg": {
+            "max": 60,
+            "min": 54
+          }
+        }
+      ],
+      "colors": [
+        "be",
+        "đen"
+      ],
+      "variants": [
+        {
+          "size": "S",
+          "color": "be",
+          "stock_qty": 26
+        },
+        {
+          "size": "M",
+          "color": "be",
+          "stock_qty": 17
+        },
+        {
+          "size": "L",
+          "color": "be",
+          "stock_qty": 11
+        },
+        {
+          "size": "S",
+          "color": "đen",
+          "stock_qty": 35
+        },
+        {
+          "size": "M",
+          "color": "đen",
+          "stock_qty": 34
+        },
+        {
+          "size": "L",
+          "color": "đen",
+          "stock_qty": 8
+        }
+      ]
+    },
+    "material": "Vải pha mềm",
+    "description": "Quần short nữ, dáng bermuda, điểm nhấn cạp chun; phù hợp mặc hằng ngày hoặc đi chơi.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "quần đùi nữ bermuda",
+          "product_id": "P020"
+        },
+        {
+          "alias": "short nữ cạp chun",
+          "product_id": "P020"
+        }
+      ],
+      "product": {
+        "style": "Casual",
+        "season": "Xuân hè",
+        "category": "Quần short",
+        "material": "Vải pha mềm",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mqeku9fhvsp81e",
+        "product_id": "P020",
+        "source_url": "https://shopee.vn/Qu%E1%BA%A7n-Shorts-N%E1%BB%AF-Yody-Bermuda-Soft-C%E1%BA%A1p-Ph%E1%BB%91i-Chun-Linh-Ho%E1%BA%A1t-Tho%E1%BA%A3i-m%C3%A1i-WCCS26A004-i.296222308.52312140284?extraParams=%7B%22display_model_id%22%3A391054174383%2C%22model_selection_logic%22%3A3%7D",
+        "description": "Quần short nữ, dáng bermuda, điểm nhấn cạp chun; phù hợp mặc hằng ngày hoặc đi chơi.",
+        "image_color": "Be",
+        "product_name": "Quần short nữ Bermuda Soft phối chun",
+        "source_brand": "YODY",
+        "gender_target": "Nữ",
+        "specifications": {
+          "fit": "bermuda",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "cạp chun"
+        },
+        "image_source_url": "https://shopee.vn/Qu%E1%BA%A7n-Shorts-N%E1%BB%AF-Yody-Bermuda-Soft-C%E1%BA%A1p-Ph%E1%BB%91i-Chun-Linh-Ho%E1%BA%A1t-Tho%E1%BA%A3i-m%C3%A1i-WCCS26A004-i.296222308.52312140284?extraParams=%7B%22display_model_id%22%3A391054174383%2C%22model_selection_logic%22%3A3%7D"
+      },
+      "variants": [
+        {
+          "sku": "P020-BEG-S",
+          "size": "S",
+          "color": "Be",
+          "price": 429000,
+          "product_id": "P020",
+          "stock_quantity": 26,
+          "variant_image_url": "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mqeku9fhvsp81e"
+        },
+        {
+          "sku": "P020-BEG-M",
+          "size": "M",
+          "color": "Be",
+          "price": 429000,
+          "product_id": "P020",
+          "stock_quantity": 17,
+          "variant_image_url": "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mqeku9fhvsp81e"
+        },
+        {
+          "sku": "P020-BEG-L",
+          "size": "L",
+          "color": "Be",
+          "price": 429000,
+          "product_id": "P020",
+          "stock_quantity": 11,
+          "variant_image_url": "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mqeku9fhvsp81e"
+        },
+        {
+          "sku": "P020-BLK-S",
+          "size": "S",
+          "color": "Đen",
+          "price": 429000,
+          "product_id": "P020",
+          "stock_quantity": 35,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P020-BLK-M",
+          "size": "M",
+          "color": "Đen",
+          "price": 429000,
+          "product_id": "P020",
+          "stock_quantity": 34,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P020-BLK-L",
+          "size": "L",
+          "color": "Đen",
+          "price": 429000,
+          "product_id": "P020",
+          "stock_quantity": 8,
+          "variant_image_url": null
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-021",
+    "name": "Quần short jeans nữ Regular can thân",
+    "category": "quan_short",
+    "price": 429000.0,
+    "legacy": "P021",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "S",
+          "height_cm": {
+            "max": 152,
+            "min": 147
+          },
+          "weight_kg": {
+            "max": 48,
+            "min": 42
+          }
+        },
+        {
+          "code": "M",
+          "height_cm": {
+            "max": 157,
+            "min": 152
+          },
+          "weight_kg": {
+            "max": 54,
+            "min": 48
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "max": 162,
+            "min": 157
+          },
+          "weight_kg": {
+            "max": 60,
+            "min": 54
+          }
+        }
+      ],
+      "colors": [
+        "xanh denim",
+        "xanh nhạt"
+      ],
+      "variants": [
+        {
+          "size": "S",
+          "color": "xanh denim",
+          "stock_qty": 6
+        },
+        {
+          "size": "M",
+          "color": "xanh denim",
+          "stock_qty": 10
+        },
+        {
+          "size": "L",
+          "color": "xanh denim",
+          "stock_qty": 12
+        },
+        {
+          "size": "S",
+          "color": "xanh nhạt",
+          "stock_qty": 13
+        },
+        {
+          "size": "M",
+          "color": "xanh nhạt",
+          "stock_qty": 30
+        },
+        {
+          "size": "L",
+          "color": "xanh nhạt",
+          "stock_qty": 0
+        }
+      ]
+    },
+    "material": "Denim cotton pha",
+    "description": "Quần short nữ, dáng regular, điểm nhấn can thân; phù hợp mặc hằng ngày hoặc đi chơi.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "quần bò ngắn nữ",
+          "product_id": "P021"
+        },
+        {
+          "alias": "short jean nữ",
+          "product_id": "P021"
+        }
+      ],
+      "product": {
+        "style": "Casual",
+        "season": "Xuân hè",
+        "category": "Quần short",
+        "material": "Denim cotton pha",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://buggy.yodycdn.com/images/product/5e586f5c9125a37134c2d1b3a14703f6.webp?height=1316&width=987",
+        "product_id": "P021",
+        "source_url": "https://yody.vn/product/ngoc-thanh-tam--quan-short-jeans-nu-regular-can-than?color=1907&size=19",
+        "description": "Quần short nữ, dáng regular, điểm nhấn can thân; phù hợp mặc hằng ngày hoặc đi chơi.",
+        "image_color": "Be",
+        "product_name": "Quần short jeans nữ Regular can thân",
+        "source_brand": "YODY",
+        "gender_target": "Nữ",
+        "specifications": {
+          "fit": "regular",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "can thân"
+        },
+        "image_source_url": "https://yody.vn/product/ngoc-thanh-tam--quan-short-jeans-nu-regular-can-than?color=1907&size=19"
+      },
+      "variants": [
+        {
+          "sku": "P021-DNM-S",
+          "size": "S",
+          "color": "Xanh denim",
+          "price": 429000,
+          "product_id": "P021",
+          "stock_quantity": 6,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P021-DNM-M",
+          "size": "M",
+          "color": "Xanh denim",
+          "price": 429000,
+          "product_id": "P021",
+          "stock_quantity": 10,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P021-DNM-L",
+          "size": "L",
+          "color": "Xanh denim",
+          "price": 429000,
+          "product_id": "P021",
+          "stock_quantity": 12,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P021-LBL-S",
+          "size": "S",
+          "color": "Xanh nhạt",
+          "price": 429000,
+          "product_id": "P021",
+          "stock_quantity": 13,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P021-LBL-M",
+          "size": "M",
+          "color": "Xanh nhạt",
+          "price": 429000,
+          "product_id": "P021",
+          "stock_quantity": 30,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P021-LBL-L",
+          "size": "L",
+          "color": "Xanh nhạt",
+          "price": 429000,
+          "product_id": "P021",
+          "stock_quantity": 0,
+          "variant_image_url": null
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-022",
+    "name": "Chân váy nữ chữ A Mini Essential",
+    "category": "vay",
+    "price": 399000.0,
+    "legacy": "P022",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "XS",
+          "height_cm": {
+            "max": 147,
+            "min": 142
+          },
+          "weight_kg": {
+            "max": 41,
+            "min": 35
+          }
+        },
+        {
+          "code": "S",
+          "height_cm": {
+            "max": 152,
+            "min": 147
+          },
+          "weight_kg": {
+            "max": 47,
+            "min": 41
+          }
+        },
+        {
+          "code": "M",
+          "height_cm": {
+            "max": 157,
+            "min": 152
+          },
+          "weight_kg": {
+            "max": 53,
+            "min": 47
+          }
+        }
+      ],
+      "colors": [
+        "be",
+        "đen"
+      ],
+      "variants": [
+        {
+          "size": "XS",
+          "color": "đen",
+          "stock_qty": 41
+        },
+        {
+          "size": "S",
+          "color": "đen",
+          "stock_qty": 7
+        },
+        {
+          "size": "M",
+          "color": "đen",
+          "stock_qty": 27
+        },
+        {
+          "size": "XS",
+          "color": "be",
+          "stock_qty": 27
+        },
+        {
+          "size": "S",
+          "color": "be",
+          "stock_qty": 0
+        },
+        {
+          "size": "M",
+          "color": "be",
+          "stock_qty": 41
+        }
+      ]
+    },
+    "material": "Polyester pha",
+    "description": "Váy nữ, dáng chữ A, điểm nhấn mini; phù hợp đi làm hoặc phối trang phục lịch sự.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "váy chữ a ngắn",
+          "product_id": "P022"
+        },
+        {
+          "alias": "chân váy mini",
+          "product_id": "P022"
+        }
+      ],
+      "product": {
+        "style": "Công sở",
+        "season": "Xuân hè",
+        "category": "Váy",
+        "material": "Polyester pha",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://buggy.yodycdn.com/images/product/c8829de9a901f7d0852675fddb9846f4.webp?height=1316&width=987",
+        "product_id": "P022",
+        "source_url": "https://yody.vn/product/chan-vay-a-line-mini-essential",
+        "description": "Váy nữ, dáng chữ A, điểm nhấn mini; phù hợp đi làm hoặc phối trang phục lịch sự.",
+        "image_color": "Đen",
+        "product_name": "Chân váy nữ chữ A Mini Essential",
+        "source_brand": "YODY",
+        "gender_target": "Nữ",
+        "specifications": {
+          "fit": "chữ A",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "mini"
+        },
+        "image_source_url": "https://yody.vn/product/chan-vay-a-line-mini-essential"
+      },
+      "variants": [
+        {
+          "sku": "P022-BLK-XS",
+          "size": "XS",
+          "color": "Đen",
+          "price": 399000,
+          "product_id": "P022",
+          "stock_quantity": 41,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/c8829de9a901f7d0852675fddb9846f4.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P022-BLK-S",
+          "size": "S",
+          "color": "Đen",
+          "price": 399000,
+          "product_id": "P022",
+          "stock_quantity": 7,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/c8829de9a901f7d0852675fddb9846f4.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P022-BLK-M",
+          "size": "M",
+          "color": "Đen",
+          "price": 399000,
+          "product_id": "P022",
+          "stock_quantity": 27,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/c8829de9a901f7d0852675fddb9846f4.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P022-BEG-XS",
+          "size": "XS",
+          "color": "Be",
+          "price": 399000,
+          "product_id": "P022",
+          "stock_quantity": 27,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P022-BEG-S",
+          "size": "S",
+          "color": "Be",
+          "price": 399000,
+          "product_id": "P022",
+          "stock_quantity": 0,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P022-BEG-M",
+          "size": "M",
+          "color": "Be",
+          "price": 399000,
+          "product_id": "P022",
+          "stock_quantity": 41,
+          "variant_image_url": null
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-023",
+    "name": "Chân váy Pencil Under The Knee Essential",
+    "category": "vay",
+    "price": 429000.0,
+    "legacy": "P023",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "S",
+          "height_cm": {
+            "max": 152,
+            "min": 147
+          },
+          "weight_kg": {
+            "max": 48,
+            "min": 42
+          }
+        },
+        {
+          "code": "M",
+          "height_cm": {
+            "max": 157,
+            "min": 152
+          },
+          "weight_kg": {
+            "max": 54,
+            "min": 48
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "max": 162,
+            "min": 157
+          },
+          "weight_kg": {
+            "max": 60,
+            "min": 54
+          }
+        }
+      ],
+      "colors": [
+        "xám",
+        "đen"
+      ],
+      "variants": [
+        {
+          "size": "S",
+          "color": "đen",
+          "stock_qty": 32
+        },
+        {
+          "size": "M",
+          "color": "đen",
+          "stock_qty": 36
+        },
+        {
+          "size": "L",
+          "color": "đen",
+          "stock_qty": 19
+        },
+        {
+          "size": "S",
+          "color": "xám",
+          "stock_qty": 0
+        },
+        {
+          "size": "M",
+          "color": "xám",
+          "stock_qty": 38
+        },
+        {
+          "size": "L",
+          "color": "xám",
+          "stock_qty": 3
+        }
+      ]
+    },
+    "material": "Polyester pha",
+    "description": "Váy nữ, dáng bút chì, điểm nhấn qua gối; phù hợp đi làm hoặc phối trang phục lịch sự.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "chân váy bút chì",
+          "product_id": "P023"
+        },
+        {
+          "alias": "váy công sở qua gối",
+          "product_id": "P023"
+        }
+      ],
+      "product": {
+        "style": "Công sở",
+        "season": "Quanh năm",
+        "category": "Váy",
+        "material": "Polyester pha",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://buggy.yodycdn.com/images/product/347577d17362842c301ecea7ce1b1d85.webp?height=1316&width=987",
+        "product_id": "P023",
+        "source_url": "https://yody.vn/product/chan-vay-pencil-under-the-knee-essential?color=1993&size=1",
+        "description": "Váy nữ, dáng bút chì, điểm nhấn qua gối; phù hợp đi làm hoặc phối trang phục lịch sự.",
+        "image_color": "Tím than",
+        "product_name": "Chân váy Pencil Under The Knee Essential",
+        "source_brand": "YODY",
+        "gender_target": "Nữ",
+        "specifications": {
+          "fit": "bút chì",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "qua gối"
+        },
+        "image_source_url": "https://yody.vn/product/chan-vay-pencil-under-the-knee-essential?color=1993&size=1"
+      },
+      "variants": [
+        {
+          "sku": "P023-BLK-S",
+          "size": "S",
+          "color": "Đen",
+          "price": 429000,
+          "product_id": "P023",
+          "stock_quantity": 32,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P023-BLK-M",
+          "size": "M",
+          "color": "Đen",
+          "price": 429000,
+          "product_id": "P023",
+          "stock_quantity": 36,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P023-BLK-L",
+          "size": "L",
+          "color": "Đen",
+          "price": 429000,
+          "product_id": "P023",
+          "stock_quantity": 19,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P023-GRY-S",
+          "size": "S",
+          "color": "Xám",
+          "price": 429000,
+          "product_id": "P023",
+          "stock_quantity": 0,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P023-GRY-M",
+          "size": "M",
+          "color": "Xám",
+          "price": 429000,
+          "product_id": "P023",
+          "stock_quantity": 38,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P023-GRY-L",
+          "size": "L",
+          "color": "Xám",
+          "price": 429000,
+          "product_id": "P023",
+          "stock_quantity": 3,
+          "variant_image_url": null
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-024",
+    "name": "Váy liền cổ Đức đai eo xòe tầng",
+    "category": "vay",
+    "price": 149000.0,
+    "legacy": "P024",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "S",
+          "height_cm": {
+            "max": 152,
+            "min": 147
+          },
+          "weight_kg": {
+            "max": 47,
+            "min": 41
+          }
+        },
+        {
+          "code": "M",
+          "height_cm": {
+            "max": 157,
+            "min": 152
+          },
+          "weight_kg": {
+            "max": 53,
+            "min": 47
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "max": 162,
+            "min": 157
+          },
+          "weight_kg": {
+            "max": 59,
+            "min": 53
+          }
+        }
+      ],
+      "colors": [
+        "be",
+        "hồng"
+      ],
+      "variants": [
+        {
+          "size": "S",
+          "color": "hồng",
+          "stock_qty": 10
+        },
+        {
+          "size": "M",
+          "color": "hồng",
+          "stock_qty": 37
+        },
+        {
+          "size": "L",
+          "color": "hồng",
+          "stock_qty": 0
+        },
+        {
+          "size": "S",
+          "color": "be",
+          "stock_qty": 20
+        },
+        {
+          "size": "M",
+          "color": "be",
+          "stock_qty": 24
+        },
+        {
+          "size": "L",
+          "color": "be",
+          "stock_qty": 10
+        }
+      ]
+    },
+    "material": "Vải pha",
+    "description": "Váy nữ, dáng xòe tầng, điểm nhấn đai eo; phù hợp đi chơi hoặc dạo phố.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "đầm cổ sơ mi",
+          "product_id": "P024"
+        },
+        {
+          "alias": "váy liền thắt eo",
+          "product_id": "P024"
+        }
+      ],
+      "product": {
+        "style": "Nữ tính",
+        "season": "Xuân hè",
+        "category": "Váy",
+        "material": "Vải pha",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://buggy.yodycdn.com/images/product/2cd29cb091d387c93b51e76efba9cb5a.webp?height=1316&width=987",
+        "product_id": "P024",
+        "source_url": "https://yody.vn/product/vay-lien-co-duc-dai-eo-xoe-tang",
+        "description": "Váy nữ, dáng xòe tầng, điểm nhấn đai eo; phù hợp đi chơi hoặc dạo phố.",
+        "image_color": "Hồng",
+        "product_name": "Váy liền cổ Đức đai eo xòe tầng",
+        "source_brand": "YODY",
+        "gender_target": "Nữ",
+        "specifications": {
+          "fit": "xòe tầng",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "đai eo"
+        },
+        "image_source_url": "https://yody.vn/product/vay-lien-co-duc-dai-eo-xoe-tang"
+      },
+      "variants": [
+        {
+          "sku": "P024-PNK-S",
+          "size": "S",
+          "color": "Hồng",
+          "price": 149000,
+          "product_id": "P024",
+          "stock_quantity": 10,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/2cd29cb091d387c93b51e76efba9cb5a.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P024-PNK-M",
+          "size": "M",
+          "color": "Hồng",
+          "price": 149000,
+          "product_id": "P024",
+          "stock_quantity": 37,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/2cd29cb091d387c93b51e76efba9cb5a.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P024-PNK-L",
+          "size": "L",
+          "color": "Hồng",
+          "price": 149000,
+          "product_id": "P024",
+          "stock_quantity": 0,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/2cd29cb091d387c93b51e76efba9cb5a.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P024-BEG-S",
+          "size": "S",
+          "color": "Be",
+          "price": 149000,
+          "product_id": "P024",
+          "stock_quantity": 20,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P024-BEG-M",
+          "size": "M",
+          "color": "Be",
+          "price": 149000,
+          "product_id": "P024",
+          "stock_quantity": 24,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P024-BEG-L",
+          "size": "L",
+          "color": "Be",
+          "price": 149000,
+          "product_id": "P024",
+          "stock_quantity": 10,
+          "variant_image_url": null
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-025",
+    "name": "Áo thun nam thể thao Promax-S1",
+    "category": "do_the_thao",
+    "price": 179000.0,
+    "legacy": "P025",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "M",
+          "height_cm": {
+            "max": 167,
+            "min": 162
+          },
+          "weight_kg": {
+            "max": 60,
+            "min": 54
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "max": 172,
+            "min": 167
+          },
+          "weight_kg": {
+            "max": 66,
+            "min": 60
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "max": 177,
+            "min": 172
+          },
+          "weight_kg": {
+            "max": 72,
+            "min": 66
+          }
+        }
+      ],
+      "colors": [
+        "xanh navy",
+        "đen"
+      ],
+      "variants": [
+        {
+          "size": "M",
+          "color": "xanh navy",
+          "stock_qty": 21
+        },
+        {
+          "size": "L",
+          "color": "xanh navy",
+          "stock_qty": 0
+        },
+        {
+          "size": "XL",
+          "color": "xanh navy",
+          "stock_qty": 30
+        },
+        {
+          "size": "M",
+          "color": "đen",
+          "stock_qty": 13
+        },
+        {
+          "size": "L",
+          "color": "đen",
+          "stock_qty": 32
+        },
+        {
+          "size": "XL",
+          "color": "đen",
+          "stock_qty": 3
+        }
+      ]
+    },
+    "material": "Polyester pha",
+    "description": "Đồ thể thao nam, dáng regular, điểm nhấn thể thao; phù hợp vận động và tập luyện.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "áo tập gym promax",
+          "product_id": "P025"
+        },
+        {
+          "alias": "áo chạy bộ nam",
+          "product_id": "P025"
+        }
+      ],
+      "product": {
+        "style": "Thể thao",
+        "season": "Quanh năm",
+        "category": "Đồ thể thao",
+        "material": "Polyester pha",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://n7media.coolmate.me/uploads/February2025/ao-thun-nam-the-thao-promax-s1_%282%29.jpg?aio=w-1100",
+        "product_id": "P025",
+        "source_url": "https://www.coolmate.me/product/ao-thun-the-thao-nam-promax-s1",
+        "description": "Đồ thể thao nam, dáng regular, điểm nhấn thể thao; phù hợp vận động và tập luyện.",
+        "image_color": "Xám",
+        "product_name": "Áo thun nam thể thao Promax-S1",
+        "source_brand": "Coolmate",
+        "gender_target": "Nam",
+        "specifications": {
+          "fit": "regular",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "thể thao"
+        },
+        "image_source_url": "https://www.coolmate.me/product/ao-thun-the-thao-nam-promax-s1"
+      },
+      "variants": [
+        {
+          "sku": "P025-NVY-M",
+          "size": "M",
+          "color": "Xanh navy",
+          "price": 179000,
+          "product_id": "P025",
+          "stock_quantity": 21,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P025-NVY-L",
+          "size": "L",
+          "color": "Xanh navy",
+          "price": 179000,
+          "product_id": "P025",
+          "stock_quantity": 0,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P025-NVY-XL",
+          "size": "XL",
+          "color": "Xanh navy",
+          "price": 179000,
+          "product_id": "P025",
+          "stock_quantity": 30,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P025-BLK-M",
+          "size": "M",
+          "color": "Đen",
+          "price": 179000,
+          "product_id": "P025",
+          "stock_quantity": 13,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P025-BLK-L",
+          "size": "L",
+          "color": "Đen",
+          "price": 179000,
+          "product_id": "P025",
+          "stock_quantity": 32,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P025-BLK-XL",
+          "size": "XL",
+          "color": "Đen",
+          "price": 179000,
+          "product_id": "P025",
+          "stock_quantity": 3,
+          "variant_image_url": null
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-026",
+    "name": "Quần short nam thể thao Maxcool",
+    "category": "do_the_thao",
+    "price": 129000.0,
+    "legacy": "P026",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "M",
+          "height_cm": {
+            "max": 167,
+            "min": 162
+          },
+          "weight_kg": {
+            "max": 60,
+            "min": 54
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "max": 172,
+            "min": 167
+          },
+          "weight_kg": {
+            "max": 66,
+            "min": 60
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "max": 177,
+            "min": 172
+          },
+          "weight_kg": {
+            "max": 72,
+            "min": 66
+          }
+        }
+      ],
+      "colors": [
+        "xám",
+        "đen"
+      ],
+      "variants": [
+        {
+          "size": "M",
+          "color": "đen",
+          "stock_qty": 0
+        },
+        {
+          "size": "L",
+          "color": "đen",
+          "stock_qty": 19
+        },
+        {
+          "size": "XL",
+          "color": "đen",
+          "stock_qty": 35
+        },
+        {
+          "size": "M",
+          "color": "xám",
+          "stock_qty": 14
+        },
+        {
+          "size": "L",
+          "color": "xám",
+          "stock_qty": 35
+        },
+        {
+          "size": "XL",
+          "color": "xám",
+          "stock_qty": 9
+        }
+      ]
+    },
+    "material": "Polyester pha",
+    "description": "Đồ thể thao nam, dáng regular, điểm nhấn cạp chun; phù hợp vận động và tập luyện.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "quần gym maxcool",
+          "product_id": "P026"
+        },
+        {
+          "alias": "quần đùi thể thao nam",
+          "product_id": "P026"
+        }
+      ],
+      "product": {
+        "style": "Thể thao",
+        "season": "Xuân hè",
+        "category": "Đồ thể thao",
+        "material": "Polyester pha",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://down-vn.img.susercontent.com/file/ccc4a136283bb9ef8080d28410029019",
+        "product_id": "P026",
+        "source_url": "https://www.coolmate.me/product/quan-short-nam-the-thao-maxcool",
+        "description": "Đồ thể thao nam, dáng regular, điểm nhấn cạp chun; phù hợp vận động và tập luyện.",
+        "image_color": "Đen",
+        "product_name": "Quần short nam thể thao Maxcool",
+        "source_brand": "Coolmate",
+        "gender_target": "Nam",
+        "specifications": {
+          "fit": "regular",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "cạp chun"
+        },
+        "image_source_url": "https://shopee.vn/Qu%E1%BA%A7n-th%E1%BB%83-thao-nam-ng%E1%BA%AFn-Maxcool-th%C6%B0%C6%A1ng-hi%E1%BB%87u-Coolmate-i.310262945.5152613922"
+      },
+      "variants": [
+        {
+          "sku": "P026-BLK-M",
+          "size": "M",
+          "color": "Đen",
+          "price": 129000,
+          "product_id": "P026",
+          "stock_quantity": 0,
+          "variant_image_url": "https://down-vn.img.susercontent.com/file/ccc4a136283bb9ef8080d28410029019"
+        },
+        {
+          "sku": "P026-BLK-L",
+          "size": "L",
+          "color": "Đen",
+          "price": 129000,
+          "product_id": "P026",
+          "stock_quantity": 19,
+          "variant_image_url": "https://down-vn.img.susercontent.com/file/ccc4a136283bb9ef8080d28410029019"
+        },
+        {
+          "sku": "P026-BLK-XL",
+          "size": "XL",
+          "color": "Đen",
+          "price": 129000,
+          "product_id": "P026",
+          "stock_quantity": 35,
+          "variant_image_url": "https://down-vn.img.susercontent.com/file/ccc4a136283bb9ef8080d28410029019"
+        },
+        {
+          "sku": "P026-GRY-M",
+          "size": "M",
+          "color": "Xám",
+          "price": 129000,
+          "product_id": "P026",
+          "stock_quantity": 14,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P026-GRY-L",
+          "size": "L",
+          "color": "Xám",
+          "price": 129000,
+          "product_id": "P026",
+          "stock_quantity": 35,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P026-GRY-XL",
+          "size": "XL",
+          "color": "Xám",
+          "price": 129000,
+          "product_id": "P026",
+          "stock_quantity": 9,
+          "variant_image_url": null
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-027",
+    "name": "Quần gió thể thao Jogger phối sườn",
+    "category": "do_the_thao",
+    "price": 599000.0,
+    "legacy": "P027",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "M",
+          "height_cm": {
+            "max": 167,
+            "min": 162
+          },
+          "weight_kg": {
+            "max": 60,
+            "min": 54
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "max": 172,
+            "min": 167
+          },
+          "weight_kg": {
+            "max": 66,
+            "min": 60
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "max": 177,
+            "min": 172
+          },
+          "weight_kg": {
+            "max": 72,
+            "min": 66
+          }
+        }
+      ],
+      "colors": [
+        "xám",
+        "đen"
+      ],
+      "variants": [
+        {
+          "size": "M",
+          "color": "đen",
+          "stock_qty": 22
+        },
+        {
+          "size": "L",
+          "color": "đen",
+          "stock_qty": 35
+        },
+        {
+          "size": "XL",
+          "color": "đen",
+          "stock_qty": 41
+        },
+        {
+          "size": "M",
+          "color": "xám",
+          "stock_qty": 15
+        },
+        {
+          "size": "L",
+          "color": "xám",
+          "stock_qty": 12
+        },
+        {
+          "size": "XL",
+          "color": "xám",
+          "stock_qty": 26
+        }
+      ]
+    },
+    "material": "Polyester pha co giãn",
+    "description": "Đồ thể thao nam, dáng jogger, điểm nhấn bo gấu; phù hợp vận động và tập luyện.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "quần jogger thể thao",
+          "product_id": "P027"
+        },
+        {
+          "alias": "quần gió tập luyện",
+          "product_id": "P027"
+        }
+      ],
+      "product": {
+        "style": "Thể thao",
+        "season": "Quanh năm",
+        "category": "Đồ thể thao",
+        "material": "Polyester pha co giãn",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://buggy.yodycdn.com/images/product/7c3d8607f9b13067a9cd360d8afcbeb7.webp?height=1316&width=987",
+        "product_id": "P027",
+        "source_url": "https://yody.vn/product/quan-gio-the-thao-jogger-phoi-suon-co-gian-4-chieu-tre-trung-khoe-khoan",
+        "description": "Đồ thể thao nam, dáng jogger, điểm nhấn bo gấu; phù hợp vận động và tập luyện.",
+        "image_color": "Đen",
+        "product_name": "Quần gió thể thao Jogger phối sườn",
+        "source_brand": "YODY",
+        "gender_target": "Nam",
+        "specifications": {
+          "fit": "jogger",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "bo gấu"
+        },
+        "image_source_url": "https://yody.vn/product/quan-gio-the-thao-jogger-phoi-suon-co-gian-4-chieu-tre-trung-khoe-khoan"
+      },
+      "variants": [
+        {
+          "sku": "P027-BLK-M",
+          "size": "M",
+          "color": "Đen",
+          "price": 599000,
+          "product_id": "P027",
+          "stock_quantity": 22,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/7c3d8607f9b13067a9cd360d8afcbeb7.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P027-BLK-L",
+          "size": "L",
+          "color": "Đen",
+          "price": 599000,
+          "product_id": "P027",
+          "stock_quantity": 35,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/7c3d8607f9b13067a9cd360d8afcbeb7.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P027-BLK-XL",
+          "size": "XL",
+          "color": "Đen",
+          "price": 599000,
+          "product_id": "P027",
+          "stock_quantity": 41,
+          "variant_image_url": "https://buggy.yodycdn.com/images/product/7c3d8607f9b13067a9cd360d8afcbeb7.webp?height=1316&width=987"
+        },
+        {
+          "sku": "P027-GRY-M",
+          "size": "M",
+          "color": "Xám",
+          "price": 599000,
+          "product_id": "P027",
+          "stock_quantity": 15,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P027-GRY-L",
+          "size": "L",
+          "color": "Xám",
+          "price": 599000,
+          "product_id": "P027",
+          "stock_quantity": 12,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P027-GRY-XL",
+          "size": "XL",
+          "color": "Xám",
+          "price": 599000,
+          "product_id": "P027",
+          "stock_quantity": 26,
+          "variant_image_url": null
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-028",
+    "name": "Áo nỉ mũ nữ cơ bản dáng suông",
+    "category": "hoodie",
+    "price": 449000.0,
+    "legacy": "P028",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "L",
+          "height_cm": {
+            "max": 164,
+            "min": 159
+          },
+          "weight_kg": {
+            "max": 61,
+            "min": 55
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "max": 169,
+            "min": 164
+          },
+          "weight_kg": {
+            "max": 67,
+            "min": 61
+          }
+        },
+        {
+          "code": "XXL",
+          "height_cm": {
+            "max": 174,
+            "min": 169
+          },
+          "weight_kg": {
+            "max": 73,
+            "min": 67
+          }
+        }
+      ],
+      "colors": [
+        "be",
+        "hồng"
+      ],
+      "variants": [
+        {
+          "size": "L",
+          "color": "be",
+          "stock_qty": 13
+        },
+        {
+          "size": "XL",
+          "color": "be",
+          "stock_qty": 37
+        },
+        {
+          "size": "XXL",
+          "color": "be",
+          "stock_qty": 36
+        },
+        {
+          "size": "L",
+          "color": "hồng",
+          "stock_qty": 3
+        },
+        {
+          "size": "XL",
+          "color": "hồng",
+          "stock_qty": 41
+        },
+        {
+          "size": "XXL",
+          "color": "hồng",
+          "stock_qty": 23
+        }
+      ]
+    },
+    "material": "Nỉ cotton pha",
+    "description": "Hoodie nữ, dáng straight, điểm nhấn chui đầu; phù hợp mặc hằng ngày hoặc đi chơi.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "áo nỉ có mũ nữ",
+          "product_id": "P028"
+        },
+        {
+          "alias": "hoodie nữ basic",
+          "product_id": "P028"
+        }
+      ],
+      "product": {
+        "style": "Casual",
+        "season": "Thu đông",
+        "category": "Hoodie",
+        "material": "Nỉ cotton pha",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://buggy.yodycdn.com/images/product/8a787e96caa3d11f8ae5fb94173e805b.webp?height=1316&width=987",
+        "product_id": "P028",
+        "source_url": "https://yody.vn/product/ao-ni-mu-co-ban-dang-suong",
+        "description": "Hoodie nữ, dáng straight, điểm nhấn chui đầu; phù hợp mặc hằng ngày hoặc đi chơi.",
+        "image_color": "Rêu",
+        "product_name": "Áo nỉ mũ nữ cơ bản dáng suông",
+        "source_brand": "YODY",
+        "gender_target": "Nữ",
+        "specifications": {
+          "fit": "straight",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "chui đầu"
+        },
+        "image_source_url": "https://yody.vn/product/ao-ni-mu-co-ban-dang-suong"
+      },
+      "variants": [
+        {
+          "sku": "P028-BEG-L",
+          "size": "L",
+          "color": "Be",
+          "price": 449000,
+          "product_id": "P028",
+          "stock_quantity": 13,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P028-BEG-XL",
+          "size": "XL",
+          "color": "Be",
+          "price": 449000,
+          "product_id": "P028",
+          "stock_quantity": 37,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P028-BEG-XXL",
+          "size": "XXL",
+          "color": "Be",
+          "price": 449000,
+          "product_id": "P028",
+          "stock_quantity": 36,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P028-PNK-L",
+          "size": "L",
+          "color": "Hồng",
+          "price": 449000,
+          "product_id": "P028",
+          "stock_quantity": 3,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P028-PNK-XL",
+          "size": "XL",
+          "color": "Hồng",
+          "price": 449000,
+          "product_id": "P028",
+          "stock_quantity": 41,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P028-PNK-XXL",
+          "size": "XXL",
+          "color": "Hồng",
+          "price": 449000,
+          "product_id": "P028",
+          "stock_quantity": 23,
+          "variant_image_url": null
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-029",
+    "name": "Áo nỉ nam All-day Hoodie",
+    "category": "hoodie",
+    "price": 599000.0,
+    "legacy": "P029",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "M",
+          "height_cm": {
+            "max": 167,
+            "min": 162
+          },
+          "weight_kg": {
+            "max": 61,
+            "min": 55
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "max": 172,
+            "min": 167
+          },
+          "weight_kg": {
+            "max": 67,
+            "min": 61
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "max": 177,
+            "min": 172
+          },
+          "weight_kg": {
+            "max": 73,
+            "min": 67
+          }
+        }
+      ],
+      "colors": [
+        "xám",
+        "đen"
+      ],
+      "variants": [
+        {
+          "size": "M",
+          "color": "xám",
+          "stock_qty": 34
+        },
+        {
+          "size": "L",
+          "color": "xám",
+          "stock_qty": 4
+        },
+        {
+          "size": "XL",
+          "color": "xám",
+          "stock_qty": 10
+        },
+        {
+          "size": "M",
+          "color": "đen",
+          "stock_qty": 26
+        },
+        {
+          "size": "L",
+          "color": "đen",
+          "stock_qty": 22
+        },
+        {
+          "size": "XL",
+          "color": "đen",
+          "stock_qty": 18
+        }
+      ]
+    },
+    "material": "Nỉ cotton pha",
+    "description": "Hoodie nam, dáng regular, điểm nhấn chui đầu; phù hợp mặc hằng ngày hoặc đi chơi.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "hoodie allday",
+          "product_id": "P029"
+        },
+        {
+          "alias": "áo nỉ mũ nam",
+          "product_id": "P029"
+        }
+      ],
+      "product": {
+        "style": "Casual",
+        "season": "Thu đông",
+        "category": "Hoodie",
+        "material": "Nỉ cotton pha",
+        "data_note": "Ảnh từ web; giá tham chiếu/demo, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo; không xác nhận tồn kho shop.",
+        "image_url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mipkanrsa1voc8",
+        "product_id": "P029",
+        "source_url": "https://www.coolmate.me/product/ao-ni-nam-all-day-hoodie",
+        "description": "Hoodie nam, dáng regular, điểm nhấn chui đầu; phù hợp mặc hằng ngày hoặc đi chơi.",
+        "image_color": "Đen",
+        "product_name": "Áo nỉ nam All-day Hoodie",
+        "source_brand": "Coolmate",
+        "gender_target": "Nam",
+        "specifications": {
+          "fit": "regular",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "chui đầu"
+        },
+        "image_source_url": "https://shopee.vn/%C3%81o-N%E1%BB%89-Nam-All-day-Hoodie-M%E1%BB%81m-M%E1%BA%A1i--Tho%C3%A1ng-Kh%C3%AD-Coolmate-i.1393652097.48553783026"
+      },
+      "variants": [
+        {
+          "sku": "P029-GRY-M",
+          "size": "M",
+          "color": "Xám",
+          "price": 599000,
+          "product_id": "P029",
+          "stock_quantity": 34,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P029-GRY-L",
+          "size": "L",
+          "color": "Xám",
+          "price": 599000,
+          "product_id": "P029",
+          "stock_quantity": 4,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P029-GRY-XL",
+          "size": "XL",
+          "color": "Xám",
+          "price": 599000,
+          "product_id": "P029",
+          "stock_quantity": 10,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P029-BLK-M",
+          "size": "M",
+          "color": "Đen",
+          "price": 599000,
+          "product_id": "P029",
+          "stock_quantity": 26,
+          "variant_image_url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mipkanrsa1voc8"
+        },
+        {
+          "sku": "P029-BLK-L",
+          "size": "L",
+          "color": "Đen",
+          "price": 599000,
+          "product_id": "P029",
+          "stock_quantity": 22,
+          "variant_image_url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mipkanrsa1voc8"
+        },
+        {
+          "sku": "P029-BLK-XL",
+          "size": "XL",
+          "color": "Đen",
+          "price": 599000,
+          "product_id": "P029",
+          "stock_quantity": 18,
+          "variant_image_url": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mipkanrsa1voc8"
+        }
+      ]
+    }
+  },
+  {
+    "sku": "FP-030",
+    "name": "Áo hoodie AA Racing Logo khóa kéo",
+    "category": "hoodie",
+    "price": 119000.0,
+    "legacy": "P030",
+    "fashion": {
+      "sizes": [
+        {
+          "code": "M",
+          "height_cm": {
+            "max": 163,
+            "min": 158
+          },
+          "weight_kg": {
+            "max": 56,
+            "min": 50
+          }
+        },
+        {
+          "code": "L",
+          "height_cm": {
+            "max": 168,
+            "min": 163
+          },
+          "weight_kg": {
+            "max": 62,
+            "min": 56
+          }
+        },
+        {
+          "code": "XL",
+          "height_cm": {
+            "max": 173,
+            "min": 168
+          },
+          "weight_kg": {
+            "max": 68,
+            "min": 62
+          }
+        }
+      ],
+      "colors": [
+        "xám",
+        "đen"
+      ],
+      "variants": [
+        {
+          "size": "M",
+          "color": "xám",
+          "stock_qty": 0
+        },
+        {
+          "size": "L",
+          "color": "xám",
+          "stock_qty": 0
+        },
+        {
+          "size": "XL",
+          "color": "xám",
+          "stock_qty": 0
+        },
+        {
+          "size": "M",
+          "color": "đen",
+          "stock_qty": 0
+        },
+        {
+          "size": "L",
+          "color": "đen",
+          "stock_qty": 0
+        },
+        {
+          "size": "XL",
+          "color": "đen",
+          "stock_qty": 0
+        }
+      ]
+    },
+    "material": "Nỉ bông",
+    "description": "Áo hoodie khóa kéo màu đen phối họa tiết Racing Logo, phong cách đường phố.",
+    "source": {
+      "aliases": [
+        {
+          "alias": "hoodie zip aa",
+          "product_id": "P030"
+        },
+        {
+          "alias": "áo nỉ bông unisex",
+          "product_id": "P030"
+        }
+      ],
+      "product": {
+        "style": "Streetwear",
+        "season": "Thu đông",
+        "category": "Hoodie",
+        "material": "Nỉ bông",
+        "data_note": "Đổi mẫu TP933 sang AA Racing Logo theo nguồn ảnh Shopee; giá, chất liệu, thông số, màu, size và tồn kho là dữ liệu demo.",
+        "image_url": "https://down-vn.img.susercontent.com/file/vn-11134207-7r98o-lyv15xi1omu90f",
+        "product_id": "P030",
+        "source_url": "https://shopee.vn/AA-%C3%81O-KHO%C3%81C-ZIP-%C4%90EN-RACING-LOGO-HOODIE-ZIP-BLACK-i.1331751129.29507721964",
+        "description": "Áo hoodie khóa kéo màu đen phối họa tiết Racing Logo, phong cách đường phố.",
+        "image_color": "Đen phối trắng",
+        "product_name": "Áo hoodie AA Racing Logo khóa kéo",
+        "source_brand": "Shopee / AA",
+        "gender_target": "Unisex",
+        "specifications": {
+          "fit": "oversize",
+          "care": "Giặt nhẹ, phơi thoáng; xem nhãn thực tế",
+          "design_detail": "khóa kéo"
+        },
+        "image_source_url": "https://shopee.vn/AA-%C3%81O-KHO%C3%81C-ZIP-%C4%90EN-RACING-LOGO-HOODIE-ZIP-BLACK-i.1331751129.29507721964"
+      },
+      "variants": [
+        {
+          "sku": "P030-GRY-M",
+          "size": "M",
+          "color": "Xám",
+          "price": 119000,
+          "product_id": "P030",
+          "stock_quantity": 0,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P030-GRY-L",
+          "size": "L",
+          "color": "Xám",
+          "price": 119000,
+          "product_id": "P030",
+          "stock_quantity": 0,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P030-GRY-XL",
+          "size": "XL",
+          "color": "Xám",
+          "price": 119000,
+          "product_id": "P030",
+          "stock_quantity": 0,
+          "variant_image_url": null
+        },
+        {
+          "sku": "P030-BLK-M",
+          "size": "M",
+          "color": "Đen",
+          "price": 119000,
+          "product_id": "P030",
+          "stock_quantity": 0,
+          "variant_image_url": "https://down-vn.img.susercontent.com/file/vn-11134207-7r98o-lyv15xi1omu90f"
+        },
+        {
+          "sku": "P030-BLK-L",
+          "size": "L",
+          "color": "Đen",
+          "price": 119000,
+          "product_id": "P030",
+          "stock_quantity": 0,
+          "variant_image_url": "https://down-vn.img.susercontent.com/file/vn-11134207-7r98o-lyv15xi1omu90f"
+        },
+        {
+          "sku": "P030-BLK-XL",
+          "size": "XL",
+          "color": "Đen",
+          "price": 119000,
+          "product_id": "P030",
+          "stock_quantity": 0,
+          "variant_image_url": "https://down-vn.img.susercontent.com/file/vn-11134207-7r98o-lyv15xi1omu90f"
+        }
+      ]
+    }
+  }
+]

@@ -90,6 +90,13 @@ final class ProductCatalogQuery {
         this.jdbc = jdbc;
     }
 
+    List<String> verifiedLegacySkus(String legacy) {
+        return jdbc.sql("""
+                SELECT p.sku FROM public.products p WHERE p.is_active IS TRUE AND p.sku LIKE 'FP-%'
+                AND p.attributes_json #>> '{source,product,product_id}' = :legacy ORDER BY p.sku LIMIT 2
+                """).param("legacy", legacy).query(String.class).list();
+    }
+
     List<String> fashionReferences() {
         return jdbc.sql("""
                 SELECT p.name AS reference FROM public.products p

@@ -14,6 +14,7 @@ import type {
   ApiErrorResponse,
   CartItem,
   CatalogProductDto,
+  ProductVariantDto,
   MockNetworkFaultConfig
 } from '../types/contracts';
 import {
@@ -33,6 +34,7 @@ import { ProductDetailModal } from '../components/storefront/ProductDetailModal'
 import { CartCheckoutDrawer } from '../components/storefront/CartCheckoutDrawer';
 import { OrderTrackerModal } from '../components/storefront/OrderTrackerModal';
 import { CustomerAccountMenu, useCustomerAuth } from '../customer/CustomerAuth';
+import { productAiPrompt } from '../services/productAiPrompt';
 
 export function StorefrontApp() {
   const customerAuth = useCustomerAuth();
@@ -79,10 +81,8 @@ export function StorefrontApp() {
     });
   };
 
-  const handleAskProduct = (product: CatalogProductDto): void => {
-    enqueuePrompt(
-      `Cho mình hỏi ${product.name} (${product.code}) có những size gì, màu gì và còn hàng không?`
-    );
+  const handleAskProduct = (product: CatalogProductDto, variant?: ProductVariantDto): void => {
+    enqueuePrompt(productAiPrompt(product, variant));
   };
 
   const handleOpenChat = (): void => {

@@ -41,7 +41,8 @@ final class FashionSemanticResolver {
         return !OTHER_BUSINESS.matcher(text).find() && (Set.of(Intent.PRODUCT_INFO, Intent.PRODUCT_RECOMMENDATION,
                 Intent.PRODUCT_COMPARISON).contains(raw.intent()) || KNOWLEDGE_QUESTION.matcher(text).find()
                 || phrase("xem|tìm|mua|chọn").matcher(text).find() && phrase("áo|quần|váy|hoodie|sản phẩm|danh mục|thời trang").matcher(text).find()
-                || SKU.matcher(text).find() && PRODUCT_TASK.matcher(text).find());
+                || (SKU.matcher(text).find() || !io.github.ltacode.aichatbot.product.LegacyProductIdentity.tokens(text).isEmpty())
+                    && PRODUCT_TASK.matcher(text).find());
     }
 
     Resolution resolve(String customerText, MlAnalysis raw, List<String> catalogReferences) {

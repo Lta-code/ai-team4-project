@@ -1,0 +1,21 @@
+{
+  "checkpoint": "implementation only",
+  "accepted": false,
+  "frontendBefore": {
+    "failed": 62,
+    "passed": 0
+  },
+  "frontendAfter": {
+    "passed": 62,
+    "failed": 0
+  },
+  "backendIdentityAndSemantic": {
+    "passed": 38,
+    "failed": 0
+  },
+  "typecheck": "TEST_PASS",
+  "build": "TEST_PASS",
+  "http": "NOT_RUN",
+  "browser": "NOT_RUN",
+  "dependency": "FP.2 stock and product facts"
+}

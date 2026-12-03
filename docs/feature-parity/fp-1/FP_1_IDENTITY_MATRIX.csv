@@ -1,0 +1,31 @@
+canonical_sku,legacy_source_identifier,name,variant_count,uuid_policy,checkout_policy
+FP-001,P001,Áo thun nam Regular Logo,6,unchanged,preserve legacy code
+FP-002,P002,Áo thun nữ Boxy cơ bản,6,unchanged,preserve legacy code
+FP-003,P003,Áo phông nam dài tay kẻ ngang,6,unchanged,preserve legacy code
+FP-004,P004,Áo sơ mi Oxford Classic Fit Essential,6,unchanged,preserve legacy code
+FP-005,P005,Áo sơ mi nữ ngắn tay Regular Essential,6,unchanged,preserve legacy code
+FP-006,P006,Áo sơ mi nam cổ Cuban ngắn tay,6,unchanged,preserve legacy code
+FP-007,P007,Áo polo nữ dáng ngắn thêu ngực,6,unchanged,preserve legacy code
+FP-008,P008,Áo polo nam cổ V phối dây dệt,6,unchanged,preserve legacy code
+FP-009,P009,Áo polo nam thể thao Promax-S1,6,unchanged,preserve legacy code
+FP-010,P010,Áo khoác gió nam cơ bản,6,unchanged,preserve legacy code
+FP-011,P011,Áo khoác gió nữ phối dây dệt,6,unchanged,preserve legacy code
+FP-012,P012,Áo phao nam mũ ẩn 4S Plus,6,unchanged,preserve legacy code
+FP-013,P013,Quần jeans nữ Wide Leg liền cạp chiết ly,6,unchanged,preserve legacy code
+FP-014,P014,Quần jeans nam Regular Denim Like,6,unchanged,preserve legacy code
+FP-015,P015,Quần jeans nam Regular Urban Light,6,unchanged,preserve legacy code
+FP-016,P016,Quần kaki nữ Wide Leg ly chéo,6,unchanged,preserve legacy code
+FP-017,P017,Quần kaki nữ Baggy Stretch,6,unchanged,preserve legacy code
+FP-018,P018,Quần kaki nữ dáng suông cạp cao,6,unchanged,preserve legacy code
+FP-019,P019,Quần short nam kaki diễu túi hậu,6,unchanged,preserve legacy code
+FP-020,P020,Quần short nữ Bermuda Soft phối chun,6,unchanged,preserve legacy code
+FP-021,P021,Quần short jeans nữ Regular can thân,6,unchanged,preserve legacy code
+FP-022,P022,Chân váy nữ chữ A Mini Essential,6,unchanged,preserve legacy code
+FP-023,P023,Chân váy Pencil Under The Knee Essential,6,unchanged,preserve legacy code
+FP-024,P024,Váy liền cổ Đức đai eo xòe tầng,6,unchanged,preserve legacy code
+FP-025,P025,Áo thun nam thể thao Promax-S1,6,unchanged,preserve legacy code
+FP-026,P026,Quần short nam thể thao Maxcool,6,unchanged,preserve legacy code
+FP-027,P027,Quần gió thể thao Jogger phối sườn,6,unchanged,preserve legacy code
+FP-028,P028,Áo nỉ mũ nữ cơ bản dáng suông,6,unchanged,preserve legacy code
+FP-029,P029,Áo nỉ nam All-day Hoodie,6,unchanged,preserve legacy code
+FP-030,P030,Áo hoodie AA Racing Logo khóa kéo,6,unchanged,preserve legacy code

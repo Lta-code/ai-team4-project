@@ -11,7 +11,7 @@ export interface ProductDetailModalProps {
   onClose: () => void;
   onAddToCart: (item: CartItem) => void;
   onBuyNow: (item: CartItem) => void;
-  onAskBot: (product: CatalogProductDto) => void;
+  onAskBot: (product: CatalogProductDto, variant?: ProductVariantDto) => void;
 }
 
 export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
@@ -273,7 +273,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               type="button"
               className="btn-ask-bot product-detail-ask-btn"
               onClick={() => {
-                onAskBot(product);
+                onAskBot(product, product.variants?.find(v => v.color === selectedColor && v.size === selectedSize));
                 onClose();
               }}
             >
