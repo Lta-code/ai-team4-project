@@ -9,6 +9,8 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.ApplicationEventPublisher;
+import io.github.ltacode.aichatbot.handoff.StaffQueueChanged;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -36,6 +38,7 @@ class StaffClaimServiceTest {
     @Mock private JdbcClient db;
     @Mock private ConversationRepository conversations;
     @Mock private HandoffEventRepository audit;
+    @Mock private ApplicationEventPublisher events;
     @Mock private StaffAccountLock accounts;
     @Mock private JdbcClient.MappedQuerySpec<Instant> updateResult;
 
@@ -52,7 +55,7 @@ class StaffClaimServiceTest {
         when(update.param("id", CONVERSATION)).thenReturn(update);
         when(update.query(ArgumentMatchers.<RowMapper<Instant>>any())).thenReturn(updateResult);
         when(updateResult.single()).thenReturn(updatedAt);
-        var service = new StaffClaimService(db, conversations, audit, accounts);
+        var service = new StaffClaimService(db, conversations, audit, accounts, events);
 
         var result = service.claim(CONVERSATION, STAFF);
 
@@ -69,6 +72,7 @@ class StaffClaimServiceTest {
         assertThat(event.getValue().getEventType()).isEqualTo(HandoffEventType.CLAIMED);
         assertThat(event.getValue().getReason()).isEqualTo("STAFF_CLAIM");
         verifyNoMoreInteractions(db, conversations, audit);
+        verify(events).publishEvent(new StaffQueueChanged(CONVERSATION, ConversationStatus.AGENT_ACTIVE));
     }
 
     @ParameterizedTest
@@ -96,13 +100,13 @@ class StaffClaimServiceTest {
     }
 
     private void assertClaimConflictWithoutWrites() {
-        var service = new StaffClaimService(db, conversations, audit, accounts);
+        var service = new StaffClaimService(db, conversations, audit, accounts, events);
         var result = service.claim(CONVERSATION, STAFF);
 
         assertThat(result.outcome()).isEqualTo(StaffClaimService.Outcome.CONFLICT);
         assertThat(result.claim()).isNull();
         verify(conversations).lockForStaffClaim(CONVERSATION);
         verifyNoMoreInteractions(conversations);
-        verifyNoInteractions(db, audit);
+        verifyNoInteractions(db, audit, events);
     }
 }

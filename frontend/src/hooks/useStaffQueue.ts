@@ -89,6 +89,10 @@ export function useStaffQueue(
   const activeConversationRef = useRef<ConversationSummaryDto | null>(null);
   const activeMessagesRef = useRef<MessageDto[]>([]);
   const queueRequestRef = useRef(0);
+  const queueReloadRef = useRef<{
+    request: number; session: StaffAuthSession | null; filter: ConversationState | 'ALL';
+    pending: boolean; promise: Promise<void>;
+  } | null>(null);
   const detailRequestRef = useRef(0);
   const claimInFlightRef = useRef(false);
   const sessionRef = useRef(session);
@@ -213,7 +217,7 @@ export function useStaffQueue(
     return () => { stopped = true; clearTimeout(timer); };
   }, [activeConversationId, selectedConvId, session, staffClient.mode, loadSelectedSummary]);
 
-  const reloadQueue = useCallback(
+  const fetchQueue = useCallback(
     async (opts?: { preserveFeedback?: boolean }): Promise<void> => {
       if (!session) {
         setConversations([]);
@@ -261,9 +265,41 @@ export function useStaffQueue(
     [handleApiError, loadSelectedSummary, session, staffClient, stateFilter]
   );
 
+  const reloadQueue = useCallback((opts?: { preserveFeedback?: boolean }): Promise<void> => {
+    const current = queueReloadRef.current;
+    if (current && current.session === session && current.filter === stateFilter
+      && current.request === queueRequestRef.current) {
+      current.pending = true;
+      return current.promise;
+    }
+    const job = { request: queueRequestRef.current, session, filter: stateFilter,
+      pending: false, promise: Promise.resolve() };
+    queueReloadRef.current = job;
+    job.promise = (async () => {
+      do {
+        job.pending = false;
+        job.request = queueRequestRef.current + 1;
+        await fetchQueue(opts);
+        if (job.request !== queueRequestRef.current || queueReloadRef.current !== job) return;
+      } while (job.pending);
+    })().finally(() => {
+      if (queueReloadRef.current === job) queueReloadRef.current = null;
+    });
+    return job.promise;
+  }, [fetchQueue, session, stateFilter]);
+
   useEffect(() => {
     void reloadQueue();
-  }, [reloadQueue, syncRevision]);
+    if (staffClient.mode !== 'real' || !session) return;
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const poll = async () => {
+      await reloadQueue({ preserveFeedback: true });
+      if (!stopped) timer = setTimeout(() => { void poll(); }, 5000);
+    };
+    timer = setTimeout(() => { void poll(); }, 5000);
+    return () => { stopped = true; clearTimeout(timer); };
+  }, [reloadQueue, syncRevision, session, staffClient.mode]);
 
   useEffect(() => {
     if (!session) {

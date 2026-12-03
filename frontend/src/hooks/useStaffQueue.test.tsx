@@ -1,5 +1,5 @@
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useStaffQueue } from './useStaffQueue';
 import { AdminDashboard } from '../components/admin/AdminDashboard';
 import { createStaffApiClient, type StaffApiClient } from '../services/staffApiClient';
@@ -47,6 +47,47 @@ describe('INT-FE-P0.3B waiting queue and claimed conversation lifecycle', () => 
   function useQueue() {
     return useStaffQueue({ session, staffClient: client, stompConnect: connect });
   }
+
+  afterEach(() => vi.useRealTimers());
+
+  it('polls the queue without refresh while disconnected and stops its timer on unmount', async () => {
+    vi.useFakeTimers();
+    const offlineConnect = vi.fn((options: StompSubscribeOptions) => {
+      options.onStateChange('DISCONNECTED');
+      return { disconnect, getState: () => 'DISCONNECTED' as const };
+    });
+    const { result, unmount } = renderHook(() =>
+      useStaffQueue({ session, staffClient: client, stompConnect: offlineConnect }));
+    await act(async () => {});
+    const newCustomer = { ...waiting, id: 'customer-beyond-first-page' };
+    vi.mocked(client.getQueue).mockResolvedValue([waiting, newCustomer]);
+    await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
+    expect(result.current.conversations.map(row => row.id)).toContain(newCustomer.id);
+    expect(client.getQueue).toHaveBeenCalledTimes(2);
+    expect(result.current.wsState).toBe('DISCONNECTED');
+    expect(offlineConnect).toHaveBeenCalledTimes(1);
+    unmount();
+    await act(async () => { await vi.advanceTimersByTimeAsync(15000); });
+    expect(client.getQueue).toHaveBeenCalledTimes(2);
+  });
+
+  it('coalesces a burst of queue events into one pending refresh without overlapping HTTP or losing selection', async () => {
+    const { result } = renderHook(useQueue);
+    await waitFor(() => expect(result.current.convDetail?.id).toBe(waiting.id));
+    let finish!: (rows: ConversationSummaryDto[]) => void;
+    vi.mocked(client.getQueue).mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+    const listener = connect.mock.calls[0][0];
+    let pending!: Promise<void>;
+    await act(async () => { pending = result.current.reloadQueue(); });
+    act(() => { for (let i = 0; i < 20; i++) listener.onEvent({ type: 'CONVERSATION_UPDATED', conversationId: 'new-customer' }); });
+    expect(client.getQueue).toHaveBeenCalledTimes(2);
+    vi.mocked(client.getQueue).mockResolvedValue([waiting, { ...waiting, id: 'new-customer' }]);
+    await act(async () => { finish([waiting]); await pending; });
+    expect(client.getQueue).toHaveBeenCalledTimes(3);
+    expect(result.current.conversations).toHaveLength(2);
+    expect(result.current.selectedConvId).toBe(waiting.id);
+    expect(connect).toHaveBeenCalledTimes(1);
+  });
 
   it('keeps queue metadata selectable when history fails', async () => {
     const second = { ...waiting, id: 'second-id' };

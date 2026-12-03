@@ -69,7 +69,7 @@ describe('Live Chat REST polling every 3 seconds', () => {
     let claimed = false;
     const messages = [message(1, 'CUSTOMER', 'Customer cần hỗ trợ')];
     const fetchMock = vi.fn(async (url: string, options: RequestInit) => {
-      if (url.includes('/queue?')) return response({ conversations: claimed ? [] : [{ conversationId: id, status: 'WAITING_AGENT', createdAt: timestamp }] });
+      if (url.includes('/queue?')) return response({ conversations: claimed ? [] : [{ conversationId: id, status: 'WAITING_AGENT', createdAt: timestamp }], page: 0, pageSize: 50, hasMore: false });
       if (url.endsWith('/claim')) {
         claimed = true;
         return response({ conversationId: id, status: 'AGENT_ACTIVE', assignedToMe: true, assignedStaffId: staffId,

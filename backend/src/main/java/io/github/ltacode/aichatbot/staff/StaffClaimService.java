@@ -5,10 +5,12 @@ import io.github.ltacode.aichatbot.conversation.ConversationStatus;
 import io.github.ltacode.aichatbot.handoff.HandoffEvent;
 import io.github.ltacode.aichatbot.handoff.HandoffEventRepository;
 import io.github.ltacode.aichatbot.handoff.HandoffEventType;
+import io.github.ltacode.aichatbot.handoff.StaffQueueChanged;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 import org.springframework.context.annotation.Profile;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -22,13 +24,15 @@ class StaffClaimService {
     private final ConversationRepository conversations;
     private final HandoffEventRepository audit;
     private final StaffAccountLock accounts;
+    private final ApplicationEventPublisher events;
 
     StaffClaimService(JdbcClient db, ConversationRepository conversations, HandoffEventRepository audit,
-                      StaffAccountLock accounts) {
+                      StaffAccountLock accounts, ApplicationEventPublisher events) {
         this.db = db;
         this.conversations = conversations;
         this.audit = audit;
         this.accounts = accounts;
+        this.events = events;
     }
 
     @Transactional(timeout = 5, isolation = Isolation.READ_COMMITTED, propagation = Propagation.REQUIRES_NEW)
@@ -65,6 +69,7 @@ class StaffClaimService {
         event.setEventType(HandoffEventType.CLAIMED);
         event.setReason("STAFF_CLAIM");
         audit.saveAndFlush(event);
+        events.publishEvent(new StaffQueueChanged(conversationId, ConversationStatus.AGENT_ACTIVE));
 
         return new Result(Outcome.CLAIMED, new Claim(conversationId, ConversationStatus.AGENT_ACTIVE,
                 Long.toString(state.getLastMessageSeq()), true, state.getCreatedAt(), updatedAt, staffId));

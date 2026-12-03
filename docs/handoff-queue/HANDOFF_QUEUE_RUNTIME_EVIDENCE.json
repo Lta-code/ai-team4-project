@@ -1,0 +1,3691 @@
+{
+  "baseline": {
+    "branch": "feature/ai-business-improvement",
+    "head": "5d4d8b7",
+    "mainBackendPID": 33084,
+    "beforeClassSha256": "BEE1CED1BACC32902EF471DF702FCC58C157C6A7024F7168429B4F4062B7D6B9",
+    "beforeClassWritten": "2026-12-03T16:42:16+07:00",
+    "mainBackendStarted": "2026-12-03T17:21:38+07:00",
+    "compiledVerification": "Source at HEAD plus pre-start target/classes bytecode inspected with javap; live worker branch agrees. This is not an in-JVM bytecode dump."
+  },
+  "cleanup": {
+    "database": "ai_chatbot_dev",
+    "host": "127.0.0.1",
+    "role": "ai_chatbot_app",
+    "utc": "20261203T103607Z",
+    "committed": true,
+    "schema": [
+      {
+        "table_name": "conversations",
+        "column_name": "id",
+        "data_type": "uuid"
+      },
+      {
+        "table_name": "conversations",
+        "column_name": "customer_session_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_name": "conversations",
+        "column_name": "assigned_staff_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_name": "conversations",
+        "column_name": "status",
+        "data_type": "character varying"
+      },
+      {
+        "table_name": "conversations",
+        "column_name": "last_message_seq",
+        "data_type": "bigint"
+      },
+      {
+        "table_name": "conversations",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_name": "conversations",
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_name": "customer_sessions",
+        "column_name": "id",
+        "data_type": "uuid"
+      },
+      {
+        "table_name": "customer_sessions",
+        "column_name": "public_token_hash",
+        "data_type": "character varying"
+      },
+      {
+        "table_name": "customer_sessions",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_name": "customer_sessions",
+        "column_name": "expires_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_name": "customer_sessions",
+        "column_name": "customer_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_name": "customer_sessions",
+        "column_name": "account_session_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_name": "handoff_events",
+        "column_name": "id",
+        "data_type": "uuid"
+      },
+      {
+        "table_name": "handoff_events",
+        "column_name": "conversation_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_name": "handoff_events",
+        "column_name": "staff_user_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_name": "handoff_events",
+        "column_name": "reason",
+        "data_type": "character varying"
+      },
+      {
+        "table_name": "handoff_events",
+        "column_name": "event_type",
+        "data_type": "character varying"
+      },
+      {
+        "table_name": "handoff_events",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone"
+      }
+    ],
+    "before": {
+      "total": 1056,
+      "guest": 973,
+      "customer": 83,
+      "waiting": 149,
+      "active": 43,
+      "eligible": 135,
+      "byStatus": {
+        "WAITING_AGENT": 149,
+        "AGENT_ACTIVE": 43,
+        "BOT_ACTIVE": 864
+      },
+      "messages": 2135,
+      "customers": 39,
+      "sessions": 1056
+    },
+    "backup": "D:\\Uet\\Third_Year\\AI\\Project\\ai-team4-integration\\backend\\target\\guest-cleanup-20261203T103607Z\\conversations-before.jsonl",
+    "backupSha256": "81538e4ca990ff304eb7ead91636a0736ab5dbb23286d6b903575141ab7361a4",
+    "lockedCandidates": 135,
+    "updated": 135,
+    "afterInTransaction": {
+      "total": 1056,
+      "guest": 973,
+      "customer": 83,
+      "waiting": 14,
+      "active": 43,
+      "eligible": 0,
+      "byStatus": {
+        "BOT_ACTIVE": 864,
+        "CLOSED": 135,
+        "WAITING_AGENT": 14,
+        "AGENT_ACTIVE": 43
+      },
+      "messages": 2135,
+      "customers": 39,
+      "sessions": 1056
+    },
+    "after": {
+      "total": 1056,
+      "guest": 973,
+      "customer": 83,
+      "waiting": 14,
+      "active": 43,
+      "eligible": 0,
+      "byStatus": {
+        "BOT_ACTIVE": 864,
+        "CLOSED": 135,
+        "WAITING_AGENT": 14,
+        "AGENT_ACTIVE": 43
+      },
+      "messages": 2135,
+      "customers": 39,
+      "sessions": 1056
+    }
+  },
+  "qaTeardown": {
+    "database": "ai_chatbot_dev",
+    "host": "127.0.0.1",
+    "role": "ai_chatbot_app",
+    "utc": "20261203T153722Z",
+    "committed": true,
+    "schema": [
+      {
+        "table_name": "conversations",
+        "column_name": "id",
+        "data_type": "uuid"
+      },
+      {
+        "table_name": "conversations",
+        "column_name": "customer_session_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_name": "conversations",
+        "column_name": "assigned_staff_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_name": "conversations",
+        "column_name": "status",
+        "data_type": "character varying"
+      },
+      {
+        "table_name": "conversations",
+        "column_name": "last_message_seq",
+        "data_type": "bigint"
+      },
+      {
+        "table_name": "conversations",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_name": "conversations",
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_name": "customer_sessions",
+        "column_name": "id",
+        "data_type": "uuid"
+      },
+      {
+        "table_name": "customer_sessions",
+        "column_name": "public_token_hash",
+        "data_type": "character varying"
+      },
+      {
+        "table_name": "customer_sessions",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_name": "customer_sessions",
+        "column_name": "expires_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "table_name": "customer_sessions",
+        "column_name": "customer_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_name": "customer_sessions",
+        "column_name": "account_session_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_name": "handoff_events",
+        "column_name": "id",
+        "data_type": "uuid"
+      },
+      {
+        "table_name": "handoff_events",
+        "column_name": "conversation_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_name": "handoff_events",
+        "column_name": "staff_user_id",
+        "data_type": "uuid"
+      },
+      {
+        "table_name": "handoff_events",
+        "column_name": "reason",
+        "data_type": "character varying"
+      },
+      {
+        "table_name": "handoff_events",
+        "column_name": "event_type",
+        "data_type": "character varying"
+      },
+      {
+        "table_name": "handoff_events",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone"
+      }
+    ],
+    "before": {
+      "total": 1126,
+      "guest": 1031,
+      "customer": 95,
+      "waiting": 54,
+      "active": 52,
+      "eligible": 38,
+      "byStatus": {
+        "BOT_ACTIVE": 885,
+        "CLOSED": 135,
+        "WAITING_AGENT": 54,
+        "AGENT_ACTIVE": 52
+      },
+      "messages": 2309,
+      "customers": 45,
+      "sessions": 1126
+    },
+    "backup": "D:\\Uet\\Third_Year\\AI\\Project\\ai-team4-integration\\backend\\target\\guest-cleanup-20261203T153722Z\\conversations-before.jsonl",
+    "backupSha256": "5c0cd9b4e9e742e95eab5b2459ab2c43aa886303158f696f9f42e6ed5f2bbf27",
+    "lockedCandidates": 38,
+    "updated": 38,
+    "afterInTransaction": {
+      "total": 1126,
+      "guest": 1031,
+      "customer": 95,
+      "waiting": 16,
+      "active": 52,
+      "eligible": 0,
+      "byStatus": {
+        "BOT_ACTIVE": 885,
+        "CLOSED": 173,
+        "WAITING_AGENT": 16,
+        "AGENT_ACTIVE": 52
+      },
+      "messages": 2309,
+      "customers": 45,
+      "sessions": 1126
+    },
+    "after": {
+      "total": 1126,
+      "guest": 1031,
+      "customer": 95,
+      "waiting": 16,
+      "active": 52,
+      "eligible": 0,
+      "byStatus": {
+        "BOT_ACTIVE": 885,
+        "CLOSED": 173,
+        "WAITING_AGENT": 16,
+        "AGENT_ACTIVE": 52
+      },
+      "messages": 2309,
+      "customers": 45,
+      "sessions": 1126
+    }
+  },
+  "before": [
+    {
+      "id": "HQ-BEFORE-01",
+      "input": "Tôi chưa cần gặp nhân viên",
+      "conversationId": "18fa194f-1cd1-4a96-8d0a-54135ccc7efe",
+      "customerMessageId": "063d0426-3d00-42eb-8b2f-5d6915328543",
+      "requestId": "a5cbaf5b-e7fd-4041-85cb-5e5fc23035ce",
+      "rawInference": {
+        "intent": "ORDER_STATUS",
+        "confidence": 0.9775749444961548,
+        "modelVersion": "phobert-joint-v1",
+        "entities": [],
+        "filters": {
+          "size": null,
+          "height_cm": null,
+          "weight_kg": null,
+          "price_min": null,
+          "price_max": null,
+          "order_code": null
+        }
+      },
+      "history": {
+        "messages": [
+          {
+            "messageId": "063d0426-3d00-42eb-8b2f-5d6915328543",
+            "conversationId": "18fa194f-1cd1-4a96-8d0a-54135ccc7efe",
+            "clientMessageId": "d47786f1-e963-4da4-bab5-a0c336bf6236",
+            "sequenceNo": "1",
+            "senderType": "CUSTOMER",
+            "content": "Tôi chưa cần gặp nhân viên",
+            "repliedToMessageId": null,
+            "createdAt": "2026-12-03T10:39:33.528833Z"
+          },
+          {
+            "messageId": "5767a7bb-a855-4eef-9426-ff1fd8e02c87",
+            "conversationId": "18fa194f-1cd1-4a96-8d0a-54135ccc7efe",
+            "clientMessageId": "b9efa159-0a59-3434-96f2-634200d35580",
+            "sequenceNo": "2",
+            "senderType": "SYSTEM",
+            "content": "Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",
+            "repliedToMessageId": null,
+            "createdAt": "2026-12-03T10:39:33.892731Z"
+          }
+        ],
+        "nextSeq": "2",
+        "hasMore": false,
+        "status": "WAITING_AGENT"
+      }
+    },
+    {
+      "id": "HQ-BEFORE-02",
+      "input": "Tôi không cần gặp nhân viên",
+      "conversationId": "89f6725e-48bd-43ca-8735-6eb92f892223",
+      "customerMessageId": "a79ad979-30a9-4380-a418-c4f42ab28d75",
+      "requestId": "cff79ac5-e57c-4774-8a55-30ccc98777fa",
+      "rawInference": {
+        "intent": "SHIPPING_INFO",
+        "confidence": 0.6351484060287476,
+        "modelVersion": "phobert-joint-v1",
+        "entities": [],
+        "filters": {
+          "size": null,
+          "height_cm": null,
+          "weight_kg": null,
+          "price_min": null,
+          "price_max": null,
+          "order_code": null
+        }
+      },
+      "history": {
+        "messages": [
+          {
+            "messageId": "a79ad979-30a9-4380-a418-c4f42ab28d75",
+            "conversationId": "89f6725e-48bd-43ca-8735-6eb92f892223",
+            "clientMessageId": "b3030741-605c-4a6d-a9b9-6b25eda244c1",
+            "sequenceNo": "1",
+            "senderType": "CUSTOMER",
+            "content": "Tôi không cần gặp nhân viên",
+            "repliedToMessageId": null,
+            "createdAt": "2026-12-03T10:39:34.137667Z"
+          },
+          {
+            "messageId": "8c899aab-c515-4b5b-bce4-fa2c871ecc5a",
+            "conversationId": "89f6725e-48bd-43ca-8735-6eb92f892223",
+            "clientMessageId": "8f44e95a-fb3b-3e3f-a8c9-9369cf8f3e49",
+            "sequenceNo": "2",
+            "senderType": "BOT",
+            "content": "Dạ, shop chưa hiểu rõ nội dung. Bạn diễn đạt lại hoặc chọn gặp nhân viên để được hỗ trợ nhé.",
+            "repliedToMessageId": "a79ad979-30a9-4380-a418-c4f42ab28d75",
+            "createdAt": "2026-12-03T10:39:34.237886Z"
+          }
+        ],
+        "nextSeq": "2",
+        "hasMore": false,
+        "status": "BOT_ACTIVE"
+      }
+    },
+    {
+      "id": "HQ-BEFORE-03",
+      "input": "Tôi chưa muốn gặp nhân viên",
+      "conversationId": "2d8d4766-0741-4ecd-9ea6-3b82f6e3cc73",
+      "customerMessageId": "8c007692-d543-4a04-893f-f861d5904baa",
+      "requestId": "1089927e-e2cb-4f38-b782-6029696d7795",
+      "rawInference": {
+        "intent": "ORDER_STATUS",
+        "confidence": 0.8929386138916016,
+        "modelVersion": "phobert-joint-v1",
+        "entities": [],
+        "filters": {
+          "size": null,
+          "height_cm": null,
+          "weight_kg": null,
+          "price_min": null,
+          "price_max": null,
+          "order_code": null
+        }
+      },
+      "history": {
+        "messages": [
+          {
+            "messageId": "8c007692-d543-4a04-893f-f861d5904baa",
+            "conversationId": "2d8d4766-0741-4ecd-9ea6-3b82f6e3cc73",
+            "clientMessageId": "a65f9476-479b-45b0-bd67-f7806f7450e8",
+            "sequenceNo": "1",
+            "senderType": "CUSTOMER",
+            "content": "Tôi chưa muốn gặp nhân viên",
+            "repliedToMessageId": null,
+            "createdAt": "2026-12-03T10:39:34.544030Z"
+          },
+          {
+            "messageId": "8ab7843c-f046-45e5-98eb-16ed16b62688",
+            "conversationId": "2d8d4766-0741-4ecd-9ea6-3b82f6e3cc73",
+            "clientMessageId": "41c13c31-6989-3594-a4c7-291556d0b732",
+            "sequenceNo": "2",
+            "senderType": "SYSTEM",
+            "content": "Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",
+            "repliedToMessageId": null,
+            "createdAt": "2026-12-03T10:39:34.640617Z"
+          }
+        ],
+        "nextSeq": "2",
+        "hasMore": false,
+        "status": "WAITING_AGENT"
+      }
+    },
+    {
+      "id": "HQ-BEFORE-04",
+      "input": "Đừng chuyển tôi sang nhân viên",
+      "conversationId": "a6e0533d-1624-4738-9a7d-62967514d9ae",
+      "customerMessageId": "a9925d78-3ac7-41e7-acd3-4f3e9070321b",
+      "requestId": "33c9bd1c-9e16-4dcd-adf6-8924317f2376",
+      "rawInference": {
+        "intent": "RETURN_REFUND",
+        "confidence": 0.9427667260169983,
+        "modelVersion": "phobert-joint-v1",
+        "entities": [],
+        "filters": {
+          "size": null,
+          "height_cm": null,
+          "weight_kg": null,
+          "price_min": null,
+          "price_max": null,
+          "order_code": null
+        }
+      },
+      "history": {
+        "messages": [
+          {
+            "messageId": "a9925d78-3ac7-41e7-acd3-4f3e9070321b",
+            "conversationId": "a6e0533d-1624-4738-9a7d-62967514d9ae",
+            "clientMessageId": "fc1ee105-38b8-426c-aa32-8f6201249f1b",
+            "sequenceNo": "1",
+            "senderType": "CUSTOMER",
+            "content": "Đừng chuyển tôi sang nhân viên",
+            "repliedToMessageId": null,
+            "createdAt": "2026-12-03T10:39:34.948724Z"
+          },
+          {
+            "messageId": "dbb3064b-b417-45c7-b3ec-0410fe975436",
+            "conversationId": "a6e0533d-1624-4738-9a7d-62967514d9ae",
+            "clientMessageId": "c13d06e7-f7ac-320b-9293-e2f05a2cdca1",
+            "sequenceNo": "2",
+            "senderType": "BOT",
+            "content": "Dạ, bạn muốn hỏi thời gian giao hàng, phí vận chuyển hay điều kiện đổi trả ạ?",
+            "repliedToMessageId": "a9925d78-3ac7-41e7-acd3-4f3e9070321b",
+            "createdAt": "2026-12-03T10:39:35.064308Z"
+          }
+        ],
+        "nextSeq": "2",
+        "hasMore": false,
+        "status": "BOT_ACTIVE"
+      }
+    },
+    {
+      "id": "HQ-BEFORE-05",
+      "input": "Tôi chỉ muốn AI tư vấn thôi",
+      "conversationId": "f1f1e48d-69a1-4bc9-9488-04c100bb556c",
+      "customerMessageId": "5f64b764-211d-4992-8fee-24c28c403f7a",
+      "requestId": "f4bc9627-8b34-46ca-9744-2485f993dc81",
+      "rawInference": {
+        "intent": "PRODUCT_INFO",
+        "confidence": 0.9796344637870789,
+        "modelVersion": "phobert-joint-v1",
+        "entities": [],
+        "filters": {
+          "size": null,
+          "height_cm": null,
+          "weight_kg": null,
+          "price_min": null,
+          "price_max": null,
+          "order_code": null
+        }
+      },
+      "history": {
+        "messages": [
+          {
+            "messageId": "5f64b764-211d-4992-8fee-24c28c403f7a",
+            "conversationId": "f1f1e48d-69a1-4bc9-9488-04c100bb556c",
+            "clientMessageId": "064175e7-7417-4cf2-8752-337431e258a8",
+            "sequenceNo": "1",
+            "senderType": "CUSTOMER",
+            "content": "Tôi chỉ muốn AI tư vấn thôi",
+            "repliedToMessageId": null,
+            "createdAt": "2026-12-03T10:39:35.304269Z"
+          },
+          {
+            "messageId": "267929b7-2a5f-474b-b5d9-712f8abf032b",
+            "conversationId": "f1f1e48d-69a1-4bc9-9488-04c100bb556c",
+            "clientMessageId": "02ac3437-aff1-3c09-b846-66a79b8fc638",
+            "sequenceNo": "2",
+            "senderType": "BOT",
+            "content": "Dạ, bạn cho shop biết tên, mã hoặc loại sản phẩm cần tư vấn nhé.",
+            "repliedToMessageId": "5f64b764-211d-4992-8fee-24c28c403f7a",
+            "createdAt": "2026-12-03T10:39:35.411883Z"
+          }
+        ],
+        "nextSeq": "2",
+        "hasMore": false,
+        "status": "BOT_ACTIVE"
+      }
+    },
+    {
+      "id": "HQ-BEFORE-06",
+      "input": "Tôi muốn gặp nhân viên",
+      "conversationId": "d348da65-aa7d-4fac-950f-3f5b802c3a01",
+      "customerMessageId": "aabd8540-d365-4ca8-80e8-32a7b6d985e3",
+      "requestId": "7d005c30-2fb9-4fbf-9f0c-f8897dcd53bf",
+      "rawInference": {
+        "intent": "GREETING",
+        "confidence": 0.8878019452095032,
+        "modelVersion": "phobert-joint-v1",
+        "entities": [],
+        "filters": {
+          "size": null,
+          "height_cm": null,
+          "weight_kg": null,
+          "price_min": null,
+          "price_max": null,
+          "order_code": null
+        }
+      },
+      "history": {
+        "messages": [
+          {
+            "messageId": "aabd8540-d365-4ca8-80e8-32a7b6d985e3",
+            "conversationId": "d348da65-aa7d-4fac-950f-3f5b802c3a01",
+            "clientMessageId": "0fceb771-65bd-4157-91e7-132860c3c929",
+            "sequenceNo": "1",
+            "senderType": "CUSTOMER",
+            "content": "Tôi muốn gặp nhân viên",
+            "repliedToMessageId": null,
+            "createdAt": "2026-12-03T10:39:35.672660Z"
+          },
+          {
+            "messageId": "9df1f105-2b1d-4336-ac2e-d47c1c25fa96",
+            "conversationId": "d348da65-aa7d-4fac-950f-3f5b802c3a01",
+            "clientMessageId": "13cd0a28-9df7-317e-9761-de2984b3f6df",
+            "sequenceNo": "2",
+            "senderType": "SYSTEM",
+            "content": "Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",
+            "repliedToMessageId": null,
+            "createdAt": "2026-12-03T10:39:35.681675Z"
+          }
+        ],
+        "nextSeq": "2",
+        "hasMore": false,
+        "status": "WAITING_AGENT"
+      }
+    },
+    {
+      "id": "HQ-BEFORE-07",
+      "input": "Tôi muốn liên hệ nhân viên",
+      "conversationId": "5005c6ef-30aa-4e61-8100-630ff35b12d3",
+      "customerMessageId": "20f76988-59bd-43e8-bed2-ce78e58c60c9",
+      "requestId": "554f072e-7cdf-4fe6-8815-91112bd3c9a5",
+      "rawInference": {
+        "intent": "RETURN_REFUND",
+        "confidence": 0.48462411761283875,
+        "modelVersion": "phobert-joint-v1",
+        "entities": [],
+        "filters": {
+          "size": null,
+          "height_cm": null,
+          "weight_kg": null,
+          "price_min": null,
+          "price_max": null,
+          "order_code": null
+        }
+      },
+      "history": {
+        "messages": [
+          {
+            "messageId": "20f76988-59bd-43e8-bed2-ce78e58c60c9",
+            "conversationId": "5005c6ef-30aa-4e61-8100-630ff35b12d3",
+            "clientMessageId": "ad6d3d4d-5c2a-4004-af5c-2ee4edace021",
+            "sequenceNo": "1",
+            "senderType": "CUSTOMER",
+            "content": "Tôi muốn liên hệ nhân viên",
+            "repliedToMessageId": null,
+            "createdAt": "2026-12-03T10:39:35.849616Z"
+          },
+          {
+            "messageId": "1993c4fc-4b90-4fea-876f-729e6d936ef0",
+            "conversationId": "5005c6ef-30aa-4e61-8100-630ff35b12d3",
+            "clientMessageId": "f1252928-bb0a-3dba-8e66-b8464ff6bc87",
+            "sequenceNo": "2",
+            "senderType": "SYSTEM",
+            "content": "Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",
+            "repliedToMessageId": null,
+            "createdAt": "2026-12-03T10:39:35.860609Z"
+          }
+        ],
+        "nextSeq": "2",
+        "hasMore": false,
+        "status": "WAITING_AGENT"
+      }
+    },
+    {
+      "id": "HQ-BEFORE-08",
+      "input": "Tôi không muốn nói chuyện với bot nữa",
+      "conversationId": "1cf91805-ab5a-4e22-a69a-4ca268ec0ed6",
+      "customerMessageId": "39acb1fc-c5b4-4d79-bcfd-eb93247a79f7",
+      "requestId": "fd997180-a7d8-4f43-80e1-0bade89d53b6",
+      "rawInference": {
+        "intent": "RETURN_REFUND",
+        "confidence": 0.8781049847602844,
+        "modelVersion": "phobert-joint-v1",
+        "entities": [],
+        "filters": {
+          "size": null,
+          "height_cm": null,
+          "weight_kg": null,
+          "price_min": null,
+          "price_max": null,
+          "order_code": null
+        }
+      },
+      "history": {
+        "messages": [
+          {
+            "messageId": "39acb1fc-c5b4-4d79-bcfd-eb93247a79f7",
+            "conversationId": "1cf91805-ab5a-4e22-a69a-4ca268ec0ed6",
+            "clientMessageId": "047beb7c-4169-4d88-a783-b1255d13af2e",
+            "sequenceNo": "1",
+            "senderType": "CUSTOMER",
+            "content": "Tôi không muốn nói chuyện với bot nữa",
+            "repliedToMessageId": null,
+            "createdAt": "2026-12-03T10:39:36.024025Z"
+          },
+          {
+            "messageId": "1df603fd-dd51-44ab-8cca-167ef4da697e",
+            "conversationId": "1cf91805-ab5a-4e22-a69a-4ca268ec0ed6",
+            "clientMessageId": "bec8920f-9ab4-3b91-88e4-1aadb8abcdf5",
+            "sequenceNo": "2",
+            "senderType": "SYSTEM",
+            "content": "Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",
+            "repliedToMessageId": null,
+            "createdAt": "2026-12-03T10:39:36.036960Z"
+          }
+        ],
+        "nextSeq": "2",
+        "hasMore": false,
+        "status": "WAITING_AGENT"
+      }
+    },
+    {
+      "id": "HQ-BEFORE-09",
+      "input": "Bạn tôi nói 'tôi muốn gặp nhân viên', tôi muốn tìm áo thun",
+      "conversationId": "0bc254d8-efed-4ae0-b1c5-93f64ab1a1be",
+      "customerMessageId": "9e676d3f-1fb4-4d15-9bc2-870bd810f9ae",
+      "requestId": "140160f9-04e3-44c1-8b8d-c07ea37f06c7",
+      "rawInference": {
+        "intent": "PRODUCT_RECOMMENDATION",
+        "confidence": 0.9967079162597656,
+        "modelVersion": "phobert-joint-v1",
+        "entities": [
+          {
+            "type": "PRODUCT",
+            "text": "áo thun"
+          }
+        ],
+        "filters": {
+          "size": null,
+          "height_cm": null,
+          "weight_kg": null,
+          "price_min": null,
+          "price_max": null,
+          "order_code": null
+        }
+      },
+      "history": {
+        "messages": [
+          {
+            "messageId": "9e676d3f-1fb4-4d15-9bc2-870bd810f9ae",
+            "conversationId": "0bc254d8-efed-4ae0-b1c5-93f64ab1a1be",
+            "clientMessageId": "ca65aee3-ee00-4f6e-8967-1b738cb430dc",
+            "sequenceNo": "1",
+            "senderType": "CUSTOMER",
+            "content": "Bạn tôi nói 'tôi muốn gặp nhân viên', tôi muốn tìm áo thun",
+            "repliedToMessageId": null,
+            "createdAt": "2026-12-03T10:39:36.209292Z"
+          },
+          {
+            "messageId": "75bdda2d-8412-4533-a0b4-32dc4af65a6a",
+            "conversationId": "0bc254d8-efed-4ae0-b1c5-93f64ab1a1be",
+            "clientMessageId": "df105100-719e-3a51-b109-e426840fb4d7",
+            "sequenceNo": "2",
+            "senderType": "BOT",
+            "content": "Sản phẩm phù hợp với tiêu chí:\n- Áo thun nam Regular Logo (FP-001)\n- Áo thun nữ Boxy cơ bản (FP-002)\n- Áo phông nam dài tay kẻ ngang (FP-003)",
+            "repliedToMessageId": "9e676d3f-1fb4-4d15-9bc2-870bd810f9ae",
+            "createdAt": "2026-12-03T10:39:36.340375Z"
+          }
+        ],
+        "nextSeq": "2",
+        "hasMore": false,
+        "status": "BOT_ACTIVE"
+      }
+    },
+    {
+      "id": "HQ-BEFORE-10",
+      "input": "Tôi muốn khiếu nại vì nhận sai sản phẩm",
+      "conversationId": "f57090b6-e2ad-4fd3-813b-205737374d15",
+      "customerMessageId": "84c3b8ea-0884-409f-9260-6d31395af8e6",
+      "requestId": "7c195f3b-4e63-4341-9799-37686afbdbf2",
+      "rawInference": {
+        "intent": "COMPLAINT",
+        "confidence": 0.9836114048957825,
+        "modelVersion": "phobert-joint-v1",
+        "entities": [],
+        "filters": {
+          "size": null,
+          "height_cm": null,
+          "weight_kg": null,
+          "price_min": null,
+          "price_max": null,
+          "order_code": null
+        }
+      },
+      "history": {
+        "messages": [
+          {
+            "messageId": "84c3b8ea-0884-409f-9260-6d31395af8e6",
+            "conversationId": "f57090b6-e2ad-4fd3-813b-205737374d15",
+            "clientMessageId": "94f2fec3-0d08-4578-aa84-1a84c1ec56b8",
+            "sequenceNo": "1",
+            "senderType": "CUSTOMER",
+            "content": "Tôi muốn khiếu nại vì nhận sai sản phẩm",
+            "repliedToMessageId": null,
+            "createdAt": "2026-12-03T10:39:36.610966Z"
+          },
+          {
+            "messageId": "741c73a0-d04e-4bd8-920d-3ce9b4d68c00",
+            "conversationId": "f57090b6-e2ad-4fd3-813b-205737374d15",
+            "clientMessageId": "e80496bb-ec46-3baa-95be-39bd09cf33a7",
+            "sequenceNo": "2",
+            "senderType": "SYSTEM",
+            "content": "Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",
+            "repliedToMessageId": null,
+            "createdAt": "2026-12-03T10:39:36.715025Z"
+          }
+        ],
+        "nextSeq": "2",
+        "hasMore": false,
+        "status": "WAITING_AGENT"
+      }
+    }
+  ],
+  "beforeDatabase": [
+    {
+      "conversationId": "18fa194f-1cd1-4a96-8d0a-54135ccc7efe",
+      "status": "WAITING_AGENT",
+      "messageId": "063d0426-3d00-42eb-8b2f-5d6915328543",
+      "prediction": {
+        "id": "582e6a5f-93e2-4073-8a43-8675899603a1",
+        "message_id": "063d0426-3d00-42eb-8b2f-5d6915328543",
+        "model_version_id": "c19d07b6-0b04-4feb-828c-f63dd751eb08",
+        "intent_code": "ORDER_STATUS",
+        "confidence": 0.97757,
+        "decision": "HANDOFF",
+        "created_at": "2026-12-03T17:39:33.880781+07:00"
+      },
+      "events": [
+        {
+          "type": "REQUESTED",
+          "reason": "DECISION_UNSUPPORTED_INTENT",
+          "at": "2026-12-03T17:39:33.88975+07:00"
+        }
+      ]
+    },
+    {
+      "conversationId": "89f6725e-48bd-43ca-8735-6eb92f892223",
+      "status": "BOT_ACTIVE",
+      "messageId": "a79ad979-30a9-4380-a418-c4f42ab28d75",
+      "prediction": {
+        "id": "e229d3ed-ec38-4d6c-81b2-3d80129dd0f8",
+        "message_id": "a79ad979-30a9-4380-a418-c4f42ab28d75",
+        "model_version_id": "c19d07b6-0b04-4feb-828c-f63dd751eb08",
+        "intent_code": "SHIPPING_INFO",
+        "confidence": 0.63515,
+        "decision": "CLARIFY",
+        "created_at": "2026-12-03T17:39:34.228128+07:00"
+      },
+      "events": null
+    },
+    {
+      "conversationId": "2d8d4766-0741-4ecd-9ea6-3b82f6e3cc73",
+      "status": "WAITING_AGENT",
+      "messageId": "8c007692-d543-4a04-893f-f861d5904baa",
+      "prediction": {
+        "id": "a91a60da-832c-4948-8347-79c678d6bdc0",
+        "message_id": "8c007692-d543-4a04-893f-f861d5904baa",
+        "model_version_id": "c19d07b6-0b04-4feb-828c-f63dd751eb08",
+        "intent_code": "ORDER_STATUS",
+        "confidence": 0.89294,
+        "decision": "HANDOFF",
+        "created_at": "2026-12-03T17:39:34.632238+07:00"
+      },
+      "events": [
+        {
+          "type": "REQUESTED",
+          "reason": "DECISION_UNSUPPORTED_INTENT",
+          "at": "2026-12-03T17:39:34.638618+07:00"
+        }
+      ]
+    },
+    {
+      "conversationId": "a6e0533d-1624-4738-9a7d-62967514d9ae",
+      "status": "BOT_ACTIVE",
+      "messageId": "a9925d78-3ac7-41e7-acd3-4f3e9070321b",
+      "prediction": {
+        "id": "a2addc56-98c1-486f-a60d-6885834987aa",
+        "message_id": "a9925d78-3ac7-41e7-acd3-4f3e9070321b",
+        "model_version_id": "c19d07b6-0b04-4feb-828c-f63dd751eb08",
+        "intent_code": "RETURN_REFUND",
+        "confidence": 0.94277,
+        "decision": "CLARIFY",
+        "created_at": "2026-12-03T17:39:35.056743+07:00"
+      },
+      "events": null
+    },
+    {
+      "conversationId": "f1f1e48d-69a1-4bc9-9488-04c100bb556c",
+      "status": "BOT_ACTIVE",
+      "messageId": "5f64b764-211d-4992-8fee-24c28c403f7a",
+      "prediction": {
+        "id": "139d8dd5-e53f-4ccf-a453-a7e610eb92dd",
+        "message_id": "5f64b764-211d-4992-8fee-24c28c403f7a",
+        "model_version_id": "c19d07b6-0b04-4feb-828c-f63dd751eb08",
+        "intent_code": "PRODUCT_INFO",
+        "confidence": 0.97963,
+        "decision": "CLARIFY",
+        "created_at": "2026-12-03T17:39:35.3987+07:00"
+      },
+      "events": null
+    },
+    {
+      "conversationId": "d348da65-aa7d-4fac-950f-3f5b802c3a01",
+      "status": "WAITING_AGENT",
+      "messageId": "aabd8540-d365-4ca8-80e8-32a7b6d985e3",
+      "prediction": null,
+      "events": [
+        {
+          "type": "REQUESTED",
+          "reason": "PRE_ML_HUMAN_SUPPORT_REQUESTED",
+          "at": "2026-12-03T17:39:35.67966+07:00"
+        }
+      ]
+    },
+    {
+      "conversationId": "5005c6ef-30aa-4e61-8100-630ff35b12d3",
+      "status": "WAITING_AGENT",
+      "messageId": "20f76988-59bd-43e8-bed2-ce78e58c60c9",
+      "prediction": null,
+      "events": [
+        {
+          "type": "REQUESTED",
+          "reason": "PRE_ML_HUMAN_SUPPORT_REQUESTED",
+          "at": "2026-12-03T17:39:35.85862+07:00"
+        }
+      ]
+    },
+    {
+      "conversationId": "1cf91805-ab5a-4e22-a69a-4ca268ec0ed6",
+      "status": "WAITING_AGENT",
+      "messageId": "39acb1fc-c5b4-4d79-bcfd-eb93247a79f7",
+      "prediction": null,
+      "events": [
+        {
+          "type": "REQUESTED",
+          "reason": "PRE_ML_HUMAN_SUPPORT_REQUESTED",
+          "at": "2026-12-03T17:39:36.03591+07:00"
+        }
+      ]
+    },
+    {
+      "conversationId": "0bc254d8-efed-4ae0-b1c5-93f64ab1a1be",
+      "status": "BOT_ACTIVE",
+      "messageId": "9e676d3f-1fb4-4d15-9bc2-870bd810f9ae",
+      "prediction": {
+        "id": "4a73c037-34b4-4d63-ba0e-f5c96ffda1ef",
+        "message_id": "9e676d3f-1fb4-4d15-9bc2-870bd810f9ae",
+        "model_version_id": "c19d07b6-0b04-4feb-828c-f63dd751eb08",
+        "intent_code": "PRODUCT_RECOMMENDATION",
+        "confidence": 0.99671,
+        "decision": "AUTO_REPLY",
+        "created_at": "2026-12-03T17:39:36.331457+07:00"
+      },
+      "events": null
+    },
+    {
+      "conversationId": "f57090b6-e2ad-4fd3-813b-205737374d15",
+      "status": "WAITING_AGENT",
+      "messageId": "84c3b8ea-0884-409f-9260-6d31395af8e6",
+      "prediction": {
+        "id": "a1e5a556-be0b-45b1-9590-1b02e8756b50",
+        "message_id": "84c3b8ea-0884-409f-9260-6d31395af8e6",
+        "model_version_id": "c19d07b6-0b04-4feb-828c-f63dd751eb08",
+        "intent_code": "COMPLAINT",
+        "confidence": 0.98361,
+        "decision": "HANDOFF",
+        "created_at": "2026-12-03T17:39:36.708642+07:00"
+      },
+      "events": [
+        {
+          "type": "REQUESTED",
+          "reason": "DECISION_COMPLAINT_DETECTED",
+          "at": "2026-12-03T17:39:36.71403+07:00"
+        }
+      ]
+    }
+  ],
+  "after": {
+    "baseUrl": "http://127.0.0.1:8081",
+    "conversationId": "b3a343a9-a545-4134-ba6b-34327ee06970",
+    "customerMessageId": "fa93e68d-ff6f-4981-8bf2-86efa55ebcc2",
+    "requestId": "4632a7d2-4fa8-486b-af4f-11d1a32e1d53",
+    "input": "Tôi chưa cần gặp nhân viên",
+    "rawInferenceSeparateReadOnlyCall": {
+      "intent": "ORDER_STATUS",
+      "confidence": 0.9775749444961548,
+      "modelVersion": "phobert-joint-v1",
+      "entities": [],
+      "filters": {
+        "size": null,
+        "height_cm": null,
+        "weight_kg": null,
+        "price_min": null,
+        "price_max": null,
+        "order_code": null
+      }
+    },
+    "history": {
+      "messages": [
+        {
+          "messageId": "fa93e68d-ff6f-4981-8bf2-86efa55ebcc2",
+          "conversationId": "b3a343a9-a545-4134-ba6b-34327ee06970",
+          "clientMessageId": "bc75a72e-294a-49c8-a0d4-fa8a41a9d4e7",
+          "sequenceNo": "1",
+          "senderType": "CUSTOMER",
+          "content": "Tôi chưa cần gặp nhân viên",
+          "repliedToMessageId": null,
+          "createdAt": "2026-12-03T15:36:51.779866Z"
+        },
+        {
+          "messageId": "b229dbbb-22e0-4fb6-880c-ac22d8c8bc5b",
+          "conversationId": "b3a343a9-a545-4134-ba6b-34327ee06970",
+          "clientMessageId": "1d98c695-db93-3a24-b19c-3bd8bb34bda0",
+          "sequenceNo": "2",
+          "senderType": "BOT",
+          "content": "Dạ, shop tiếp tục hỗ trợ bạn bằng AI. Bạn muốn tìm sản phẩm hoặc cần tư vấn nội dung gì ạ?",
+          "repliedToMessageId": "fa93e68d-ff6f-4981-8bf2-86efa55ebcc2",
+          "createdAt": "2026-12-03T15:36:52.108053Z"
+        }
+      ],
+      "nextSeq": "2",
+      "hasMore": false,
+      "status": "BOT_ACTIVE"
+    },
+    "database": [
+      {
+        "conversationId": "1fdf367b-5517-4af3-b8ca-832962de4b5f",
+        "status": "BOT_ACTIVE",
+        "messageId": "74fc1b93-dcd9-4c61-a6a5-22560483632c",
+        "content": "Tôi chưa muốn gặp nhân viên",
+        "intent_code": "ORDER_STATUS",
+        "confidence": 0.89294,
+        "decision": "CLARIFY",
+        "events": null
+      },
+      {
+        "conversationId": "1fdf367b-5517-4af3-b8ca-832962de4b5f",
+        "status": "BOT_ACTIVE",
+        "messageId": "e2eced1e-360d-4d58-b66f-69c4ac258ef4",
+        "content": "Dạ, shop tiếp tục hỗ trợ bạn bằng AI. Bạn muốn tìm sản phẩm hoặc cần tư vấn nội dung gì ạ?",
+        "intent_code": null,
+        "confidence": null,
+        "decision": null,
+        "events": null
+      },
+      {
+        "conversationId": "1fdf367b-5517-4af3-b8ca-832962de4b5f",
+        "status": "BOT_ACTIVE",
+        "messageId": "4a04231e-c2f6-485b-8384-cfec37035b44",
+        "content": "Xin chào shop",
+        "intent_code": "GREETING",
+        "confidence": 0.99511,
+        "decision": "AUTO_REPLY",
+        "events": null
+      },
+      {
+        "conversationId": "1fdf367b-5517-4af3-b8ca-832962de4b5f",
+        "status": "BOT_ACTIVE",
+        "messageId": "7cf3cc81-eeb9-41a9-b340-1f875d87c04f",
+        "content": "Xin chào bạn! ATELIER 4 có thể giúp bạn tìm sản phẩm thời trang hoặc hỗ trợ mua sắm ạ.",
+        "intent_code": null,
+        "confidence": null,
+        "decision": null,
+        "events": null
+      },
+      {
+        "conversationId": "1fdf367b-5517-4af3-b8ca-832962de4b5f",
+        "status": "BOT_ACTIVE",
+        "messageId": "557361c0-4666-42b3-94f5-75b6e5d1d851",
+        "content": "Tôi chưa muốn gặp nhân viên",
+        "intent_code": "ORDER_STATUS",
+        "confidence": 0.89294,
+        "decision": "CLARIFY",
+        "events": null
+      },
+      {
+        "conversationId": "1fdf367b-5517-4af3-b8ca-832962de4b5f",
+        "status": "BOT_ACTIVE",
+        "messageId": "6f733bd5-ab6b-4eb4-8d47-a692f7f55782",
+        "content": "Dạ, shop tiếp tục hỗ trợ bạn bằng AI. Bạn muốn tìm sản phẩm hoặc cần tư vấn nội dung gì ạ?",
+        "intent_code": null,
+        "confidence": null,
+        "decision": null,
+        "events": null
+      },
+      {
+        "conversationId": "29b20e46-92bc-41cf-a965-891c8dca8a51",
+        "status": "BOT_ACTIVE",
+        "messageId": "1f8dce20-a36a-4f11-be31-4a2f2ef1e1d8",
+        "content": "Tôi chỉ muốn AI tư vấn thôi",
+        "intent_code": "PRODUCT_INFO",
+        "confidence": 0.97963,
+        "decision": "CLARIFY",
+        "events": null
+      },
+      {
+        "conversationId": "29b20e46-92bc-41cf-a965-891c8dca8a51",
+        "status": "BOT_ACTIVE",
+        "messageId": "9bcbfeb5-00c0-464f-b4ab-dd55188e8486",
+        "content": "Dạ, bạn cho shop biết tên, mã hoặc loại sản phẩm cần tư vấn nhé.",
+        "intent_code": null,
+        "confidence": null,
+        "decision": null,
+        "events": null
+      },
+      {
+        "conversationId": "29b20e46-92bc-41cf-a965-891c8dca8a51",
+        "status": "BOT_ACTIVE",
+        "messageId": "f9622267-22b7-4113-93a1-c4435a20b805",
+        "content": "Xin chào shop",
+        "intent_code": "GREETING",
+        "confidence": 0.99511,
+        "decision": "AUTO_REPLY",
+        "events": null
+      },
+      {
+        "conversationId": "29b20e46-92bc-41cf-a965-891c8dca8a51",
+        "status": "BOT_ACTIVE",
+        "messageId": "712d5f9b-35d2-47e7-8737-38030465fbfe",
+        "content": "Xin chào bạn! ATELIER 4 có thể giúp bạn tìm sản phẩm thời trang hoặc hỗ trợ mua sắm ạ.",
+        "intent_code": null,
+        "confidence": null,
+        "decision": null,
+        "events": null
+      },
+      {
+        "conversationId": "29b20e46-92bc-41cf-a965-891c8dca8a51",
+        "status": "BOT_ACTIVE",
+        "messageId": "2028b768-f446-49d8-9689-7bfb2cd6a333",
+        "content": "Tôi chỉ muốn AI tư vấn thôi",
+        "intent_code": "PRODUCT_INFO",
+        "confidence": 0.97963,
+        "decision": "CLARIFY",
+        "events": null
+      },
+      {
+        "conversationId": "29b20e46-92bc-41cf-a965-891c8dca8a51",
+        "status": "BOT_ACTIVE",
+        "messageId": "acba62e7-65ca-4f5b-83b5-94d2620a859b",
+        "content": "Dạ, bạn cho shop biết tên, mã hoặc loại sản phẩm cần tư vấn nhé.",
+        "intent_code": null,
+        "confidence": null,
+        "decision": null,
+        "events": null
+      },
+      {
+        "conversationId": "3a9e8c0a-f65a-4d88-87a0-bf62ec169792",
+        "status": "BOT_ACTIVE",
+        "messageId": "8395de7a-0491-4604-b23f-4d2d2c01249d",
+        "content": "Tôi chưa cần gặp nhân viên",
+        "intent_code": "ORDER_STATUS",
+        "confidence": 0.97757,
+        "decision": "CLARIFY",
+        "events": null
+      },
+      {
+        "conversationId": "3a9e8c0a-f65a-4d88-87a0-bf62ec169792",
+        "status": "BOT_ACTIVE",
+        "messageId": "53014974-ca88-4a48-a0ee-b5ea8dcfe68e",
+        "content": "Dạ, shop tiếp tục hỗ trợ bạn bằng AI. Bạn muốn tìm sản phẩm hoặc cần tư vấn nội dung gì ạ?",
+        "intent_code": null,
+        "confidence": null,
+        "decision": null,
+        "events": null
+      },
+      {
+        "conversationId": "3a9e8c0a-f65a-4d88-87a0-bf62ec169792",
+        "status": "BOT_ACTIVE",
+        "messageId": "046f8cfc-6327-4b90-b531-70bf6df14bdc",
+        "content": "Xin chào shop",
+        "intent_code": "GREETING",
+        "confidence": 0.99511,
+        "decision": "AUTO_REPLY",
+        "events": null
+      },
+      {
+        "conversationId": "3a9e8c0a-f65a-4d88-87a0-bf62ec169792",
+        "status": "BOT_ACTIVE",
+        "messageId": "900186b5-5a76-4909-a4a9-3992a10edf22",
+        "content": "Xin chào bạn! ATELIER 4 có thể giúp bạn tìm sản phẩm thời trang hoặc hỗ trợ mua sắm ạ.",
+        "intent_code": null,
+        "confidence": null,
+        "decision": null,
+        "events": null
+      },
+      {
+        "conversationId": "3a9e8c0a-f65a-4d88-87a0-bf62ec169792",
+        "status": "BOT_ACTIVE",
+        "messageId": "e7090338-2cc4-4d0c-ac4f-ea2daef72e82",
+        "content": "Tôi chưa cần gặp nhân viên",
+        "intent_code": "ORDER_STATUS",
+        "confidence": 0.97757,
+        "decision": "CLARIFY",
+        "events": null
+      },
+      {
+        "conversationId": "3a9e8c0a-f65a-4d88-87a0-bf62ec169792",
+        "status": "BOT_ACTIVE",
+        "messageId": "7df71fe4-7bf2-417e-bc0a-fcfc0744a490",
+        "content": "Dạ, shop tiếp tục hỗ trợ bạn bằng AI. Bạn muốn tìm sản phẩm hoặc cần tư vấn nội dung gì ạ?",
+        "intent_code": null,
+        "confidence": null,
+        "decision": null,
+        "events": null
+      },
+      {
+        "conversationId": "3b1405dd-6a71-4bf3-9a11-dad053a9acd8",
+        "status": "BOT_ACTIVE",
+        "messageId": "5d29a014-8f7e-41a9-8a91-ad15abe583bf",
+        "content": "Bạn tôi nói 'tôi muốn gặp nhân viên', tôi muốn tìm áo thun",
+        "intent_code": "PRODUCT_RECOMMENDATION",
+        "confidence": 0.99671,
+        "decision": "AUTO_REPLY",
+        "events": null
+      },
+      {
+        "conversationId": "3b1405dd-6a71-4bf3-9a11-dad053a9acd8",
+        "status": "BOT_ACTIVE",
+        "messageId": "577f323c-24ac-41d1-b9b8-b2a6a368667f",
+        "content": "Sản phẩm phù hợp với tiêu chí:\n- Áo thun nam Regular Logo (FP-001)\n- Áo thun nữ Boxy cơ bản (FP-002)\n- Áo phông nam dài tay kẻ ngang (FP-003)",
+        "intent_code": null,
+        "confidence": null,
+        "decision": null,
+        "events": null
+      },
+      {
+        "conversationId": "3b1405dd-6a71-4bf3-9a11-dad053a9acd8",
+        "status": "BOT_ACTIVE",
+        "messageId": "d35ca70c-2f22-4b09-92e2-f3f27b4702d8",
+        "content": "Xin chào shop",
+        "intent_code": "GREETING",
+        "confidence": 0.99511,
+        "decision": "AUTO_REPLY",
+        "events": null
+      },
+      {
+        "conversationId": "3b1405dd-6a71-4bf3-9a11-dad053a9acd8",
+        "status": "BOT_ACTIVE",
+        "messageId": "029eec4e-92f3-4994-90e4-e3b6cc3f512a",
+        "content": "Xin chào bạn! ATELIER 4 có thể giúp bạn tìm sản phẩm thời trang hoặc hỗ trợ mua sắm ạ.",
+        "intent_code": null,
+        "confidence": null,
+        "decision": null,
+        "events": null
+      },
+      {
+        "conversationId": "3b1405dd-6a71-4bf3-9a11-dad053a9acd8",
+        "status": "BOT_ACTIVE",
+        "messageId": "04245172-9c8d-485c-9f7b-e0b771a75549",
+        "content": "Bạn tôi nói 'tôi muốn gặp nhân viên', tôi muốn tìm áo thun",
+        "intent_code": "PRODUCT_RECOMMENDATION",
+        "confidence": 0.99671,
+        "decision": "AUTO_REPLY",
+        "events": null
+      },
+      {
+        "conversationId": "3b1405dd-6a71-4bf3-9a11-dad053a9acd8",
+        "status": "BOT_ACTIVE",
+        "messageId": "c6676420-7cb9-4ed0-a38d-86e5e77eef94",
+        "content": "Sản phẩm phù hợp với tiêu chí:\n- Áo thun nam Regular Logo (FP-001)\n- Áo thun nữ Boxy cơ bản (FP-002)\n- Áo phông nam dài tay kẻ ngang (FP-003)",
+        "intent_code": null,
+        "confidence": null,
+        "decision": null,
+        "events": null
+      },
+      {
+        "conversationId": "69ad01dc-7312-40c5-81a1-2aaf80889fa9",
+        "status": "BOT_ACTIVE",
+        "messageId": "77b22f40-9e04-4205-8965-0251773a850b",
+        "content": "Tôi chưa cần gặp nhân viên",
+        "intent_code": "ORDER_STATUS",
+        "confidence": 0.97757,
+        "decision": "CLARIFY",
+        "events": null
+      },
+      {
+        "conversationId": "69ad01dc-7312-40c5-81a1-2aaf80889fa9",
+        "status": "BOT_ACTIVE",
+        "messageId": "2b7210d8-3c45-4062-92bc-73333d95b2c9",
+        "content": "Dạ, shop tiếp tục hỗ trợ bạn bằng AI. Bạn muốn tìm sản phẩm hoặc cần tư vấn nội dung gì ạ?",
+        "intent_code": null,
+        "confidence": null,
+        "decision": null,
+        "events": null
+      },
+      {
+        "conversationId": "94d9a264-9e2d-427a-a350-928c9ba3acba",
+        "status": "BOT_ACTIVE",
+        "messageId": "fa01a246-3ac4-43d2-bf2a-8cc23157c7d0",
+        "content": "Tôi không cần gặp nhân viên",
+        "intent_code": "SHIPPING_INFO",
+        "confidence": 0.63515,
+        "decision": "CLARIFY",
+        "events": null
+      },
+      {
+        "conversationId": "94d9a264-9e2d-427a-a350-928c9ba3acba",
+        "status": "BOT_ACTIVE",
+        "messageId": "6561a380-7c47-4f4f-a3f6-a58f92873703",
+        "content": "Dạ, shop chưa hiểu rõ nội dung. Bạn diễn đạt lại hoặc chọn gặp nhân viên để được hỗ trợ nhé.",
+        "intent_code": null,
+        "confidence": null,
+        "decision": null,
+        "events": null
+      },
+      {
+        "conversationId": "94d9a264-9e2d-427a-a350-928c9ba3acba",
+        "status": "BOT_ACTIVE",
+        "messageId": "0c2d0fdf-051c-4064-8316-d2a4f360019c",
+        "content": "Xin chào shop",
+        "intent_code": "GREETING",
+        "confidence": 0.99511,
+        "decision": "AUTO_REPLY",
+        "events": null
+      },
+      {
+        "conversationId": "94d9a264-9e2d-427a-a350-928c9ba3acba",
+        "status": "BOT_ACTIVE",
+        "messageId": "e17c25bc-d85c-4146-a91d-17b89dd4533a",
+        "content": "Xin chào bạn! ATELIER 4 có thể giúp bạn tìm sản phẩm thời trang hoặc hỗ trợ mua sắm ạ.",
+        "intent_code": null,
+        "confidence": null,
+        "decision": null,
+        "events": null
+      },
+      {
+        "conversationId": "94d9a264-9e2d-427a-a350-928c9ba3acba",
+        "status": "BOT_ACTIVE",
+        "messageId": "b260ed82-fd1b-46c4-a965-4dc8312d0100",
+        "content": "Tôi không cần gặp nhân viên",
+        "intent_code": "SHIPPING_INFO",
+        "confidence": 0.63515,
+        "decision": "CLARIFY",
+        "events": null
+      },
+      {
+        "conversationId": "94d9a264-9e2d-427a-a350-928c9ba3acba",
+        "status": "BOT_ACTIVE",
+        "messageId": "ed0c2321-c881-4f91-8a88-6a0c8b2fea2f",
+        "content": "Dạ, shop chưa hiểu rõ nội dung. Bạn diễn đạt lại hoặc chọn gặp nhân viên để được hỗ trợ nhé.",
+        "intent_code": null,
+        "confidence": null,
+        "decision": null,
+        "events": null
+      },
+      {
+        "conversationId": "9689b72c-3f47-4ac3-ad33-c529ea48629f",
+        "status": "BOT_ACTIVE",
+        "messageId": "979b17f5-538d-4ac7-ac61-52821c3b681d",
+        "content": "Đừng chuyển tôi sang nhân viên",
+        "intent_code": "RETURN_REFUND",
+        "confidence": 0.94277,
+        "decision": "CLARIFY",
+        "events": null
+      },
+      {
+        "conversationId": "9689b72c-3f47-4ac3-ad33-c529ea48629f",
+        "status": "BOT_ACTIVE",
+        "messageId": "f1422db2-a834-4b46-8719-e2c859102ada",
+        "content": "Dạ, bạn muốn hỏi thời gian giao hàng, phí vận chuyển hay điều kiện đổi trả ạ?",
+        "intent_code": null,
+        "confidence": null,
+        "decision": null,
+        "events": null
+      },
+      {
+        "conversationId": "9689b72c-3f47-4ac3-ad33-c529ea48629f",
+        "status": "BOT_ACTIVE",
+        "messageId": "dad9b95b-c6b1-4a2b-959a-94b70479e80d",
+        "content": "Xin chào shop",
+        "intent_code": "GREETING",
+        "confidence": 0.99511,
+        "decision": "AUTO_REPLY",
+        "events": null
+      },
+      {
+        "conversationId": "9689b72c-3f47-4ac3-ad33-c529ea48629f",
+        "status": "BOT_ACTIVE",
+        "messageId": "3ba7578c-4601-4241-bb86-96760ec74cf9",
+        "content": "Xin chào bạn! ATELIER 4 có thể giúp bạn tìm sản phẩm thời trang hoặc hỗ trợ mua sắm ạ.",
+        "intent_code": null,
+        "confidence": null,
+        "decision": null,
+        "events": null
+      },
+      {
+        "conversationId": "9689b72c-3f47-4ac3-ad33-c529ea48629f",
+        "status": "BOT_ACTIVE",
+        "messageId": "613ff516-75e3-4dc6-b05b-a0d1f40570b3",
+        "content": "Đừng chuyển tôi sang nhân viên",
+        "intent_code": "RETURN_REFUND",
+        "confidence": 0.94277,
+        "decision": "CLARIFY",
+        "events": null
+      },
+      {
+        "conversationId": "9689b72c-3f47-4ac3-ad33-c529ea48629f",
+        "status": "BOT_ACTIVE",
+        "messageId": "a99fbc27-aba5-4ae1-920a-fa55871e542c",
+        "content": "Dạ, bạn muốn hỏi thời gian giao hàng, phí vận chuyển hay điều kiện đổi trả ạ?",
+        "intent_code": null,
+        "confidence": null,
+        "decision": null,
+        "events": null
+      },
+      {
+        "conversationId": "a52bb9aa-df73-4926-a900-41b7fb3d200b",
+        "status": "AGENT_ACTIVE",
+        "messageId": "69406a95-f367-43d2-b35f-8dbaad945e45",
+        "content": "Tôi muốn gặp nhân viên",
+        "intent_code": null,
+        "confidence": null,
+        "decision": null,
+        "events": [
+          {
+            "type": "CLAIMED",
+            "reason": "STAFF_CLAIM",
+            "at": "2026-12-03T22:34:06.389754+07:00"
+          },
+          {
+            "type": "REQUESTED",
+            "reason": "PRE_ML_HUMAN_SUPPORT_REQUESTED",
+            "at": "2026-12-03T22:33:39.107868+07:00"
+          }
+        ]
+      },
+      {
+        "conversationId": "a52bb9aa-df73-4926-a900-41b7fb3d200b",
+        "status": "AGENT_ACTIVE",
+        "messageId": "504820d4-37a2-4cbc-8e67-7b0a0686b520",
+        "content": "Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",
+        "intent_code": null,
+        "confidence": null,
+        "decision": null,
+        "events": [
+          {
+            "type": "CLAIMED",
+            "reason": "STAFF_CLAIM",
+            "at": "2026-12-03T22:34:06.389754+07:00"
+          },
+          {
+            "type": "REQUESTED",
+            "reason": "PRE_ML_HUMAN_SUPPORT_REQUESTED",
+            "at": "2026-12-03T22:33:39.107868+07:00"
+          }
+        ]
+      },
+      {
+        "conversationId": "a52bb9aa-df73-4926-a900-41b7fb3d200b",
+        "status": "AGENT_ACTIVE",
+        "messageId": "3137e11a-e93a-4c7b-85ef-bf632d1f5b6d",
+        "content": "QA hotfix: Staff đã nhận đúng khách mới ngoài trang đầu.",
+        "intent_code": null,
+        "confidence": null,
+        "decision": null,
+        "events": [
+          {
+            "type": "CLAIMED",
+            "reason": "STAFF_CLAIM",
+            "at": "2026-12-03T22:34:06.389754+07:00"
+          },
+          {
+            "type": "REQUESTED",
+            "reason": "PRE_ML_HUMAN_SUPPORT_REQUESTED",
+            "at": "2026-12-03T22:33:39.107868+07:00"
+          }
+        ]
+      },
+      {
+        "conversationId": "a52bb9aa-df73-4926-a900-41b7fb3d200b",
+        "status": "AGENT_ACTIVE",
+        "messageId": "995c6b95-045e-471e-8ff5-d266cbd48df7",
+        "content": "QA hotfix: Customer nhận được tin, cảm ơn Staff.",
+        "intent_code": null,
+        "confidence": null,
+        "decision": null,
+        "events": [
+          {
+            "type": "CLAIMED",
+            "reason": "STAFF_CLAIM",
+            "at": "2026-12-03T22:34:06.389754+07:00"
+          },
+          {
+            "type": "REQUESTED",
+            "reason": "PRE_ML_HUMAN_SUPPORT_REQUESTED",
+            "at": "2026-12-03T22:33:39.107868+07:00"
+          }
+        ]
+      },
+      {
+        "conversationId": "b3a343a9-a545-4134-ba6b-34327ee06970",
+        "status": "BOT_ACTIVE",
+        "messageId": "fa93e68d-ff6f-4981-8bf2-86efa55ebcc2",
+        "content": "Tôi chưa cần gặp nhân viên",
+        "intent_code": "ORDER_STATUS",
+        "confidence": 0.97757,
+        "decision": "CLARIFY",
+        "events": null
+      },
+      {
+        "conversationId": "b3a343a9-a545-4134-ba6b-34327ee06970",
+        "status": "BOT_ACTIVE",
+        "messageId": "b229dbbb-22e0-4fb6-880c-ac22d8c8bc5b",
+        "content": "Dạ, shop tiếp tục hỗ trợ bạn bằng AI. Bạn muốn tìm sản phẩm hoặc cần tư vấn nội dung gì ạ?",
+        "intent_code": null,
+        "confidence": null,
+        "decision": null,
+        "events": null
+      }
+    ]
+  },
+  "afterWorkerLog": [
+    "2026-12-03T22:36:52.110+07:00  INFO 25580 --- [chatbot-backend] [    ai-worker-2] i.g.l.aichatbot.ai.AiProcessingService   : AI processing messageId=fa93e68d-ff6f-4981-8bf2-86efa55ebcc2 stage=BOT outcome=CLARIFICATION_CREATED reason=CREATED decision=CLARIFY decisionReason=HUMAN_SUPPORT_DECLINED inferenceAttempts=1 persistenceAttempts=1 botAttempts=1 handoffAttempts=0 elapsedMs=326"
+  ],
+  "httpStomp": {
+    "baseUrl": "http://127.0.0.1:8081",
+    "results": [
+      {
+        "id": "NEG-FRESH-01",
+        "status": "RUNTIME_PASS",
+        "evidence": {
+          "input": "Tôi chưa cần gặp nhân viên",
+          "conversationId": "3a9e8c0a-f65a-4d88-87a0-bf62ec169792",
+          "customerMessageId": "8395de7a-0491-4604-b23f-4d2d2c01249d",
+          "history": {
+            "messages": [
+              {
+                "messageId": "8395de7a-0491-4604-b23f-4d2d2c01249d",
+                "conversationId": "3a9e8c0a-f65a-4d88-87a0-bf62ec169792",
+                "clientMessageId": "380c4aa2-bac8-4a88-90d6-ffd91b0ec645",
+                "sequenceNo": "1",
+                "senderType": "CUSTOMER",
+                "content": "Tôi chưa cần gặp nhân viên",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:11.278822Z"
+              },
+              {
+                "messageId": "53014974-ca88-4a48-a0ee-b5ea8dcfe68e",
+                "conversationId": "3a9e8c0a-f65a-4d88-87a0-bf62ec169792",
+                "clientMessageId": "773d52ad-56cc-3c4c-91a4-874a3beb0263",
+                "sequenceNo": "2",
+                "senderType": "BOT",
+                "content": "Dạ, shop tiếp tục hỗ trợ bạn bằng AI. Bạn muốn tìm sản phẩm hoặc cần tư vấn nội dung gì ạ?",
+                "repliedToMessageId": "8395de7a-0491-4604-b23f-4d2d2c01249d",
+                "createdAt": "2026-12-03T10:58:11.404382Z"
+              }
+            ],
+            "nextSeq": "2",
+            "hasMore": false,
+            "status": "BOT_ACTIVE"
+          }
+        }
+      },
+      {
+        "id": "NEG-MULTI-01",
+        "status": "RUNTIME_PASS",
+        "evidence": {
+          "conversationId": "3a9e8c0a-f65a-4d88-87a0-bf62ec169792",
+          "customerMessageId": "e7090338-2cc4-4d0c-ac4f-ea2daef72e82",
+          "history": {
+            "messages": [
+              {
+                "messageId": "8395de7a-0491-4604-b23f-4d2d2c01249d",
+                "conversationId": "3a9e8c0a-f65a-4d88-87a0-bf62ec169792",
+                "clientMessageId": "380c4aa2-bac8-4a88-90d6-ffd91b0ec645",
+                "sequenceNo": "1",
+                "senderType": "CUSTOMER",
+                "content": "Tôi chưa cần gặp nhân viên",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:11.278822Z"
+              },
+              {
+                "messageId": "53014974-ca88-4a48-a0ee-b5ea8dcfe68e",
+                "conversationId": "3a9e8c0a-f65a-4d88-87a0-bf62ec169792",
+                "clientMessageId": "773d52ad-56cc-3c4c-91a4-874a3beb0263",
+                "sequenceNo": "2",
+                "senderType": "BOT",
+                "content": "Dạ, shop tiếp tục hỗ trợ bạn bằng AI. Bạn muốn tìm sản phẩm hoặc cần tư vấn nội dung gì ạ?",
+                "repliedToMessageId": "8395de7a-0491-4604-b23f-4d2d2c01249d",
+                "createdAt": "2026-12-03T10:58:11.404382Z"
+              },
+              {
+                "messageId": "046f8cfc-6327-4b90-b531-70bf6df14bdc",
+                "conversationId": "3a9e8c0a-f65a-4d88-87a0-bf62ec169792",
+                "clientMessageId": "34592a2a-d560-4b04-90a5-a611617a9d47",
+                "sequenceNo": "3",
+                "senderType": "CUSTOMER",
+                "content": "Xin chào shop",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:11.508514Z"
+              },
+              {
+                "messageId": "900186b5-5a76-4909-a4a9-3992a10edf22",
+                "conversationId": "3a9e8c0a-f65a-4d88-87a0-bf62ec169792",
+                "clientMessageId": "dd53d74f-ba3e-340f-8f6d-4c3786750ebe",
+                "sequenceNo": "4",
+                "senderType": "BOT",
+                "content": "Xin chào bạn! ATELIER 4 có thể giúp bạn tìm sản phẩm thời trang hoặc hỗ trợ mua sắm ạ.",
+                "repliedToMessageId": "046f8cfc-6327-4b90-b531-70bf6df14bdc",
+                "createdAt": "2026-12-03T10:58:11.595688Z"
+              },
+              {
+                "messageId": "e7090338-2cc4-4d0c-ac4f-ea2daef72e82",
+                "conversationId": "3a9e8c0a-f65a-4d88-87a0-bf62ec169792",
+                "clientMessageId": "308a867b-d5ee-4ddf-93c1-53165560409b",
+                "sequenceNo": "5",
+                "senderType": "CUSTOMER",
+                "content": "Tôi chưa cần gặp nhân viên",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:11.773301Z"
+              },
+              {
+                "messageId": "7df71fe4-7bf2-417e-bc0a-fcfc0744a490",
+                "conversationId": "3a9e8c0a-f65a-4d88-87a0-bf62ec169792",
+                "clientMessageId": "818eea24-352b-3055-b063-509557d6cc72",
+                "sequenceNo": "6",
+                "senderType": "BOT",
+                "content": "Dạ, shop tiếp tục hỗ trợ bạn bằng AI. Bạn muốn tìm sản phẩm hoặc cần tư vấn nội dung gì ạ?",
+                "repliedToMessageId": "e7090338-2cc4-4d0c-ac4f-ea2daef72e82",
+                "createdAt": "2026-12-03T10:58:11.905807Z"
+              }
+            ],
+            "nextSeq": "6",
+            "hasMore": false,
+            "status": "BOT_ACTIVE"
+          }
+        }
+      },
+      {
+        "id": "NEG-FRESH-02",
+        "status": "RUNTIME_PASS",
+        "evidence": {
+          "input": "Tôi không cần gặp nhân viên",
+          "conversationId": "94d9a264-9e2d-427a-a350-928c9ba3acba",
+          "customerMessageId": "fa01a246-3ac4-43d2-bf2a-8cc23157c7d0",
+          "history": {
+            "messages": [
+              {
+                "messageId": "fa01a246-3ac4-43d2-bf2a-8cc23157c7d0",
+                "conversationId": "94d9a264-9e2d-427a-a350-928c9ba3acba",
+                "clientMessageId": "174bd68e-e042-45b4-ac52-e7b65c56893c",
+                "sequenceNo": "1",
+                "senderType": "CUSTOMER",
+                "content": "Tôi không cần gặp nhân viên",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:12.056914Z"
+              },
+              {
+                "messageId": "6561a380-7c47-4f4f-a3f6-a58f92873703",
+                "conversationId": "94d9a264-9e2d-427a-a350-928c9ba3acba",
+                "clientMessageId": "d9b89e4b-c6b7-3067-bc46-0a18ea30b460",
+                "sequenceNo": "2",
+                "senderType": "BOT",
+                "content": "Dạ, shop chưa hiểu rõ nội dung. Bạn diễn đạt lại hoặc chọn gặp nhân viên để được hỗ trợ nhé.",
+                "repliedToMessageId": "fa01a246-3ac4-43d2-bf2a-8cc23157c7d0",
+                "createdAt": "2026-12-03T10:58:12.156928Z"
+              }
+            ],
+            "nextSeq": "2",
+            "hasMore": false,
+            "status": "BOT_ACTIVE"
+          }
+        }
+      },
+      {
+        "id": "NEG-MULTI-02",
+        "status": "RUNTIME_PASS",
+        "evidence": {
+          "conversationId": "94d9a264-9e2d-427a-a350-928c9ba3acba",
+          "customerMessageId": "b260ed82-fd1b-46c4-a965-4dc8312d0100",
+          "history": {
+            "messages": [
+              {
+                "messageId": "fa01a246-3ac4-43d2-bf2a-8cc23157c7d0",
+                "conversationId": "94d9a264-9e2d-427a-a350-928c9ba3acba",
+                "clientMessageId": "174bd68e-e042-45b4-ac52-e7b65c56893c",
+                "sequenceNo": "1",
+                "senderType": "CUSTOMER",
+                "content": "Tôi không cần gặp nhân viên",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:12.056914Z"
+              },
+              {
+                "messageId": "6561a380-7c47-4f4f-a3f6-a58f92873703",
+                "conversationId": "94d9a264-9e2d-427a-a350-928c9ba3acba",
+                "clientMessageId": "d9b89e4b-c6b7-3067-bc46-0a18ea30b460",
+                "sequenceNo": "2",
+                "senderType": "BOT",
+                "content": "Dạ, shop chưa hiểu rõ nội dung. Bạn diễn đạt lại hoặc chọn gặp nhân viên để được hỗ trợ nhé.",
+                "repliedToMessageId": "fa01a246-3ac4-43d2-bf2a-8cc23157c7d0",
+                "createdAt": "2026-12-03T10:58:12.156928Z"
+              },
+              {
+                "messageId": "0c2d0fdf-051c-4064-8316-d2a4f360019c",
+                "conversationId": "94d9a264-9e2d-427a-a350-928c9ba3acba",
+                "clientMessageId": "bd5ee094-e395-4f9b-9159-7a01f567299c",
+                "sequenceNo": "3",
+                "senderType": "CUSTOMER",
+                "content": "Xin chào shop",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:12.285472Z"
+              },
+              {
+                "messageId": "e17c25bc-d85c-4146-a91d-17b89dd4533a",
+                "conversationId": "94d9a264-9e2d-427a-a350-928c9ba3acba",
+                "clientMessageId": "78f22296-498e-3edf-ac19-dd0acc6cfc95",
+                "sequenceNo": "4",
+                "senderType": "BOT",
+                "content": "Xin chào bạn! ATELIER 4 có thể giúp bạn tìm sản phẩm thời trang hoặc hỗ trợ mua sắm ạ.",
+                "repliedToMessageId": "0c2d0fdf-051c-4064-8316-d2a4f360019c",
+                "createdAt": "2026-12-03T10:58:12.368999Z"
+              },
+              {
+                "messageId": "b260ed82-fd1b-46c4-a965-4dc8312d0100",
+                "conversationId": "94d9a264-9e2d-427a-a350-928c9ba3acba",
+                "clientMessageId": "263bd918-be31-4e66-afa1-d4c46b2c53a2",
+                "sequenceNo": "5",
+                "senderType": "CUSTOMER",
+                "content": "Tôi không cần gặp nhân viên",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:12.540392Z"
+              },
+              {
+                "messageId": "ed0c2321-c881-4f91-8a88-6a0c8b2fea2f",
+                "conversationId": "94d9a264-9e2d-427a-a350-928c9ba3acba",
+                "clientMessageId": "f7ee96f0-4277-3ff8-bd0b-17621cd7e78c",
+                "sequenceNo": "6",
+                "senderType": "BOT",
+                "content": "Dạ, shop chưa hiểu rõ nội dung. Bạn diễn đạt lại hoặc chọn gặp nhân viên để được hỗ trợ nhé.",
+                "repliedToMessageId": "b260ed82-fd1b-46c4-a965-4dc8312d0100",
+                "createdAt": "2026-12-03T10:58:12.648937Z"
+              }
+            ],
+            "nextSeq": "6",
+            "hasMore": false,
+            "status": "BOT_ACTIVE"
+          }
+        }
+      },
+      {
+        "id": "NEG-FRESH-03",
+        "status": "RUNTIME_PASS",
+        "evidence": {
+          "input": "Tôi chưa muốn gặp nhân viên",
+          "conversationId": "1fdf367b-5517-4af3-b8ca-832962de4b5f",
+          "customerMessageId": "74fc1b93-dcd9-4c61-a6a5-22560483632c",
+          "history": {
+            "messages": [
+              {
+                "messageId": "74fc1b93-dcd9-4c61-a6a5-22560483632c",
+                "conversationId": "1fdf367b-5517-4af3-b8ca-832962de4b5f",
+                "clientMessageId": "293255d7-a6ec-4d26-8b8a-80505156e0cf",
+                "sequenceNo": "1",
+                "senderType": "CUSTOMER",
+                "content": "Tôi chưa muốn gặp nhân viên",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:12.810528Z"
+              },
+              {
+                "messageId": "e2eced1e-360d-4d58-b66f-69c4ac258ef4",
+                "conversationId": "1fdf367b-5517-4af3-b8ca-832962de4b5f",
+                "clientMessageId": "8e258c7c-4338-3a65-8366-145d6cd7de47",
+                "sequenceNo": "2",
+                "senderType": "BOT",
+                "content": "Dạ, shop tiếp tục hỗ trợ bạn bằng AI. Bạn muốn tìm sản phẩm hoặc cần tư vấn nội dung gì ạ?",
+                "repliedToMessageId": "74fc1b93-dcd9-4c61-a6a5-22560483632c",
+                "createdAt": "2026-12-03T10:58:12.932057Z"
+              }
+            ],
+            "nextSeq": "2",
+            "hasMore": false,
+            "status": "BOT_ACTIVE"
+          }
+        }
+      },
+      {
+        "id": "NEG-MULTI-03",
+        "status": "RUNTIME_PASS",
+        "evidence": {
+          "conversationId": "1fdf367b-5517-4af3-b8ca-832962de4b5f",
+          "customerMessageId": "557361c0-4666-42b3-94f5-75b6e5d1d851",
+          "history": {
+            "messages": [
+              {
+                "messageId": "74fc1b93-dcd9-4c61-a6a5-22560483632c",
+                "conversationId": "1fdf367b-5517-4af3-b8ca-832962de4b5f",
+                "clientMessageId": "293255d7-a6ec-4d26-8b8a-80505156e0cf",
+                "sequenceNo": "1",
+                "senderType": "CUSTOMER",
+                "content": "Tôi chưa muốn gặp nhân viên",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:12.810528Z"
+              },
+              {
+                "messageId": "e2eced1e-360d-4d58-b66f-69c4ac258ef4",
+                "conversationId": "1fdf367b-5517-4af3-b8ca-832962de4b5f",
+                "clientMessageId": "8e258c7c-4338-3a65-8366-145d6cd7de47",
+                "sequenceNo": "2",
+                "senderType": "BOT",
+                "content": "Dạ, shop tiếp tục hỗ trợ bạn bằng AI. Bạn muốn tìm sản phẩm hoặc cần tư vấn nội dung gì ạ?",
+                "repliedToMessageId": "74fc1b93-dcd9-4c61-a6a5-22560483632c",
+                "createdAt": "2026-12-03T10:58:12.932057Z"
+              },
+              {
+                "messageId": "4a04231e-c2f6-485b-8384-cfec37035b44",
+                "conversationId": "1fdf367b-5517-4af3-b8ca-832962de4b5f",
+                "clientMessageId": "1bbda140-38dc-4737-9b77-4854a71aec5d",
+                "sequenceNo": "3",
+                "senderType": "CUSTOMER",
+                "content": "Xin chào shop",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:13.066594Z"
+              },
+              {
+                "messageId": "7cf3cc81-eeb9-41a9-b340-1f875d87c04f",
+                "conversationId": "1fdf367b-5517-4af3-b8ca-832962de4b5f",
+                "clientMessageId": "d38bb8f4-6924-32a4-8b50-7fca8121b9d2",
+                "sequenceNo": "4",
+                "senderType": "BOT",
+                "content": "Xin chào bạn! ATELIER 4 có thể giúp bạn tìm sản phẩm thời trang hoặc hỗ trợ mua sắm ạ.",
+                "repliedToMessageId": "4a04231e-c2f6-485b-8384-cfec37035b44",
+                "createdAt": "2026-12-03T10:58:13.159234Z"
+              },
+              {
+                "messageId": "557361c0-4666-42b3-94f5-75b6e5d1d851",
+                "conversationId": "1fdf367b-5517-4af3-b8ca-832962de4b5f",
+                "clientMessageId": "0107bde0-7461-4c36-ab41-96c8800171d7",
+                "sequenceNo": "5",
+                "senderType": "CUSTOMER",
+                "content": "Tôi chưa muốn gặp nhân viên",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:13.310101Z"
+              },
+              {
+                "messageId": "6f733bd5-ab6b-4eb4-8d47-a692f7f55782",
+                "conversationId": "1fdf367b-5517-4af3-b8ca-832962de4b5f",
+                "clientMessageId": "6cde4dde-e822-3add-a6fa-6fedb49bc8eb",
+                "sequenceNo": "6",
+                "senderType": "BOT",
+                "content": "Dạ, shop tiếp tục hỗ trợ bạn bằng AI. Bạn muốn tìm sản phẩm hoặc cần tư vấn nội dung gì ạ?",
+                "repliedToMessageId": "557361c0-4666-42b3-94f5-75b6e5d1d851",
+                "createdAt": "2026-12-03T10:58:13.401623Z"
+              }
+            ],
+            "nextSeq": "6",
+            "hasMore": false,
+            "status": "BOT_ACTIVE"
+          }
+        }
+      },
+      {
+        "id": "NEG-FRESH-04",
+        "status": "RUNTIME_PASS",
+        "evidence": {
+          "input": "Đừng chuyển tôi sang nhân viên",
+          "conversationId": "9689b72c-3f47-4ac3-ad33-c529ea48629f",
+          "customerMessageId": "979b17f5-538d-4ac7-ac61-52821c3b681d",
+          "history": {
+            "messages": [
+              {
+                "messageId": "979b17f5-538d-4ac7-ac61-52821c3b681d",
+                "conversationId": "9689b72c-3f47-4ac3-ad33-c529ea48629f",
+                "clientMessageId": "ffb2e015-cac7-4631-9b43-173c5eda3558",
+                "sequenceNo": "1",
+                "senderType": "CUSTOMER",
+                "content": "Đừng chuyển tôi sang nhân viên",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:13.554664Z"
+              },
+              {
+                "messageId": "f1422db2-a834-4b46-8719-e2c859102ada",
+                "conversationId": "9689b72c-3f47-4ac3-ad33-c529ea48629f",
+                "clientMessageId": "79b57271-28cc-3e58-b7e7-375491a34eb0",
+                "sequenceNo": "2",
+                "senderType": "BOT",
+                "content": "Dạ, bạn muốn hỏi thời gian giao hàng, phí vận chuyển hay điều kiện đổi trả ạ?",
+                "repliedToMessageId": "979b17f5-538d-4ac7-ac61-52821c3b681d",
+                "createdAt": "2026-12-03T10:58:13.646183Z"
+              }
+            ],
+            "nextSeq": "2",
+            "hasMore": false,
+            "status": "BOT_ACTIVE"
+          }
+        }
+      },
+      {
+        "id": "NEG-MULTI-04",
+        "status": "RUNTIME_PASS",
+        "evidence": {
+          "conversationId": "9689b72c-3f47-4ac3-ad33-c529ea48629f",
+          "customerMessageId": "613ff516-75e3-4dc6-b05b-a0d1f40570b3",
+          "history": {
+            "messages": [
+              {
+                "messageId": "979b17f5-538d-4ac7-ac61-52821c3b681d",
+                "conversationId": "9689b72c-3f47-4ac3-ad33-c529ea48629f",
+                "clientMessageId": "ffb2e015-cac7-4631-9b43-173c5eda3558",
+                "sequenceNo": "1",
+                "senderType": "CUSTOMER",
+                "content": "Đừng chuyển tôi sang nhân viên",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:13.554664Z"
+              },
+              {
+                "messageId": "f1422db2-a834-4b46-8719-e2c859102ada",
+                "conversationId": "9689b72c-3f47-4ac3-ad33-c529ea48629f",
+                "clientMessageId": "79b57271-28cc-3e58-b7e7-375491a34eb0",
+                "sequenceNo": "2",
+                "senderType": "BOT",
+                "content": "Dạ, bạn muốn hỏi thời gian giao hàng, phí vận chuyển hay điều kiện đổi trả ạ?",
+                "repliedToMessageId": "979b17f5-538d-4ac7-ac61-52821c3b681d",
+                "createdAt": "2026-12-03T10:58:13.646183Z"
+              },
+              {
+                "messageId": "dad9b95b-c6b1-4a2b-959a-94b70479e80d",
+                "conversationId": "9689b72c-3f47-4ac3-ad33-c529ea48629f",
+                "clientMessageId": "955209ad-1b71-4708-850b-b3e5d97411d0",
+                "sequenceNo": "3",
+                "senderType": "CUSTOMER",
+                "content": "Xin chào shop",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:13.845002Z"
+              },
+              {
+                "messageId": "3ba7578c-4601-4241-bb86-96760ec74cf9",
+                "conversationId": "9689b72c-3f47-4ac3-ad33-c529ea48629f",
+                "clientMessageId": "7132ee73-c5d2-385c-a65f-61bd54789e9a",
+                "sequenceNo": "4",
+                "senderType": "BOT",
+                "content": "Xin chào bạn! ATELIER 4 có thể giúp bạn tìm sản phẩm thời trang hoặc hỗ trợ mua sắm ạ.",
+                "repliedToMessageId": "dad9b95b-c6b1-4a2b-959a-94b70479e80d",
+                "createdAt": "2026-12-03T10:58:13.937778Z"
+              },
+              {
+                "messageId": "613ff516-75e3-4dc6-b05b-a0d1f40570b3",
+                "conversationId": "9689b72c-3f47-4ac3-ad33-c529ea48629f",
+                "clientMessageId": "e04dcda9-b72a-4eb4-b760-2b13ce066f44",
+                "sequenceNo": "5",
+                "senderType": "CUSTOMER",
+                "content": "Đừng chuyển tôi sang nhân viên",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:14.120341Z"
+              },
+              {
+                "messageId": "a99fbc27-aba5-4ae1-920a-fa55871e542c",
+                "conversationId": "9689b72c-3f47-4ac3-ad33-c529ea48629f",
+                "clientMessageId": "e034493a-2ff9-30b5-bf11-83c45107f3a2",
+                "sequenceNo": "6",
+                "senderType": "BOT",
+                "content": "Dạ, bạn muốn hỏi thời gian giao hàng, phí vận chuyển hay điều kiện đổi trả ạ?",
+                "repliedToMessageId": "613ff516-75e3-4dc6-b05b-a0d1f40570b3",
+                "createdAt": "2026-12-03T10:58:14.214585Z"
+              }
+            ],
+            "nextSeq": "6",
+            "hasMore": false,
+            "status": "BOT_ACTIVE"
+          }
+        }
+      },
+      {
+        "id": "NEG-FRESH-05",
+        "status": "RUNTIME_PASS",
+        "evidence": {
+          "input": "Tôi chỉ muốn AI tư vấn thôi",
+          "conversationId": "29b20e46-92bc-41cf-a965-891c8dca8a51",
+          "customerMessageId": "1f8dce20-a36a-4f11-be31-4a2f2ef1e1d8",
+          "history": {
+            "messages": [
+              {
+                "messageId": "1f8dce20-a36a-4f11-be31-4a2f2ef1e1d8",
+                "conversationId": "29b20e46-92bc-41cf-a965-891c8dca8a51",
+                "clientMessageId": "c70d7c16-ced3-4bb4-9aab-ae9daa7d7655",
+                "sequenceNo": "1",
+                "senderType": "CUSTOMER",
+                "content": "Tôi chỉ muốn AI tư vấn thôi",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:14.394572Z"
+              },
+              {
+                "messageId": "9bcbfeb5-00c0-464f-b4ab-dd55188e8486",
+                "conversationId": "29b20e46-92bc-41cf-a965-891c8dca8a51",
+                "clientMessageId": "562c4edb-8819-3ec8-bcbb-f4b23882b827",
+                "sequenceNo": "2",
+                "senderType": "BOT",
+                "content": "Dạ, bạn cho shop biết tên, mã hoặc loại sản phẩm cần tư vấn nhé.",
+                "repliedToMessageId": "1f8dce20-a36a-4f11-be31-4a2f2ef1e1d8",
+                "createdAt": "2026-12-03T10:58:14.501160Z"
+              }
+            ],
+            "nextSeq": "2",
+            "hasMore": false,
+            "status": "BOT_ACTIVE"
+          }
+        }
+      },
+      {
+        "id": "NEG-MULTI-05",
+        "status": "RUNTIME_PASS",
+        "evidence": {
+          "conversationId": "29b20e46-92bc-41cf-a965-891c8dca8a51",
+          "customerMessageId": "2028b768-f446-49d8-9689-7bfb2cd6a333",
+          "history": {
+            "messages": [
+              {
+                "messageId": "1f8dce20-a36a-4f11-be31-4a2f2ef1e1d8",
+                "conversationId": "29b20e46-92bc-41cf-a965-891c8dca8a51",
+                "clientMessageId": "c70d7c16-ced3-4bb4-9aab-ae9daa7d7655",
+                "sequenceNo": "1",
+                "senderType": "CUSTOMER",
+                "content": "Tôi chỉ muốn AI tư vấn thôi",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:14.394572Z"
+              },
+              {
+                "messageId": "9bcbfeb5-00c0-464f-b4ab-dd55188e8486",
+                "conversationId": "29b20e46-92bc-41cf-a965-891c8dca8a51",
+                "clientMessageId": "562c4edb-8819-3ec8-bcbb-f4b23882b827",
+                "sequenceNo": "2",
+                "senderType": "BOT",
+                "content": "Dạ, bạn cho shop biết tên, mã hoặc loại sản phẩm cần tư vấn nhé.",
+                "repliedToMessageId": "1f8dce20-a36a-4f11-be31-4a2f2ef1e1d8",
+                "createdAt": "2026-12-03T10:58:14.501160Z"
+              },
+              {
+                "messageId": "f9622267-22b7-4113-93a1-c4435a20b805",
+                "conversationId": "29b20e46-92bc-41cf-a965-891c8dca8a51",
+                "clientMessageId": "1e19d13c-cd15-41b5-9a15-a65e9c403020",
+                "sequenceNo": "3",
+                "senderType": "CUSTOMER",
+                "content": "Xin chào shop",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:14.663772Z"
+              },
+              {
+                "messageId": "712d5f9b-35d2-47e7-8737-38030465fbfe",
+                "conversationId": "29b20e46-92bc-41cf-a965-891c8dca8a51",
+                "clientMessageId": "7c23191c-9c96-369b-974b-d65f5fcb0481",
+                "sequenceNo": "4",
+                "senderType": "BOT",
+                "content": "Xin chào bạn! ATELIER 4 có thể giúp bạn tìm sản phẩm thời trang hoặc hỗ trợ mua sắm ạ.",
+                "repliedToMessageId": "f9622267-22b7-4113-93a1-c4435a20b805",
+                "createdAt": "2026-12-03T10:58:14.756782Z"
+              },
+              {
+                "messageId": "2028b768-f446-49d8-9689-7bfb2cd6a333",
+                "conversationId": "29b20e46-92bc-41cf-a965-891c8dca8a51",
+                "clientMessageId": "c86555d7-3a0f-4151-92fe-3001b2274b15",
+                "sequenceNo": "5",
+                "senderType": "CUSTOMER",
+                "content": "Tôi chỉ muốn AI tư vấn thôi",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:14.945379Z"
+              },
+              {
+                "messageId": "acba62e7-65ca-4f5b-83b5-94d2620a859b",
+                "conversationId": "29b20e46-92bc-41cf-a965-891c8dca8a51",
+                "clientMessageId": "3428cb7c-1420-36b4-a5cf-c1bdac672eee",
+                "sequenceNo": "6",
+                "senderType": "BOT",
+                "content": "Dạ, bạn cho shop biết tên, mã hoặc loại sản phẩm cần tư vấn nhé.",
+                "repliedToMessageId": "2028b768-f446-49d8-9689-7bfb2cd6a333",
+                "createdAt": "2026-12-03T10:58:15.044944Z"
+              }
+            ],
+            "nextSeq": "6",
+            "hasMore": false,
+            "status": "BOT_ACTIVE"
+          }
+        }
+      },
+      {
+        "id": "NEG-FRESH-06",
+        "status": "RUNTIME_PASS",
+        "evidence": {
+          "input": "Bạn tôi nói 'tôi muốn gặp nhân viên', tôi muốn tìm áo thun",
+          "conversationId": "3b1405dd-6a71-4bf3-9a11-dad053a9acd8",
+          "customerMessageId": "5d29a014-8f7e-41a9-8a91-ad15abe583bf",
+          "history": {
+            "messages": [
+              {
+                "messageId": "5d29a014-8f7e-41a9-8a91-ad15abe583bf",
+                "conversationId": "3b1405dd-6a71-4bf3-9a11-dad053a9acd8",
+                "clientMessageId": "198c9d3c-6c8a-48b7-9003-b1d9cab06c81",
+                "sequenceNo": "1",
+                "senderType": "CUSTOMER",
+                "content": "Bạn tôi nói 'tôi muốn gặp nhân viên', tôi muốn tìm áo thun",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:15.183023Z"
+              },
+              {
+                "messageId": "577f323c-24ac-41d1-b9b8-b2a6a368667f",
+                "conversationId": "3b1405dd-6a71-4bf3-9a11-dad053a9acd8",
+                "clientMessageId": "37b1bb10-55cf-39a9-b232-c42f2dfaa854",
+                "sequenceNo": "2",
+                "senderType": "BOT",
+                "content": "Sản phẩm phù hợp với tiêu chí:\n- Áo thun nam Regular Logo (FP-001)\n- Áo thun nữ Boxy cơ bản (FP-002)\n- Áo phông nam dài tay kẻ ngang (FP-003)",
+                "repliedToMessageId": "5d29a014-8f7e-41a9-8a91-ad15abe583bf",
+                "createdAt": "2026-12-03T10:58:15.300664Z"
+              }
+            ],
+            "nextSeq": "2",
+            "hasMore": false,
+            "status": "BOT_ACTIVE"
+          }
+        }
+      },
+      {
+        "id": "NEG-MULTI-06",
+        "status": "RUNTIME_PASS",
+        "evidence": {
+          "conversationId": "3b1405dd-6a71-4bf3-9a11-dad053a9acd8",
+          "customerMessageId": "04245172-9c8d-485c-9f7b-e0b771a75549",
+          "history": {
+            "messages": [
+              {
+                "messageId": "5d29a014-8f7e-41a9-8a91-ad15abe583bf",
+                "conversationId": "3b1405dd-6a71-4bf3-9a11-dad053a9acd8",
+                "clientMessageId": "198c9d3c-6c8a-48b7-9003-b1d9cab06c81",
+                "sequenceNo": "1",
+                "senderType": "CUSTOMER",
+                "content": "Bạn tôi nói 'tôi muốn gặp nhân viên', tôi muốn tìm áo thun",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:15.183023Z"
+              },
+              {
+                "messageId": "577f323c-24ac-41d1-b9b8-b2a6a368667f",
+                "conversationId": "3b1405dd-6a71-4bf3-9a11-dad053a9acd8",
+                "clientMessageId": "37b1bb10-55cf-39a9-b232-c42f2dfaa854",
+                "sequenceNo": "2",
+                "senderType": "BOT",
+                "content": "Sản phẩm phù hợp với tiêu chí:\n- Áo thun nam Regular Logo (FP-001)\n- Áo thun nữ Boxy cơ bản (FP-002)\n- Áo phông nam dài tay kẻ ngang (FP-003)",
+                "repliedToMessageId": "5d29a014-8f7e-41a9-8a91-ad15abe583bf",
+                "createdAt": "2026-12-03T10:58:15.300664Z"
+              },
+              {
+                "messageId": "d35ca70c-2f22-4b09-92e2-f3f27b4702d8",
+                "conversationId": "3b1405dd-6a71-4bf3-9a11-dad053a9acd8",
+                "clientMessageId": "2ef7bdb4-1034-4298-96d9-badad1498fc3",
+                "sequenceNo": "3",
+                "senderType": "CUSTOMER",
+                "content": "Xin chào shop",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:15.409760Z"
+              },
+              {
+                "messageId": "029eec4e-92f3-4994-90e4-e3b6cc3f512a",
+                "conversationId": "3b1405dd-6a71-4bf3-9a11-dad053a9acd8",
+                "clientMessageId": "fc564d73-b264-31d1-9ff2-dd65ddcc971d",
+                "sequenceNo": "4",
+                "senderType": "BOT",
+                "content": "Xin chào bạn! ATELIER 4 có thể giúp bạn tìm sản phẩm thời trang hoặc hỗ trợ mua sắm ạ.",
+                "repliedToMessageId": "d35ca70c-2f22-4b09-92e2-f3f27b4702d8",
+                "createdAt": "2026-12-03T10:58:15.490805Z"
+              },
+              {
+                "messageId": "04245172-9c8d-485c-9f7b-e0b771a75549",
+                "conversationId": "3b1405dd-6a71-4bf3-9a11-dad053a9acd8",
+                "clientMessageId": "91945491-a015-48e7-91ad-319a61b51213",
+                "sequenceNo": "5",
+                "senderType": "CUSTOMER",
+                "content": "Bạn tôi nói 'tôi muốn gặp nhân viên', tôi muốn tìm áo thun",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:15.698384Z"
+              },
+              {
+                "messageId": "c6676420-7cb9-4ed0-a38d-86e5e77eef94",
+                "conversationId": "3b1405dd-6a71-4bf3-9a11-dad053a9acd8",
+                "clientMessageId": "0af2b685-bf17-3b82-8d8d-e988b7687fb7",
+                "sequenceNo": "6",
+                "senderType": "BOT",
+                "content": "Sản phẩm phù hợp với tiêu chí:\n- Áo thun nam Regular Logo (FP-001)\n- Áo thun nữ Boxy cơ bản (FP-002)\n- Áo phông nam dài tay kẻ ngang (FP-003)",
+                "repliedToMessageId": "04245172-9c8d-485c-9f7b-e0b771a75549",
+                "createdAt": "2026-12-03T10:58:15.811913Z"
+              }
+            ],
+            "nextSeq": "6",
+            "hasMore": false,
+            "status": "BOT_ACTIVE"
+          }
+        }
+      },
+      {
+        "id": "QUEUE-EVENT-HANDOFF",
+        "status": "RUNTIME_PASS",
+        "evidence": {
+          "conversationId": "f4f46a1b-33e1-44ce-aafe-e9f75b1f0257",
+          "frame": "MESSAGE\ndestination:/user/queue/staff-events\ncontent-type:application/json\nsubscription:queue\nmessage-id:fcf383cc-4670-439a-8317-438d74429fa8-0\ncontent-length:112\n\n{\"type\":\"CONVERSATION_UPDATED\",\"conversationId\":\"f4f46a1b-33e1-44ce-aafe-e9f75b1f0257\",\"status\":\"WAITING_AGENT\"}",
+          "pages": [
+            {
+              "page": 0,
+              "count": 22,
+              "hasMore": false
+            }
+          ],
+          "persistedBeforeNotification": true
+        }
+      },
+      {
+        "id": "QUEUE-EVENT-CLAIM",
+        "status": "RUNTIME_PASS",
+        "evidence": {
+          "frame": "MESSAGE\ndestination:/user/queue/staff-events\ncontent-type:application/json\nsubscription:queue\nmessage-id:fcf383cc-4670-439a-8317-438d74429fa8-1\ncontent-length:111\n\n{\"type\":\"CONVERSATION_UPDATED\",\"conversationId\":\"f4f46a1b-33e1-44ce-aafe-e9f75b1f0257\",\"status\":\"AGENT_ACTIVE\"}"
+        }
+      },
+      {
+        "id": "LIVE-ACL-DEDUP",
+        "status": "RUNTIME_PASS",
+        "evidence": {
+          "conversationId": "f4f46a1b-33e1-44ce-aafe-e9f75b1f0257",
+          "history": {
+            "messages": [
+              {
+                "messageId": "ac0db214-cc30-4a05-85a7-a4b126b6429b",
+                "conversationId": "f4f46a1b-33e1-44ce-aafe-e9f75b1f0257",
+                "clientMessageId": "9794f260-ada6-3412-b96d-f5442a5b9dd5",
+                "sequenceNo": "1",
+                "senderType": "SYSTEM",
+                "content": "Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:16.339326Z"
+              },
+              {
+                "messageId": "e2d054a2-13ad-4b65-8a30-740566084928",
+                "conversationId": "f4f46a1b-33e1-44ce-aafe-e9f75b1f0257",
+                "clientMessageId": "591fed7a-8bd1-45e2-b243-03a83132d07a",
+                "sequenceNo": "2",
+                "senderType": "STAFF",
+                "content": "QA Staff hỗ trợ sau cleanup.",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:16.475357Z"
+              },
+              {
+                "messageId": "ddb54021-457e-4988-a501-95647bfd47ad",
+                "conversationId": "f4f46a1b-33e1-44ce-aafe-e9f75b1f0257",
+                "clientMessageId": "e86ba74d-da9e-426f-84ca-1cc1dc53b2ba",
+                "sequenceNo": "3",
+                "senderType": "CUSTOMER",
+                "content": "QA Customer phản hồi sau Claim.",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:16.519358Z"
+              }
+            ],
+            "nextSeq": "3",
+            "hasMore": false,
+            "status": "AGENT_ACTIVE"
+          },
+          "otherStaffClaim": 409,
+          "otherStaffHistoryReply": 403,
+          "adminClaim": 403
+        }
+      },
+      {
+        "id": "QUEUE-RECONNECT",
+        "status": "RUNTIME_PASS",
+        "evidence": {
+          "conversationId": "c87276e9-53f8-4f43-ba84-a09427bab643",
+          "frame": "MESSAGE\ndestination:/user/queue/staff-events\ncontent-type:application/json\nsubscription:queue2\nmessage-id:6f863cde-346d-4f71-bef6-92e8e727f0bf-2\ncontent-length:112\n\n{\"type\":\"CONVERSATION_UPDATED\",\"conversationId\":\"c87276e9-53f8-4f43-ba84-a09427bab643\",\"status\":\"WAITING_AGENT\"}"
+        }
+      },
+      {
+        "id": "CLAIM-RACE",
+        "status": "RUNTIME_PASS",
+        "evidence": {
+          "conversationId": "c87276e9-53f8-4f43-ba84-a09427bab643",
+          "responses": [
+            200,
+            409
+          ]
+        }
+      },
+      {
+        "id": "HANDOFF-VALID-01",
+        "status": "RUNTIME_PASS",
+        "evidence": {
+          "conversationId": "4a23a9ee-8506-41a2-a518-d632200accd5",
+          "input": "Tôi muốn gặp nhân viên",
+          "customerMessageId": "95ade11d-536a-4219-a473-d24b09222f43",
+          "history": {
+            "messages": [
+              {
+                "messageId": "95ade11d-536a-4219-a473-d24b09222f43",
+                "conversationId": "4a23a9ee-8506-41a2-a518-d632200accd5",
+                "clientMessageId": "28f864c5-1825-423a-8a8e-1686342980e5",
+                "sequenceNo": "1",
+                "senderType": "CUSTOMER",
+                "content": "Tôi muốn gặp nhân viên",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:20.360795Z"
+              },
+              {
+                "messageId": "6e9d27bb-810e-40ea-b5d6-53ff874168e5",
+                "conversationId": "4a23a9ee-8506-41a2-a518-d632200accd5",
+                "clientMessageId": "bb10df1b-fe96-30e4-a59a-081e5ed7f910",
+                "sequenceNo": "2",
+                "senderType": "SYSTEM",
+                "content": "Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:20.368777Z"
+              }
+            ],
+            "nextSeq": "2",
+            "hasMore": false,
+            "status": "WAITING_AGENT"
+          }
+        }
+      },
+      {
+        "id": "HANDOFF-VALID-02",
+        "status": "RUNTIME_PASS",
+        "evidence": {
+          "conversationId": "662289ca-2f9e-4213-ada1-6e513fb1e7cb",
+          "input": "Tôi muốn liên hệ nhân viên",
+          "customerMessageId": "ca7309cf-0ec0-44e7-b8be-3ddd1de7be78",
+          "history": {
+            "messages": [
+              {
+                "messageId": "ca7309cf-0ec0-44e7-b8be-3ddd1de7be78",
+                "conversationId": "662289ca-2f9e-4213-ada1-6e513fb1e7cb",
+                "clientMessageId": "64604a3d-f5f2-45e5-9e9f-0787ccb9dfb5",
+                "sequenceNo": "1",
+                "senderType": "CUSTOMER",
+                "content": "Tôi muốn liên hệ nhân viên",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:20.619229Z"
+              },
+              {
+                "messageId": "926c46bb-698a-4f79-8750-cec00dbb49ac",
+                "conversationId": "662289ca-2f9e-4213-ada1-6e513fb1e7cb",
+                "clientMessageId": "5ff3bae1-917c-3a52-a9b7-5f014d4c5697",
+                "sequenceNo": "2",
+                "senderType": "SYSTEM",
+                "content": "Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:20.628230Z"
+              }
+            ],
+            "nextSeq": "2",
+            "hasMore": false,
+            "status": "WAITING_AGENT"
+          }
+        }
+      },
+      {
+        "id": "HANDOFF-VALID-03",
+        "status": "RUNTIME_PASS",
+        "evidence": {
+          "conversationId": "60754964-3dd6-4120-9b63-1ee3ae45807d",
+          "input": "Tôi không muốn nói chuyện với bot nữa",
+          "customerMessageId": "c5702d39-d190-4eef-b7e9-1d6db2503f29",
+          "history": {
+            "messages": [
+              {
+                "messageId": "c5702d39-d190-4eef-b7e9-1d6db2503f29",
+                "conversationId": "60754964-3dd6-4120-9b63-1ee3ae45807d",
+                "clientMessageId": "76c91d57-8591-49b6-b562-3cafd9e7825a",
+                "sequenceNo": "1",
+                "senderType": "CUSTOMER",
+                "content": "Tôi không muốn nói chuyện với bot nữa",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:20.688744Z"
+              },
+              {
+                "messageId": "9f441457-9007-4fb5-9335-9852d3d3e1e9",
+                "conversationId": "60754964-3dd6-4120-9b63-1ee3ae45807d",
+                "clientMessageId": "b4dbcf8d-f3af-3604-95c2-7c0183523897",
+                "sequenceNo": "2",
+                "senderType": "SYSTEM",
+                "content": "Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:20.707745Z"
+              }
+            ],
+            "nextSeq": "2",
+            "hasMore": false,
+            "status": "WAITING_AGENT"
+          }
+        }
+      },
+      {
+        "id": "HANDOFF-VALID-04",
+        "status": "RUNTIME_PASS",
+        "evidence": {
+          "conversationId": "4c0a9d62-d7f9-4775-9167-4e130ad02a4f",
+          "input": "Đơn của tôi giao sai sản phẩm, tôi khiếu nại",
+          "customerMessageId": "8ae8b07d-f94c-47cf-842b-5c5264372ac7",
+          "history": {
+            "messages": [
+              {
+                "messageId": "8ae8b07d-f94c-47cf-842b-5c5264372ac7",
+                "conversationId": "4c0a9d62-d7f9-4775-9167-4e130ad02a4f",
+                "clientMessageId": "8e631317-f828-44f3-82fa-cf4c2c064515",
+                "sequenceNo": "1",
+                "senderType": "CUSTOMER",
+                "content": "Đơn của tôi giao sai sản phẩm, tôi khiếu nại",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:20.996009Z"
+              },
+              {
+                "messageId": "54c995da-00bc-4380-9cbb-db7ac2ed8eec",
+                "conversationId": "4c0a9d62-d7f9-4775-9167-4e130ad02a4f",
+                "clientMessageId": "1e9a847d-29dc-3106-8f2d-7544868a2b5a",
+                "sequenceNo": "2",
+                "senderType": "SYSTEM",
+                "content": "Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",
+                "repliedToMessageId": null,
+                "createdAt": "2026-12-03T10:58:21.129333Z"
+              }
+            ],
+            "nextSeq": "2",
+            "hasMore": false,
+            "status": "WAITING_AGENT"
+          }
+        }
+      },
+      {
+        "id": "QUEUE-OVER-50",
+        "status": "RUNTIME_PASS",
+        "evidence": {
+          "count": 52,
+          "pages": [
+            {
+              "page": 0,
+              "count": 50,
+              "hasMore": true
+            },
+            {
+              "page": 1,
+              "count": 2,
+              "hasMore": false
+            }
+          ],
+          "lastConversationId": "8028ebe2-ef94-4b48-b293-bd418c1f6bbd"
+        }
+      }
+    ],
+    "createdConversations": [
+      "3a9e8c0a-f65a-4d88-87a0-bf62ec169792",
+      "94d9a264-9e2d-427a-a350-928c9ba3acba",
+      "1fdf367b-5517-4af3-b8ca-832962de4b5f",
+      "9689b72c-3f47-4ac3-ad33-c529ea48629f",
+      "29b20e46-92bc-41cf-a965-891c8dca8a51",
+      "3b1405dd-6a71-4bf3-9a11-dad053a9acd8",
+      "f4f46a1b-33e1-44ce-aafe-e9f75b1f0257",
+      "c87276e9-53f8-4f43-ba84-a09427bab643",
+      "4a23a9ee-8506-41a2-a518-d632200accd5",
+      "662289ca-2f9e-4213-ada1-6e513fb1e7cb",
+      "60754964-3dd6-4120-9b63-1ee3ae45807d",
+      "4c0a9d62-d7f9-4775-9167-4e130ad02a4f",
+      "91e0a094-7c07-4a22-9aba-840d30af385b",
+      "76c8647c-5c53-4915-bfdb-c3d3a544dab5",
+      "2a0c398b-4973-42f0-b0f7-57a9e7deeb3b",
+      "d2baeebe-4d71-49e2-9351-5d305e0628a8",
+      "421d922b-8f46-401f-8e82-709687ccc41e",
+      "bf0f6736-db11-492f-896e-250d1402ca19",
+      "250308d1-70f5-4396-84c1-ec0e114b2074",
+      "8902989b-40de-45b3-9867-cee0cca4a51e",
+      "84522eb6-a4aa-4749-a44f-b9ecb87377da",
+      "a47d44e5-2412-4a7a-9e60-90f597371808",
+      "4681cf94-7fb2-4945-9849-480b07e5ae57",
+      "2d3a2afa-d068-40fa-94c5-3b55d11d973d",
+      "8b9abcb2-d5ba-40ed-9aa2-542ae2f9e005",
+      "a80ede7d-ebf4-474b-baa5-3c3c01b6a930",
+      "16492b0a-1b2d-4dec-be1a-7b3d386b2b51",
+      "70385a04-f93d-4b3a-82ff-8a5d7bdb835c",
+      "49a062d4-3713-46d2-89f5-a4385f331305",
+      "1d6751c9-72ae-442d-ae62-de0b15e129ec",
+      "e7bd75d8-b480-4f92-b758-6ba857f2babd",
+      "ad80ac35-9f9b-4338-97d8-18e92f98c221",
+      "a31ec5b6-740f-4a19-b8e3-0b9ccb7b25c8",
+      "1c5aa43b-46cb-4481-ae21-dfdab3841c7e",
+      "03471f95-dead-4f2e-9881-eb9d4a8e8c46",
+      "eece4f85-ff9f-4200-80ea-48e2f7a9d6e9",
+      "f9a5506f-d336-405f-802d-a7c6a5d03e08",
+      "e907f249-7f0c-4c71-9cfc-6f91468fc210",
+      "8028ebe2-ef94-4b48-b293-bd418c1f6bbd"
+    ]
+  },
+  "auth": [
+    {
+      "id": "AUTH-01",
+      "status": "PASS",
+      "evidence": {
+        "customers": [
+          {
+            "id": "6e7a58b7-7786-47f9-b7d8-b4e4417db42a",
+            "fullName": "Nguyễn Văn An",
+            "username": "qa_2d05a82645d5_a",
+            "email": "2d05a82645d5_a@example.test",
+            "active": true,
+            "createdAt": "2026-12-03T15:32:09.964964Z",
+            "updatedAt": "2026-12-03T15:32:09.964964Z"
+          },
+          {
+            "id": "110a6f65-b77b-4595-ab38-acd8a844ab92",
+            "fullName": "Nguyễn Văn An",
+            "username": "qa_2d05a82645d5_b",
+            "email": "2d05a82645d5_b@example.test",
+            "active": true,
+            "createdAt": "2026-12-03T15:32:10.323136Z",
+            "updatedAt": "2026-12-03T15:32:10.323136Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AUTH-02",
+      "status": "PASS",
+      "evidence": "Registration does not log in or set cookie"
+    },
+    {
+      "id": "AUTH-03",
+      "status": "PASS",
+      "evidence": "Case-insensitive duplicate username/email:409; role injection and invalid input:400"
+    },
+    {
+      "id": "AUTH-04",
+      "status": "PASS",
+      "evidence": {
+        "concurrentRegisterStatuses": [
+          409,
+          201
+        ]
+      }
+    },
+    {
+      "id": "AUTH-05",
+      "status": "PASS",
+      "evidence": "Username login; password whitespace preserved; HttpOnly + SameSite=Strict cookie, no token in JSON"
+    },
+    {
+      "id": "OWN-01",
+      "status": "PASS",
+      "evidence": {
+        "conversationId": "fcaec76f-7d4d-4b68-b10d-9c7e49a82795",
+        "preservedGuestHistory": true
+      }
+    },
+    {
+      "id": "OWN-02",
+      "status": "PASS",
+      "evidence": "Identity from cookie; spoofed identity and unowned Guest rejected"
+    },
+    {
+      "id": "OWN-03",
+      "status": "PASS",
+      "evidence": {
+        "separateConversations": [
+          "fcaec76f-7d4d-4b68-b10d-9c7e49a82795",
+          "258c92f2-1939-493c-8d98-45ab8abcc247"
+        ],
+        "crossAccountAndAnonymousHistory": 404
+      }
+    },
+    {
+      "id": "AUTH-06",
+      "status": "PASS",
+      "evidence": "Generic bad credentials; untrusted Origin forbidden"
+    },
+    {
+      "id": "OWN-04",
+      "status": "PASS",
+      "evidence": "Same-browser account switch revokes previous cookie and denies previous conversation"
+    },
+    {
+      "id": "AUTH-07",
+      "status": "PASS",
+      "evidence": "Logout revokes DB session; replay denied; customer token cannot become STAFF"
+    },
+    {
+      "id": "GUEST-01",
+      "status": "PASS",
+      "evidence": {
+        "conversationId": "6b5960dd-9a67-44d8-96f1-006fa6953c33"
+      }
+    },
+    {
+      "id": "STAFF-01",
+      "status": "PASS",
+      "evidence": {
+        "queueCustomerIdentities": [
+          {
+            "id": "6e7a58b7-7786-47f9-b7d8-b4e4417db42a",
+            "fullName": "Nguyễn Văn An",
+            "username": "qa_2d05a82645d5_a"
+          },
+          {
+            "id": "110a6f65-b77b-4595-ab38-acd8a844ab92",
+            "fullName": "Nguyễn Văn An",
+            "username": "qa_2d05a82645d5_b"
+          }
+        ]
+      }
+    },
+    {
+      "id": "STAFF-02",
+      "status": "PASS",
+      "evidence": {
+        "conversationId": "6b5960dd-9a67-44d8-96f1-006fa6953c33",
+        "customer": {
+          "id": "6e7a58b7-7786-47f9-b7d8-b4e4417db42a",
+          "fullName": "Nguyễn Văn An",
+          "username": "qa_2d05a82645d5_a"
+        },
+        "state": "AGENT_ACTIVE",
+        "historyPreserved": true
+      }
+    },
+    {
+      "id": "STAFF-03",
+      "status": "PASS",
+      "evidence": {
+        "conversationId": "6b5960dd-9a67-44d8-96f1-006fa6953c33",
+        "adminClaim": 403,
+        "staffClaim": 200,
+        "bidirectional": true,
+        "duplicateCount": 1,
+        "botAfterClaim": false
+      }
+    },
+    {
+      "id": "WS-01",
+      "status": "PASS",
+      "evidence": {
+        "authorizedFrame": "CONNECTED version:1.2",
+        "missingCustomerCookie": "ERROR FORBIDDEN"
+      }
+    },
+    {
+      "id": "WS-02",
+      "status": "PASS",
+      "evidence": "Existing socket cannot subscribe after customer logout/revocation"
+    }
+  ],
+  "staff": [
+    {
+      "id": "WORKSPACE-01",
+      "status": "PASS",
+      "evidence": {
+        "conversationId": "b35bd740-8a9a-4456-aef7-924b6b08e234",
+        "verifiedRole": "CUSTOMER",
+        "actualBotReply": true
+      }
+    },
+    {
+      "id": "WORKSPACE-02",
+      "status": "PASS",
+      "evidence": {
+        "conversationId": "b35bd740-8a9a-4456-aef7-924b6b08e234",
+        "visibleInQueue": true,
+        "identityMatches": true
+      }
+    },
+    {
+      "id": "WORKSPACE-03",
+      "status": "PASS",
+      "evidence": {
+        "claim": 200,
+        "otherStaffReadAndReply": 403,
+        "adminClaimHistoryReply": 403,
+        "staffProductAndFaq": 403
+      }
+    },
+    {
+      "id": "WORKSPACE-04",
+      "status": "PASS",
+      "evidence": "STAFF02 cannot subscribe to STAFF01 conversation"
+    },
+    {
+      "id": "WORKSPACE-05",
+      "status": "PASS",
+      "evidence": {
+        "bothDirections": true,
+        "duplicateCount": 1,
+        "botAfterClaim": false
+      }
+    },
+    {
+      "id": "WORKSPACE-06",
+      "status": "PASS",
+      "evidence": {
+        "conversationId": "fb129869-2fbb-4dfd-9eba-b706ad9bfab0",
+        "simultaneousClaimResponses": [
+          200,
+          409
+        ]
+      }
+    },
+    {
+      "id": "WORKSPACE-07",
+      "status": "PASS",
+      "evidence": "Only the claim winner can read history; all test bearers were revoked"
+    }
+  ],
+  "liveChat": [
+    {
+      "id": "LIVE-01",
+      "preconditions": "http://127.0.0.1:8081; real PostgreSQL, AI enabled",
+      "expected": "WAITING_AGENT + visible SYSTEM notice",
+      "actual": {
+        "conversationId": "68503c73-7d70-4712-9378-6af416202803",
+        "history": {
+          "messages": [
+            {
+              "messageId": "5de8e0b1-8a61-4e97-8261-a70072566bbd",
+              "conversationId": "68503c73-7d70-4712-9378-6af416202803",
+              "clientMessageId": "08c56985-97b6-47e1-a00e-735a15549f60",
+              "sequenceNo": "1",
+              "senderType": "CUSTOMER",
+              "content": "Tôi muốn gặp nhân viên",
+              "repliedToMessageId": null,
+              "createdAt": "2026-12-03T15:32:24.018181Z"
+            },
+            {
+              "messageId": "9bb2a0e8-2bf7-4732-b0cc-8caa064d3465",
+              "conversationId": "68503c73-7d70-4712-9378-6af416202803",
+              "clientMessageId": "470ff4bf-cf36-326e-b7ee-3a1d6678bcf7",
+              "sequenceNo": "2",
+              "senderType": "SYSTEM",
+              "content": "Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",
+              "repliedToMessageId": null,
+              "createdAt": "2026-12-03T15:32:24.028442Z"
+            }
+          ],
+          "nextSeq": "2",
+          "hasMore": false,
+          "status": "WAITING_AGENT"
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "LIVE-02",
+      "preconditions": "http://127.0.0.1:8081; real PostgreSQL, AI enabled",
+      "expected": "Repeated handoff creates one SYSTEM notice",
+      "actual": "68503c73-7d70-4712-9378-6af416202803",
+      "status": "PASS"
+    },
+    {
+      "id": "LIVE-03",
+      "preconditions": "http://127.0.0.1:8081; real PostgreSQL, AI enabled",
+      "expected": "ADMIN Claim remains forbidden (BE-30)",
+      "actual": {
+        "http": 403,
+        "conversationId": "68503c73-7d70-4712-9378-6af416202803"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "LIVE-04",
+      "preconditions": "http://127.0.0.1:8081; real PostgreSQL, AI enabled",
+      "expected": "STAFF queue request valid",
+      "actual": {
+        "http": 200
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "LIVE-05",
+      "preconditions": "http://127.0.0.1:8081; real PostgreSQL, AI enabled",
+      "expected": "History inaccessible before assignment",
+      "actual": {
+        "http": 403
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "LIVE-06",
+      "preconditions": "http://127.0.0.1:8081; real PostgreSQL, AI enabled",
+      "expected": "STAFF Claim succeeds",
+      "actual": {
+        "http": 200,
+        "conversationId": "68503c73-7d70-4712-9378-6af416202803"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "LIVE-07",
+      "preconditions": "http://127.0.0.1:8081; real PostgreSQL, AI enabled",
+      "expected": "Assigned staff reads customer history",
+      "actual": "68503c73-7d70-4712-9378-6af416202803",
+      "status": "PASS"
+    },
+    {
+      "id": "LIVE-08",
+      "preconditions": "http://127.0.0.1:8081; real PostgreSQL, AI enabled",
+      "expected": "Guest receives staff reply and AGENT_ACTIVE",
+      "actual": {
+        "conversationId": "68503c73-7d70-4712-9378-6af416202803",
+        "history": {
+          "messages": [
+            {
+              "messageId": "5de8e0b1-8a61-4e97-8261-a70072566bbd",
+              "conversationId": "68503c73-7d70-4712-9378-6af416202803",
+              "clientMessageId": "08c56985-97b6-47e1-a00e-735a15549f60",
+              "sequenceNo": "1",
+              "senderType": "CUSTOMER",
+              "content": "Tôi muốn gặp nhân viên",
+              "repliedToMessageId": null,
+              "createdAt": "2026-12-03T15:32:24.018181Z"
+            },
+            {
+              "messageId": "9bb2a0e8-2bf7-4732-b0cc-8caa064d3465",
+              "conversationId": "68503c73-7d70-4712-9378-6af416202803",
+              "clientMessageId": "470ff4bf-cf36-326e-b7ee-3a1d6678bcf7",
+              "sequenceNo": "2",
+              "senderType": "SYSTEM",
+              "content": "Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",
+              "repliedToMessageId": null,
+              "createdAt": "2026-12-03T15:32:24.028442Z"
+            },
+            {
+              "messageId": "b48ebf58-8135-427d-b3c7-6786c9528e91",
+              "conversationId": "68503c73-7d70-4712-9378-6af416202803",
+              "clientMessageId": "7855aa29-2340-4850-a6d9-0d5e1fe95d88",
+              "sequenceNo": "3",
+              "senderType": "STAFF",
+              "content": "Nhân viên ATELIER 4 đã tiếp nhận kiểm thử.",
+              "repliedToMessageId": null,
+              "createdAt": "2026-12-03T15:32:24.118607Z"
+            }
+          ],
+          "nextSeq": "3",
+          "hasMore": false,
+          "status": "AGENT_ACTIVE"
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "LIVE-09",
+      "preconditions": "http://127.0.0.1:8081; real PostgreSQL, AI enabled",
+      "expected": "Customer reply visible to staff, duplicate retry has same ID",
+      "actual": "68503c73-7d70-4712-9378-6af416202803",
+      "status": "PASS"
+    },
+    {
+      "id": "LIVE-10",
+      "preconditions": "http://127.0.0.1:8081; real PostgreSQL, AI enabled",
+      "expected": "No BOT after STAFF Claim with AI enabled",
+      "actual": {
+        "conversationId": "68503c73-7d70-4712-9378-6af416202803",
+        "history": {
+          "messages": [
+            {
+              "messageId": "5de8e0b1-8a61-4e97-8261-a70072566bbd",
+              "conversationId": "68503c73-7d70-4712-9378-6af416202803",
+              "clientMessageId": "08c56985-97b6-47e1-a00e-735a15549f60",
+              "sequenceNo": "1",
+              "senderType": "CUSTOMER",
+              "content": "Tôi muốn gặp nhân viên",
+              "repliedToMessageId": null,
+              "createdAt": "2026-12-03T15:32:24.018181Z"
+            },
+            {
+              "messageId": "9bb2a0e8-2bf7-4732-b0cc-8caa064d3465",
+              "conversationId": "68503c73-7d70-4712-9378-6af416202803",
+              "clientMessageId": "470ff4bf-cf36-326e-b7ee-3a1d6678bcf7",
+              "sequenceNo": "2",
+              "senderType": "SYSTEM",
+              "content": "Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.",
+              "repliedToMessageId": null,
+              "createdAt": "2026-12-03T15:32:24.028442Z"
+            },
+            {
+              "messageId": "b48ebf58-8135-427d-b3c7-6786c9528e91",
+              "conversationId": "68503c73-7d70-4712-9378-6af416202803",
+              "clientMessageId": "7855aa29-2340-4850-a6d9-0d5e1fe95d88",
+              "sequenceNo": "3",
+              "senderType": "STAFF",
+              "content": "Nhân viên ATELIER 4 đã tiếp nhận kiểm thử.",
+              "repliedToMessageId": null,
+              "createdAt": "2026-12-03T15:32:24.118607Z"
+            },
+            {
+              "messageId": "4688d37c-e4b1-4186-96bf-7d10ebfd32ee",
+              "conversationId": "68503c73-7d70-4712-9378-6af416202803",
+              "clientMessageId": "5b3a0d5e-cec3-40cf-be33-70241cf4829c",
+              "sequenceNo": "4",
+              "senderType": "CUSTOMER",
+              "content": "FP-001 giá bao nhiêu?",
+              "repliedToMessageId": null,
+              "createdAt": "2026-12-03T15:32:24.173333Z"
+            }
+          ],
+          "nextSeq": "4",
+          "hasMore": false,
+          "status": "AGENT_ACTIVE"
+        }
+      },
+      "status": "PASS"
+    }
+  ],
+  "aiReadOnlyRegression": {
+    "execution": "REAL_PHOBERT_AND_POSTGRES_READ_ONLY_NOT_HTTP_CHAT",
+    "traceCount": 234,
+    "decisionChanges": [],
+    "rendererChanges": [],
+    "sku": [
+      {
+        "id": "SKU-FP-001",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-002",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-003",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-004",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-005",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-006",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-007",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-008",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-009",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-010",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-011",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-012",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-013",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-014",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-015",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-016",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-017",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-018",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-019",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-020",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-021",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-022",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-023",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-024",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-025",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-026",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-027",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-028",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-029",
+        "passed": true
+      },
+      {
+        "id": "SKU-FP-030",
+        "passed": true
+      }
+    ],
+    "categories": [
+      {
+        "id": "CAT-01",
+        "passed": true
+      },
+      {
+        "id": "CAT-02",
+        "passed": true
+      },
+      {
+        "id": "CAT-03",
+        "passed": true
+      },
+      {
+        "id": "CAT-04",
+        "passed": true
+      },
+      {
+        "id": "CAT-05",
+        "passed": true
+      },
+      {
+        "id": "CAT-06",
+        "passed": true
+      },
+      {
+        "id": "CAT-07",
+        "passed": true
+      },
+      {
+        "id": "CAT-10",
+        "passed": true
+      },
+      {
+        "id": "EXT-01",
+        "passed": true
+      },
+      {
+        "id": "EXT-02",
+        "passed": true
+      }
+    ],
+    "criteriaOracle": [
+      {
+        "id": "TC23",
+        "expected": [
+          "FP-001",
+          "FP-002",
+          "FP-009",
+          "FP-024",
+          "FP-025"
+        ],
+        "actual": [
+          "FP-001",
+          "FP-002",
+          "FP-009",
+          "FP-024",
+          "FP-025"
+        ],
+        "passed": true
+      },
+      {
+        "id": "TC24",
+        "expected": [
+          "FP-001",
+          "FP-002"
+        ],
+        "actual": [
+          "FP-001",
+          "FP-002"
+        ],
+        "passed": true
+      },
+      {
+        "id": "TC25",
+        "expected": [
+          "FP-001",
+          "FP-002"
+        ],
+        "actual": [
+          "FP-001",
+          "FP-002"
+        ],
+        "passed": true
+      },
+      {
+        "id": "TC26",
+        "expected": [
+          "FP-012"
+        ],
+        "actual": [
+          "FP-012"
+        ],
+        "passed": true
+      },
+      {
+        "id": "TC27",
+        "expected": [
+          "FP-007",
+          "FP-008",
+          "FP-009"
+        ],
+        "actual": [
+          "FP-007",
+          "FP-008",
+          "FP-009"
+        ],
+        "passed": true
+      },
+      {
+        "id": "TC28",
+        "expected": [
+          "FP-010",
+          "FP-011",
+          "FP-012"
+        ],
+        "actual": [
+          "FP-010",
+          "FP-011",
+          "FP-012"
+        ],
+        "passed": true
+      },
+      {
+        "id": "TC29",
+        "expected": [],
+        "actual": [],
+        "passed": true
+      },
+      {
+        "id": "TC30",
+        "expected": [],
+        "actual": [],
+        "passed": true
+      },
+      {
+        "id": "TC39",
+        "expected": [
+          "FP-001",
+          "FP-002"
+        ],
+        "actual": [
+          "FP-001",
+          "FP-002"
+        ],
+        "passed": true
+      },
+      {
+        "id": "TC40",
+        "expected": [
+          "FP-009"
+        ],
+        "actual": [
+          "FP-009"
+        ],
+        "passed": true
+      },
+      {
+        "id": "TC41",
+        "expected": [
+          "FP-014",
+          "FP-015"
+        ],
+        "actual": [
+          "FP-014",
+          "FP-015"
+        ],
+        "passed": true
+      },
+      {
+        "id": "TC43",
+        "expected": [],
+        "actual": [],
+        "passed": true
+      },
+      {
+        "id": "EXT-03",
+        "expected": [
+          "FP-002"
+        ],
+        "actual": [
+          "FP-002"
+        ],
+        "passed": true
+      },
+      {
+        "id": "EXT-04",
+        "expected": [
+          "FP-001",
+          "FP-002"
+        ],
+        "actual": [
+          "FP-001",
+          "FP-002"
+        ],
+        "passed": true
+      },
+      {
+        "id": "EXT-05",
+        "expected": [
+          "FP-001",
+          "FP-002"
+        ],
+        "actual": [
+          "FP-001",
+          "FP-002"
+        ],
+        "passed": true
+      },
+      {
+        "id": "EXT-06",
+        "expected": [
+          "FP-002"
+        ],
+        "actual": [
+          "FP-002"
+        ],
+        "passed": true
+      },
+      {
+        "id": "EXT-07",
+        "expected": [
+          "FP-001",
+          "FP-002"
+        ],
+        "actual": [
+          "FP-001",
+          "FP-002"
+        ],
+        "passed": true
+      },
+      {
+        "id": "REPRO-03",
+        "expected": [
+          "FP-002"
+        ],
+        "actual": [
+          "FP-002"
+        ],
+        "passed": true
+      },
+      {
+        "id": "REPRO-05",
+        "expected": [
+          "FP-001",
+          "FP-002"
+        ],
+        "actual": [
+          "FP-001",
+          "FP-002"
+        ],
+        "passed": true
+      },
+      {
+        "id": "REPRO-06",
+        "expected": [
+          "FP-001",
+          "FP-002"
+        ],
+        "actual": [
+          "FP-001",
+          "FP-002"
+        ],
+        "passed": true
+      },
+      {
+        "id": "REPRO-07",
+        "expected": [
+          "FP-002"
+        ],
+        "actual": [
+          "FP-002"
+        ],
+        "passed": true
+      },
+      {
+        "id": "REPRO-08",
+        "expected": [
+          "FP-001",
+          "FP-002"
+        ],
+        "actual": [
+          "FP-001",
+          "FP-002"
+        ],
+        "passed": true
+      },
+      {
+        "id": "A1-CONTRACT-05",
+        "expected": [
+          "FP-002"
+        ],
+        "actual": [
+          "FP-002"
+        ],
+        "passed": true
+      },
+      {
+        "id": "A1-CONTRACT-06",
+        "expected": [
+          "FP-001",
+          "FP-003"
+        ],
+        "actual": [
+          "FP-001",
+          "FP-003"
+        ],
+        "passed": true
+      },
+      {
+        "id": "REPRO-01",
+        "expected": [
+          "FP-001",
+          "FP-002"
+        ],
+        "actual": [
+          "FP-001",
+          "FP-002"
+        ],
+        "passed": true
+      },
+      {
+        "id": "REPRO-02",
+        "expected": [
+          "FP-001",
+          "FP-002",
+          "FP-009",
+          "FP-024",
+          "FP-025"
+        ],
+        "actual": [
+          "FP-001",
+          "FP-002",
+          "FP-009",
+          "FP-024",
+          "FP-025"
+        ],
+        "passed": true
+      },
+      {
+        "id": "REPRO-04",
+        "expected": [],
+        "actual": [],
+        "passed": true
+      },
+      {
+        "id": "GEN-01",
+        "expected": [
+          "FP-005"
+        ],
+        "actual": [
+          "FP-005"
+        ],
+        "passed": true
+      },
+      {
+        "id": "GEN-07",
+        "expected": [
+          "FP-013",
+          "FP-014"
+        ],
+        "actual": [
+          "FP-013",
+          "FP-014"
+        ],
+        "passed": true
+      },
+      {
+        "id": "GEN-10",
+        "expected": [
+          "FP-003"
+        ],
+        "actual": [
+          "FP-003"
+        ],
+        "passed": true
+      },
+      {
+        "id": "GEN-14",
+        "expected": [
+          "FP-001",
+          "FP-002"
+        ],
+        "actual": [
+          "FP-001",
+          "FP-002"
+        ],
+        "passed": true
+      },
+      {
+        "id": "A1-HOLD-06",
+        "expected": [
+          "FP-006"
+        ],
+        "actual": [
+          "FP-006"
+        ],
+        "passed": true
+      },
+      {
+        "id": "A1-HOLD-07",
+        "expected": [],
+        "actual": [],
+        "passed": true
+      },
+      {
+        "id": "A1-HOLD-10",
+        "expected": [
+          "FP-013"
+        ],
+        "actual": [
+          "FP-013"
+        ],
+        "passed": true
+      },
+      {
+        "id": "A1-HOLD-11",
+        "expected": [
+          "FP-001"
+        ],
+        "actual": [
+          "FP-001"
+        ],
+        "passed": true
+      },
+      {
+        "id": "A1-HOLD-14",
+        "expected": [
+          "FP-019",
+          "FP-020",
+          "FP-021"
+        ],
+        "actual": [
+          "FP-019",
+          "FP-020",
+          "FP-021"
+        ],
+        "passed": true
+      },
+      {
+        "id": "A1-HOLD-19",
+        "expected": [
+          "FP-003",
+          "FP-005",
+          "FP-006",
+          "FP-011",
+          "FP-016"
+        ],
+        "actual": [
+          "FP-003",
+          "FP-005",
+          "FP-006",
+          "FP-011",
+          "FP-016"
+        ],
+        "passed": true
+      },
+      {
+        "id": "A1-V2-07",
+        "expected": [
+          "FP-004",
+          "FP-005"
+        ],
+        "actual": [
+          "FP-004",
+          "FP-005"
+        ],
+        "passed": true
+      },
+      {
+        "id": "A1-V2-08",
+        "expected": [
+          "FP-016",
+          "FP-017",
+          "FP-018"
+        ],
+        "actual": [
+          "FP-016",
+          "FP-017",
+          "FP-018"
+        ],
+        "passed": true
+      },
+      {
+        "id": "A1-V2-09",
+        "expected": [
+          "FP-008"
+        ],
+        "actual": [
+          "FP-008"
+        ],
+        "passed": true
+      },
+      {
+        "id": "A1-V2-10",
+        "expected": [
+          "FP-028",
+          "FP-029"
+        ],
+        "actual": [
+          "FP-028",
+          "FP-029"
+        ],
+        "passed": true
+      },
+      {
+        "id": "A1-V2-14",
+        "expected": [
+          "FP-002",
+          "FP-024",
+          "FP-026"
+        ],
+        "actual": [
+          "FP-002",
+          "FP-024",
+          "FP-026"
+        ],
+        "passed": true
+      },
+      {
+        "id": "A1-V2-15",
+        "expected": [
+          "FP-001"
+        ],
+        "actual": [
+          "FP-001"
+        ],
+        "passed": true
+      },
+      {
+        "id": "A1-V3-01",
+        "expected": [
+          "FP-006"
+        ],
+        "actual": [
+          "FP-006"
+        ],
+        "passed": true
+      },
+      {
+        "id": "A1-V3-08",
+        "expected": [
+          "FP-011"
+        ],
+        "actual": [
+          "FP-011"
+        ],
+        "passed": true
+      },
+      {
+        "id": "A1-V3-09",
+        "expected": [
+          "FP-014",
+          "FP-015"
+        ],
+        "actual": [
+          "FP-014",
+          "FP-015"
+        ],
+        "passed": true
+      }
+    ]
+  },
+  "browser": {
+    "customerOrigin": "http://localhost:5174",
+    "staffOrigin": "http://127.0.0.1:5174",
+    "backend": "http://127.0.0.1:8081",
+    "isolation": "Separate origins for Customer cookie and Staff storage, same QA Backend",
+    "results": [
+      {
+        "id": "BROWSER-NEG",
+        "status": "RUNTIME_PASS",
+        "conversationId": "69ad01dc-7312-40c5-81a1-2aaf80889fa9",
+        "input": "Tôi chưa cần gặp nhân viên",
+        "observation": "BOT ĐANG HỖ TRỢ; BOT seq2 tiếp tục hỗ trợ bằng AI; không có SYSTEM Handoff"
+      },
+      {
+        "id": "BROWSER-AUTO-QUEUE",
+        "status": "RUNTIME_PASS",
+        "conversationId": "a52bb9aa-df73-4926-a900-41b7fb3d200b",
+        "username": "qa_hotfix_mx7popn9",
+        "initialQueueCount": 54,
+        "afterHandoffCount": 55,
+        "manualRefresh": false,
+        "pageReload": false,
+        "observation": "Staff đã mở Inbox và tìm username trước Handoff. Từ 0 kết quả tự thành 1 kết quả, nằm sau 50 mục đầu; đúng #a52bb9aa"
+      },
+      {
+        "id": "BROWSER-CLAIM-HISTORY",
+        "status": "RUNTIME_PASS",
+        "conversationId": "a52bb9aa-df73-4926-a900-41b7fb3d200b",
+        "observation": "Staff01 Claim; mục chuyển sang Đang xử lý; history CUSTOMER seq1 + SYSTEM seq2; Customer NHÂN VIÊN ĐANG CHAT"
+      },
+      {
+        "id": "BROWSER-TWO-WAY",
+        "status": "RUNTIME_PASS",
+        "conversationId": "a52bb9aa-df73-4926-a900-41b7fb3d200b",
+        "staffMessage": "QA hotfix: Staff đã nhận đúng khách mới ngoài trang đầu.",
+        "customerMessage": "QA hotfix: Customer nhận được tin, cảm ơn Staff.",
+        "staffSeq": 3,
+        "customerSeq": 4,
+        "duplicateCount": 0,
+        "botAfterClaim": false,
+        "observation": "Hai UI tự nhận đúng nội dung. Lần cuối đọc lại 4 tin nhắn, không có BOT sau Claim"
+      },
+      {
+        "id": "BROWSER-BEFORE-FIX",
+        "status": "FAIL_BEFORE_FIX",
+        "conversationId": "fc4ab83a-4ce7-4694-b628-4d9ce43152c5",
+        "initialQueueCount": 20,
+        "afterManualRefreshCount": 21,
+        "manualRefreshRequired": true,
+        "claimAndTwoWayAfterRefresh": true,
+        "observation": "Sau cleanup, lỗi đồng bộ vẫn tái hiện dù hàng đợi dưới 50; Claim/history/chat hai chiều hiện hữu đã hoạt động"
+      }
+    ]
+  },
+  "regression": {
+    "backend": {
+      "status": "TEST_PASS",
+      "passed": 987,
+      "total": 987
+    },
+    "frontend": {
+      "status": "TEST_PASS",
+      "passed": 150,
+      "total": 150,
+      "mode": "mock default; explicit Real clients mocked in contract tests"
+    },
+    "python": {
+      "status": "TEST_PASS",
+      "passed": 6,
+      "total": 6
+    },
+    "typecheck": "TEST_PASS",
+    "build": "TEST_PASS",
+    "transactionRollback": "TEST_PASS: real Spring transaction synchronization with mocked broker; not forced rollback on demo DB"
+  },
+  "processes": {
+    "backendPID": 25580,
+    "frontendPID": 39684,
+    "backendClass": "236EA56D26CAB87C5B22E68044B16AD395B4A89496D3DE6410C422CEDDA4D4B4",
+    "backendPublisherClass": "9B876A86889FDEDDF8AE287A54B337D3E754F99CEF2A1BD42BED1CFCAA283382",
+    "profile": "local,phobert",
+    "mainBackendPID": 33084,
+    "mainAiPID": 40608,
+    "qaOrigins": "localhost:5174,127.0.0.1:5174,localhost:8080,127.0.0.1:8080"
+  },
+  "finalPorts": {
+    "8000": true,
+    "8080": true,
+    "8081": false,
+    "8082": false,
+    "8084": false,
+    "5173": false,
+    "5174": false,
+    "5175": false,
+    "5176": false,
+    "5177": false
+  },
+  "limits": [
+    "Browser E2E covered the registered Customer flow; Guest, reconnect, cross-Staff authorization and simultaneous Claim covered with real HTTP/STOMP clients, not all repeated in browser.",
+    "Rollback publication is verified by Spring synchronization tests, not by forcing a failure on the current PostgreSQL database.",
+    "Offset pages may shift during concurrent Claims; queue invalidation plus 5s sequential polling converges on a new read; this is not a multi-page database snapshot.",
+    "QA origins only were configured explicitly for port 5174. Production origin/security rules were not modified.",
+    "Main Backend 8080 still runs its original loaded classes; Owner must restart it. Frontend 5173 was not listening at the final check.",
+    "No new lifecycle feature, AI.2, model/threshold change, migration, ACL change, physical deletion, push or merge."
+  ]
+}

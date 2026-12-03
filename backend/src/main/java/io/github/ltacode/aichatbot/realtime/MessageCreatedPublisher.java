@@ -4,6 +4,8 @@ import io.github.ltacode.aichatbot.message.BotMessageCommitted;
 import io.github.ltacode.aichatbot.message.CustomerMessageStored;
 import io.github.ltacode.aichatbot.message.SenderType;
 import io.github.ltacode.aichatbot.message.StaffMessageCommitted;
+import io.github.ltacode.aichatbot.handoff.StaffQueueChanged;
+import io.github.ltacode.aichatbot.conversation.ConversationStatus;
 import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -45,6 +47,25 @@ class MessageCreatedPublisher {
         publish(event.conversationId(), event.messageId(), event.sequenceNo(), SenderType.STAFF);
     }
 
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    void queue(StaffQueueChanged event) {
+        String destination = "/queue/staff-events";
+        try {
+            var recipients = users.findSubscriptions(subscription -> ("/user" + destination).equals(subscription.getDestination()))
+                    .stream().map(subscription -> subscription.getSession().getUser().getName()).distinct().toList();
+            var notification = new QueueNotification("CONVERSATION_UPDATED", event.conversationId(), event.status());
+            for (String recipient : recipients) {
+                try {
+                    broker.convertAndSendToUser(recipient, destination, notification);
+                } catch (RuntimeException failure) {
+                    LOG.warn("Queue notification publication failed conversationId={}", event.conversationId());
+                }
+            }
+        } catch (RuntimeException failure) {
+            LOG.warn("Queue notification recipients unavailable conversationId={}", event.conversationId());
+        }
+    }
+
     private void publish(UUID conversationId, UUID messageId, long sequenceNo, SenderType senderType) {
         String destination = "/queue/conversations/" + conversationId + "/messages";
         String logicalDestination = "/user" + destination;
@@ -67,4 +88,5 @@ class MessageCreatedPublisher {
     }
 
     private record Notification(String type, UUID conversationId, UUID messageId, String sequenceNo, SenderType senderType) { }
+    private record QueueNotification(String type, UUID conversationId, ConversationStatus status) { }
 }

@@ -8,6 +8,8 @@ import io.github.ltacode.aichatbot.session.GuestPrincipal;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.ApplicationEventPublisher;
+import io.github.ltacode.aichatbot.handoff.StaffQueueChanged;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -33,6 +35,7 @@ class InternalHandoffServiceTest {
     @Mock private ConversationRepository conversations;
     @Mock private MessageRepository messages;
     @Mock private HandoffEventRepository audit;
+    @Mock private ApplicationEventPublisher events;
 
     @Test
     void guestHandoffThenWaitingReplayRequestsOnlyOneTransitionAndAudit() {
@@ -42,7 +45,7 @@ class InternalHandoffServiceTest {
                 .thenReturn(Optional.of(bot)).thenReturn(Optional.of(waiting));
         when(conversations.moveBotActiveToWaiting(CONVERSATION)).thenReturn(1);
         when(conversations.updateOwnedMessageSequence(CONVERSATION, OWNER.sessionId(), 1)).thenReturn(1);
-        var service = new InternalHandoffService(conversations, messages, audit);
+        var service = new InternalHandoffService(conversations, messages, audit, events);
 
         assertThat(service.requestGuest(CONVERSATION, OWNER)).isEqualTo(InternalHandoffService.GuestOutcome.ACCEPTED);
         assertThat(service.requestGuest(CONVERSATION, OWNER)).isEqualTo(InternalHandoffService.GuestOutcome.ACCEPTED);
@@ -53,6 +56,8 @@ class InternalHandoffServiceTest {
         verifyRequestedAudit("GUEST_REQUEST");
         verifyNoMoreInteractions(conversations);
         verifySystemNotice();
+        verify(events).publishEvent(new StaffQueueChanged(CONVERSATION, ConversationStatus.WAITING_AGENT));
+        verifyNoMoreInteractions(events);
     }
 
     @Test
@@ -65,7 +70,7 @@ class InternalHandoffServiceTest {
                 .thenReturn(true);
         when(conversations.moveBotActiveToWaiting(CONVERSATION)).thenReturn(1);
         when(conversations.updateOwnedMessageSequence(CONVERSATION, OWNER.sessionId(), 1)).thenReturn(1);
-        var service = new InternalHandoffService(conversations, messages, audit);
+        var service = new InternalHandoffService(conversations, messages, audit, events);
 
         assertThat(service.request(CONVERSATION, CUSTOMER_MESSAGE, "PRE_ML_HUMAN_SUPPORT_REQUESTED"))
                 .isEqualTo(InternalHandoffService.Outcome.COMMITTED);
@@ -76,6 +81,8 @@ class InternalHandoffServiceTest {
         verify(messages).existsByIdAndConversationIdAndSenderType(CUSTOMER_MESSAGE, CONVERSATION, SenderType.CUSTOMER);
         verifyRequestedAudit("PRE_ML_HUMAN_SUPPORT_REQUESTED");
         verifySystemNotice();
+        verify(events).publishEvent(new StaffQueueChanged(CONVERSATION, ConversationStatus.WAITING_AGENT));
+        verifyNoMoreInteractions(events);
         verifyNoMoreInteractions(conversations, messages);
     }
 
@@ -85,13 +92,13 @@ class InternalHandoffServiceTest {
                                                              InternalHandoffService.GuestOutcome outcome) {
         var snapshot = lockedGuestState(state);
         when(conversations.lockOwnedForSend(CONVERSATION, OWNER.sessionId())).thenReturn(Optional.of(snapshot));
-        var service = new InternalHandoffService(conversations, messages, audit);
+        var service = new InternalHandoffService(conversations, messages, audit, events);
 
         assertThat(service.requestGuest(CONVERSATION, OWNER)).isEqualTo(outcome);
 
         verify(conversations).lockOwnedForSend(CONVERSATION, OWNER.sessionId());
         verifyNoMoreInteractions(conversations);
-        verifyNoInteractions(messages, audit);
+        verifyNoInteractions(messages, audit, events);
     }
 
     private static ConversationRepository.SendState lockedGuestState(ConversationStatus status) {
@@ -125,10 +132,10 @@ class InternalHandoffServiceTest {
         when(state.getStatus()).thenReturn(status);
         when(conversations.lockForBotReply(CONVERSATION)).thenReturn(Optional.of(state));
         when(messages.existsByIdAndConversationIdAndSenderType(CUSTOMER_MESSAGE, CONVERSATION, SenderType.CUSTOMER)).thenReturn(true);
-        new InternalHandoffService(conversations, messages, audit).request(CONVERSATION, CUSTOMER_MESSAGE, "ML_CONNECTION_FAILURE");
+        new InternalHandoffService(conversations, messages, audit, events).request(CONVERSATION, CUSTOMER_MESSAGE, "ML_CONNECTION_FAILURE");
         verify(conversations).lockForBotReply(CONVERSATION);
         verify(messages).existsByIdAndConversationIdAndSenderType(CUSTOMER_MESSAGE, CONVERSATION, SenderType.CUSTOMER);
         verifyNoMoreInteractions(conversations, messages);
-        verifyNoInteractions(audit);
+        verifyNoInteractions(audit, events);
     }
 }

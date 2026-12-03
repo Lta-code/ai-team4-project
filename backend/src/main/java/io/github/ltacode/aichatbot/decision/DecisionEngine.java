@@ -49,12 +49,14 @@ final class DecisionEngine {
         if (!validAnalysis(analysis)) {
             return Optional.of(result(HANDOFF, INVALID_ML_ANALYSIS, intent, null));
         }
-        if (intent == Intent.COMPLAINT && SafetyOverrideRules.declinesHuman(SafetyOverrideRules.unquotedText(customerText))) {
-            return Optional.of(result(CLARIFY, HUMAN_SUPPORT_DECLINED, intent, null));
-        }
         return switch (intent) {
-            case PAYMENT_INFO, PROMOTION, ORDER_STATUS, COMPLAINT ->
-                    Optional.of(result(HANDOFF, UNSUPPORTED_INTENT, intent, null));
+            case PAYMENT_INFO, PROMOTION, ORDER_STATUS, COMPLAINT -> {
+                // Explicit safety/personal cases and ML failures have already been checked above.
+                // A misclassified refusal must not fall through to the unsupported-intent handoff.
+                yield SafetyOverrideRules.declinesHuman(SafetyOverrideRules.unquotedText(customerText))
+                        ? Optional.of(result(CLARIFY, HUMAN_SUPPORT_DECLINED, intent, null))
+                        : Optional.of(result(HANDOFF, UNSUPPORTED_INTENT, intent, null));
+            }
             case FALLBACK -> Optional.of(result(CLARIFY, MODEL_FALLBACK, intent, null));
             case GREETING, PRODUCT_INFO, PRODUCT_COMPARISON, PRODUCT_RECOMMENDATION, SHIPPING_INFO, RETURN_REFUND -> {
                 if (!threshold.accepts(analysis.confidence())) {

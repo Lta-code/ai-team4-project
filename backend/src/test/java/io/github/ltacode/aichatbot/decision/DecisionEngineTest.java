@@ -39,6 +39,20 @@ class DecisionEngineTest {
     private final DecisionEngine engine = new DecisionEngine(new DecisionThreshold(new BigDecimal("0.80")));
 
     @ParameterizedTest
+    @EnumSource(value = Intent.class, names = {"ORDER_STATUS", "PAYMENT_INFO", "PROMOTION", "COMPLAINT"})
+    void explicitHumanRefusalIsNotOverruledByAnUnsupportedModelIntent(Intent intent) {
+        for (String text : List.of("Tôi chưa cần gặp nhân viên", "Tôi chưa muốn gặp nhân viên",
+                "Tôi không cần gặp nhân viên", "Đừng chuyển tôi sang nhân viên")) {
+            assertDecision(engine.beforeLookup(text, analysis(intent, "0.97757")).orElseThrow(),
+                    CLARIFY, HUMAN_SUPPORT_DECLINED);
+        }
+        // A refusal must not hide a real personal complaint or a genuine ML failure.
+        assertThat(engine.beforeLookup("Tôi chưa cần gặp nhân viên. Đơn của tôi giao sai sản phẩm, tôi khiếu nại.",
+                analysis(intent, "0.99")).orElseThrow().decision()).isEqualTo(HANDOFF);
+        assertDecision(engine.beforeLookup("Tôi chưa cần gặp nhân viên", null).orElseThrow(), HANDOFF, ML_FAILURE);
+    }
+
+    @ParameterizedTest
     @CsvSource({"'Cho tôi gặp nhân viên.',GREETING,0.99,HUMAN_SUPPORT_REQUESTED",
             "'Tôi muốn nói chuyện với người thật.',PAYMENT_INFO,0,HUMAN_SUPPORT_REQUESTED",
             "'Đơn #123 chưa tới, chuyển tôi sang tư vấn viên. Tôi khiếu nại.',COMPLAINT,0.99,HUMAN_SUPPORT_REQUESTED",

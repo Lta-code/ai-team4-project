@@ -581,24 +581,30 @@ function createRealStaffApiClient(): StaffApiClient {
       session: StaffAuthSession,
       _stateFilter: ConversationState | 'ALL' = 'ALL'
     ): Promise<ConversationSummaryDto[]> {
-      const raw = await apiFetch<{ conversations?: unknown[] } | null>('/api/v1/staff/queue?page=0&pageSize=50', {
-        method: 'GET',
-        staffToken: session.token
-      });
-      if (!Array.isArray(raw?.conversations)) {
-        throw invalidStaffResponse('hàng chờ');
-      }
-      const list: ConversationSummaryDto[] = [];
-      for (const item of raw.conversations) {
-        const normalized = normalizeConversationSummary(item);
-        if (!normalized || !item || typeof item !== 'object'
-          || !('status' in item) || item.status !== 'WAITING_AGENT'
-          || !('createdAt' in item) || typeof item.createdAt !== 'string') {
+      const list = new Map<string, ConversationSummaryDto>();
+      // Backend bounds page to 0..999. Preserve its FIFO order and deduplicate page shifts.
+      for (let page = 0; page <= 999; page += 1) {
+        const raw = await apiFetch<{ conversations?: unknown[]; page: number; pageSize: number; hasMore: boolean } | null>(
+          `/api/v1/staff/queue?page=${page}&pageSize=50`, { method: 'GET', staffToken: session.token }
+        );
+        if (!Array.isArray(raw?.conversations) || raw.page !== page || raw.pageSize !== 50
+          || typeof raw.hasMore !== 'boolean' || raw.conversations.length > 50) {
           throw invalidStaffResponse('hàng chờ');
         }
-        list.push(normalized);
+        const previousSize = list.size;
+        for (const item of raw.conversations) {
+          const normalized = normalizeConversationSummary(item);
+          if (!normalized || !item || typeof item !== 'object'
+            || !('status' in item) || item.status !== 'WAITING_AGENT'
+            || !('createdAt' in item) || typeof item.createdAt !== 'string') {
+            throw invalidStaffResponse('hàng chờ');
+          }
+          list.set(normalized.id, normalized);
+        }
+        if (!raw.hasMore) return [...list.values()];
+        if (list.size === previousSize) throw invalidStaffResponse('phân trang hàng chờ');
       }
-      return list;
+      throw invalidStaffResponse('phân trang hàng chờ');
     },
 
     async getConversationDetail(

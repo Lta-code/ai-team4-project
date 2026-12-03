@@ -10,6 +10,7 @@ import io.github.ltacode.aichatbot.session.GuestPrincipal;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import org.springframework.context.annotation.Profile;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
@@ -23,12 +24,14 @@ public class InternalHandoffService {
     private final ConversationRepository conversations;
     private final MessageRepository messages;
     private final HandoffEventRepository audit;
+    private final ApplicationEventPublisher events;
 
     public InternalHandoffService(ConversationRepository conversations, MessageRepository messages,
-                                  HandoffEventRepository audit) {
+                                  HandoffEventRepository audit, ApplicationEventPublisher events) {
         this.conversations = conversations;
         this.messages = messages;
         this.audit = audit;
+        this.events = events;
     }
 
     @Transactional(timeout = 5, isolation = Isolation.READ_COMMITTED, propagation = Propagation.REQUIRES_NEW)
@@ -107,6 +110,7 @@ public class InternalHandoffService {
                 ? "Dạ, dịch vụ tư vấn tự động đang tạm thời gián đoạn. Shop đã chuyển yêu cầu của bạn đến nhân viên hỗ trợ ạ."
                 : "Dạ, yêu cầu của bạn đã được chuyển đến nhân viên tư vấn. Bạn vui lòng chờ shop hỗ trợ nhé.");
         messages.saveAndFlush(notice);
+        events.publishEvent(new StaffQueueChanged(conversationId, ConversationStatus.WAITING_AGENT));
     }
 
     public enum Outcome { COMMITTED, ALREADY_WAITING, STATE_SUPPRESSED, INVALID_SOURCE }

@@ -40,13 +40,32 @@ describe('INT-FE-P0.3B real Staff Queue / Claim / Reply contracts', () => {
     await expect(createStaffApiClient('real').getQueue(session)).rejects.toMatchObject({ httpStatus: 502 });
   });
 
+  it('loads every FIFO page so search includes a new customer beyond the first 50, without duplicates', async () => {
+    const first = Array.from({ length: 50 }, (_, n) => ({ conversationId: `queue-${n}`, status: 'WAITING_AGENT', createdAt }));
+    const last = { conversationId: 'new-customer', status: 'WAITING_AGENT', createdAt,
+      customer: { id, fullName: 'Khách mới', username: 'qa.new.customer' } };
+    respond({ conversations: first, page: 0, pageSize: 50, hasMore: true });
+    respond({ conversations: [first[49], last], page: 1, pageSize: 50, hasMore: false });
+    const rows = await createStaffApiClient('real').getQueue(session);
+    expect(rows).toHaveLength(51);
+    expect(rows.slice(0, 50).map(row => row.id)).toEqual(first.map(row => row.conversationId));
+    expect(rows[50].customer?.username).toBe('qa.new.customer');
+    expect(fetchMock.mock.calls[1][0]).toContain('page=1&pageSize=50');
+  });
+
+  it('rejects non-progressing pagination rather than hiding an incomplete queue', async () => {
+    respond({ conversations: [], page: 0, pageSize: 50, hasMore: true });
+    await expect(createStaffApiClient('real').getQueue(session)).rejects.toMatchObject({ httpStatus: 502 });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it('keeps distinct customer IDs/usernames for equal full names in the real queue', async () => {
     const customer = { id: staffId, fullName: 'Nguyễn Văn An', username: 'an.one' };
     respond({ conversations: [
       { conversationId: id, status: 'WAITING_AGENT', createdAt, customer },
       { conversationId: staffId, status: 'WAITING_AGENT', createdAt, customer: { ...customer, id, username: 'an.two' } },
       { conversationId: 'guest-demo-id', status: 'WAITING_AGENT', createdAt, customer: null }
-    ] });
+    ], page: 0, pageSize: 50, hasMore: false });
     const rows = await createStaffApiClient('real').getQueue(session);
     expect(rows[0].guestDisplayName).toBe(rows[1].guestDisplayName);
     expect(rows.map(row => row.customer?.username)).toEqual(['an.one', 'an.two', undefined]);
