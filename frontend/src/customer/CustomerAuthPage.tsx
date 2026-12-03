@@ -4,6 +4,7 @@ import hero from '../assets/auth-editorial.png';
 import { customerAuthApi, CustomerAuthError, type CustomerRegistration } from '../services/customerAuthApi';
 import { useCustomerAuth } from './CustomerAuth';
 import { navigateCustomer } from './CustomerPortal';
+import { roleRoutes } from '../services/authRoutes';
 
 export function validateRegistration(value: CustomerRegistration): Record<string, string> {
   const errors: Record<string, string> = {};
@@ -55,8 +56,8 @@ export function CustomerAuthPage({ mode }: { mode: 'login' | 'register' }) {
         const created = await customerAuthApi.register(value);
         if (mounted.current) { setValue(old => ({ ...old, password: '', confirmPassword: '' })); setSuccess(created.username); }
       } else {
-        await auth.login(identifier, value.password);
-        if (mounted.current) { setValue(old => ({ ...old, password: '' })); navigateCustomer('/client4'); }
+        const role = await auth.login(identifier, value.password);
+        if (mounted.current) { setValue(old => ({ ...old, password: '' })); navigateCustomer(roleRoutes[role]); }
       }
     } catch (error) {
       if (mounted.current) {

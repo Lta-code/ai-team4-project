@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { customerAuthApi, CustomerAuthError, type CustomerAccount } from '../services/customerAuthApi';
+import { flushSync } from 'react-dom';
+import { customerAuthApi, CustomerAuthError, type CustomerAccount, type AccountRole } from '../services/customerAuthApi';
+import { clearStoredStaffSession, readStoredStaffSession, writeStoredStaffSession } from '../services/staffApiClient';
 
 const GUEST_KEY = 'ai_chat_guest_session_v1';
 const IDENTITY_KEY = 'atelier_customer_identity';
@@ -7,18 +9,19 @@ interface AuthContextValue {
   customer: CustomerAccount | null;
   ready: boolean;
   chatEpoch: number;
-  login: (identifier: string, password: string) => Promise<void>;
+  login: (identifier: string, password: string) => Promise<AccountRole>;
   logout: () => Promise<void>;
 }
 const AuthContext = createContext<AuthContextValue>({ customer: null, ready: true, chatEpoch: 0,
   login: async () => { throw new CustomerAuthError(503, 'Dịch vụ tài khoản chưa sẵn sàng.'); }, logout: async () => {} });
 export function useCustomerAuth(): AuthContextValue { return useContext(AuthContext); }
 
-export function CustomerAuthProvider({ children }: { children: ReactNode }) {
+export function CustomerAuthProvider({ children, onLoggedOut }: { children: ReactNode; onLoggedOut?: () => void }) {
   const [customer, setCustomer] = useState<CustomerAccount | null>(null);
   const [ready, setReady] = useState(false);
   const [chatEpoch, setChatEpoch] = useState(0);
   const generation = useRef(0);
+  const mutating = useRef(false);
   const priorIdentity = useRef(window.localStorage.getItem(IDENTITY_KEY));
   const commit = useCallback((next: CustomerAccount | null, resetGuest = false) => {
     const changedAccount = priorIdentity.current !== null && priorIdentity.current !== (next?.id ?? null);
@@ -41,9 +44,11 @@ export function CustomerAuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
   const refresh = useCallback(async () => {
+    if (mutating.current) return;
     const current = ++generation.current;
     try {
       const result = await customerAuthApi.me();
+      if (current !== generation.current) return;
       const reset = await attach();
       if (current === generation.current) commit(result.customer, reset);
     } catch (error) {
@@ -54,21 +59,61 @@ export function CustomerAuthProvider({ children }: { children: ReactNode }) {
   }, [attach, commit]);
   useEffect(() => {
     void refresh();
-    const onStorage = (event: StorageEvent) => { if (event.key === IDENTITY_KEY) { setCustomer(null); void refresh(); } };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === IDENTITY_KEY && !mutating.current) {
+        setCustomer(null);
+        setReady(false);
+        void refresh();
+      }
+    };
     const onFocus = () => { void refresh(); };
+    const onPageHide = (event: PageTransitionEvent) => {
+      if (event.persisted && priorIdentity.current) {
+        generation.current++;
+        flushSync(() => { setCustomer(null); setReady(false); });
+      }
+    };
+    const onPageShow = (event: PageTransitionEvent) => { if (event.persisted) void refresh(); };
     window.addEventListener('storage', onStorage); window.addEventListener('focus', onFocus);
-    return () => { generation.current++; window.removeEventListener('storage', onStorage); window.removeEventListener('focus', onFocus); };
+    window.addEventListener('pagehide', onPageHide); window.addEventListener('pageshow', onPageShow);
+    return () => {
+      generation.current++;
+      window.removeEventListener('storage', onStorage); window.removeEventListener('focus', onFocus);
+      window.removeEventListener('pagehide', onPageHide); window.removeEventListener('pageshow', onPageShow);
+    };
   }, [refresh]);
   const login = useCallback(async (identifier: string, password: string) => {
-    const current = ++generation.current;
-    const result = await customerAuthApi.login(identifier, password);
-    const reset = await attach();
-    if (current === generation.current) commit(result.customer, reset);
+    if (mutating.current) throw new CustomerAuthError(409, 'Đang xử lý yêu cầu tài khoản.');
+    mutating.current = true;
+    generation.current++;
+    try {
+      const result = await customerAuthApi.unifiedLogin(identifier, password, readStoredStaffSession()?.token);
+      clearStoredStaffSession();
+      if (result.role === 'CUSTOMER') {
+        // Auth succeeded. An unavailable attachment is retried on the next session refresh.
+        const reset = await attach().catch(() => false);
+        commit(result.customer, reset);
+      } else {
+        writeStoredStaffSession(result.session);
+        commit(null);
+      }
+      return result.role;
+    } finally {
+      mutating.current = false;
+    }
   }, [attach, commit]);
   const logout = useCallback(async () => {
+    if (mutating.current) return;
+    mutating.current = true;
     generation.current++;
-    await customerAuthApi.logout(); commit(null, true);
-  }, [commit]);
+    try {
+      await customerAuthApi.logout();
+      commit(null, true);
+      onLoggedOut?.();
+    } finally {
+      mutating.current = false;
+    }
+  }, [commit, onLoggedOut]);
   return <AuthContext.Provider value={{ customer, ready, chatEpoch, login, logout }}>{children}</AuthContext.Provider>;
 }
 

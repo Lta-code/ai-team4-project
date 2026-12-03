@@ -120,6 +120,16 @@ class StaffLoginControllerTest {
         verifyNoInteractions(authentication);
     }
 
+    @Test void meReadsTheCurrentServerRoleAndRejectsAnonymousOrCustomer() throws Exception {
+        when(authentication.resolve(BEARER)).thenReturn(new StaffPrincipal(STAFF.staffId(), EMAIL, StaffRole.ADMIN));
+        mvc.perform(get("/api/v1/auth/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + BEARER))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.staffId").value(STAFF.staffId().toString()))
+                .andExpect(jsonPath("$.role").value("ADMIN")).andExpect(jsonPath("$.accessToken").doesNotExist());
+        mvc.perform(get("/api/v1/auth/me")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/v1/auth/me").header(HttpHeaders.AUTHORIZATION, "Bearer cu_" + "A".repeat(43)))
+                .andExpect(status().isUnauthorized());
+    }
+
     @Test
     void loginThrottleReturnsRetryAfterAndAdmitsAtTheWindowBoundary() throws Exception {
         String body = credentials(PASSWORD);

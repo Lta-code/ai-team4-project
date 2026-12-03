@@ -136,6 +136,21 @@ export function clearStoredStaffSession(): void {
   }
 }
 
+export const staffSessionApi = {
+  async verify(session: StaffAuthSession): Promise<StaffAuthSession> {
+    const principal = await apiFetch<{ staffId: string; email: string; role: string }>('/api/v1/auth/me', { staffToken: session.token });
+    if (!principal || typeof principal.staffId !== 'string' || !principal.staffId
+      || typeof principal.email !== 'string' || !principal.email
+      || (principal.role !== 'STAFF' && principal.role !== 'ADMIN')) throw invalidStaffResponse('phiên đăng nhập');
+    return { ...session, user: { id: principal.staffId, email: principal.email, role: principal.role,
+      fullName: session.user.id === principal.staffId ? session.user.fullName || principal.email : principal.email } };
+  },
+  async logout(session: StaffAuthSession): Promise<void> {
+    const result = await apiFetch<{ loggedOut: boolean }>('/api/v1/auth/logout', { method: 'POST', staffToken: session.token, body: {} });
+    if (result?.loggedOut !== true) throw invalidStaffResponse('đăng xuất');
+  }
+};
+
 function unwrapArray(raw: unknown): unknown[] {
   if (Array.isArray(raw)) {
     return raw;

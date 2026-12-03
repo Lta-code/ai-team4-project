@@ -19,6 +19,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -160,6 +161,15 @@ final class StaffLoginController {
 
     private static ResponseEntity<ApiResponses.ApiError> unavailable(UUID requestId) {
         return ApiResponses.error(HttpStatus.SERVICE_UNAVAILABLE, "SERVICE_UNAVAILABLE", "Dịch vụ tạm thời không khả dụng", requestId);
+    }
+
+    @GetMapping(path = "/api/v1/auth/me", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<?> me(HttpServletRequest request, @AuthenticationPrincipal StaffPrincipal staff) {
+        UUID requestId = ApiResponses.requestId(request.getHeader(ApiResponses.REQUEST_ID));
+        if (requestId == null) return validation(UUID.randomUUID());
+        if (request.getQueryString() != null) return validation(requestId);
+        return ApiResponses.response(HttpStatus.OK, requestId)
+                .body(Map.of("staffId", staff.staffId(), "email", staff.email(), "role", staff.role()));
     }
 
     record LoginResponse(UUID staffId, String email, StaffRole role, String accessToken, String tokenType, Instant expiresAt) {

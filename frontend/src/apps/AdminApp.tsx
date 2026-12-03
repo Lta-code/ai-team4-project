@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LayoutDashboard, SlidersHorizontal } from 'lucide-react';
-import type { MockNetworkFaultConfig } from '../types/contracts';
+import type { MockNetworkFaultConfig, StaffAuthSession } from '../types/contracts';
+import type { StaffApiClient } from '../services/staffApiClient';
 import {
   broadcastQaAction,
   getFaultConfig,
@@ -15,8 +16,16 @@ import { getApiMode } from '../services/chatApiClient';
 import { AdminDashboard } from '../components/admin/AdminDashboard';
 import { QaSimulatorDrawer } from '../components/qa/QaSimulatorDrawer';
 
-export function AdminApp() {
-  const apiMode = getApiMode();
+interface AdminAppProps {
+  session?: StaffAuthSession;
+  staffClient?: StaffApiClient;
+  onLogout?: () => void;
+  onSessionExpired?: () => void;
+  loggingOut?: boolean;
+}
+
+export function AdminApp({ session, staffClient, onLogout, onSessionExpired, loggingOut }: AdminAppProps = {}) {
+  const apiMode = staffClient?.mode ?? getApiMode();
   const [isQaOpen, setIsQaOpen] = useState<boolean>(false);
   const [faultConfig, setFaultConfig] = useState<MockNetworkFaultConfig>(() =>
     getFaultConfig()
@@ -78,7 +87,7 @@ export function AdminApp() {
             <span className="brand-icon-box" aria-hidden="true">
               <LayoutDashboard size={15} />
             </span>
-            <span>Admin Portal — ATELIER 4</span>
+            <span>{session?.user.role === 'STAFF' ? 'Staff Portal' : 'Admin Portal'} — ATELIER 4</span>
             <span className={`mode-pill mode-pill-${apiMode}`}>
               API: {apiMode.toUpperCase()}
             </span>
@@ -118,7 +127,8 @@ export function AdminApp() {
 
       <main className="workspace-container">
         <div className="workspace-grid mode-admin_only">
-          <AdminDashboard syncRevision={syncRevision} />
+          <AdminDashboard syncRevision={syncRevision} initialSession={session} staffClient={staffClient}
+            onLogout={onLogout} onSessionExpired={onSessionExpired} loggingOut={loggingOut} />
         </div>
       </main>
     </div>

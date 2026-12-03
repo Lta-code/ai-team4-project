@@ -77,15 +77,16 @@ describe('Customer authentication form', () => {
     await act(async () => { vi.advanceTimersByTime(11000); });
     expect(navigateCustomer).toHaveBeenCalledTimes(1);
   });
-  it('login retains password whitespace, supports show/hide and redirects only on success', async () => {
-    login.mockResolvedValue(undefined);
+  it.each([['CUSTOMER', '/client4'], ['STAFF', '/staff4'], ['ADMIN', '/admin4']])(
+    'login retains password whitespace and routes verified %s to %s', async (role, path) => {
+    login.mockResolvedValue(role);
     render(<CustomerAuthPage mode="login" />);
     fireEvent.change(screen.getByLabelText('Tên tài khoản hoặc email'), { target: { value: 'AN.QA' } });
     fireEvent.change(screen.getByLabelText('Mật khẩu', { exact: true }), { target: { value: ' Password123 ' } });
     fireEvent.click(screen.getByRole('button', { name: 'Hiện mật khẩu' }));
     expect(screen.getByLabelText('Mật khẩu', { exact: true })).toHaveAttribute('type', 'text');
     fireEvent.submit(screen.getByRole('form', { name: 'Đăng nhập tài khoản' }));
-    await waitFor(() => expect(navigateCustomer).toHaveBeenCalledWith('/client4'));
+    await waitFor(() => expect(navigateCustomer).toHaveBeenCalledWith(path));
     expect(login).toHaveBeenCalledWith('AN.QA', ' Password123 ');
   });
 });

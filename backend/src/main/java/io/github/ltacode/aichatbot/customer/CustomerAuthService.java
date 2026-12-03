@@ -37,6 +37,7 @@ public class CustomerAuthService {
         if (email == null || email.length() > 255 || !email.matches("[a-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+")) throw new Invalid("email", "Bạn nhập địa chỉ email hợp lệ nhé.");
         if (!validPassword(password)) throw new Invalid("password", "Mật khẩu cần ít nhất 8 ký tự và tối đa 72 byte UTF-8.");
         if (!password.equals(confirm)) throw new Invalid("confirmPassword", "Mật khẩu xác nhận chưa khớp.");
+        if (internalEmailExists(email)) throw new DuplicateAccount();
         try {
             return db.sql("""
                     INSERT INTO public.customers(full_name,username,email,password_hash)
@@ -46,6 +47,25 @@ public class CustomerAuthService {
                     .query((r,i) -> account(r)).single();
         } catch (DuplicateKeyException conflict) { throw new DuplicateAccount(); }
     }
+
+    private boolean internalEmailExists(String email) {
+        return db.sql("SELECT EXISTS(SELECT 1 FROM public.staff_users WHERE lower(email) = :email)")
+                .param("email", email).query(Boolean.class).single();
+    }
+
+    IdentifierKind identifierKind(String identifier) {
+        return db.sql("""
+                SELECT EXISTS(SELECT 1 FROM public.customers WHERE username = :identifier OR email = :identifier) AS customer,
+                       EXISTS(SELECT 1 FROM public.staff_users WHERE lower(email) = :identifier) AS internal
+                """).param("identifier", identifier).query((row, index) -> {
+            boolean customer = row.getBoolean("customer");
+            boolean internal = row.getBoolean("internal");
+            if (customer && internal) return IdentifierKind.COLLISION;
+            return internal ? IdentifierKind.INTERNAL : IdentifierKind.CUSTOMER_OR_UNKNOWN;
+        }).single();
+    }
+
+    enum IdentifierKind { CUSTOMER_OR_UNKNOWN, INTERNAL, COLLISION }
 
     @Transactional
     public Issued login(String identifier, String password, String previousToken) {

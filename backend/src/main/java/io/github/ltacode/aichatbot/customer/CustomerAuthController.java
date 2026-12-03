@@ -2,16 +2,18 @@ package io.github.ltacode.aichatbot.customer;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.github.ltacode.aichatbot.staff.UnifiedStaffLogin;
 import io.github.ltacode.aichatbot.web.AdminJsonBody;
 import io.github.ltacode.aichatbot.web.ApiResponses;
 import jakarta.servlet.http.HttpServletRequest;
-import java.time.Instant;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Semaphore;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.dao.DataAccessException;
@@ -19,25 +21,81 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Component;
 import org.springframework.transaction.TransactionException;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @Profile("(local | test) & !migration")
 public class CustomerAuthController {
     public static final String COOKIE = "atelier_customer";
+    private static final Logger LOG = LoggerFactory.getLogger(CustomerAuthController.class);
     private final CustomerAuthService service;
+    private final UnifiedStaffLogin staff;
     private final AdminJsonBody bodies;
     private final Set<String> origins;
     private final Semaphore hashing = new Semaphore(4);
     private final Map<String, Window> throttle = new HashMap<>();
 
-    public CustomerAuthController(CustomerAuthService service, ObjectMapper json,
+    public CustomerAuthController(CustomerAuthService service, UnifiedStaffLogin staff, ObjectMapper json,
             @Value("${chatbot.customer.allowed-origins:http://127.0.0.1:5173,http://localhost:5173,http://127.0.0.1:8080,http://localhost:8080}") String allowedOrigins) {
-        this.service=service; bodies=new AdminJsonBody(json,8192); origins=Set.copyOf(Arrays.asList(allowedOrigins.split(",")));
+        this.service=service; this.staff=staff; bodies=new AdminJsonBody(json,8192); origins=Set.copyOf(Arrays.asList(allowedOrigins.split(",")));
+    }
+
+    @PostMapping("/api/v1/auth/unified-login")
+    public ResponseEntity<?> unifiedLogin(HttpServletRequest request) {
+        UUID requestId = ApiResponses.requestId(request.getHeader(ApiResponses.REQUEST_ID));
+        if (requestId == null) return error(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Yêu cầu không hợp lệ.", UUID.randomUUID());
+        if (!trustedMutation(request)) return error(HttpStatus.FORBIDDEN, "FORBIDDEN", "Nguồn yêu cầu không hợp lệ.", requestId);
+        String previousStaff = UnifiedStaffLogin.previousToken(request);
+        if (request.getHeader(HttpHeaders.AUTHORIZATION) != null && previousStaff == null)
+            return error(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Yêu cầu không hợp lệ.", requestId);
+        boolean permit = false;
+        try {
+            JsonNode body = bodies.read(request);
+            if (body.size() != 2 || !body.path("identifier").isTextual() || !body.path("password").isTextual())
+                throw new AdminJsonBody.InvalidBody();
+            String identifier = CustomerAuthService.canonical(body.path("identifier").textValue());
+            if (identifier.isBlank() || identifier.length() > 255) throw new AdminJsonBody.InvalidBody();
+            if (!admit(request.getRemoteAddr(), identifier) || !(permit = hashing.tryAcquire()))
+                return rateLimited(requestId, 60);
+
+            String password = body.path("password").textValue();
+            String previousCustomer = cookie(request);
+            var kind = service.identifierKind(identifier);
+            if (kind == CustomerAuthService.IdentifierKind.COLLISION) {
+                LOG.warn("Ambiguous login identifier rejected requestId={}", requestId);
+                return rejectedCredentials(requestId);
+            }
+            var response = ApiResponses.response(HttpStatus.OK, requestId);
+            if (kind == CustomerAuthService.IdentifierKind.INTERNAL) {
+                var issued = staff.login(request.getRemoteAddr(), identifier, password, previousStaff,
+                        () -> service.revoke(previousCustomer));
+                clearAccountFailures(identifier);
+                if (previousCustomer != null) response.header(HttpHeaders.SET_COOKIE, sessionCookie("", 0, request));
+                return response.body(issued);
+            }
+
+            var issued = service.login(identifier, password, previousCustomer);
+            staff.revoke(previousStaff);
+            clearAccountFailures(identifier);
+            return response.header(HttpHeaders.SET_COOKIE, sessionCookie(issued.token(), CustomerAuthService.TTL_SECONDS, request))
+                    .body(Map.of("role", "CUSTOMER", "customer", issued.login().account(), "expiresAt", issued.login().expiresAt()));
+        } catch (CustomerAuthService.BadCredentials | UnifiedStaffLogin.Rejected rejected) {
+            return rejectedCredentials(requestId);
+        } catch (UnifiedStaffLogin.Limited limited) {
+            return rateLimited(requestId, limited.retryAfterSeconds);
+        } catch (AdminJsonBody.UnsupportedType invalid) {
+            return error(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "UNSUPPORTED_MEDIA_TYPE", "Yêu cầu cần dùng application/json.", requestId);
+        } catch (AdminJsonBody.InvalidBody invalid) {
+            return error(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Bạn kiểm tra lại các trường thông tin nhé.", requestId);
+        } catch (DataAccessException | TransactionException | UnifiedStaffLogin.Unavailable unavailable) {
+            return error(HttpStatus.SERVICE_UNAVAILABLE, "SERVICE_UNAVAILABLE", "Dịch vụ tài khoản tạm thời gián đoạn. Bạn thử lại sau nhé.", requestId);
+        } finally {
+            if (permit) hashing.release();
+        }
     }
 
     @RequestMapping(path="/api/v1/customer/auth/{action:register|login|logout|me|attach-guest}", method={RequestMethod.GET,RequestMethod.POST})
@@ -48,9 +106,7 @@ public class CustomerAuthController {
         if (!(me ? request.getMethod().equals("GET") : request.getMethod().equals("POST")))
             return error(HttpStatus.METHOD_NOT_ALLOWED,"METHOD_NOT_ALLOWED","Phương thức không được hỗ trợ.",requestId);
         if (request.getQueryString()!=null && !request.getQueryString().isEmpty()) return error(HttpStatus.BAD_REQUEST,"VALIDATION_ERROR","Endpoint không nhận query parameter.",requestId);
-        if (!me && (!"1".equals(request.getHeader("X-Customer-Request"))
-                || "cross-site".equals(request.getHeader("Sec-Fetch-Site"))
-                || request.getHeader("Origin")!=null && !origins.contains(request.getHeader("Origin"))))
+        if (!me && !trustedMutation(request))
             return error(HttpStatus.FORBIDDEN,"FORBIDDEN","Nguồn yêu cầu không hợp lệ.",requestId);
         boolean permit = false;
         try {
@@ -104,6 +160,23 @@ public class CustomerAuthController {
         } catch (DataAccessException | TransactionException unavailable) {
             return error(HttpStatus.SERVICE_UNAVAILABLE,"SERVICE_UNAVAILABLE","Dịch vụ tài khoản tạm thời gián đoạn. Bạn thử lại sau nhé.",requestId);
         } finally { if (permit) hashing.release(); }
+    }
+
+    private boolean trustedMutation(HttpServletRequest request) {
+        String origin = request.getHeader("Origin");
+        return "1".equals(request.getHeader("X-Customer-Request"))
+                && !"cross-site".equals(request.getHeader("Sec-Fetch-Site"))
+                && (origin == null || origins.contains(origin));
+    }
+
+    private static ResponseEntity<?> rejectedCredentials(UUID requestId) {
+        return error(HttpStatus.UNAUTHORIZED, "AUTHENTICATION_FAILED", "Thông tin đăng nhập không hợp lệ.", requestId);
+    }
+
+    private static ResponseEntity<?> rateLimited(UUID requestId, long retryAfter) {
+        return ApiResponses.response(HttpStatus.TOO_MANY_REQUESTS, requestId)
+                .header(HttpHeaders.RETRY_AFTER, Long.toString(retryAfter))
+                .body(new ApiResponses.ApiError("RATE_LIMITED", "Bạn thử lại sau ít phút nhé.", requestId, Map.of()));
     }
 
     private synchronized boolean admit(String peer,String identifier) {

@@ -47,6 +47,9 @@ export interface AdminDashboardProps {
   staffClient?: StaffApiClient;
   stompConnect?: (options: StompSubscribeOptions) => StompConnectionHandle;
   initialSession?: StaffAuthSession | null;
+  onLogout?: () => void;
+  onSessionExpired?: () => void;
+  loggingOut?: boolean;
 }
 
 type AdminTab = 'QUEUE' | 'ORDERS' | 'PRODUCTS' | 'FAQS';
@@ -71,7 +74,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   syncRevision,
   staffClient = staffApiClient,
   stompConnect,
-  initialSession
+  initialSession,
+  onLogout,
+  onSessionExpired,
+  loggingOut
 }) => {
   const [session, setSession] = useState<StaffAuthSession | null>(() =>
     initialSession !== undefined ? initialSession : readStoredStaffSession()
@@ -82,11 +88,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [staffReplyText, setStaffReplyText] = useState<string>('');
 
   const handleSessionExpired = useCallback((err: ApiErrorResponse): void => {
+    if (onSessionExpired) { onSessionExpired(); return; }
     clearStoredStaffSession();
     setSession(null);
     setActiveTab('QUEUE');
     setLoginError(err);
-  }, []);
+  }, [onSessionExpired]);
 
   const queue = useStaffQueue({
     session,
@@ -127,6 +134,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   const handleLogout = (): void => {
+    if (onLogout) { onLogout(); return; }
     clearStoredStaffSession();
     setSession(null);
     setActiveTab('QUEUE');
@@ -232,6 +240,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               className="btn-danger-xs"
               data-testid="staff-logout-btn"
               onClick={handleLogout}
+              disabled={loggingOut}
             >
               <LogOut size={12} aria-hidden="true" /> Đăng xuất
             </button>

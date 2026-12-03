@@ -1,3 +1,5 @@
+import type { StaffRole, StaffAuthSession } from '../types/contracts';
+
 export interface CustomerAccount {
   id: string;
   fullName: string;
@@ -8,19 +10,22 @@ export interface CustomerAccount {
   updatedAt: string;
 }
 export interface CustomerLogin { customer: CustomerAccount; expiresAt: string }
+export type AccountRole = 'CUSTOMER' | StaffRole;
+export type UnifiedLogin = ({ role: 'CUSTOMER' } & CustomerLogin) | { role: StaffRole; session: StaffAuthSession };
 export interface CustomerRegistration { fullName: string; username: string; email: string; password: string; confirmPassword: string }
 export class CustomerAuthError extends Error {
   constructor(public status: number, message: string, public fields: Record<string, string> = {}) { super(message); }
 }
 
-async function request<T>(action: string, body?: unknown, guestToken?: string): Promise<T> {
+async function request<T>(action: string, body?: unknown, authorization?: string): Promise<T> {
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), 12000);
   try {
-    const response = await fetch(`${(import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '')}/api/v1/customer/auth/${action}`, {
+    const path = action === 'unified-login' ? '/api/v1/auth/unified-login' : `/api/v1/customer/auth/${action}`;
+    const response = await fetch(`${(import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '')}${path}`, {
       method: body === undefined ? 'GET' : 'POST', credentials: 'include', signal: abort.signal,
       headers: { 'Content-Type': 'application/json', 'X-Customer-Request': '1', 'X-Request-ID': crypto.randomUUID(),
-        ...(guestToken ? { Authorization: `Guest ${guestToken}` } : {}) },
+        ...(authorization ? { Authorization: authorization } : {}) },
       body: body === undefined ? undefined : JSON.stringify(body)
     });
     const data = await response.json().catch(() => null);
@@ -52,6 +57,20 @@ export const customerAuthApi = {
     const value = await request<CustomerLogin>('login', { identifier, password });
     return { ...value, customer: account(value.customer) };
   },
+  async unifiedLogin(identifier: string, password: string, previousToken?: string): Promise<UnifiedLogin> {
+    const authorization = previousToken && /^st_[A-Za-z0-9_-]{43}$/.test(previousToken) ? `Bearer ${previousToken}` : undefined;
+    const value = await request<Record<string, unknown>>('unified-login', { identifier, password }, authorization);
+    const { role, expiresAt, staffId, email, tokenType, accessToken } = value;
+    if (typeof expiresAt === 'string' && Number.isFinite(Date.parse(expiresAt))) {
+      if (role === 'CUSTOMER' && accessToken === undefined) return { role, expiresAt, customer: account(value.customer) };
+      if ((role === 'STAFF' || role === 'ADMIN') && value.customer === undefined && tokenType === 'Bearer'
+        && typeof accessToken === 'string' && /^st_[A-Za-z0-9_-]{43}$/.test(accessToken)
+        && typeof staffId === 'string' && /^[0-9a-f-]{36}$/.test(staffId) && typeof email === 'string' && email.includes('@')) {
+        return { role, session: { token: accessToken, expiresAt, user: { id: staffId, email, fullName: email, role } } };
+      }
+    }
+    throw new CustomerAuthError(502, 'Phản hồi đăng nhập chưa hợp lệ. Bạn thử lại nhé.');
+  },
   async me(): Promise<CustomerLogin> {
     const value = await request<CustomerLogin>('me'); return { ...value, customer: account(value.customer) };
   },
@@ -60,7 +79,7 @@ export const customerAuthApi = {
     if (value.loggedOut !== true) throw new CustomerAuthError(502, 'Chưa xác nhận được đăng xuất. Bạn thử lại nhé.');
   },
   async attachGuest(token: string): Promise<void> {
-    const value = await request<{ attached: boolean }>('attach-guest', {}, token);
+    const value = await request<{ attached: boolean }>('attach-guest', {}, `Guest ${token}`);
     if (value.attached !== true) throw new CustomerAuthError(502, 'Chưa xác nhận được phiên tư vấn. Bạn thử lại nhé.');
   }
 };
