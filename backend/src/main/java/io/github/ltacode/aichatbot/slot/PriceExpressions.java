@@ -22,7 +22,7 @@ final class PriceExpressions {
             + ")(?: *(" + UNIT + "))?(?!" + WORD + ")");
     private static final Pattern PREFIX = Pattern.compile("(?<!" + WORD + ")(?:"
             + "(không dưới|không trên|không ít hơn|không nhiều hơn|xấp xỉ|khoảng|tầm|cỡ|gần|tầm giá|"
-            + "trả góp|trả trước|đặt cọc|mỗi tháng|giảm giá|giảm|từ|đến|tới|dưới|không quá|tối đa|trên|ít nhất|tối thiểu|giá)"
+            + "trả góp|trả trước|đặt cọc|mỗi tháng|giảm giá|giảm|từ|đến|tới|dưới|thấp hơn|không quá|tối đa|trên|cao hơn|ít nhất|tối thiểu|giá)"
             + " |(<=|>=|[<>≤≥~≈$€£¥]) *)$");
     private static final Pattern CONTEXTUAL_AMOUNT = Pattern.compile(SlotText.bounded(
             "trả góp|trả trước|đặt cọc|mỗi tháng|hàng tháng|mỗi tuần|hàng tuần|mỗi năm"));
@@ -100,10 +100,10 @@ final class PriceExpressions {
         }
         String term = text.substring(qualifierStart(text, amount.start, prefix), amount.end);
         Comparison comparison = switch (prefix) {
-            case "dưới", "<" -> Comparison.LT;
+            case "dưới", "thấp hơn", "<" -> Comparison.LT;
             case "không quá", "tối đa", "<=", "≤" -> Comparison.LTE;
-            case "trên", ">" -> Comparison.GT;
-            case "ít nhất", "tối thiểu", ">=", "≥" -> Comparison.GTE;
+            case "trên", "cao hơn", ">" -> Comparison.GT;
+            case "từ", "ít nhất", "tối thiểu", ">=", "≥" -> Comparison.GTE;
             case "", "giá" -> Comparison.AMOUNT_ONLY;
             default -> null;
         };

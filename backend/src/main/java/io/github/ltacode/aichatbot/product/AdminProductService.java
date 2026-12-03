@@ -38,6 +38,7 @@ class AdminProductService {
     @Transactional(timeout = 5, isolation = Isolation.READ_COMMITTED, propagation = Propagation.REQUIRES_NEW)
     public AdminProduct create(StaffPrincipal principal, String sku, Map<Field, Object> fields) {
         requireAdmin(principal);
+        validateStock(sku, null, fields);
         return products.insert(sku, fields).map(AdminProduct::from)
                 .orElseThrow(() -> new Rejected(Reason.DUPLICATE_SKU));
     }
@@ -46,6 +47,8 @@ class AdminProductService {
     public AdminProduct patch(StaffPrincipal principal, UUID id, Map<Field, Object> fields) {
         requireAdmin(principal);
         var current = products.lock(id).orElseThrow(() -> new Rejected(Reason.NOT_FOUND));
+        validateStock(current.facts().sku(), current.facts().stockQty(), fields);
+        validateAttributes(current.facts(), fields);
         return AdminProduct.from(products.update(id, fields).orElse(current));
     }
 
@@ -71,7 +74,30 @@ class AdminProductService {
         }
     }
 
-    enum Reason { UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, DUPLICATE_SKU }
+    static void validateStock(String sku, Integer canonical, Map<Field, Object> fields) {
+        if (io.github.ltacode.aichatbot.slot.FashionCriteria.isSku(sku) && fields.get(Field.STOCK_QTY) != null
+                && !fields.get(Field.STOCK_QTY).equals(canonical)) throw new Rejected(Reason.INVENTORY_CONFLICT);
+    }
+
+    static void validateAttributes(ProductFacts current, Map<Field,Object> fields) {
+        if (!io.github.ltacode.aichatbot.slot.FashionCriteria.isSku(current.sku()) || !fields.containsKey(Field.ATTRIBUTES)) return;
+        try {
+            var node = new com.fasterxml.jackson.databind.ObjectMapper().readTree((String)fields.get(Field.ATTRIBUTES));
+            var facts = current.inventory().facts();
+            for (String key : List.of("colors","sizes")) {
+                if (!node.has(key)) continue;
+                var values = new java.util.HashSet<String>();
+                node.path(key).forEach(v -> values.add(io.github.ltacode.aichatbot.text.CustomerText.normalize(v.asText())));
+                var canonical = facts == null ? java.util.Set.<String>of() : key.equals("colors") ? facts.colors()
+                        : facts.sizes().keySet().stream().map(io.github.ltacode.aichatbot.text.CustomerText::normalize).collect(java.util.stream.Collectors.toSet());
+                if (!values.equals(canonical)) throw new Rejected(Reason.INVENTORY_CONFLICT);
+            }
+        } catch (com.fasterxml.jackson.core.JsonProcessingException invalid) {
+            throw new Rejected(Reason.INVENTORY_CONFLICT);
+        }
+    }
+
+    enum Reason { UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, DUPLICATE_SKU, INVENTORY_CONFLICT }
 
     static final class Rejected extends RuntimeException {
         final Reason reason;

@@ -12,7 +12,7 @@ record ProductFactRequest(List<ProductFact> facts, boolean unclear, boolean fash
     }
 
     private static final Pattern PRICE = rule("giá|bao nhiêu tiền");
-    private static final Pattern STOCK = rule("còn hàng|hết hàng|tồn kho|có sẵn|số lượng còn|còn bao nhiêu");
+    private static final Pattern STOCK = rule("còn hàng|hết hàng|tồn kho|có sẵn|số lượng còn|còn bao nhiêu|có bao nhiêu");
     private static final Pattern VARIANT_STOCK = rule("còn không|có hàng không|còn size|còn cỡ|còn màu");
     private static final Pattern ACCESSORY_TYPE = rule("loại phụ kiện");
     private static final Pattern CONNECTION = rule("kết nối|chuẩn kết nối|bluetooth");
@@ -27,6 +27,13 @@ record ProductFactRequest(List<ProductFact> facts, boolean unclear, boolean fash
 
     static ProductFactRequest from(String normalizedText, boolean fashion, boolean filteredFashion) {
         var facts = new ArrayList<ProductFact>();
+        if (fashion) {
+            add(facts, rule("tên sản phẩm|tên"), ProductFact.NAME, normalizedText);
+            add(facts, rule("mã sản phẩm|sku"), ProductFact.SKU, normalizedText);
+            add(facts, rule("danh mục|thuộc loại"), ProductFact.CATEGORY, normalizedText);
+            add(facts, rule("chất liệu|làm bằng|vải gì"), ProductFact.MATERIAL, normalizedText);
+            add(facts, rule("mô tả|đặc điểm"), ProductFact.DESCRIPTION, normalizedText);
+        }
         add(facts, PRICE, ProductFact.PRICE, normalizedText);
         if (filteredFashion) {
             if (STOCK.matcher(normalizedText).find() || VARIANT_STOCK.matcher(normalizedText).find()) {

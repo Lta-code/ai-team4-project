@@ -49,17 +49,40 @@ class ProductCatalogService {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record CatalogAttributes(@JsonProperty("accessory_type") String accessoryType, String connection,
                              @JsonProperty("ram_gb") Integer ramGb, @JsonProperty("storage_gb") Integer storageGb,
-                             JsonNode source, JsonNode sizes, JsonNode colors, String material, String description) {
+                             JsonNode source, JsonNode sizes, JsonNode colors, String material, String description,
+                             CatalogInventory inventory) {
         CatalogAttributes(String accessoryType, String connection, Integer ramGb, Integer storageGb) {
-            this(accessoryType, connection, ramGb, storageGb, null, null, null, null, null);
+            this(accessoryType, connection, ramGb, storageGb, null, null, null, null, null, null);
         }
         static CatalogAttributes from(ProductFacts facts) {
             var legacy = facts.attributes();
             var data = facts.catalogSource();
+            var inventory = io.github.ltacode.aichatbot.slot.FashionCriteria.isSku(facts.sku()) ? CatalogInventory.from(facts.inventory()) : null;
             return new CatalogAttributes(legacy.accessoryType(), legacy.connection(), legacy.ramGb(), legacy.storageGb(),
-                    data == null ? null : data.get("source"), data == null ? null : data.get("sizes"),
-                    data == null ? null : data.get("colors"), data == null ? null : data.path("material").asText(null),
-                    data == null ? null : data.path("description").asText(null));
+                    data == null ? null : data.get("source"), inventory == null ? data == null ? null : data.get("sizes") : strings(inventory.sizes()),
+                    inventory == null ? data == null ? null : data.get("colors") : strings(inventory.colors()),
+                    facts.detail("material"), facts.detail("description"), inventory);
+        }
+        private static JsonNode strings(List<String> values) {
+            var node = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.arrayNode();
+            values.forEach(node::add);
+            return node;
+        }
+    }
+
+    record InventoryVariant(String color, String size, Integer stockQty, FashionInventory.Status status) { }
+    record CatalogInventory(FashionInventory.Status status, Integer total, List<String> colors, List<String> sizes,
+                            List<InventoryVariant> variants) {
+        static CatalogInventory from(FashionInventory inventory) {
+            var total = inventory.stock(null, null);
+            var facts = inventory.facts();
+            return new CatalogInventory(total.status(), total.quantity(),
+                    facts == null ? List.of() : facts.colors().stream().sorted().toList(),
+                    facts == null ? List.of() : facts.sizes().keySet().stream().sorted().toList(),
+                    facts == null ? List.of() : facts.variants().keySet().stream()
+                            .sorted(java.util.Comparator.comparing(FashionProductFacts.Pair::color).thenComparing(FashionProductFacts.Pair::size))
+                            .map(pair -> { var stock = inventory.stock(pair.color(), pair.size());
+                                return new InventoryVariant(pair.color(), pair.size(), stock.quantity(), stock.status()); }).toList());
         }
     }
 }

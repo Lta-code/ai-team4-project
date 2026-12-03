@@ -23,7 +23,7 @@ export const orderApiClient: OrderApiClient = {
     const catalog = await createRealChatApiClient().getProducts();
     const products: ProductDto[] = catalog.map((product) => ({ ...product,
       category: product.category as ProductDto['category'], priceVnd: product.priceVnd ?? 0,
-      price: product.price ?? undefined, stockQty: product.stockQty ?? 0
+      price: product.price ?? undefined, stockQty: product.stockQty
     }));
     return mockService.createOrder(payload, products);
   },

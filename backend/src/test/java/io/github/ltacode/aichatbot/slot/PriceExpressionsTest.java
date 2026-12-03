@@ -21,6 +21,15 @@ class PriceExpressionsTest {
     private final SlotExtractor extractor = new SlotExtractor();
 
     @ParameterizedTest
+    @CsvSource({"giá thấp hơn 400 nghìn,LT,400000.00", "thấp hơn 249k,LT,249000.00", "cao hơn 249k,GT,249000.00",
+            "từ 249000 đồng,GTE,249000.00"})
+    void preservesStrictBoundsForExplicitPriceSynonyms(String input, Comparison operator, String expected) {
+        var result=extract(input);
+        assertThat(result.prices()).containsExactly(new Price(operator,new BigDecimal(expected)));
+        assertThat(result.unresolved()).isEmpty();
+    }
+
+    @ParameterizedTest
     @CsvSource({"dưới 300k,LT,300000.00", "không quá 300k,LTE,300000.00",
             "300 nghìn,AMOUNT_ONLY,300000.00", "tối đa 300 ngàn,LTE,300000.00",
             "2 triệu,AMOUNT_ONLY,2000000.00", "'2,5 triệu',AMOUNT_ONLY,2500000.00",

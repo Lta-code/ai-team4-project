@@ -117,7 +117,7 @@ final class ProductCatalogQuery {
         boolean allowAlias = name != null && (sku == null || FashionCriteria.isSku(sku))
                 && !hasElectronicsFilter(criteria);
         String exactReference = allowAlias ? "(" + EXACT_NAME + " OR " + EXACT_FASHION_ALIAS + ")" : EXACT_NAME;
-        var sql = new StringBuilder("SELECT ").append(FACT_COLUMNS)
+        var sql = new StringBuilder("SELECT ").append(CATALOG_COLUMNS)
                 .append(", CASE WHEN ").append(FASHION_PRODUCT)
                 .append(" THEN p.attributes_json -> 'fashion' END AS fashion_json");
         var parameters = new HashMap<String, Object>();
@@ -327,8 +327,12 @@ final class ProductCatalogQuery {
                 throw new IllegalArgumentException("Missing fashion attributes");
             }
             var fashion = FashionProductFacts.read(JSON.readTree(source)).match(criteria);
+            String attributes = rs.getString("catalog_source");
+            var data = attributes == null ? null : JSON.readTree(attributes);
+            if (data != null && FashionInventory.read(data).status() == FashionInventory.Status.INVALID_DATA)
+                throw new IllegalArgumentException("Invalid inventory projection");
             return new ProductFacts(row.id(), row.sku(), row.name(), row.category(), row.price(), row.stockQty(),
-                    row.attributes(), fashion);
+                    row.attributes(), fashion, data);
         } catch (JsonProcessingException | IllegalArgumentException invalid) {
             throw new DataRetrievalFailureException("Invalid fashion lookup facts");
         }

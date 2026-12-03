@@ -1,0 +1,129 @@
+[
+  {
+    "id": "FINAL-HOLD-01",
+    "group": "FINAL_HOLDOUT",
+    "input": "Bạn cho mình biết FP-006 được làm bằng chất liệu gì nhé?",
+    "expected": {
+      "sku": "FP-006",
+      "decision": "AUTO_REPLY",
+      "contains": "Vải co giãn pha"
+    }
+  },
+  {
+    "id": "FINAL-HOLD-02",
+    "group": "FINAL_HOLDOUT",
+    "input": "Mình cần đọc mô tả của mẫu FP-018.",
+    "expected": {
+      "sku": "FP-018",
+      "decision": "AUTO_REPLY",
+      "contains": "Quần kaki nữ, dáng straight, điểm nhấn cạp cao; phù hợp đi làm hoặc phối trang phục lịch sự."
+    }
+  },
+  {
+    "id": "FINAL-HOLD-03",
+    "group": "FINAL_HOLDOUT",
+    "input": "Cho mình biết FP-012 còn bao nhiêu hàng trong kho?",
+    "expected": {
+      "sku": "FP-012",
+      "decision": "AUTO_REPLY",
+      "stock": 118
+    }
+  },
+  {
+    "id": "FINAL-HOLD-04",
+    "group": "FINAL_HOLDOUT",
+    "input": "FP-030 size L còn hàng không?",
+    "expected": {
+      "sku": "FP-030",
+      "decision": "AUTO_REPLY",
+      "stock": 0
+    }
+  },
+  {
+    "id": "FINAL-HOLD-05",
+    "group": "FINAL_HOLDOUT",
+    "input": "Tồn kho FP-022 màu be là bao nhiêu?",
+    "expected": {
+      "sku": "FP-022",
+      "decision": "AUTO_REPLY",
+      "stock": 68
+    }
+  },
+  {
+    "id": "FINAL-HOLD-06",
+    "group": "FINAL_HOLDOUT",
+    "input": "Mẫu FP-015 màu xanh nhạt size XL còn bao nhiêu chiếc?",
+    "expected": {
+      "sku": "FP-015",
+      "decision": "AUTO_REPLY",
+      "stock": 38
+    }
+  },
+  {
+    "id": "FINAL-HOLD-07",
+    "group": "FINAL_HOLDOUT",
+    "input": "Giá của FP-003 là bao nhiêu tiền?",
+    "expected": {
+      "sku": "FP-003",
+      "decision": "AUTO_REPLY",
+      "price": 329000.0
+    }
+  },
+  {
+    "id": "FINAL-HOLD-08",
+    "group": "FINAL_HOLDOUT",
+    "input": "Tư vấn áo polo nam màu đen size M không quá 250k",
+    "expected": {
+      "skus": [
+        "FP-009"
+      ],
+      "decision": "AUTO_REPLY"
+    }
+  },
+  {
+    "id": "FINAL-HOLD-09",
+    "group": "FINAL_HOLDOUT",
+    "input": "Tìm áo thun dưới 249000 đồng",
+    "expected": {
+      "skus": [
+        "FP-002"
+      ],
+      "decision": "AUTO_REPLY"
+    }
+  },
+  {
+    "id": "FINAL-HOLD-10",
+    "group": "FINAL_HOLDOUT",
+    "input": "Tìm áo thun không quá 249000 đồng",
+    "expected": {
+      "skus": [
+        "FP-001",
+        "FP-002"
+      ],
+      "decision": "AUTO_REPLY"
+    }
+  },
+  {
+    "id": "FINAL-HOLD-11",
+    "group": "FINAL_HOLDOUT",
+    "input": "Tìm áo thun trên 249000 đồng",
+    "expected": {
+      "skus": [
+        "FP-003"
+      ],
+      "decision": "AUTO_REPLY"
+    }
+  },
+  {
+    "id": "FINAL-HOLD-12",
+    "group": "FINAL_HOLDOUT",
+    "input": "Tìm áo thun từ 249000 đồng",
+    "expected": {
+      "skus": [
+        "FP-001",
+        "FP-003"
+      ],
+      "decision": "AUTO_REPLY"
+    }
+  }
+]

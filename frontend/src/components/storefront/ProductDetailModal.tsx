@@ -32,7 +32,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
         color: product.colors[0] ?? 'Mặc định',
         size: product.sizes[0] ?? 'FREESIZE',
         priceVnd: product.priceVnd ?? product.price ?? 0,
-        stockQty: product.stockQty ?? 0,
+        stockQty: product.stockQty,
         imageUrl: product.imageUrl ?? FALLBACK_IMAGE
       }
     ];
@@ -50,7 +50,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
   useEffect(() => {
     if (!product) return;
-    const firstInStock = variants.find((v) => v.stockQty > 0) ?? variants[0];
+    const firstInStock = variants.find((v) => v.stockQty !== null && v.stockQty > 0) ?? variants[0];
     setSelectedColor(firstInStock?.color ?? '');
     setSelectedSize(firstInStock?.size ?? '');
     setQuantity(1);
@@ -76,8 +76,9 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
     return null;
   }
 
-  const maxStock = Math.max(0, activeVariant.stockQty);
-  const isOutOfStock = maxStock === 0 || !product.isActive;
+  const stockUnknown = activeVariant.stockQty === null;
+  const maxStock = activeVariant.stockQty === null ? 0 : Math.max(0, activeVariant.stockQty);
+  const isOutOfStock = stockUnknown || maxStock === 0 || !product.isActive;
   const displayImage =
     !imgError && (activeVariant.imageUrl || product.imageUrl)
       ? activeVariant.imageUrl || product.imageUrl || FALLBACK_IMAGE
@@ -147,7 +148,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 className={`pill ${isOutOfStock ? 'pill-inactive' : 'pill-active'}`}
                 data-testid="variant-stock-badge"
               >
-                {isOutOfStock ? 'Hết hàng' : `Còn ${maxStock} sản phẩm`}
+                {stockUnknown ? 'Chưa xác định tồn kho' : isOutOfStock ? 'Hết hàng' : `Còn ${maxStock} sản phẩm`}
               </span>
             </div>
 
@@ -174,15 +175,15 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     key={color}
                     type="button"
                     data-testid={`variant-color-${color}`}
-                    disabled={!variants.some((variant) => variant.color === color && variant.stockQty > 0)}
+                    disabled={!variants.some((variant) => variant.color === color && variant.stockQty !== null && variant.stockQty > 0)}
                     className={`filter-chip ${selectedColor === color ? 'active' : ''}`}
                     onClick={() => {
                       setSelectedColor(color);
                       setImgError(false);
                       const matching = variants.filter((v) => v.color === color);
-                      if (!matching.some((v) => v.size === selectedSize && v.stockQty > 0)) {
+                      if (!matching.some((v) => v.size === selectedSize && v.stockQty !== null && v.stockQty > 0)) {
                         const firstAvail =
-                          matching.find((v) => v.stockQty > 0) ?? matching[0];
+                          matching.find((v) => v.stockQty !== null && v.stockQty > 0) ?? matching[0];
                         if (firstAvail) setSelectedSize(firstAvail.size);
                       }
                       setQuantity(1);
@@ -204,14 +205,14 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     key={v.sku}
                     type="button"
                     data-testid={`variant-size-${v.size}`}
-                    disabled={v.stockQty <= 0}
+                    disabled={v.stockQty === null || v.stockQty <= 0}
                     className={`filter-chip ${selectedSize === v.size ? 'active' : ''} ${v.stockQty === 0 ? 'chip-muted' : ''}`}
                     onClick={() => {
                       setSelectedSize(v.size);
                       setQuantity(1);
                     }}
                   >
-                    {v.size} ({v.stockQty > 0 ? v.stockQty : 'Hết'})
+                    {v.size} ({v.stockQty === null ? 'Chưa rõ' : v.stockQty > 0 ? v.stockQty : 'Hết'})
                   </button>
                 ))}
               </div>

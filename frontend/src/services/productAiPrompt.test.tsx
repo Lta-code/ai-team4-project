@@ -13,7 +13,9 @@ vi.mock('../components/storefront/ProductCatalog', () => ({ ProductCatalog: ({on
 vi.mock('../components/storefront/CartCheckoutDrawer', () => ({CartCheckoutDrawer: () => null}));
 vi.mock('../components/storefront/OrderTrackerModal', () => ({OrderTrackerModal: () => null}));
 
-const products = oracle.map(p => normalizeCatalogProduct({ ...p, attributes: {source:p.source, fashion:p.fashion}, stockQty:p.fashion.variants.reduce((n,v) => n+v.stock_qty,0) })!);
+const products = oracle.map(p => normalizeCatalogProduct({ ...p, attributes: {source:p.source, inventory:{
+  total:p.fashion.variants.reduce((n,v) => n+v.stock_qty,0),colors:p.fashion.colors,sizes:p.fashion.sizes.map(s=>s.code),
+  variants:p.fashion.variants.map(v=>({...v,stockQty:v.stock_qty}))}} })!);
 afterEach(cleanup);
 
 describe('FP.1 product identity (frozen PostgreSQL oracle)', () => {
@@ -28,7 +30,7 @@ describe('FP.1 product identity (frozen PostgreSQL oracle)', () => {
   it.each(products)('modal forwards the exact selected variant of $sku', p => {
     const ask = vi.fn();
     render(<ProductDetailModal product={p} onAskBot={ask} onClose={vi.fn()} onAddToCart={vi.fn()} onBuyNow={vi.fn()} />);
-    const chosen = p.variants!.find(v => v.stockQty > 0) ?? p.variants![0];
+    const chosen = p.variants!.find(v => v.stockQty !== null && v.stockQty > 0) ?? p.variants![0];
     fireEvent.click(screen.getByText('Hỏi AI thêm về mẫu này'));
     expect(ask).toHaveBeenCalledWith(p, chosen);
   });

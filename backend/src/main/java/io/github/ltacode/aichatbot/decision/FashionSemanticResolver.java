@@ -25,7 +25,8 @@ final class FashionSemanticResolver {
     private static final Set<String> CONTAINER_WORDS = Set.of("bộ", "cái", "mẫu", "sản phẩm", "các sản phẩm", "sản", "phẩm", "áo", "quần", "hàng", "thời trang", "cửa hàng");
     private static final Pattern SKU = phrase("fp-[0-9]{3}");
     private static final Pattern GENDER = phrase("nam|nữ|unisex");
-    private static final Pattern PRODUCT_TASK = phrase("tìm|mua|xem|tư vấn|gợi ý|chọn|thông tin|giá|màu|size|cỡ|còn hàng|so sánh");
+    private static final Pattern PRODUCT_TASK = phrase("tìm|mua|xem|tư vấn|gợi ý|chọn|thông tin|giá|màu|size|cỡ|còn hàng|so sánh|chất liệu|mô tả|tồn kho|bao nhiêu|tên|danh mục");
+    private static final Set<String> FACT_LABELS = Set.of("mô tả", "chất liệu", "tên", "tên sản phẩm", "mã sản phẩm", "danh mục", "đặc điểm");
     private static final Pattern OTHER_BUSINESS = phrase("khuyến mãi|giảm giá|thanh toán|chuyển khoản|đơn hàng|mã đơn|giao hàng|đổi trả|hoàn tiền|khiếu nại");
     private static final Pattern KNOWLEDGE_QUESTION = phrase("là gì|vì sao|tại sao|hình thành|giải toán|viết code|lập trình|viết thơ|ai là");
     private static final Pattern CATALOG = phrase("sản phẩm|mặt hàng|danh mục|thời trang");
@@ -35,6 +36,25 @@ final class FashionSemanticResolver {
             + "(?:(?:để )?(?:mua|tìm|tư vấn|gợi ý|chọn)(?![\\p{L}\\p{M}\\p{N}_])|[.!?]?$)");
 
     record Resolution(boolean active, boolean outsideDomain, Intent intent, SlotExtractionResult slots) { }
+
+    /** Explicit SKU facts can be answered from the public catalog without relying on an inferred intent.
+     * This only admits lookup; exact identity, all criteria and each requested fact are still verified downstream.
+     */
+    static boolean literalCatalogFacts(String customerText) {
+        String text = SafetyOverrideRules.unquotedText(customerText);
+        if (!SKU.matcher(text).find() || OTHER_BUSINESS.matcher(text).find()
+                || phrase("không muốn|không cần|không hỏi|đừng|bỏ qua|giả sử|nếu").matcher(text).find()) return false;
+        var request = ProductFactRequest.from(text, true, false);
+        return !request.unclear() && !request.facts().contains(DecisionResult.ProductFact.UNSUPPORTED_SPECIFICATION)
+                && (!request.facts().isEmpty() || phrase("thông tin").matcher(text).find());
+    }
+
+    static boolean literalCatalogFacts(String customerText, Resolution resolution) {
+        var slots = resolution.slots();
+        return literalCatalogFacts(customerText) && resolution.intent() == Intent.PRODUCT_INFO && slots != null
+                && slots.skus().size() == 1 && slots.productTerms().isEmpty()
+                && slots.issues().isEmpty() && slots.unresolved().isEmpty() && !slots.fashion().fitRequested();
+    }
 
     static boolean candidate(String customerText, MlAnalysis raw) {
         String text = SafetyOverrideRules.unquotedText(customerText);
@@ -61,7 +81,9 @@ final class FashionSemanticResolver {
             String value = CustomerText.normalize(entity.text());
             if (entity.type() == EntityType.COLOR) {
                 entities.add(new Entity(entity.type(), value));
-            } else if (!CONTAINER_WORDS.contains(value)
+            } else if (!CONTAINER_WORDS.contains(value) && !FACT_LABELS.contains(value)
+                    && FACT_LABELS.stream().noneMatch(label -> label.contains(value) && phrase(Pattern.quote(label)).matcher(text).find())
+                    && !(value.endsWith(" fp") && !skuTokens.isEmpty() && CONTAINER_WORDS.contains(value.substring(0, value.length() - 3)))
                     && !(value.equals("fp") && !skuTokens.isEmpty())
                     && skuTokens.stream().noneMatch(sku -> sku.contains(value))
                     && independentNames.stream().noneMatch(name -> name.contains(value))

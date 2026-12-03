@@ -980,14 +980,14 @@ function buildBotReplyFromPrediction(
       const found = activeProducts.find((p) => p.code.toUpperCase() === targetCode);
       if (found) {
         suggestedProducts = [cloneProduct(found)];
-        const inStockVariants = (found.variants ?? []).filter((v) => v.stockQty > 0);
+        const inStockVariants = (found.variants ?? []).filter((v) => v.stockQty !== null && v.stockQty > 0);
         const variantSummary =
           inStockVariants.length > 0
             ? inStockVariants
                 .map((v) => `${v.color} - Size ${v.size} (còn ${v.stockQty})`)
                 .join('; ')
             : 'Hiện đang hết hàng tất cả phân loại';
-        content = `[${found.code}] ${found.name} (${found.priceVnd.toLocaleString('vi-VN')}đ): Size: ${found.sizes.join(', ')} | Màu: ${found.colors.join(', ')} | Tình trạng: ${found.stockQty > 0 ? `Còn hàng (${found.stockQty} sp)` : 'Hết hàng'}. Chi tiết phân loại còn hàng: ${variantSummary}.`;
+        content = `[${found.code}] ${found.name} (${found.priceVnd.toLocaleString('vi-VN')}đ): Size: ${found.sizes.join(', ')} | Màu: ${found.colors.join(', ')} | Tình trạng: ${found.stockQty === null ? 'Chưa xác định tồn kho' : found.stockQty > 0 ? `Còn hàng (${found.stockQty} sp)` : 'Hết hàng'}. Chi tiết phân loại còn hàng: ${variantSummary}.`;
       } else {
         content = `Hiện tại mã sản phẩm ${targetCode} đã ngừng kinh doanh hoặc không tồn tại trong danh mục đang bán.`;
         quickReplies = ['Tìm áo thun đen dưới 300k', 'Gặp nhân viên tư vấn'];
@@ -1781,7 +1781,7 @@ export async function upsertProduct(
   if (!Number.isFinite(payload.priceVnd) || payload.priceVnd <= 0) {
     throw buildError(400, 'VALIDATION_ERROR', 'Giá sản phẩm phải lớn hơn 0.');
   }
-  if (!Number.isFinite(payload.stockQty) || payload.stockQty < 0) {
+  if (payload.stockQty === null || !Number.isFinite(payload.stockQty) || payload.stockQty < 0) {
     throw buildError(400, 'VALIDATION_ERROR', 'Số lượng tồn kho không được âm.');
   }
 
@@ -1919,6 +1919,7 @@ export async function createOrder(payload: CreateOrderRequest, demoCatalog?: Pro
       if (!variant) {
         throw buildError(404, 'NOT_FOUND', `Không tìm thấy phân loại ${reqItem.variantSku}.`);
       }
+      if (variant.stockQty === null) throw buildError(409, 'CONFLICT', 'Chưa xác định tồn kho phân loại.');
       if (variant.stockQty < reqItem.quantity) {
         throw buildError(
           409,
@@ -1927,7 +1928,7 @@ export async function createOrder(payload: CreateOrderRequest, demoCatalog?: Pro
         );
       }
       variant.stockQty -= reqItem.quantity;
-      product.stockQty = product.variants.reduce((sum, v) => sum + v.stockQty, 0);
+      product.stockQty = product.variants.reduce<number | null>((sum, v) => sum === null || v.stockQty === null ? null : sum + v.stockQty, 0);
       orderItems.push({
         productId: product.id,
         productCode: product.code,
@@ -1940,6 +1941,7 @@ export async function createOrder(payload: CreateOrderRequest, demoCatalog?: Pro
         imageUrl: variant.imageUrl || product.imageUrl
       });
     } else {
+      if (product.stockQty === null) throw buildError(409, 'CONFLICT', 'Chưa xác định tồn kho sản phẩm.');
       if (product.stockQty < reqItem.quantity) {
         throw buildError(
           409,

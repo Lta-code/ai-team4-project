@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import dataset from '../../../backend/scripts/seed/fashion/fashion-demo-v1.0.0.json';
+import oracle from '../../../backend/src/test/resources/fp12-oracle.json';
 import { StorefrontApp } from '../apps/StorefrontApp';
 import { createRealChatApiClient } from '../services/realChatApiClient';
 import { orderApiClient } from '../services/orderApiClient';
@@ -25,7 +26,12 @@ const rows = dataset.source.products.map((product) => ({
   name: product.product_name, category: categories[product.category],
   price: String(dataset.source.variants.find((variant) => variant.product_id === product.product_id)!.price),
   stockQty: null, isActive: true,
-  attributes: { source: { product, variants: dataset.source.variants.filter((variant) => variant.product_id === product.product_id),
+  attributes: { material:product.material,description:product.description,inventory: {
+    total: oracle.find(p=>p.legacy===product.product_id)!.fashion.variants.reduce((n,v)=>n+v.stock_qty,0),
+    colors: oracle.find(p=>p.legacy===product.product_id)!.fashion.colors,
+    sizes: oracle.find(p=>p.legacy===product.product_id)!.fashion.sizes.map(s=>s.code),
+    variants: oracle.find(p=>p.legacy===product.product_id)!.fashion.variants.map(v=>({...v,stockQty:v.stock_qty}))
+  }, source: { product, variants: dataset.source.variants.filter((variant) => variant.product_id === product.product_id),
     aliases: dataset.source.aliases.filter((alias) => alias.product_id === product.product_id) } }
 }));
 const response = (body: unknown) => ({ ok: true, status: 200, text: async () => JSON.stringify(body) });

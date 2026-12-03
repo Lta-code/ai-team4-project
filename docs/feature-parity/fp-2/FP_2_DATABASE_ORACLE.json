@@ -1,0 +1,2540 @@
+{
+  "method": "PostgreSQL read-only; frozen before implementation, exact unchanged product snapshot verified after QA",
+  "frozenSha256": "c139bd270d850bffe5eb391dcf9fb9ba4318afcfbf27921350e007d931d11d62",
+  "heldOutSha256": "90f4e9f8a1ea0905ea816dccec30f5e51e859833d0efb1fa3981f74d50748f2e",
+  "databaseControl": {
+    "status": "RUNTIME_PASS",
+    "products": 30,
+    "canonicalVariants": 180,
+    "legacyStockNullRows": 30,
+    "unchangedFromPreImplementationOracle": true,
+    "canonicalProductSnapshotSha256": "034ce3a2c4acdf98f805950b932a7d13c38561ed515cbc205e5b5e9529c78a0c",
+    "method": "BEGIN READ ONLY; exact JSON equality"
+  },
+  "products": [
+    {
+      "sku": "FP-001",
+      "legacy": "P001",
+      "name": "Áo thun nam Regular Logo",
+      "category": "ao_thun",
+      "price": 249000.0,
+      "legacyRowStock": null,
+      "total": 80,
+      "colors": [
+        "trắng",
+        "đen"
+      ],
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "material": "Cotton pha",
+      "description": "Áo thun nam, dáng regular, điểm nhấn logo ngực; phù hợp mặc hằng ngày.",
+      "variants": [
+        {
+          "size": "M",
+          "color": "trắng",
+          "stock_qty": 10
+        },
+        {
+          "size": "L",
+          "color": "trắng",
+          "stock_qty": 4
+        },
+        {
+          "size": "XL",
+          "color": "trắng",
+          "stock_qty": 20
+        },
+        {
+          "size": "M",
+          "color": "đen",
+          "stock_qty": 18
+        },
+        {
+          "size": "L",
+          "color": "đen",
+          "stock_qty": 17
+        },
+        {
+          "size": "XL",
+          "color": "đen",
+          "stock_qty": 11
+        }
+      ],
+      "colorTotals": {
+        "trắng": 34,
+        "đen": 46
+      },
+      "sizeTotals": {
+        "M": 28,
+        "L": 21,
+        "XL": 31
+      }
+    },
+    {
+      "sku": "FP-002",
+      "legacy": "P002",
+      "name": "Áo thun nữ Boxy cơ bản",
+      "category": "ao_thun",
+      "price": 169000.0,
+      "legacyRowStock": null,
+      "total": 129,
+      "colors": [
+        "hồng",
+        "trắng"
+      ],
+      "sizes": [
+        "XS",
+        "S",
+        "M"
+      ],
+      "material": "Cotton pha",
+      "description": "Áo thun nữ, dáng boxy, điểm nhấn trơn; phù hợp mặc hằng ngày hoặc đi chơi.",
+      "variants": [
+        {
+          "size": "XS",
+          "color": "hồng",
+          "stock_qty": 9
+        },
+        {
+          "size": "S",
+          "color": "hồng",
+          "stock_qty": 37
+        },
+        {
+          "size": "M",
+          "color": "hồng",
+          "stock_qty": 8
+        },
+        {
+          "size": "XS",
+          "color": "trắng",
+          "stock_qty": 40
+        },
+        {
+          "size": "S",
+          "color": "trắng",
+          "stock_qty": 30
+        },
+        {
+          "size": "M",
+          "color": "trắng",
+          "stock_qty": 5
+        }
+      ],
+      "colorTotals": {
+        "hồng": 54,
+        "trắng": 75
+      },
+      "sizeTotals": {
+        "XS": 49,
+        "S": 67,
+        "M": 13
+      }
+    },
+    {
+      "sku": "FP-003",
+      "legacy": "P003",
+      "name": "Áo phông nam dài tay kẻ ngang",
+      "category": "ao_thun",
+      "price": 329000.0,
+      "legacyRowStock": null,
+      "total": 121,
+      "colors": [
+        "be",
+        "xanh navy"
+      ],
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "material": "Cotton pha",
+      "description": "Áo thun nam, dáng regular, điểm nhấn kẻ ngang; phù hợp mặc hằng ngày hoặc đi chơi.",
+      "variants": [
+        {
+          "size": "M",
+          "color": "xanh navy",
+          "stock_qty": 4
+        },
+        {
+          "size": "L",
+          "color": "xanh navy",
+          "stock_qty": 8
+        },
+        {
+          "size": "XL",
+          "color": "xanh navy",
+          "stock_qty": 16
+        },
+        {
+          "size": "M",
+          "color": "be",
+          "stock_qty": 17
+        },
+        {
+          "size": "L",
+          "color": "be",
+          "stock_qty": 35
+        },
+        {
+          "size": "XL",
+          "color": "be",
+          "stock_qty": 41
+        }
+      ],
+      "colorTotals": {
+        "be": 93,
+        "xanh navy": 28
+      },
+      "sizeTotals": {
+        "M": 21,
+        "L": 43,
+        "XL": 57
+      }
+    },
+    {
+      "sku": "FP-004",
+      "legacy": "P004",
+      "name": "Áo sơ mi Oxford Classic Fit Essential",
+      "category": "ao_so_mi",
+      "price": 499000.0,
+      "legacyRowStock": null,
+      "total": 140,
+      "colors": [
+        "trắng",
+        "xanh nhạt"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "material": "Oxford cotton pha",
+      "description": "Áo sơ mi nữ, dáng classic, điểm nhấn dài tay; phù hợp đi làm hoặc phối trang phục lịch sự.",
+      "variants": [
+        {
+          "size": "S",
+          "color": "trắng",
+          "stock_qty": 4
+        },
+        {
+          "size": "M",
+          "color": "trắng",
+          "stock_qty": 38
+        },
+        {
+          "size": "L",
+          "color": "trắng",
+          "stock_qty": 15
+        },
+        {
+          "size": "S",
+          "color": "xanh nhạt",
+          "stock_qty": 37
+        },
+        {
+          "size": "M",
+          "color": "xanh nhạt",
+          "stock_qty": 29
+        },
+        {
+          "size": "L",
+          "color": "xanh nhạt",
+          "stock_qty": 17
+        }
+      ],
+      "colorTotals": {
+        "trắng": 57,
+        "xanh nhạt": 83
+      },
+      "sizeTotals": {
+        "S": 41,
+        "M": 67,
+        "L": 32
+      }
+    },
+    {
+      "sku": "FP-005",
+      "legacy": "P005",
+      "name": "Áo sơ mi nữ ngắn tay Regular Essential",
+      "category": "ao_so_mi",
+      "price": 349000.0,
+      "legacyRowStock": null,
+      "total": 137,
+      "colors": [
+        "be",
+        "trắng"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "material": "Polyester pha",
+      "description": "Áo sơ mi nữ, dáng regular, điểm nhấn ngắn tay; phù hợp đi làm hoặc phối trang phục lịch sự.",
+      "variants": [
+        {
+          "size": "S",
+          "color": "trắng",
+          "stock_qty": 31
+        },
+        {
+          "size": "M",
+          "color": "trắng",
+          "stock_qty": 40
+        },
+        {
+          "size": "L",
+          "color": "trắng",
+          "stock_qty": 20
+        },
+        {
+          "size": "S",
+          "color": "be",
+          "stock_qty": 3
+        },
+        {
+          "size": "M",
+          "color": "be",
+          "stock_qty": 13
+        },
+        {
+          "size": "L",
+          "color": "be",
+          "stock_qty": 30
+        }
+      ],
+      "colorTotals": {
+        "be": 46,
+        "trắng": 91
+      },
+      "sizeTotals": {
+        "S": 34,
+        "M": 53,
+        "L": 50
+      }
+    },
+    {
+      "sku": "FP-006",
+      "legacy": "P006",
+      "name": "Áo sơ mi nam cổ Cuban ngắn tay",
+      "category": "ao_so_mi",
+      "price": 499000.0,
+      "legacyRowStock": null,
+      "total": 105,
+      "colors": [
+        "be",
+        "xanh navy"
+      ],
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "material": "Vải co giãn pha",
+      "description": "Áo sơ mi nam, dáng regular, điểm nhấn cổ cuban; phù hợp đi làm và gặp gỡ.",
+      "variants": [
+        {
+          "size": "M",
+          "color": "xanh navy",
+          "stock_qty": 24
+        },
+        {
+          "size": "L",
+          "color": "xanh navy",
+          "stock_qty": 20
+        },
+        {
+          "size": "XL",
+          "color": "xanh navy",
+          "stock_qty": 12
+        },
+        {
+          "size": "M",
+          "color": "be",
+          "stock_qty": 16
+        },
+        {
+          "size": "L",
+          "color": "be",
+          "stock_qty": 24
+        },
+        {
+          "size": "XL",
+          "color": "be",
+          "stock_qty": 9
+        }
+      ],
+      "colorTotals": {
+        "be": 49,
+        "xanh navy": 56
+      },
+      "sizeTotals": {
+        "M": 40,
+        "L": 44,
+        "XL": 21
+      }
+    },
+    {
+      "sku": "FP-007",
+      "legacy": "P007",
+      "name": "Áo polo nữ dáng ngắn thêu ngực",
+      "category": "ao_polo",
+      "price": 349000.0,
+      "legacyRowStock": null,
+      "total": 135,
+      "colors": [
+        "trắng",
+        "xanh nhạt"
+      ],
+      "sizes": [
+        "XS",
+        "S",
+        "M"
+      ],
+      "material": "Cotton pique pha",
+      "description": "Áo polo nữ, dáng cropped, điểm nhấn thêu ngực; phù hợp mặc hằng ngày hoặc đi chơi.",
+      "variants": [
+        {
+          "size": "XS",
+          "color": "xanh nhạt",
+          "stock_qty": 8
+        },
+        {
+          "size": "S",
+          "color": "xanh nhạt",
+          "stock_qty": 27
+        },
+        {
+          "size": "M",
+          "color": "xanh nhạt",
+          "stock_qty": 9
+        },
+        {
+          "size": "XS",
+          "color": "trắng",
+          "stock_qty": 25
+        },
+        {
+          "size": "S",
+          "color": "trắng",
+          "stock_qty": 25
+        },
+        {
+          "size": "M",
+          "color": "trắng",
+          "stock_qty": 41
+        }
+      ],
+      "colorTotals": {
+        "trắng": 91,
+        "xanh nhạt": 44
+      },
+      "sizeTotals": {
+        "XS": 33,
+        "S": 52,
+        "M": 50
+      }
+    },
+    {
+      "sku": "FP-008",
+      "legacy": "P008",
+      "name": "Áo polo nam cổ V phối dây dệt",
+      "category": "ao_polo",
+      "price": 399000.0,
+      "legacyRowStock": null,
+      "total": 103,
+      "colors": [
+        "trắng",
+        "xanh navy"
+      ],
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "material": "Cotton pique pha",
+      "description": "Áo polo nam, dáng regular, điểm nhấn cổ V; phù hợp đi làm và gặp gỡ.",
+      "variants": [
+        {
+          "size": "M",
+          "color": "trắng",
+          "stock_qty": 19
+        },
+        {
+          "size": "L",
+          "color": "trắng",
+          "stock_qty": 5
+        },
+        {
+          "size": "XL",
+          "color": "trắng",
+          "stock_qty": 32
+        },
+        {
+          "size": "M",
+          "color": "xanh navy",
+          "stock_qty": 37
+        },
+        {
+          "size": "L",
+          "color": "xanh navy",
+          "stock_qty": 10
+        },
+        {
+          "size": "XL",
+          "color": "xanh navy",
+          "stock_qty": 0
+        }
+      ],
+      "colorTotals": {
+        "trắng": 56,
+        "xanh navy": 47
+      },
+      "sizeTotals": {
+        "M": 56,
+        "L": 15,
+        "XL": 32
+      }
+    },
+    {
+      "sku": "FP-009",
+      "legacy": "P009",
+      "name": "Áo polo nam thể thao Promax-S1",
+      "category": "ao_polo",
+      "price": 239000.0,
+      "legacyRowStock": null,
+      "total": 136,
+      "colors": [
+        "xanh navy",
+        "đen"
+      ],
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "material": "Polyester pha",
+      "description": "Áo polo nam, dáng regular, điểm nhấn thể thao; phù hợp vận động và tập luyện.",
+      "variants": [
+        {
+          "size": "M",
+          "color": "đen",
+          "stock_qty": 27
+        },
+        {
+          "size": "L",
+          "color": "đen",
+          "stock_qty": 8
+        },
+        {
+          "size": "XL",
+          "color": "đen",
+          "stock_qty": 38
+        },
+        {
+          "size": "M",
+          "color": "xanh navy",
+          "stock_qty": 21
+        },
+        {
+          "size": "L",
+          "color": "xanh navy",
+          "stock_qty": 0
+        },
+        {
+          "size": "XL",
+          "color": "xanh navy",
+          "stock_qty": 42
+        }
+      ],
+      "colorTotals": {
+        "xanh navy": 63,
+        "đen": 73
+      },
+      "sizeTotals": {
+        "M": 48,
+        "L": 8,
+        "XL": 80
+      }
+    },
+    {
+      "sku": "FP-010",
+      "legacy": "P010",
+      "name": "Áo khoác gió nam cơ bản",
+      "category": "ao_khoac",
+      "price": 449000.0,
+      "legacyRowStock": null,
+      "total": 92,
+      "colors": [
+        "xanh navy",
+        "đen"
+      ],
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "material": "Polyester",
+      "description": "Áo khoác nam, dáng regular, điểm nhấn khóa kéo; phù hợp mặc hằng ngày hoặc đi chơi.",
+      "variants": [
+        {
+          "size": "M",
+          "color": "xanh navy",
+          "stock_qty": 26
+        },
+        {
+          "size": "L",
+          "color": "xanh navy",
+          "stock_qty": 39
+        },
+        {
+          "size": "XL",
+          "color": "xanh navy",
+          "stock_qty": 15
+        },
+        {
+          "size": "M",
+          "color": "đen",
+          "stock_qty": 0
+        },
+        {
+          "size": "L",
+          "color": "đen",
+          "stock_qty": 7
+        },
+        {
+          "size": "XL",
+          "color": "đen",
+          "stock_qty": 5
+        }
+      ],
+      "colorTotals": {
+        "xanh navy": 80,
+        "đen": 12
+      },
+      "sizeTotals": {
+        "M": 26,
+        "L": 46,
+        "XL": 20
+      }
+    },
+    {
+      "sku": "FP-011",
+      "legacy": "P011",
+      "name": "Áo khoác gió nữ phối dây dệt",
+      "category": "ao_khoac",
+      "price": 399000.0,
+      "legacyRowStock": null,
+      "total": 72,
+      "colors": [
+        "be",
+        "hồng"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "material": "Polyester",
+      "description": "Áo khoác nữ, dáng regular, điểm nhấn dây dệt; phù hợp mặc hằng ngày hoặc đi chơi.",
+      "variants": [
+        {
+          "size": "S",
+          "color": "be",
+          "stock_qty": 17
+        },
+        {
+          "size": "M",
+          "color": "be",
+          "stock_qty": 21
+        },
+        {
+          "size": "L",
+          "color": "be",
+          "stock_qty": 0
+        },
+        {
+          "size": "S",
+          "color": "hồng",
+          "stock_qty": 8
+        },
+        {
+          "size": "M",
+          "color": "hồng",
+          "stock_qty": 17
+        },
+        {
+          "size": "L",
+          "color": "hồng",
+          "stock_qty": 9
+        }
+      ],
+      "colorTotals": {
+        "be": 38,
+        "hồng": 34
+      },
+      "sizeTotals": {
+        "S": 25,
+        "M": 38,
+        "L": 9
+      }
+    },
+    {
+      "sku": "FP-012",
+      "legacy": "P012",
+      "name": "Áo phao nam mũ ẩn 4S Plus",
+      "category": "ao_khoac",
+      "price": 749000.0,
+      "legacyRowStock": null,
+      "total": 118,
+      "colors": [
+        "xanh navy",
+        "đen"
+      ],
+      "sizes": [
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "material": "Polyester pha",
+      "description": "Áo khoác nam, dáng regular, điểm nhấn mũ ẩn; phù hợp mặc hằng ngày hoặc đi chơi.",
+      "variants": [
+        {
+          "size": "L",
+          "color": "đen",
+          "stock_qty": 27
+        },
+        {
+          "size": "XL",
+          "color": "đen",
+          "stock_qty": 0
+        },
+        {
+          "size": "XXL",
+          "color": "đen",
+          "stock_qty": 20
+        },
+        {
+          "size": "L",
+          "color": "xanh navy",
+          "stock_qty": 32
+        },
+        {
+          "size": "XL",
+          "color": "xanh navy",
+          "stock_qty": 26
+        },
+        {
+          "size": "XXL",
+          "color": "xanh navy",
+          "stock_qty": 13
+        }
+      ],
+      "colorTotals": {
+        "xanh navy": 71,
+        "đen": 47
+      },
+      "sizeTotals": {
+        "L": 59,
+        "XL": 26,
+        "XXL": 33
+      }
+    },
+    {
+      "sku": "FP-013",
+      "legacy": "P013",
+      "name": "Quần jeans nữ Wide Leg liền cạp chiết ly",
+      "category": "quan_jeans",
+      "price": 499000.0,
+      "legacyRowStock": null,
+      "total": 94,
+      "colors": [
+        "xanh denim",
+        "xanh nhạt"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "material": "Denim cotton pha",
+      "description": "Quần jeans nữ, dáng wide leg, điểm nhấn chiết ly; phù hợp mặc hằng ngày hoặc đi chơi.",
+      "variants": [
+        {
+          "size": "S",
+          "color": "xanh denim",
+          "stock_qty": 0
+        },
+        {
+          "size": "M",
+          "color": "xanh denim",
+          "stock_qty": 26
+        },
+        {
+          "size": "L",
+          "color": "xanh denim",
+          "stock_qty": 25
+        },
+        {
+          "size": "S",
+          "color": "xanh nhạt",
+          "stock_qty": 16
+        },
+        {
+          "size": "M",
+          "color": "xanh nhạt",
+          "stock_qty": 20
+        },
+        {
+          "size": "L",
+          "color": "xanh nhạt",
+          "stock_qty": 7
+        }
+      ],
+      "colorTotals": {
+        "xanh denim": 51,
+        "xanh nhạt": 43
+      },
+      "sizeTotals": {
+        "S": 16,
+        "M": 46,
+        "L": 32
+      }
+    },
+    {
+      "sku": "FP-014",
+      "legacy": "P014",
+      "name": "Quần jeans nam Regular Denim Like",
+      "category": "quan_jeans",
+      "price": 599000.0,
+      "legacyRowStock": null,
+      "total": 154,
+      "colors": [
+        "xanh denim",
+        "đen"
+      ],
+      "sizes": [
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "material": "Denim pha",
+      "description": "Quần jeans nam, dáng regular, điểm nhấn 5 túi; phù hợp mặc hằng ngày.",
+      "variants": [
+        {
+          "size": "L",
+          "color": "xanh denim",
+          "stock_qty": 41
+        },
+        {
+          "size": "XL",
+          "color": "xanh denim",
+          "stock_qty": 13
+        },
+        {
+          "size": "XXL",
+          "color": "xanh denim",
+          "stock_qty": 37
+        },
+        {
+          "size": "L",
+          "color": "đen",
+          "stock_qty": 18
+        },
+        {
+          "size": "XL",
+          "color": "đen",
+          "stock_qty": 13
+        },
+        {
+          "size": "XXL",
+          "color": "đen",
+          "stock_qty": 32
+        }
+      ],
+      "colorTotals": {
+        "xanh denim": 91,
+        "đen": 63
+      },
+      "sizeTotals": {
+        "L": 59,
+        "XL": 26,
+        "XXL": 69
+      }
+    },
+    {
+      "sku": "FP-015",
+      "legacy": "P015",
+      "name": "Quần jeans nam Regular Urban Light",
+      "category": "quan_jeans",
+      "price": 699000.0,
+      "legacyRowStock": null,
+      "total": 131,
+      "colors": [
+        "xanh denim",
+        "xanh nhạt"
+      ],
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "material": "Denim nhẹ",
+      "description": "Quần jeans nam, dáng regular, điểm nhấn ống đứng; phù hợp mặc hằng ngày hoặc đi chơi.",
+      "variants": [
+        {
+          "size": "M",
+          "color": "xanh nhạt",
+          "stock_qty": 27
+        },
+        {
+          "size": "L",
+          "color": "xanh nhạt",
+          "stock_qty": 20
+        },
+        {
+          "size": "XL",
+          "color": "xanh nhạt",
+          "stock_qty": 38
+        },
+        {
+          "size": "M",
+          "color": "xanh denim",
+          "stock_qty": 17
+        },
+        {
+          "size": "L",
+          "color": "xanh denim",
+          "stock_qty": 23
+        },
+        {
+          "size": "XL",
+          "color": "xanh denim",
+          "stock_qty": 6
+        }
+      ],
+      "colorTotals": {
+        "xanh denim": 46,
+        "xanh nhạt": 85
+      },
+      "sizeTotals": {
+        "M": 44,
+        "L": 43,
+        "XL": 44
+      }
+    },
+    {
+      "sku": "FP-016",
+      "legacy": "P016",
+      "name": "Quần kaki nữ Wide Leg ly chéo",
+      "category": "quan_kaki",
+      "price": 599000.0,
+      "legacyRowStock": null,
+      "total": 100,
+      "colors": [
+        "be",
+        "đen"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "material": "Kaki cotton pha",
+      "description": "Quần kaki nữ, dáng wide leg, điểm nhấn ly chéo; phù hợp đi làm hoặc phối trang phục lịch sự.",
+      "variants": [
+        {
+          "size": "S",
+          "color": "be",
+          "stock_qty": 17
+        },
+        {
+          "size": "M",
+          "color": "be",
+          "stock_qty": 5
+        },
+        {
+          "size": "L",
+          "color": "be",
+          "stock_qty": 23
+        },
+        {
+          "size": "S",
+          "color": "đen",
+          "stock_qty": 28
+        },
+        {
+          "size": "M",
+          "color": "đen",
+          "stock_qty": 20
+        },
+        {
+          "size": "L",
+          "color": "đen",
+          "stock_qty": 7
+        }
+      ],
+      "colorTotals": {
+        "be": 45,
+        "đen": 55
+      },
+      "sizeTotals": {
+        "S": 45,
+        "M": 25,
+        "L": 30
+      }
+    },
+    {
+      "sku": "FP-017",
+      "legacy": "P017",
+      "name": "Quần kaki nữ Baggy Stretch",
+      "category": "quan_kaki",
+      "price": 499000.0,
+      "legacyRowStock": null,
+      "total": 156,
+      "colors": [
+        "be",
+        "xanh rêu"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "material": "Kaki co giãn",
+      "description": "Quần kaki nữ, dáng baggy, điểm nhấn cạp cao; phù hợp mặc hằng ngày hoặc đi chơi.",
+      "variants": [
+        {
+          "size": "S",
+          "color": "be",
+          "stock_qty": 16
+        },
+        {
+          "size": "M",
+          "color": "be",
+          "stock_qty": 39
+        },
+        {
+          "size": "L",
+          "color": "be",
+          "stock_qty": 23
+        },
+        {
+          "size": "S",
+          "color": "xanh rêu",
+          "stock_qty": 16
+        },
+        {
+          "size": "M",
+          "color": "xanh rêu",
+          "stock_qty": 34
+        },
+        {
+          "size": "L",
+          "color": "xanh rêu",
+          "stock_qty": 28
+        }
+      ],
+      "colorTotals": {
+        "be": 78,
+        "xanh rêu": 78
+      },
+      "sizeTotals": {
+        "S": 32,
+        "M": 73,
+        "L": 51
+      }
+    },
+    {
+      "sku": "FP-018",
+      "legacy": "P018",
+      "name": "Quần kaki nữ dáng suông cạp cao",
+      "category": "quan_kaki",
+      "price": 599000.0,
+      "legacyRowStock": null,
+      "total": 130,
+      "colors": [
+        "nâu",
+        "đen"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "material": "Kaki cotton pha",
+      "description": "Quần kaki nữ, dáng straight, điểm nhấn cạp cao; phù hợp đi làm hoặc phối trang phục lịch sự.",
+      "variants": [
+        {
+          "size": "S",
+          "color": "đen",
+          "stock_qty": 32
+        },
+        {
+          "size": "M",
+          "color": "đen",
+          "stock_qty": 12
+        },
+        {
+          "size": "L",
+          "color": "đen",
+          "stock_qty": 19
+        },
+        {
+          "size": "S",
+          "color": "nâu",
+          "stock_qty": 11
+        },
+        {
+          "size": "M",
+          "color": "nâu",
+          "stock_qty": 18
+        },
+        {
+          "size": "L",
+          "color": "nâu",
+          "stock_qty": 38
+        }
+      ],
+      "colorTotals": {
+        "nâu": 67,
+        "đen": 63
+      },
+      "sizeTotals": {
+        "S": 43,
+        "M": 30,
+        "L": 57
+      }
+    },
+    {
+      "sku": "FP-019",
+      "legacy": "P019",
+      "name": "Quần short nam kaki diễu túi hậu",
+      "category": "quan_short",
+      "price": 359000.0,
+      "legacyRowStock": null,
+      "total": 194,
+      "colors": [
+        "be",
+        "xanh navy"
+      ],
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "material": "Kaki cotton pha",
+      "description": "Quần short nam, dáng regular, điểm nhấn túi hậu; phù hợp mặc hằng ngày hoặc đi chơi.",
+      "variants": [
+        {
+          "size": "M",
+          "color": "be",
+          "stock_qty": 37
+        },
+        {
+          "size": "L",
+          "color": "be",
+          "stock_qty": 19
+        },
+        {
+          "size": "XL",
+          "color": "be",
+          "stock_qty": 40
+        },
+        {
+          "size": "M",
+          "color": "xanh navy",
+          "stock_qty": 30
+        },
+        {
+          "size": "L",
+          "color": "xanh navy",
+          "stock_qty": 40
+        },
+        {
+          "size": "XL",
+          "color": "xanh navy",
+          "stock_qty": 28
+        }
+      ],
+      "colorTotals": {
+        "be": 96,
+        "xanh navy": 98
+      },
+      "sizeTotals": {
+        "M": 67,
+        "L": 59,
+        "XL": 68
+      }
+    },
+    {
+      "sku": "FP-020",
+      "legacy": "P020",
+      "name": "Quần short nữ Bermuda Soft phối chun",
+      "category": "quan_short",
+      "price": 429000.0,
+      "legacyRowStock": null,
+      "total": 131,
+      "colors": [
+        "be",
+        "đen"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "material": "Vải pha mềm",
+      "description": "Quần short nữ, dáng bermuda, điểm nhấn cạp chun; phù hợp mặc hằng ngày hoặc đi chơi.",
+      "variants": [
+        {
+          "size": "S",
+          "color": "be",
+          "stock_qty": 26
+        },
+        {
+          "size": "M",
+          "color": "be",
+          "stock_qty": 17
+        },
+        {
+          "size": "L",
+          "color": "be",
+          "stock_qty": 11
+        },
+        {
+          "size": "S",
+          "color": "đen",
+          "stock_qty": 35
+        },
+        {
+          "size": "M",
+          "color": "đen",
+          "stock_qty": 34
+        },
+        {
+          "size": "L",
+          "color": "đen",
+          "stock_qty": 8
+        }
+      ],
+      "colorTotals": {
+        "be": 54,
+        "đen": 77
+      },
+      "sizeTotals": {
+        "S": 61,
+        "M": 51,
+        "L": 19
+      }
+    },
+    {
+      "sku": "FP-021",
+      "legacy": "P021",
+      "name": "Quần short jeans nữ Regular can thân",
+      "category": "quan_short",
+      "price": 429000.0,
+      "legacyRowStock": null,
+      "total": 71,
+      "colors": [
+        "xanh denim",
+        "xanh nhạt"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "material": "Denim cotton pha",
+      "description": "Quần short nữ, dáng regular, điểm nhấn can thân; phù hợp mặc hằng ngày hoặc đi chơi.",
+      "variants": [
+        {
+          "size": "S",
+          "color": "xanh denim",
+          "stock_qty": 6
+        },
+        {
+          "size": "M",
+          "color": "xanh denim",
+          "stock_qty": 10
+        },
+        {
+          "size": "L",
+          "color": "xanh denim",
+          "stock_qty": 12
+        },
+        {
+          "size": "S",
+          "color": "xanh nhạt",
+          "stock_qty": 13
+        },
+        {
+          "size": "M",
+          "color": "xanh nhạt",
+          "stock_qty": 30
+        },
+        {
+          "size": "L",
+          "color": "xanh nhạt",
+          "stock_qty": 0
+        }
+      ],
+      "colorTotals": {
+        "xanh denim": 28,
+        "xanh nhạt": 43
+      },
+      "sizeTotals": {
+        "S": 19,
+        "M": 40,
+        "L": 12
+      }
+    },
+    {
+      "sku": "FP-022",
+      "legacy": "P022",
+      "name": "Chân váy nữ chữ A Mini Essential",
+      "category": "vay",
+      "price": 399000.0,
+      "legacyRowStock": null,
+      "total": 143,
+      "colors": [
+        "be",
+        "đen"
+      ],
+      "sizes": [
+        "XS",
+        "S",
+        "M"
+      ],
+      "material": "Polyester pha",
+      "description": "Váy nữ, dáng chữ A, điểm nhấn mini; phù hợp đi làm hoặc phối trang phục lịch sự.",
+      "variants": [
+        {
+          "size": "XS",
+          "color": "đen",
+          "stock_qty": 41
+        },
+        {
+          "size": "S",
+          "color": "đen",
+          "stock_qty": 7
+        },
+        {
+          "size": "M",
+          "color": "đen",
+          "stock_qty": 27
+        },
+        {
+          "size": "XS",
+          "color": "be",
+          "stock_qty": 27
+        },
+        {
+          "size": "S",
+          "color": "be",
+          "stock_qty": 0
+        },
+        {
+          "size": "M",
+          "color": "be",
+          "stock_qty": 41
+        }
+      ],
+      "colorTotals": {
+        "be": 68,
+        "đen": 75
+      },
+      "sizeTotals": {
+        "XS": 68,
+        "S": 7,
+        "M": 68
+      }
+    },
+    {
+      "sku": "FP-023",
+      "legacy": "P023",
+      "name": "Chân váy Pencil Under The Knee Essential",
+      "category": "vay",
+      "price": 429000.0,
+      "legacyRowStock": null,
+      "total": 128,
+      "colors": [
+        "xám",
+        "đen"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "material": "Polyester pha",
+      "description": "Váy nữ, dáng bút chì, điểm nhấn qua gối; phù hợp đi làm hoặc phối trang phục lịch sự.",
+      "variants": [
+        {
+          "size": "S",
+          "color": "đen",
+          "stock_qty": 32
+        },
+        {
+          "size": "M",
+          "color": "đen",
+          "stock_qty": 36
+        },
+        {
+          "size": "L",
+          "color": "đen",
+          "stock_qty": 19
+        },
+        {
+          "size": "S",
+          "color": "xám",
+          "stock_qty": 0
+        },
+        {
+          "size": "M",
+          "color": "xám",
+          "stock_qty": 38
+        },
+        {
+          "size": "L",
+          "color": "xám",
+          "stock_qty": 3
+        }
+      ],
+      "colorTotals": {
+        "xám": 41,
+        "đen": 87
+      },
+      "sizeTotals": {
+        "S": 32,
+        "M": 74,
+        "L": 22
+      }
+    },
+    {
+      "sku": "FP-024",
+      "legacy": "P024",
+      "name": "Váy liền cổ Đức đai eo xòe tầng",
+      "category": "vay",
+      "price": 149000.0,
+      "legacyRowStock": null,
+      "total": 101,
+      "colors": [
+        "be",
+        "hồng"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "material": "Vải pha",
+      "description": "Váy nữ, dáng xòe tầng, điểm nhấn đai eo; phù hợp đi chơi hoặc dạo phố.",
+      "variants": [
+        {
+          "size": "S",
+          "color": "hồng",
+          "stock_qty": 10
+        },
+        {
+          "size": "M",
+          "color": "hồng",
+          "stock_qty": 37
+        },
+        {
+          "size": "L",
+          "color": "hồng",
+          "stock_qty": 0
+        },
+        {
+          "size": "S",
+          "color": "be",
+          "stock_qty": 20
+        },
+        {
+          "size": "M",
+          "color": "be",
+          "stock_qty": 24
+        },
+        {
+          "size": "L",
+          "color": "be",
+          "stock_qty": 10
+        }
+      ],
+      "colorTotals": {
+        "be": 54,
+        "hồng": 47
+      },
+      "sizeTotals": {
+        "S": 30,
+        "M": 61,
+        "L": 10
+      }
+    },
+    {
+      "sku": "FP-025",
+      "legacy": "P025",
+      "name": "Áo thun nam thể thao Promax-S1",
+      "category": "do_the_thao",
+      "price": 179000.0,
+      "legacyRowStock": null,
+      "total": 99,
+      "colors": [
+        "xanh navy",
+        "đen"
+      ],
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "material": "Polyester pha",
+      "description": "Đồ thể thao nam, dáng regular, điểm nhấn thể thao; phù hợp vận động và tập luyện.",
+      "variants": [
+        {
+          "size": "M",
+          "color": "xanh navy",
+          "stock_qty": 21
+        },
+        {
+          "size": "L",
+          "color": "xanh navy",
+          "stock_qty": 0
+        },
+        {
+          "size": "XL",
+          "color": "xanh navy",
+          "stock_qty": 30
+        },
+        {
+          "size": "M",
+          "color": "đen",
+          "stock_qty": 13
+        },
+        {
+          "size": "L",
+          "color": "đen",
+          "stock_qty": 32
+        },
+        {
+          "size": "XL",
+          "color": "đen",
+          "stock_qty": 3
+        }
+      ],
+      "colorTotals": {
+        "xanh navy": 51,
+        "đen": 48
+      },
+      "sizeTotals": {
+        "M": 34,
+        "L": 32,
+        "XL": 33
+      }
+    },
+    {
+      "sku": "FP-026",
+      "legacy": "P026",
+      "name": "Quần short nam thể thao Maxcool",
+      "category": "do_the_thao",
+      "price": 129000.0,
+      "legacyRowStock": null,
+      "total": 112,
+      "colors": [
+        "xám",
+        "đen"
+      ],
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "material": "Polyester pha",
+      "description": "Đồ thể thao nam, dáng regular, điểm nhấn cạp chun; phù hợp vận động và tập luyện.",
+      "variants": [
+        {
+          "size": "M",
+          "color": "đen",
+          "stock_qty": 0
+        },
+        {
+          "size": "L",
+          "color": "đen",
+          "stock_qty": 19
+        },
+        {
+          "size": "XL",
+          "color": "đen",
+          "stock_qty": 35
+        },
+        {
+          "size": "M",
+          "color": "xám",
+          "stock_qty": 14
+        },
+        {
+          "size": "L",
+          "color": "xám",
+          "stock_qty": 35
+        },
+        {
+          "size": "XL",
+          "color": "xám",
+          "stock_qty": 9
+        }
+      ],
+      "colorTotals": {
+        "xám": 58,
+        "đen": 54
+      },
+      "sizeTotals": {
+        "M": 14,
+        "L": 54,
+        "XL": 44
+      }
+    },
+    {
+      "sku": "FP-027",
+      "legacy": "P027",
+      "name": "Quần gió thể thao Jogger phối sườn",
+      "category": "do_the_thao",
+      "price": 599000.0,
+      "legacyRowStock": null,
+      "total": 151,
+      "colors": [
+        "xám",
+        "đen"
+      ],
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "material": "Polyester pha co giãn",
+      "description": "Đồ thể thao nam, dáng jogger, điểm nhấn bo gấu; phù hợp vận động và tập luyện.",
+      "variants": [
+        {
+          "size": "M",
+          "color": "đen",
+          "stock_qty": 22
+        },
+        {
+          "size": "L",
+          "color": "đen",
+          "stock_qty": 35
+        },
+        {
+          "size": "XL",
+          "color": "đen",
+          "stock_qty": 41
+        },
+        {
+          "size": "M",
+          "color": "xám",
+          "stock_qty": 15
+        },
+        {
+          "size": "L",
+          "color": "xám",
+          "stock_qty": 12
+        },
+        {
+          "size": "XL",
+          "color": "xám",
+          "stock_qty": 26
+        }
+      ],
+      "colorTotals": {
+        "xám": 53,
+        "đen": 98
+      },
+      "sizeTotals": {
+        "M": 37,
+        "L": 47,
+        "XL": 67
+      }
+    },
+    {
+      "sku": "FP-028",
+      "legacy": "P028",
+      "name": "Áo nỉ mũ nữ cơ bản dáng suông",
+      "category": "hoodie",
+      "price": 449000.0,
+      "legacyRowStock": null,
+      "total": 153,
+      "colors": [
+        "be",
+        "hồng"
+      ],
+      "sizes": [
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "material": "Nỉ cotton pha",
+      "description": "Hoodie nữ, dáng straight, điểm nhấn chui đầu; phù hợp mặc hằng ngày hoặc đi chơi.",
+      "variants": [
+        {
+          "size": "L",
+          "color": "be",
+          "stock_qty": 13
+        },
+        {
+          "size": "XL",
+          "color": "be",
+          "stock_qty": 37
+        },
+        {
+          "size": "XXL",
+          "color": "be",
+          "stock_qty": 36
+        },
+        {
+          "size": "L",
+          "color": "hồng",
+          "stock_qty": 3
+        },
+        {
+          "size": "XL",
+          "color": "hồng",
+          "stock_qty": 41
+        },
+        {
+          "size": "XXL",
+          "color": "hồng",
+          "stock_qty": 23
+        }
+      ],
+      "colorTotals": {
+        "be": 86,
+        "hồng": 67
+      },
+      "sizeTotals": {
+        "L": 16,
+        "XL": 78,
+        "XXL": 59
+      }
+    },
+    {
+      "sku": "FP-029",
+      "legacy": "P029",
+      "name": "Áo nỉ nam All-day Hoodie",
+      "category": "hoodie",
+      "price": 599000.0,
+      "legacyRowStock": null,
+      "total": 114,
+      "colors": [
+        "xám",
+        "đen"
+      ],
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "material": "Nỉ cotton pha",
+      "description": "Hoodie nam, dáng regular, điểm nhấn chui đầu; phù hợp mặc hằng ngày hoặc đi chơi.",
+      "variants": [
+        {
+          "size": "M",
+          "color": "xám",
+          "stock_qty": 34
+        },
+        {
+          "size": "L",
+          "color": "xám",
+          "stock_qty": 4
+        },
+        {
+          "size": "XL",
+          "color": "xám",
+          "stock_qty": 10
+        },
+        {
+          "size": "M",
+          "color": "đen",
+          "stock_qty": 26
+        },
+        {
+          "size": "L",
+          "color": "đen",
+          "stock_qty": 22
+        },
+        {
+          "size": "XL",
+          "color": "đen",
+          "stock_qty": 18
+        }
+      ],
+      "colorTotals": {
+        "xám": 48,
+        "đen": 66
+      },
+      "sizeTotals": {
+        "M": 60,
+        "L": 26,
+        "XL": 28
+      }
+    },
+    {
+      "sku": "FP-030",
+      "legacy": "P030",
+      "name": "Áo hoodie AA Racing Logo khóa kéo",
+      "category": "hoodie",
+      "price": 119000.0,
+      "legacyRowStock": null,
+      "total": 0,
+      "colors": [
+        "xám",
+        "đen"
+      ],
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "material": "Nỉ bông",
+      "description": "Áo hoodie khóa kéo màu đen phối họa tiết Racing Logo, phong cách đường phố.",
+      "variants": [
+        {
+          "size": "M",
+          "color": "xám",
+          "stock_qty": 0
+        },
+        {
+          "size": "L",
+          "color": "xám",
+          "stock_qty": 0
+        },
+        {
+          "size": "XL",
+          "color": "xám",
+          "stock_qty": 0
+        },
+        {
+          "size": "M",
+          "color": "đen",
+          "stock_qty": 0
+        },
+        {
+          "size": "L",
+          "color": "đen",
+          "stock_qty": 0
+        },
+        {
+          "size": "XL",
+          "color": "đen",
+          "stock_qty": 0
+        }
+      ],
+      "colorTotals": {
+        "xám": 0,
+        "đen": 0
+      },
+      "sizeTotals": {
+        "M": 0,
+        "L": 0,
+        "XL": 0
+      }
+    }
+  ],
+  "filters": [
+    {
+      "id": "TC23",
+      "expectedAll": [
+        "FP-001",
+        "FP-002",
+        "FP-009",
+        "FP-024",
+        "FP-025",
+        "FP-026"
+      ],
+      "expectedDisplayed": [
+        "FP-001",
+        "FP-002",
+        "FP-009",
+        "FP-024",
+        "FP-025"
+      ],
+      "actual": [
+        "FP-001",
+        "FP-002",
+        "FP-009",
+        "FP-024",
+        "FP-025"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "TC24",
+      "expectedAll": [
+        "FP-001",
+        "FP-002"
+      ],
+      "expectedDisplayed": [
+        "FP-001",
+        "FP-002"
+      ],
+      "actual": [
+        "FP-001",
+        "FP-002"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "TC25",
+      "expectedAll": [
+        "FP-001",
+        "FP-002"
+      ],
+      "expectedDisplayed": [
+        "FP-001",
+        "FP-002"
+      ],
+      "actual": [
+        "FP-001",
+        "FP-002"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "TC26",
+      "expectedAll": [
+        "FP-012"
+      ],
+      "expectedDisplayed": [
+        "FP-012"
+      ],
+      "actual": [
+        "FP-012"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "TC27",
+      "expectedAll": [
+        "FP-007",
+        "FP-008",
+        "FP-009"
+      ],
+      "expectedDisplayed": [
+        "FP-007",
+        "FP-008",
+        "FP-009"
+      ],
+      "actual": [
+        "FP-007",
+        "FP-008",
+        "FP-009"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "TC28",
+      "expectedAll": [
+        "FP-010",
+        "FP-011",
+        "FP-012"
+      ],
+      "expectedDisplayed": [
+        "FP-010",
+        "FP-011",
+        "FP-012"
+      ],
+      "actual": [
+        "FP-010",
+        "FP-011",
+        "FP-012"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "TC29",
+      "expectedAll": [],
+      "expectedDisplayed": [],
+      "actual": [],
+      "status": "PASS"
+    },
+    {
+      "id": "TC30",
+      "expectedAll": [],
+      "expectedDisplayed": [],
+      "actual": [],
+      "status": "PASS"
+    },
+    {
+      "id": "TC39",
+      "expectedAll": [
+        "FP-001",
+        "FP-002"
+      ],
+      "expectedDisplayed": [
+        "FP-001",
+        "FP-002"
+      ],
+      "actual": [
+        "FP-001",
+        "FP-002"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "TC40",
+      "expectedAll": [
+        "FP-009"
+      ],
+      "expectedDisplayed": [
+        "FP-009"
+      ],
+      "actual": [
+        "FP-009"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "TC41",
+      "expectedAll": [
+        "FP-014",
+        "FP-015"
+      ],
+      "expectedDisplayed": [
+        "FP-014",
+        "FP-015"
+      ],
+      "actual": [
+        "FP-014",
+        "FP-015"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "TC43",
+      "expectedAll": [],
+      "expectedDisplayed": [],
+      "actual": [],
+      "status": "PASS"
+    },
+    {
+      "id": "EXT-03",
+      "expectedAll": [
+        "FP-002"
+      ],
+      "expectedDisplayed": [
+        "FP-002"
+      ],
+      "actual": [
+        "FP-002"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "EXT-04",
+      "expectedAll": [
+        "FP-001",
+        "FP-002"
+      ],
+      "expectedDisplayed": [
+        "FP-001",
+        "FP-002"
+      ],
+      "actual": [
+        "FP-001",
+        "FP-002"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "EXT-05",
+      "expectedAll": [
+        "FP-001",
+        "FP-002"
+      ],
+      "expectedDisplayed": [
+        "FP-001",
+        "FP-002"
+      ],
+      "actual": [
+        "FP-001",
+        "FP-002"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "EXT-06",
+      "expectedAll": [
+        "FP-002"
+      ],
+      "expectedDisplayed": [
+        "FP-002"
+      ],
+      "actual": [
+        "FP-002"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "EXT-07",
+      "expectedAll": [
+        "FP-001",
+        "FP-002"
+      ],
+      "expectedDisplayed": [
+        "FP-001",
+        "FP-002"
+      ],
+      "actual": [
+        "FP-001",
+        "FP-002"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "REPRO-03",
+      "expectedAll": [
+        "FP-002"
+      ],
+      "expectedDisplayed": [
+        "FP-002"
+      ],
+      "actual": [
+        "FP-002"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "REPRO-05",
+      "expectedAll": [
+        "FP-001",
+        "FP-002"
+      ],
+      "expectedDisplayed": [
+        "FP-001",
+        "FP-002"
+      ],
+      "actual": [
+        "FP-001",
+        "FP-002"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "REPRO-06",
+      "expectedAll": [
+        "FP-001",
+        "FP-002"
+      ],
+      "expectedDisplayed": [
+        "FP-001",
+        "FP-002"
+      ],
+      "actual": [
+        "FP-001",
+        "FP-002"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "REPRO-07",
+      "expectedAll": [
+        "FP-002"
+      ],
+      "expectedDisplayed": [
+        "FP-002"
+      ],
+      "actual": [
+        "FP-002"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "REPRO-08",
+      "expectedAll": [
+        "FP-001",
+        "FP-002"
+      ],
+      "expectedDisplayed": [
+        "FP-001",
+        "FP-002"
+      ],
+      "actual": [
+        "FP-001",
+        "FP-002"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A1-CONTRACT-05",
+      "expectedAll": [
+        "FP-002"
+      ],
+      "expectedDisplayed": [
+        "FP-002"
+      ],
+      "actual": [
+        "FP-002"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A1-CONTRACT-06",
+      "expectedAll": [
+        "FP-001",
+        "FP-003"
+      ],
+      "expectedDisplayed": [
+        "FP-001",
+        "FP-003"
+      ],
+      "actual": [
+        "FP-001",
+        "FP-003"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "REPRO-01",
+      "expectedAll": [
+        "FP-001",
+        "FP-002"
+      ],
+      "expectedDisplayed": [
+        "FP-001",
+        "FP-002"
+      ],
+      "actual": [
+        "FP-001",
+        "FP-002"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "REPRO-02",
+      "expectedAll": [
+        "FP-001",
+        "FP-002",
+        "FP-009",
+        "FP-024",
+        "FP-025",
+        "FP-026"
+      ],
+      "expectedDisplayed": [
+        "FP-001",
+        "FP-002",
+        "FP-009",
+        "FP-024",
+        "FP-025"
+      ],
+      "actual": [
+        "FP-001",
+        "FP-002",
+        "FP-009",
+        "FP-024",
+        "FP-025"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "REPRO-04",
+      "expectedAll": [],
+      "expectedDisplayed": [],
+      "actual": [],
+      "status": "PASS"
+    },
+    {
+      "id": "GEN-01",
+      "expectedAll": [
+        "FP-005"
+      ],
+      "expectedDisplayed": [
+        "FP-005"
+      ],
+      "actual": [
+        "FP-005"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "GEN-07",
+      "expectedAll": [
+        "FP-013",
+        "FP-014"
+      ],
+      "expectedDisplayed": [
+        "FP-013",
+        "FP-014"
+      ],
+      "actual": [
+        "FP-013",
+        "FP-014"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "GEN-10",
+      "expectedAll": [
+        "FP-003"
+      ],
+      "expectedDisplayed": [
+        "FP-003"
+      ],
+      "actual": [
+        "FP-003"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "GEN-14",
+      "expectedAll": [
+        "FP-001",
+        "FP-002"
+      ],
+      "expectedDisplayed": [
+        "FP-001",
+        "FP-002"
+      ],
+      "actual": [
+        "FP-001",
+        "FP-002"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A1-HOLD-06",
+      "expectedAll": [
+        "FP-006"
+      ],
+      "expectedDisplayed": [
+        "FP-006"
+      ],
+      "actual": [
+        "FP-006"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A1-HOLD-07",
+      "expectedAll": [],
+      "expectedDisplayed": [],
+      "actual": [],
+      "status": "PASS"
+    },
+    {
+      "id": "A1-HOLD-10",
+      "expectedAll": [
+        "FP-013"
+      ],
+      "expectedDisplayed": [
+        "FP-013"
+      ],
+      "actual": [
+        "FP-013"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A1-HOLD-11",
+      "expectedAll": [
+        "FP-001"
+      ],
+      "expectedDisplayed": [
+        "FP-001"
+      ],
+      "actual": [
+        "FP-001"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A1-HOLD-14",
+      "expectedAll": [
+        "FP-019",
+        "FP-020",
+        "FP-021"
+      ],
+      "expectedDisplayed": [
+        "FP-019",
+        "FP-020",
+        "FP-021"
+      ],
+      "actual": [
+        "FP-019",
+        "FP-020",
+        "FP-021"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A1-HOLD-19",
+      "expectedAll": [
+        "FP-003",
+        "FP-005",
+        "FP-006",
+        "FP-011",
+        "FP-016",
+        "FP-017",
+        "FP-019",
+        "FP-020",
+        "FP-022",
+        "FP-024"
+      ],
+      "expectedDisplayed": [
+        "FP-003",
+        "FP-005",
+        "FP-006",
+        "FP-011",
+        "FP-016"
+      ],
+      "actual": [
+        "FP-003",
+        "FP-005",
+        "FP-006",
+        "FP-011",
+        "FP-016"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A1-V2-07",
+      "expectedAll": [
+        "FP-004",
+        "FP-005"
+      ],
+      "expectedDisplayed": [
+        "FP-004",
+        "FP-005"
+      ],
+      "actual": [
+        "FP-004",
+        "FP-005"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A1-V2-08",
+      "expectedAll": [
+        "FP-016",
+        "FP-017",
+        "FP-018"
+      ],
+      "expectedDisplayed": [
+        "FP-016",
+        "FP-017",
+        "FP-018"
+      ],
+      "actual": [
+        "FP-016",
+        "FP-017",
+        "FP-018"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A1-V2-09",
+      "expectedAll": [
+        "FP-008"
+      ],
+      "expectedDisplayed": [
+        "FP-008"
+      ],
+      "actual": [
+        "FP-008"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A1-V2-10",
+      "expectedAll": [
+        "FP-028",
+        "FP-029"
+      ],
+      "expectedDisplayed": [
+        "FP-028",
+        "FP-029"
+      ],
+      "actual": [
+        "FP-028",
+        "FP-029"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A1-V2-14",
+      "expectedAll": [
+        "FP-002",
+        "FP-024",
+        "FP-026"
+      ],
+      "expectedDisplayed": [
+        "FP-002",
+        "FP-024",
+        "FP-026"
+      ],
+      "actual": [
+        "FP-002",
+        "FP-024",
+        "FP-026"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A1-V2-15",
+      "expectedAll": [
+        "FP-001"
+      ],
+      "expectedDisplayed": [
+        "FP-001"
+      ],
+      "actual": [
+        "FP-001"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A1-V3-01",
+      "expectedAll": [
+        "FP-006"
+      ],
+      "expectedDisplayed": [
+        "FP-006"
+      ],
+      "actual": [
+        "FP-006"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A1-V3-08",
+      "expectedAll": [
+        "FP-011"
+      ],
+      "expectedDisplayed": [
+        "FP-011"
+      ],
+      "actual": [
+        "FP-011"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A1-V3-09",
+      "expectedAll": [
+        "FP-014",
+        "FP-015"
+      ],
+      "expectedDisplayed": [
+        "FP-014",
+        "FP-015"
+      ],
+      "actual": [
+        "FP-014",
+        "FP-015"
+      ],
+      "status": "PASS"
+    }
+  ]
+}

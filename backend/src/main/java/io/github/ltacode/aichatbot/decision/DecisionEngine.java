@@ -136,11 +136,10 @@ final class DecisionEngine {
                 .filter(fact -> lookup.products().stream().anyMatch(product -> !hasFact(product, fact)))
                 .toList();
         if (!missing.isEmpty()) {
-            if (request.fashion() && missing.stream().anyMatch(fact -> switch (fact) {
-                case FASHION_COLORS, FASHION_SIZES, FASHION_SELECTION, FASHION_VARIANT_STOCK -> true;
-                default -> false;
-            })) {
-                return result(CLARIFY, UNCLEAR_REQUESTED_FACTS, intent, new ProductEvidence(lookup, request.facts(), missing));
+            if (request.fashion()) {
+                return result(CLARIFY, request.facts().equals(List.of(ProductFact.FASHION_VARIANT_STOCK))
+                        ? UNCLEAR_REQUESTED_FACTS : PARTIAL_PRODUCT_FACTS, intent,
+                        new ProductEvidence(lookup, request.facts(), missing));
             }
             ReasonCode reason = missing.contains(ProductFact.PRICE) ? REQUIRED_PRICE_UNKNOWN
                     : missing.contains(ProductFact.STOCK) ? REQUIRED_STOCK_UNKNOWN : REQUIRED_ATTRIBUTE_UNKNOWN;
@@ -180,6 +179,11 @@ final class DecisionEngine {
         return switch (fact) {
             case PRICE -> product.price() != null;
             case STOCK -> product.stockQty() != null;
+            case NAME -> CustomerText.usableLiteral(product.name());
+            case SKU -> CustomerText.usableLiteral(product.sku());
+            case CATEGORY -> CustomerText.usableLiteral(product.category());
+            case MATERIAL -> CustomerText.usableLiteral(product.detail("material"));
+            case DESCRIPTION -> CustomerText.usableLiteral(product.detail("description"));
             case ACCESSORY_TYPE -> attributes != null && attributes.accessoryType() != null && !attributes.accessoryType().isBlank();
             case CONNECTION -> attributes != null && attributes.connection() != null && !attributes.connection().isBlank();
             case RAM_GB -> attributes != null && attributes.ramGb() != null;
@@ -187,8 +191,8 @@ final class DecisionEngine {
             case FASHION_COLORS -> fashion != null && !fashion.facts().colors().isEmpty();
             case FASHION_SIZES -> fashion != null && !fashion.facts().sizes().isEmpty();
             case FASHION_SELECTION -> fashion != null && (fashion.color() != null || fashion.size() != null);
-            case FASHION_VARIANT_STOCK -> fashion != null && fashion.color() != null && fashion.size() != null
-                    && fashion.variantStock() != null && fashion.variantStock() >= 0;
+            case FASHION_VARIANT_STOCK -> fashion != null && (fashion.color() != null || fashion.size() != null)
+                    && product.inventory().stock(fashion.color(), fashion.size()).quantity() != null;
             case UNSUPPORTED_SPECIFICATION -> false;
         };
     }

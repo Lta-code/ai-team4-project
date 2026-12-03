@@ -54,6 +54,9 @@ public final class BotReplyRenderer {
             default -> false;
         };
         return switch (decision.reasonCode()) {
+            case PARTIAL_PRODUCT_FACTS -> renderProducts(decision);
+            case UNCLEAR_REQUESTED_FACTS -> decision.evidence() instanceof ProductEvidence evidence && !evidence.missingFacts().isEmpty()
+                    ? renderProducts(decision) : generic;
             case HUMAN_SUPPORT_DECLINED -> "Dạ, shop tiếp tục hỗ trợ bạn bằng AI. Bạn muốn tìm sản phẩm hoặc cần tư vấn nội dung gì ạ?";
             case LOW_CONFIDENCE, MODEL_FALLBACK -> "Dạ, shop chưa hiểu rõ nội dung. Bạn diễn đạt lại hoặc chọn gặp nhân viên để được hỗ trợ nhé.";
             case NO_MATCHING_PRODUCTS -> decision.evidence() instanceof ProductEvidence evidence
@@ -68,7 +71,7 @@ public final class BotReplyRenderer {
                 default -> generic;
             };
             case FAQ_UNCLEAR -> "Dạ, bạn muốn hỏi thời gian giao hàng, phí vận chuyển hay điều kiện đổi trả ạ?";
-            case INVALID_INPUT, INVALID_CRITERIA, UNSUPPORTED_CRITERIA, UNCLEAR_REQUESTED_FACTS,
+            case INVALID_INPUT, INVALID_CRITERIA, UNSUPPORTED_CRITERIA,
                     PARTIAL_COMPARISON, DUPLICATE_COMPARISON -> generic;
             default -> null;
         };
@@ -113,6 +116,10 @@ public final class BotReplyRenderer {
             return null;
         }
         var lookup = evidence.lookup();
+        boolean partial = decision.reasonCode() == DecisionResult.ReasonCode.PARTIAL_PRODUCT_FACTS
+                || decision.reasonCode() == DecisionResult.ReasonCode.UNCLEAR_REQUESTED_FACTS;
+        if (partial && evidence.missingFacts().isEmpty()) return null;
+        if (!partial && !evidence.missingFacts().isEmpty()) return null;
         boolean recommendation = listing(intent, evidence);
         int displayed = recommendation ? Math.min(lookup.products().size(), MAX_RECOMMENDATIONS) : lookup.products().size();
         StringBuilder reply = new StringBuilder(heading);
@@ -125,7 +132,8 @@ public final class BotReplyRenderer {
             for (ProductFact fact : evidence.requestedFacts()) {
                 String value = renderFact(product, fact);
                 if (value == null) {
-                    return null;
+                    if (!partial || !evidence.missingFacts().contains(fact)) return null;
+                    value = factLabel(fact) + ": chưa có dữ liệu xác minh; shop chưa thể khẳng định";
                 }
                 if (display) {
                     reply.append(" | ").append(value);
@@ -142,7 +150,8 @@ public final class BotReplyRenderer {
         var lookup = evidence.lookup();
         boolean recommendation = listing(intent, evidence);
         if (lookup == null || lookup.products().isEmpty() || lookup.products().size() > 20
-                || !lookup.unresolved().isEmpty() || !evidence.missingFacts().isEmpty()
+                || !lookup.unresolved().isEmpty()
+                || !evidence.requestedFacts().containsAll(evidence.missingFacts())
                 || lookup.issues().stream().anyMatch(issue -> issue != Issue.MULTIPLE_PRODUCT_REFERENCES)
                 || new HashSet<>(evidence.requestedFacts()).size() != evidence.requestedFacts().size()
                 || (!recommendation && evidence.requestedFacts().isEmpty())) {
@@ -179,6 +188,11 @@ public final class BotReplyRenderer {
             case PRICE -> price != null && price.signum() >= 0 && price.compareTo(MAX_PRICE) <= 0
                     && price.stripTrailingZeros().scale() <= 2 ? "Giá ghi nhận: " + price.stripTrailingZeros().toPlainString() + " VND" : null;
             case STOCK -> stock != null && stock >= 0 ? "Số lượng tồn ghi nhận: " + stock : null;
+            case NAME -> usableField(product.name()) ? "Tên sản phẩm: " + product.name() : null;
+            case SKU -> usableField(product.sku()) ? "Mã sản phẩm: " + product.sku() : null;
+            case CATEGORY -> usableField(product.category()) ? "Danh mục: " + product.category() : null;
+            case MATERIAL -> usableField(product.detail("material")) ? "Chất liệu: " + product.detail("material") : null;
+            case DESCRIPTION -> usableField(product.detail("description")) ? "Mô tả: " + product.detail("description") : null;
             case ACCESSORY_TYPE -> attributes != null && usableField(attributes.accessoryType())
                     ? "Loại phụ kiện: " + attributes.accessoryType() : null;
             case CONNECTION -> attributes != null && usableField(attributes.connection())
@@ -194,14 +208,33 @@ public final class BotReplyRenderer {
             case FASHION_SELECTION -> fashionSelection(fashion);
             case FASHION_VARIANT_STOCK -> {
                 var selection = fashionSelection(fashion);
-                if (selection == null || fashion.color() == null || fashion.size() == null || fashion.variantStock() == null
-                        || fashion.variantStock() < 0) {
+                if (selection == null) {
                     yield null;
                 }
-                yield selection + " | Tồn kho của cặp màu–size: " + fashion.variantStock()
-                        + (fashion.variantStock() == 0 ? " (biến thể này hiện hết hàng)" : "");
+                var quantity = product.inventory().stock(fashion.color(), fashion.size()).quantity();
+                if (quantity == null) yield null;
+                String label = fashion.color() == null ? "Tồn kho theo size" : fashion.size() == null ? "Tồn kho theo màu" : "Tồn kho của cặp màu–size";
+                yield selection + " | " + label + ": " + quantity
+                        + (quantity == 0 ? (fashion.color() != null && fashion.size() != null
+                            ? " (biến thể này hiện hết hàng)" : " (phân loại này hiện hết hàng)") : "");
             }
             case UNSUPPORTED_SPECIFICATION -> null;
+        };
+    }
+
+    private static String factLabel(ProductFact fact) {
+        return switch (fact) {
+            case PRICE -> "Giá";
+            case STOCK -> "Tổng tồn kho";
+            case MATERIAL -> "Chất liệu";
+            case DESCRIPTION -> "Mô tả";
+            case NAME -> "Tên sản phẩm";
+            case SKU -> "Mã sản phẩm";
+            case CATEGORY -> "Danh mục";
+            case FASHION_COLORS -> "Màu";
+            case FASHION_SIZES -> "Size";
+            case FASHION_VARIANT_STOCK -> "Tồn kho phân loại được hỏi";
+            default -> "Thông tin được yêu cầu (" + fact.name() + ")";
         };
     }
 

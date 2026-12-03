@@ -51,6 +51,17 @@ import static org.mockito.Mockito.when;
 
 class ProductLookupServiceTest {
     @Test
+    void ambiguousFashionAliasNeverChoosesOneOfTwoExactProducts() {
+        transaction();
+        var first=product("FP-001");
+        var second=product("FP-002");
+        when(catalog.find(any(),isNull(),eq("mẫu trùng"))).thenReturn(rows(true,first,second));
+        var result=service.lookup(Intent.PRODUCT_INFO,simple(List.of("mẫu trùng"),List.of()));
+        assertThat(result.outcome()).isEqualTo(AMBIGUOUS_IDENTITY);
+        assertThat(result.references().getFirst().exactIdentity()).isFalse();
+    }
+
+    @Test
     void recommendationFiltersStockOnSameColorSizeWithoutBroadeningPrice() {
         var jdbc = mock(JdbcClient.class);
         var statement = mock(JdbcClient.StatementSpec.class, RETURNS_DEEP_STUBS);

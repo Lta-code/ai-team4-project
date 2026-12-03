@@ -262,7 +262,7 @@ function normalizeAdminProduct(raw: unknown): ProductDto | null {
   const obj = raw as Record<string, unknown>;
   const catalog = normalizeCatalogProduct(raw);
   if (catalog?.sku.startsWith('FP-')) return { ...catalog, category: catalog.category as ProductDto['category'],
-    price: catalog.price ?? undefined, priceVnd: catalog.priceVnd ?? 0, stockQty: catalog.stockQty ?? 0 };
+    price: catalog.price ?? undefined, priceVnd: catalog.priceVnd ?? 0, stockQty: catalog.stockQty };
   const sku =
     typeof obj.sku === 'string'
       ? obj.sku

@@ -87,7 +87,7 @@ export const ProductManager: React.FC<ProductManagerProps> = ({
     setSizes(p.sizes.join(', '));
     setColors(p.colors.join(', '));
     setMaterial(p.material);
-    setStock(String(p.stockQty));
+    setStock(p.stockQty === null ? '' : String(p.stockQty));
     setIsActive(p.isActive);
     setDescription(p.description);
     setFormError(null);
@@ -127,7 +127,7 @@ export const ProductManager: React.FC<ProductManagerProps> = ({
       sizes: sizes.split(','),
       colors: colors.split(','),
       material,
-      stockQty: stockNum,
+      stockQty: stock.trim() === '' ? null : stockNum,
       isActive,
       description
     });
@@ -170,7 +170,7 @@ export const ProductManager: React.FC<ProductManagerProps> = ({
                 <td>{p.name}</td>
                 <td>{p.category}</td>
                 <td>{p.priceVnd.toLocaleString('vi-VN')}đ</td>
-                <td>{p.stockQty}</td>
+                <td>{p.stockQty ?? 'Chưa rõ'}</td>
                 <td>
                   <span
                     className={`pill ${p.isActive ? 'pill-active' : 'pill-inactive'}`}

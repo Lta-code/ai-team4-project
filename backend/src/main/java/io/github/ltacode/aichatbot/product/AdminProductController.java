@@ -144,6 +144,8 @@ class AdminProductController {
                 case FORBIDDEN -> forbidden(requestId);
                 case NOT_FOUND -> error(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy sản phẩm", requestId);
                 case DUPLICATE_SKU -> error(HttpStatus.CONFLICT, "DUPLICATE_SKU", "SKU đã tồn tại", requestId);
+                case INVENTORY_CONFLICT -> error(HttpStatus.CONFLICT, "INVENTORY_CONFLICT",
+                        "Phân loại và tồn kho thời trang được xác định theo biến thể; không thể ghi dữ liệu mâu thuẫn với biến thể", requestId);
             };
         } catch (RuntimeException failure) {
             if (unavailable(failure)) {

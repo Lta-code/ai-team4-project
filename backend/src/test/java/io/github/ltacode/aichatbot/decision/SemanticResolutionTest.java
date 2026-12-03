@@ -11,6 +11,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static io.github.ltacode.aichatbot.ml.MlAnalysis.Intent.*;
 
 class SemanticResolutionTest {
+    @org.junit.jupiter.api.Test
+    void productFactLabelFragmentsAreNotIndependentProductIdentities() {
+        var raw = new io.github.ltacode.aichatbot.ml.MlAnalysis(
+                io.github.ltacode.aichatbot.ml.MlAnalysis.Intent.PRODUCT_INFO, new java.math.BigDecimal("0.99"), "phobert-joint-v1",
+                java.util.List.of(new io.github.ltacode.aichatbot.ml.MlAnalysis.Entity(
+                        io.github.ltacode.aichatbot.ml.MlAnalysis.EntityType.PRODUCT,"Mô"),
+                        new io.github.ltacode.aichatbot.ml.MlAnalysis.Entity(
+                        io.github.ltacode.aichatbot.ml.MlAnalysis.EntityType.PRODUCT,"sản phẩm FP")));
+        var result = new FashionSemanticResolver().resolve("Mô tả sản phẩm FP-001",raw,java.util.List.of("Áo thun nam Regular Logo"));
+        org.junit.jupiter.api.Assertions.assertTrue(result.slots().productTerms().isEmpty());
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of("FP-001"),result.slots().skus());
+    }
     private final DecisionEngine engine = new DecisionEngine(new DecisionThreshold(new BigDecimal("0.80")));
 
     @ParameterizedTest

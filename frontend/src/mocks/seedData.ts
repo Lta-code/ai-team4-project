@@ -6,7 +6,6 @@ import type {
   OrderDto,
   ProductCategory,
   ProductDto,
-  ProductVariantDto,
   StaffUserDto
 } from '../types/contracts';
 import rawCatalog from './productsClothing.json';
@@ -25,7 +24,7 @@ const CATEGORY_MAP: Record<string, ProductCategory> = {
 };
 
 export const INITIAL_PRODUCTS: ProductDto[] = rawCatalog.products.map((raw) => {
-  const variants: ProductVariantDto[] = rawCatalog.variants
+  const variants = rawCatalog.variants
     .filter((v) => v.product_id === raw.product_id)
     .map((v) => ({
       sku: v.sku,

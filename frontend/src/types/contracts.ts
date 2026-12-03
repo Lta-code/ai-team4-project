@@ -105,7 +105,7 @@ export interface ProductVariantDto {
   color: string;
   size: string;
   priceVnd: number;
-  stockQty: number;
+  stockQty: number | null;
   imageUrl: string;
 }
 
@@ -121,7 +121,7 @@ export interface ProductDto {
   colors: string[];
   material: string;
   attributes?: ProductAttributesDto;
-  stockQty: number;
+  stockQty: number | null;
   isActive: boolean;
   description: string;
   imageUrl?: string;
@@ -394,7 +394,7 @@ export interface ProductUpsertRequest {
   sizes: string[];
   colors: string[];
   material: string;
-  stockQty: number;
+  stockQty: number | null;
   isActive: boolean;
   description: string;
 }

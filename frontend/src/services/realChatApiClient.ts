@@ -35,6 +35,11 @@ function toStringArray(value: unknown): string[] {
     .filter((item) => item.length > 0);
 }
 
+function stockOrNull(value: unknown): number | null {
+  const number = toNonNegativeNumberOrNull(value);
+  return number !== null && Number.isInteger(number) && number <= 2147483647 ? number : null;
+}
+
 function parseAttributes(raw: unknown): ProductAttributesDto {
   if (typeof raw === 'string' && raw.trim().length > 0) {
     try {
@@ -64,9 +69,16 @@ export function normalizeCatalogProduct(
   const source = (attributes.source ?? {}) as Record<string, unknown>;
   const product = (source.product ?? {}) as Record<string, unknown>;
   const sourceVariants = Array.isArray(source.variants) ? source.variants as Record<string, unknown>[] : [];
+  const inventory = attributes.inventory as { status?: string; total?: number | null; colors?: string[]; sizes?: string[];
+    variants?: { color: string; size: string; stockQty: number | null }[] } | undefined;
+  const isFashion = typeof original.sku === 'string' && /^FP-\d{3}$/.test(original.sku);
+  const canonical = inventory?.status === 'INVALID_DATA' ? [] : inventory?.variants ?? [];
   const variants = sourceVariants.map((variant) => ({
     sku: String(variant.sku), color: String(variant.color), size: String(variant.size),
-    priceVnd: Number(original.price ?? variant.price), stockQty: Number(variant.stock_quantity ?? 0),
+    priceVnd: Number(original.price ?? variant.price),
+    stockQty: isFashion
+      ? stockOrNull(canonical.find(v => v.color === String(variant.color).normalize('NFC').trim().toLocaleLowerCase('vi') && v.size === String(variant.size).trim().toUpperCase())?.stockQty)
+      : stockOrNull(variant.stock_quantity),
     imageUrl: String(variant.variant_image_url || product.image_url || '')
   }));
   const obj: Record<string, unknown> = {
@@ -74,15 +86,15 @@ export function normalizeCatalogProduct(
     category: original.category === 'ao_so_mi' ? 'so_mi' : original.category,
     code: product.product_id ?? original.code,
     imageUrl: original.imageUrl ?? product.image_url,
-    description: attributes.description ?? original.description ?? product.description,
-    material: attributes.material ?? original.material ?? product.material,
+    description: isFashion && inventory ? attributes.description ?? '' : attributes.description ?? original.description ?? product.description,
+    material: isFashion && inventory ? attributes.material ?? '' : attributes.material ?? original.material ?? product.material,
     style: original.style ?? product.style, genderTarget: original.genderTarget ?? product.gender_target,
     season: original.season ?? product.season, specifications: original.specifications ?? product.specifications,
     aliases: original.aliases ?? (Array.isArray(source.aliases) ? source.aliases.map((entry) => (entry as { alias: string }).alias) : []),
     variants: variants.length ? variants : original.variants,
-    sizes: variants.length ? [...new Set(variants.map((variant) => variant.size))] : original.sizes,
-    colors: variants.length ? [...new Set(variants.map((variant) => variant.color))] : original.colors,
-    stockQty: variants.length ? variants.reduce((sum, variant) => sum + variant.stockQty, 0) : original.stockQty ?? original.stock_qty
+    sizes: isFashion ? inventory?.sizes ?? [] : variants.length ? [...new Set(variants.map((variant) => variant.size))] : original.sizes,
+    colors: isFashion ? inventory?.colors ?? [] : variants.length ? [...new Set(variants.map((variant) => variant.color))] : original.colors,
+    stockQty: isFashion ? inventory?.status === 'INVALID_DATA' ? null : inventory?.total ?? null : original.stockQty ?? original.stock_qty
   };
   const rawSku =
     typeof obj.sku === 'string' && obj.sku.trim().length > 0
@@ -109,8 +121,8 @@ export function normalizeCatalogProduct(
   const rawAttributes = parseAttributes(
     obj.attributes ?? obj.attributesJson ?? obj.attributes_json
   );
-  const sizes = toStringArray(rawAttributes.sizes ?? obj.sizes);
-  const colors = toStringArray(rawAttributes.colors ?? obj.colors);
+  const sizes = toStringArray(isFashion ? obj.sizes : rawAttributes.sizes ?? obj.sizes);
+  const colors = toStringArray(isFashion ? obj.colors : rawAttributes.colors ?? obj.colors);
   const material =
     typeof rawAttributes.material === 'string' && rawAttributes.material.trim().length > 0
       ? rawAttributes.material.trim()
@@ -126,7 +138,7 @@ export function normalizeCatalogProduct(
         : '';
 
   const price = toNonNegativeNumberOrNull(obj.price ?? obj.priceVnd);
-  const rawStock = toNonNegativeNumberOrNull(obj.stockQty ?? obj.stock_qty);
+  const rawStock = stockOrNull(isFashion ? obj.stockQty : obj.stockQty ?? obj.stock_qty);
   const stockQty = rawStock !== null ? Math.floor(rawStock) : null;
   const isActive =
     typeof obj.isActive === 'boolean'

@@ -33,7 +33,9 @@ final class BusinessAiDecisionProvider implements AiDecisionProvider {
     public DecisionResult decide(String customerText, MlAnalysis analysis) {
         var terminal = engine.beforeLookup(customerText, analysis);
         boolean semanticAllowed = terminal.isEmpty() || terminal.get().reasonCode() == DecisionResult.ReasonCode.UNSUPPORTED_INTENT
-                || terminal.get().reasonCode() == DecisionResult.ReasonCode.APPROVED_GREETING;
+                || terminal.get().reasonCode() == DecisionResult.ReasonCode.APPROVED_GREETING
+                || terminal.get().reasonCode() == DecisionResult.ReasonCode.LOW_CONFIDENCE
+                    && FashionSemanticResolver.literalCatalogFacts(customerText);
         if (fashionOnly && analysis != null && semanticAllowed && FashionSemanticResolver.candidate(customerText, analysis)) {
             FashionSemanticResolver.Resolution resolved;
             try {
@@ -65,7 +67,11 @@ final class BusinessAiDecisionProvider implements AiDecisionProvider {
             if (resolved.active()) {
                 var effective = new MlAnalysis(resolved.intent(), analysis.confidence(), analysis.modelVersion(), analysis.entities());
                 var policy = engine.beforeLookup(customerText, effective);
-                if (policy.isPresent()) {
+                // Keep original inference/confidence intact. Only an explicit, unambiguous SKU fact request
+                // may use the deterministic catalog path; safety/ML failures have already won above.
+                boolean catalogFacts = policy.isPresent() && policy.get().reasonCode() == DecisionResult.ReasonCode.LOW_CONFIDENCE
+                        && FashionSemanticResolver.literalCatalogFacts(customerText, resolved);
+                if (policy.isPresent() && !catalogFacts) {
                     var result = policy.get();
                     return new DecisionResult(result.decision(), result.reasonCode(), analysis.intent(), result.evidence(), resolved.intent());
                 }
@@ -103,7 +109,8 @@ final class BusinessAiDecisionProvider implements AiDecisionProvider {
         if (fashionOnly && intent == MlAnalysis.Intent.PRODUCT_INFO && requested.facts().isEmpty()
                 && !requested.unclear() && !extracted.fashion().hasSelection()) {
             requested = new ProductFactRequest(List.of(DecisionResult.ProductFact.PRICE,
-                    DecisionResult.ProductFact.FASHION_COLORS, DecisionResult.ProductFact.FASHION_SIZES), false, true);
+                    DecisionResult.ProductFact.FASHION_COLORS, DecisionResult.ProductFact.FASHION_SIZES,
+                    DecisionResult.ProductFact.STOCK), false, true);
         }
         var result = engine.product(intent, requested, lookup);
         var decision = result.decision();
