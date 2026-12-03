@@ -1,0 +1,190 @@
+[
+  {
+    "id": "SKU-FP-001",
+    "input": "FP-001 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-002",
+    "input": "FP-002 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-003",
+    "input": "FP-003 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-004",
+    "input": "FP-004 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-005",
+    "input": "FP-005 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-006",
+    "input": "FP-006 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-007",
+    "input": "FP-007 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-008",
+    "input": "FP-008 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-009",
+    "input": "FP-009 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-010",
+    "input": "FP-010 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-011",
+    "input": "FP-011 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-012",
+    "input": "FP-012 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-013",
+    "input": "FP-013 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-014",
+    "input": "FP-014 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-015",
+    "input": "FP-015 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-016",
+    "input": "FP-016 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-017",
+    "input": "FP-017 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-018",
+    "input": "FP-018 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-019",
+    "input": "FP-019 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-020",
+    "input": "FP-020 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-021",
+    "input": "FP-021 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-022",
+    "input": "FP-022 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-023",
+    "input": "FP-023 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-024",
+    "input": "FP-024 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-025",
+    "input": "FP-025 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-026",
+    "input": "FP-026 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-027",
+    "input": "FP-027 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-028",
+    "input": "FP-028 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-029",
+    "input": "FP-029 giá bao nhiêu?"
+  },
+  {
+    "id": "SKU-FP-030",
+    "input": "FP-030 giá bao nhiêu?"
+  },
+  {
+    "id": "EXT-01",
+    "input": "Shop có quần kaki không?"
+  },
+  {
+    "id": "EXT-02",
+    "input": "Shop có đồ thể thao không?"
+  },
+  {
+    "id": "EXT-03",
+    "input": "Tìm áo thun tối đa 248999 đồng"
+  },
+  {
+    "id": "EXT-04",
+    "input": "Tìm áo thun tối đa 249000 đồng"
+  },
+  {
+    "id": "EXT-05",
+    "input": "Tìm áo thun tối đa 249001 đồng"
+  },
+  {
+    "id": "EXT-06",
+    "input": "Tìm áo thun dưới 249000 đồng"
+  },
+  {
+    "id": "EXT-07",
+    "input": "Tìm áo thun dưới 249001 đồng"
+  },
+  {
+    "id": "EXT-08",
+    "input": "FP-001 có những size nào?"
+  },
+  {
+    "id": "EXT-09",
+    "input": "Tôi cao 165cm nặng 60kg, mặc áo thun size gì?"
+  },
+  {
+    "id": "EXT-10",
+    "input": "Tôi cao 175cm nặng 70kg, mặc áo thun size gì?"
+  },
+  {
+    "id": "EXT-11",
+    "input": "Tôi cao 300cm nặng 5kg, mặc áo thun size gì?"
+  },
+  {
+    "id": "VAR-01",
+    "input": "FP-010 màu đen size M còn bao nhiêu?"
+  },
+  {
+    "id": "VAR-02",
+    "input": "FP-010 màu đen size L còn bao nhiêu?"
+  },
+  {
+    "id": "VAR-03",
+    "input": "FP-030 còn hàng không?"
+  },
+  {
+    "id": "VAR-04",
+    "input": "Tìm hoodie màu đen size M còn hàng"
+  },
+  {
+    "id": "VAR-05",
+    "input": "Tôi cao 166cm nặng 60kg, mặc áo thun size gì?"
+  },
+  {
+    "id": "VAR-06",
+    "input": "Tôi cao 161cm nặng 54kg, mặc áo thun size gì?"
+  }
+]

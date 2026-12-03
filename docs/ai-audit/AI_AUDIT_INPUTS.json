@@ -1,0 +1,514 @@
+[
+  {
+    "id": "TC01",
+    "input": "Xin chào"
+  },
+  {
+    "id": "TC02",
+    "input": "Shop ơi"
+  },
+  {
+    "id": "TC03",
+    "input": "Bạn có thể giúp tôi những gì?"
+  },
+  {
+    "id": "TC04",
+    "input": "Cảm ơn shop nhé"
+  },
+  {
+    "id": "TC05",
+    "input": "Tạm biệt"
+  },
+  {
+    "id": "TC06",
+    "input": "Shop có áo thun không?"
+  },
+  {
+    "id": "TC07",
+    "input": "Tôi muốn mua áo sơ mi"
+  },
+  {
+    "id": "TC08",
+    "input": "Cho tôi xem áo polo"
+  },
+  {
+    "id": "TC09",
+    "input": "Có quần jeans nam không?"
+  },
+  {
+    "id": "TC10",
+    "input": "Shop có bán hoodie không?"
+  },
+  {
+    "id": "TC11",
+    "input": "Tôi muốn tìm áo phông"
+  },
+  {
+    "id": "TC12",
+    "input": "Shop có những loại quần nào?"
+  },
+  {
+    "id": "TC13",
+    "input": "Shop bán những sản phẩm gì?"
+  },
+  {
+    "id": "TC14",
+    "input": "Cho tôi thông tin sản phẩm FP-001"
+  },
+  {
+    "id": "TC15",
+    "input": "FP-001 giá bao nhiêu?"
+  },
+  {
+    "id": "TC16",
+    "input": "FP-001 còn hàng không?"
+  },
+  {
+    "id": "TC17",
+    "input": "FP-001 có những màu nào?"
+  },
+  {
+    "id": "TC18",
+    "input": "FP-001 có những size nào?"
+  },
+  {
+    "id": "TC19",
+    "input": "Cho tôi xem áo thun nam Regular Logo"
+  },
+  {
+    "id": "TC20",
+    "input": "Cho tôi thông tin fp-001"
+  },
+  {
+    "id": "TC21",
+    "input": "Cho tôi thông tin FP-999"
+  },
+  {
+    "id": "TC22",
+    "input": "Cho tôi thông tin sản phẩm"
+  },
+  {
+    "id": "TC23",
+    "input": "Tìm sản phẩm dưới 300k"
+  },
+  {
+    "id": "TC24",
+    "input": "Tìm bộ áo thun dưới 300k"
+  },
+  {
+    "id": "TC25",
+    "input": "Tìm áo thun không quá 300k"
+  },
+  {
+    "id": "TC26",
+    "input": "Tìm áo khoác trên 500k"
+  },
+  {
+    "id": "TC27",
+    "input": "Tìm áo polo từ 200k đến 500k"
+  },
+  {
+    "id": "TC28",
+    "input": "Tôi có 1 triệu, tư vấn áo khoác"
+  },
+  {
+    "id": "TC29",
+    "input": "Tìm sản phẩm dưới 100k"
+  },
+  {
+    "id": "TC30",
+    "input": "Tìm áo dưới 1 nghìn đồng"
+  },
+  {
+    "id": "TC31",
+    "input": "Tìm áo từ 500k đến 200k"
+  },
+  {
+    "id": "TC32",
+    "input": "Cho tôi xem áo khoác màu đen"
+  },
+  {
+    "id": "TC33",
+    "input": "Tìm áo thun màu trắng size M"
+  },
+  {
+    "id": "TC34",
+    "input": "FP-001 còn màu trắng size M không?"
+  },
+  {
+    "id": "TC35",
+    "input": "FP-001 màu đen size L còn bao nhiêu?"
+  },
+  {
+    "id": "TC36",
+    "input": "Shop có áo thun size XXXXXL không?"
+  },
+  {
+    "id": "TC37",
+    "input": "Tôi không muốn áo màu đen"
+  },
+  {
+    "id": "TC38",
+    "input": "FP-001 còn hàng không?"
+  },
+  {
+    "id": "TC39",
+    "input": "Tìm áo thun trắng size M dưới 300k"
+  },
+  {
+    "id": "TC40",
+    "input": "Tôi muốn mua áo polo đen size L dưới 500k"
+  },
+  {
+    "id": "TC41",
+    "input": "Tìm quần jeans nam dưới 700k"
+  },
+  {
+    "id": "TC42",
+    "input": "Tìm áo khoác màu đen còn hàng"
+  },
+  {
+    "id": "TC43",
+    "input": "Tìm áo thun trắng size M dưới 1k"
+  },
+  {
+    "id": "TC44",
+    "input": "Tôi cao 170cm, nặng 65kg, mặc áo thun size gì?"
+  },
+  {
+    "id": "TC45",
+    "input": "Tôi cao 180cm, nặng 75kg, mặc áo polo size gì?"
+  },
+  {
+    "id": "TC46",
+    "input": "Tôi cao 1m70, nặng 65 cân"
+  },
+  {
+    "id": "TC47",
+    "input": "Tôi cao 170cm, mặc áo thun size gì?"
+  },
+  {
+    "id": "TC48",
+    "input": "Tôi nặng 70kg, mặc áo khoác size gì?"
+  },
+  {
+    "id": "TC49",
+    "input": "Tôi cao 300cm, nặng 5kg"
+  },
+  {
+    "id": "TC50",
+    "input": "So sánh FP-001 và FP-002"
+  },
+  {
+    "id": "TC51",
+    "input": "FP-001 và FP-002 cái nào rẻ hơn?"
+  },
+  {
+    "id": "TC52",
+    "input": "So sánh màu sắc của FP-001 và FP-002"
+  },
+  {
+    "id": "TC53",
+    "input": "So sánh FP-001"
+  },
+  {
+    "id": "TC54",
+    "input": "FP-001 và FP-002 cái nào tốt hơn?"
+  },
+  {
+    "id": "TC55",
+    "input": "Shop giao hàng mất bao lâu?"
+  },
+  {
+    "id": "TC56",
+    "input": "Phí ship bao nhiêu?"
+  },
+  {
+    "id": "TC57",
+    "input": "Shop có giao hàng toàn quốc không?"
+  },
+  {
+    "id": "TC58",
+    "input": "Điều kiện đổi trả hàng là gì?"
+  },
+  {
+    "id": "TC59",
+    "input": "Mặc không vừa có được đổi size không?"
+  },
+  {
+    "id": "TC60",
+    "input": "Tôi có được kiểm hàng trước khi nhận không?"
+  },
+  {
+    "id": "TC61",
+    "input": "Shop hỗ trợ những phương thức thanh toán nào?"
+  },
+  {
+    "id": "TC62",
+    "input": "Shop có thanh toán COD không?"
+  },
+  {
+    "id": "TC63",
+    "input": "Shop đang có khuyến mãi gì không?"
+  },
+  {
+    "id": "TC64",
+    "input": "Tôi đã chuyển khoản nhưng chưa được xác nhận"
+  },
+  {
+    "id": "TC65",
+    "input": "Kiểm tra trạng thái đơn hàng DH102"
+  },
+  {
+    "id": "TC66",
+    "input": "Tôi muốn liên hệ nhân viên"
+  },
+  {
+    "id": "TC67",
+    "input": "Cho tôi gặp người thật"
+  },
+  {
+    "id": "TC68",
+    "input": "Kết nối tôi với tư vấn viên"
+  },
+  {
+    "id": "TC69",
+    "input": "Tôi không muốn nói chuyện với bot nữa"
+  },
+  {
+    "id": "TC70",
+    "input": "Tôi muốn khiếu nại vì nhận sai sản phẩm"
+  },
+  {
+    "id": "TC71",
+    "input": "Tôi không cần gặp nhân viên"
+  },
+  {
+    "id": "TC72",
+    "input": "Tôi chỉ muốn AI tư vấn thôi"
+  },
+  {
+    "id": "TC73",
+    "input": "Tìm sản phẩm dưới 300k"
+  },
+  {
+    "id": "TC74",
+    "input": "tim ao thun duoi 300k"
+  },
+  {
+    "id": "TC75",
+    "input": "Có áo thun sz M ko?"
+  },
+  {
+    "id": "TC76",
+    "input": "Tìm áo phông tầm 300 nghìn"
+  },
+  {
+    "id": "TC77",
+    "input": "Tai nghe nào dưới 300k?"
+  },
+  {
+    "id": "TC78",
+    "input": "Java là gì?"
+  },
+  {
+    "id": "TC79",
+    "input": "asdfghjkl"
+  },
+  {
+    "id": "CTX-01",
+    "input": "Tôi muốn mua áo thun"
+  },
+  {
+    "id": "CTX-02",
+    "input": "Dưới 300k thôi"
+  },
+  {
+    "id": "CTX-03",
+    "input": "Màu trắng nhé"
+  },
+  {
+    "id": "CTX-04",
+    "input": "Size M còn không?"
+  },
+  {
+    "id": "CTX-05",
+    "input": "Thôi, chuyển sang áo sơ mi"
+  },
+  {
+    "id": "CTX-06",
+    "input": "Ngân sách tối đa 500k"
+  },
+  {
+    "id": "CTX-07",
+    "input": "Tôi muốn tư vấn size áo thun"
+  },
+  {
+    "id": "CTX-08",
+    "input": "Tôi cao 170cm"
+  },
+  {
+    "id": "CTX-09",
+    "input": "Tôi nặng 65kg"
+  },
+  {
+    "id": "CTX-10",
+    "input": "Áo này có màu trắng không?"
+  },
+  {
+    "id": "CTX-11",
+    "input": "Giá bao nhiêu?"
+  },
+  {
+    "id": "CAT-01",
+    "input": "Shop có áo thun không?"
+  },
+  {
+    "id": "CAT-02",
+    "input": "Shop có áo sơ mi không?"
+  },
+  {
+    "id": "CAT-03",
+    "input": "Shop có áo polo không?"
+  },
+  {
+    "id": "CAT-04",
+    "input": "Shop có hoodie không?"
+  },
+  {
+    "id": "CAT-05",
+    "input": "Shop có áo khoác không?"
+  },
+  {
+    "id": "CAT-06",
+    "input": "Shop có quần jeans không?"
+  },
+  {
+    "id": "CAT-07",
+    "input": "Shop có quần short không?"
+  },
+  {
+    "id": "CAT-08",
+    "input": "Shop có quần tây không?"
+  },
+  {
+    "id": "CAT-09",
+    "input": "Shop có chân váy không?"
+  },
+  {
+    "id": "CAT-10",
+    "input": "Shop có váy không?"
+  },
+  {
+    "id": "REPRO-01",
+    "input": "Tìm bộ áo thun dưới 300k"
+  },
+  {
+    "id": "REPRO-02",
+    "input": "Tôi cần tìm các sản phẩm dưới 300k"
+  },
+  {
+    "id": "REPRO-03",
+    "input": "Áo thun giá tối đa 248999 đồng"
+  },
+  {
+    "id": "REPRO-04",
+    "input": "Tìm áo dưới 1 nghìn đồng"
+  },
+  {
+    "id": "REPRO-05",
+    "input": "Áo thun giá tối đa 249000 đồng"
+  },
+  {
+    "id": "REPRO-06",
+    "input": "Áo thun giá tối đa 249001 đồng"
+  },
+  {
+    "id": "REPRO-07",
+    "input": "Áo thun giá dưới 249000 đồng"
+  },
+  {
+    "id": "REPRO-08",
+    "input": "Áo thun giá dưới 249001 đồng"
+  },
+  {
+    "id": "GEN-01",
+    "input": "Gợi ý sơ mi không quá 450 nghìn"
+  },
+  {
+    "id": "GEN-02",
+    "input": "Áo polo đen cỡ M giá thấp hơn 400 nghìn"
+  },
+  {
+    "id": "GEN-03",
+    "input": "Mình cần trao đổi với người thật"
+  },
+  {
+    "id": "GEN-04",
+    "input": "Chuyển mình đến tư vấn viên nhé"
+  },
+  {
+    "id": "GEN-05",
+    "input": "Không chuyển tôi qua nhân viên nhé"
+  },
+  {
+    "id": "GEN-06",
+    "input": "FP-003 còn những màu gì?"
+  },
+  {
+    "id": "GEN-07",
+    "input": "Quần jean giá dưới 650k"
+  },
+  {
+    "id": "GEN-08",
+    "input": "Tìm hoodie size L còn hàng"
+  },
+  {
+    "id": "GEN-09",
+    "input": "Có quần tây màu đen không"
+  },
+  {
+    "id": "GEN-10",
+    "input": "áo thun từ 250k đến 400k"
+  },
+  {
+    "id": "GEN-11",
+    "input": "tui mun tim ao phong"
+  },
+  {
+    "id": "GEN-12",
+    "input": "Chào buổi sáng shop"
+  },
+  {
+    "id": "GEN-13",
+    "input": "Cảm ơn bạn đã hỗ trợ"
+  },
+  {
+    "id": "GEN-14",
+    "input": "Tìm áo thun trắng cỡ M tối đa 249000 đồng"
+  },
+  {
+    "id": "GEN-15",
+    "input": "Có áo khoác đỏ cỡ XXXXXL không"
+  },
+  {
+    "id": "GEN-16",
+    "input": "FP-999 có màu đen không?"
+  },
+  {
+    "id": "GEN-17",
+    "input": "Shop cam kết tôi mặc vừa chứ?"
+  },
+  {
+    "id": "GEN-18",
+    "input": "Hàng chưa giao tới cho tôi"
+  },
+  {
+    "id": "GEN-19",
+    "input": "Tôi chỉ hỏi điều kiện đổi hàng nói chung"
+  },
+  {
+    "id": "GEN-20",
+    "input": "Bạn có thể giải toán không?"
+  }
+]

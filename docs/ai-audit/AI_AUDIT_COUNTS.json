@@ -1,0 +1,14 @@
+{
+  "primary90": {
+    "PASS": 37,
+    "FAIL": 42,
+    "FEATURE_GAP": 11
+  },
+  "P0": {
+    "PASS": 34,
+    "FAIL": 42,
+    "FEATURE_GAP": 1
+  },
+  "rows": 175,
+  "priceFactChecks": 67
+}
