@@ -23,7 +23,7 @@ class ProductAdvisoryTest {
     @BeforeEach void setup() throws Exception {
         var json=new ObjectMapper();int i=0;
         for(var row:json.readTree(getClass().getResourceAsStream("/fp12-oracle.json"))) {
-            var source=json.createObjectNode();source.set("fashion",row.get("fashion"));source.put("material","Cotton fixture");
+            var source=json.createObjectNode();source.set("fashion",row.get("fashion"));source.put("material","Cotton fixture");source.put("gender_target","nam");
             var facts=FashionProductFacts.read(source.get("fashion"));
             data.add(new ProductFacts(new UUID(0,++i),row.path("sku").asText(),row.path("name").asText(),row.path("category").asText(),row.path("price").decimalValue(),null,
                 new ProductFacts.Attributes(null,null,null,null),new FashionProductFacts.Match(facts,null,null,false),source));
@@ -70,7 +70,7 @@ class ProductAdvisoryTest {
         data.set(0,new ProductFacts(p.id(),p.sku(),p.name(),p.category(),p.price(),null,p.attributes(),new FashionProductFacts.Match(f,null,null,false),source));
         assertThat(run("cao 175cm nặng 70kg FP-001 màu đen size gì").content()).contains("đen / XL: hết hàng (0)");
     }
-    @Test void compareTwoAndPriceDifference() {var r=run("So sánh FP-001 và FP-002");assertThat(r.content()).contains("FP-002 rẻ hơn FP-001 80000 VND","Cotton fixture");assertThat(r.metadata().suggestedProducts()).hasSize(2);}
+    @Test void compareTwoAndPriceDifference() {var r=run("So sánh FP-001 và FP-002");assertThat(r.content()).contains("FP-002 rẻ hơn FP-001 80000 VND","Cotton fixture","Giới tính: nam");assertThat(r.metadata().suggestedProducts()).hasSize(2);}
     @ParameterizedTest @ValueSource(strings={"So sánh FP-001","So sánh FP-001 và FP-999","So sánh FP-001 với áo sơ mi"})
     void comparisonMissingUnknownOrAmbiguous(String t) {assertThat(run(t).content()).contains("hai");assertThat(run(t).metadata().suggestedProducts()).isEmpty();}
     @Test void duplicateAndThreeProductsAreNotSilentlyDropped() {assertThat(run("So sánh FP-001 FP-001").content()).contains("cùng một");assertThat(run("So sánh FP-001 FP-002 FP-003").content()).contains("chọn đúng hai");}

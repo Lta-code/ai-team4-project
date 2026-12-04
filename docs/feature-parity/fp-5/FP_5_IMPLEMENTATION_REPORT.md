@@ -11,3 +11,7 @@ Baseline `067f30d`, branch `feature/ai-product-intelligence`; integration đã c
 Ví dụ theo oracle baseline: 175cm/70kg áo thun → FP-001/FP-003 XL, disclaimer demo; FP-001 vs FP-002 → FP-002 rẻ hơn80000 VND; áo thun dưới150k → alternative169000 VND, vượt19000, không gọi exact. Giá thực luôn lấy DB.
 
 Targeted: đầu81/82 (fixture Mockito restub gọi answer với null); fix1 sửa fixture bằng doReturn, bổ sung câu hỏi số size;85/85 PASS gồm33 ca FP.5 +52 baseline semantic/structured. Không xóa/nới assertions cũ. Full suite/HTTP/browser chưa thực hiện tại checkpoint này; kết quả final ghi tại FP_56_ACCEPTANCE_REPORT.md. Raw logs ignored tại backend/target/fp56.
+
+Final correction: comparison đọc `source.product.gender_target` thay vì `gender`. Không sửa dữ liệu. Fix2 affected48/48 PASS (33 advisory+15 structured); HTTP gửi thành công, assertion QA phụ ban đầu so sánh sai hoa/thường (DB dùng Nam/Nữ), SELECT đúng reply và WebView seq6 xác nhận Nam/Nữ +chênh80000 +2cards. Không thêm vòng sửa production. Full1096/1096 trước đúng một thay đổi key này; affected48 sau key fix.
+
+Source chính: BodyMeasurements.java:10; ProductAdvisory.java:23/33/77/129; BusinessAiDecisionProvider.java:35; BotReplyRenderer.java:72/89. Nội dung/ảnh/UI giữ baseline; label alternative nằm trong text cùng snapshot. Test policy/renderer không hạ threshold0.80, không sửa raw intent/confidence; nhánh grammar rõ chỉ chạy sau precheck safety và valid inference, không global confidence bypass.

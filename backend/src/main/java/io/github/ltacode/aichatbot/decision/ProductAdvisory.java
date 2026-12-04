@@ -90,7 +90,7 @@ final class ProductAdvisory {
         for(var p:ps) {
             var f=p.inventory().facts();
             out.append(p.name()).append(" (").append(p.sku()).append(") | Danh mục: ").append(p.category())
-                .append(" | Giới tính: ").append(detail(p,"gender"))
+                .append(" | Giới tính: ").append(detail(p,"gender_target"))
                 .append(" | Giá: ").append(p.price()==null?"chưa xác minh":money(p.price()))
                 .append(" | Chất liệu: ").append(detail(p,"material"))
                 .append(" | Mô tả: ").append(detail(p,"description"))
