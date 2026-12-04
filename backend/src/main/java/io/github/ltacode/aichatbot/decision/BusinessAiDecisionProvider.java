@@ -32,6 +32,17 @@ final class BusinessAiDecisionProvider implements AiDecisionProvider {
     @Override
     public DecisionResult decide(String customerText, MlAnalysis analysis) {
         var terminal = engine.beforeLookup(customerText, analysis);
+        if (fashionOnly && analysis != null && (terminal.isEmpty() || java.util.Set.of(
+                DecisionResult.ReasonCode.UNSUPPORTED_INTENT, DecisionResult.ReasonCode.APPROVED_GREETING,
+                DecisionResult.ReasonCode.LOW_CONFIDENCE, DecisionResult.ReasonCode.MODEL_FALLBACK).contains(terminal.get().reasonCode()))) {
+            try {
+                var advice = new ProductAdvisory(products).explicit(customerText, analysis);
+                if (advice.isPresent()) return advice.get();
+            } catch (DataAccessException | TransactionException failure) {
+                return new DecisionResult(io.github.ltacode.aichatbot.prediction.PredictionDecision.HANDOFF,
+                        DecisionResult.ReasonCode.DATABASE_FAILURE, analysis.intent(), null);
+            }
+        }
         boolean semanticAllowed = terminal.isEmpty() || terminal.get().reasonCode() == DecisionResult.ReasonCode.UNSUPPORTED_INTENT
                 || terminal.get().reasonCode() == DecisionResult.ReasonCode.APPROVED_GREETING
                 || terminal.get().reasonCode() == DecisionResult.ReasonCode.LOW_CONFIDENCE
@@ -113,6 +124,11 @@ final class BusinessAiDecisionProvider implements AiDecisionProvider {
                     DecisionResult.ProductFact.STOCK), false, true);
         }
         var result = engine.product(intent, requested, lookup);
+        if (fashionOnly && intent == MlAnalysis.Intent.PRODUCT_RECOMMENDATION
+                && result.reasonCode() == DecisionResult.ReasonCode.NO_MATCHING_PRODUCTS) {
+            var alternative = new ProductAdvisory(products).alternative(text,raw,extracted,lookup);
+            if (alternative.isPresent()) return alternative.get();
+        }
         var decision = result.decision();
         if (fashionOnly && result.reasonCode() == DecisionResult.ReasonCode.UNSUPPORTED_CRITERIA) {
             decision = io.github.ltacode.aichatbot.prediction.PredictionDecision.CLARIFY;

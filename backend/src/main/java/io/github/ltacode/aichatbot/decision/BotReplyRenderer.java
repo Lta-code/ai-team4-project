@@ -1,6 +1,7 @@
 package io.github.ltacode.aichatbot.decision;
 
 import io.github.ltacode.aichatbot.decision.DecisionResult.FaqEvidence;
+import io.github.ltacode.aichatbot.decision.DecisionResult.AdvisoryEvidence;
 import io.github.ltacode.aichatbot.decision.DecisionResult.GreetingEvidence;
 import io.github.ltacode.aichatbot.decision.DecisionResult.ProductEvidence;
 import io.github.ltacode.aichatbot.decision.DecisionResult.ProductFact;
@@ -58,19 +59,7 @@ public final class BotReplyRenderer {
                 && decision.evidence() instanceof ProductEvidence evidence
                 && validProducts(decision.effectiveIntent(), evidence)
                 && evidence.lookup().products().stream().allMatch(p -> p.sku().matches("FP-[0-9]{3}"))) {
-            cards = evidence.lookup().products().stream().limit(3).map(p -> {
-                var inventory = p.inventory();
-                var facts = inventory.facts();
-                MatchedVariant pair = null;
-                var match = p.fashion();
-                if (match != null && match.color() != null && match.size() != null) {
-                    var stock = inventory.stock(match.color(),match.size());
-                    if (stock.quantity() != null) pair = new MatchedVariant(match.color(),match.size(),stock.quantity());
-                }
-                return new ProductSnapshot(p.id(),p.sku(),p.name(),p.category(),p.price(),p.stockQty(),
-                        facts == null ? List.of() : facts.colors().stream().sorted().toList(),
-                        facts == null ? List.of() : facts.sizes().keySet().stream().sorted().toList(),pair);
-            }).toList();
+            cards = evidence.lookup().products().stream().limit(3).map(BotReplyRenderer::snapshot).toList();
             kind = "PRODUCT";
             boolean more = evidence.lookup().truncated() || cards.size() < evidence.lookup().products().size();
             info = new ResultInfo(cards.size(), evidence.lookup().truncated() ? null : evidence.lookup().products().size(),more);
@@ -79,6 +68,14 @@ public final class BotReplyRenderer {
                 actions = List.of(new QuickReply("Xem chất liệu",sku+" có chất liệu gì?"),
                         new QuickReply("Xem màu sắc",sku+" có những màu gì?"),
                         new QuickReply("Xem kích thước",sku+" có những size gì?"));
+            }
+        } else if (decision.reasonCode() == DecisionResult.ReasonCode.VERIFIED_ADVISORY
+                && decision.evidence() instanceof AdvisoryEvidence advice && validAdvice(advice)) {
+            cards = advice.products().stream().map(BotReplyRenderer::snapshot).toList();
+            actions = advice.actions();
+            if (!cards.isEmpty()) {
+                kind = "PRODUCT";
+                info = new ResultInfo(cards.size(),cards.size(),false);
             }
         } else if (decision.decision() == PredictionDecision.AUTO_REPLY
                 && decision.reasonCode() == DecisionResult.ReasonCode.APPROVED_GREETING) {
@@ -89,8 +86,30 @@ public final class BotReplyRenderer {
         return new BotResponseMetadata(1,kind,cards,actions,info);
     }
 
+    private static ProductSnapshot snapshot(ProductFacts p) {
+        var inventory = p.inventory();
+        var facts = inventory.facts();
+        MatchedVariant pair = null;
+        var match = p.fashion();
+        if (match != null && match.color() != null && match.size() != null) {
+            var stock = inventory.stock(match.color(),match.size());
+            if (stock.quantity() != null) pair = new MatchedVariant(match.color(),match.size(),stock.quantity());
+        }
+        return new ProductSnapshot(p.id(),p.sku(),p.name(),p.category(),p.price(),p.stockQty(),
+                facts == null ? List.of() : facts.colors().stream().sorted().toList(),
+                facts == null ? List.of() : facts.sizes().keySet().stream().sorted().toList(),pair);
+    }
+
+    private static boolean validAdvice(AdvisoryEvidence a) {
+        return CustomerText.usableLiteral(a.content()) && a.products().size() <= 3 && a.actions().size() <= 3
+                && a.products().stream().map(ProductFacts::id).distinct().count() == a.products().size()
+                && a.products().stream().allMatch(p -> p.id()!=null && p.sku()!=null && p.sku().matches("FP-[0-9]{3}")
+                    && CustomerText.usableLiteral(p.name()));
+    }
+
     private static String renderGrounded(DecisionResult decision) {
         return switch (decision.reasonCode()) {
+            case VERIFIED_ADVISORY -> decision.evidence() instanceof AdvisoryEvidence a && validAdvice(a) ? a.content() : null;
             case APPROVED_GREETING -> decision.effectiveIntent() == Intent.GREETING
                     && decision.evidence() instanceof GreetingEvidence evidence
                     && DecisionEngine.GREETING.equals(evidence.template()) ? DecisionEngine.GREETING : null;
@@ -107,6 +126,7 @@ public final class BotReplyRenderer {
             default -> false;
         };
         return switch (decision.reasonCode()) {
+            case VERIFIED_ADVISORY -> decision.evidence() instanceof AdvisoryEvidence a && validAdvice(a) ? a.content() : null;
             case PARTIAL_PRODUCT_FACTS -> renderProducts(decision);
             case UNCLEAR_REQUESTED_FACTS -> decision.evidence() instanceof ProductEvidence evidence && !evidence.missingFacts().isEmpty()
                     ? renderProducts(decision) : generic;
