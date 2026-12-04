@@ -1,3 +1,4 @@
+import { normalizeMessageMetadata } from './structuredMessage';
 import type {
   CatalogProductDto,
   ProductAttributesDto,
@@ -247,7 +248,7 @@ export function createRealChatApiClient(): ChatApiClient {
         }
       );
       const messages = Array.isArray(raw?.messages)
-        ? raw.messages.map((message) => ({ ...message, sequenceNo: Number(message.sequenceNo) })) : [];
+        ? raw.messages.map((message) => normalizeMessageMetadata({ ...message, sequenceNo: Number(message.sequenceNo) })) : [];
       const maxSeq = messages.reduce(
         (acc, item) => (item.sequenceNo > acc ? item.sequenceNo : acc),
         afterSeq

@@ -69,6 +69,13 @@ function MessageBubble({ message, conversation }: { message: MessageDto; convers
     <div className="sw-message-body">
       <div className="sw-message-meta"><strong>{name}</strong><TimeLabel value={message.createdAt} full /></div>
       <div className="sw-message-bubble">{message.content}</div>
+      {bot && message.suggestedProducts.length > 0 && <ul aria-label="Sản phẩm AI đã tư vấn">
+        {message.suggestedProducts.map(p => <li key={p.id ?? p.sku}>
+          <strong>{p.sku}</strong> — {p.name}; {p.price == null ? 'Chưa có dữ liệu giá' : `${p.price.toLocaleString('vi-VN')}đ`};
+          {' '}Tổng tồn: {p.stockQty == null ? 'Chưa có thông tin tồn kho' : p.stockQty === 0 ? 'Hết hàng (0)' : p.stockQty}
+          {p.matchedVariant && `; ${p.matchedVariant.color}/${p.matchedVariant.size}: ${p.matchedVariant.stockQty}`}
+        </li>)}
+      </ul>}
     </div>
   </li>;
 }

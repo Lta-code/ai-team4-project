@@ -31,6 +31,7 @@ import type {
 } from '../types/contracts';
 import { ApiException, MAX_MESSAGE_LENGTH } from '../types/contracts';
 import { sanitizeSafeErrorForDisplay } from '../services/httpClient';
+import { normalizeMessageMetadata } from '../services/structuredMessage';
 import type { ChatApiClient } from '../services/chatApiClient';
 import { chatApiClient } from '../services/chatApiClient';
 import { generateClientMessageId } from '../services/mockBackendService';
@@ -47,14 +48,14 @@ type FloatingChatStage = 'collapsed' | 'suggestions' | 'expanded';
 
 const BASE_TYPEWRITER_PROMPTS = [
   'Hỏi bất cứ điều gì về sản phẩm...',
-  'Tai nghe Bluetooth dưới 300k...',
-  'Phí giao hàng và đổi trả...'
+  'Tìm áo thun đen dưới 300k...',
+  'Hỏi chất liệu, màu sắc và tồn kho...'
 ];
 
 const FLOATING_SUGGESTION_PILLS = [
-  'Tai nghe nào dưới 300k?',
+  'Tìm áo thun',
   'Shop giao hàng trong mấy ngày?',
-  'Đơn #DH123 của tôi ở đâu?'
+  'Tìm áo khoác dưới 500k'
 ];
 
 export interface PendingChatPrompt {
@@ -109,7 +110,11 @@ function defaultSenderName(senderType: RestMessageDto['senderType']): string {
 }
 
 function toAckedWidgetItem(msg: RestMessageDto): WidgetMessageItem {
+  msg = normalizeMessageMetadata(msg, true);
   return {
+    metadataVersion: msg.metadataVersion,
+    quickReplyActions: msg.quickReplyActions,
+    resultInfo: msg.resultInfo,
     messageId: msg.messageId,
     conversationId: msg.conversationId,
     sequenceNo: msg.sequenceNo,
@@ -324,6 +329,8 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({
   const [conversationStatus, setConversationStatus] =
     useState<ConversationState>('BOT_ACTIVE');
   const [messages, setMessages] = useState<WidgetMessageItem[]>([]);
+  const [richActionPending, setRichActionPending] = useState(false);
+  const richActionLock = useRef(false);
   const [draftText, setDraftText] = useState<string>('');
   const [inputError, setInputError] = useState<string | null>(null);
   const [isLoadingSession, setIsLoadingSession] = useState<boolean>(true);
@@ -1107,6 +1114,17 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({
     void dispatchSend(prompt);
   };
 
+  const richActionsDisabled = sessionExpired || conversationStatus !== 'BOT_ACTIVE' || richActionPending
+    || messages.some(message => message.deliveryStatus === 'pending');
+  const latestBotId = messages.filter(message => message.senderType === 'BOT').slice(-1)[0]?.messageId;
+  const sendRichAction = async (text: string): Promise<void> => {
+    if (richActionLock.current || richActionsDisabled) return;
+    richActionLock.current = true;
+    setRichActionPending(true);
+    try { await dispatchSend(text); }
+    finally { richActionLock.current = false; setRichActionPending(false); }
+  };
+
   const renderSuggestedProductCard = (
     product: SuggestedProductDto,
     index: number
@@ -1148,24 +1166,29 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({
           )}
         </div>
         <div className="product-meta">
+          {product.category && <span>Danh mục: {product.category}</span>}
           <span>Size: {sizes.length > 0 ? sizes.join(', ') : 'Đang cập nhật'}</span>
           <span>Màu: {colors.length > 0 ? colors.join(', ') : 'Đang cập nhật'}</span>
           <span>
-            Tồn kho:{' '}
+            Tổng tồn kho:{' '}
             {hasValidStock
               ? product.stockQty === 0
                 ? 'Hết hàng (0)'
                 : `Còn ${product.stockQty}`
               : 'Chưa có dữ liệu tồn kho'}
           </span>
+          {product.matchedVariant && <span>
+            {product.matchedVariant.color} – {product.matchedVariant.size}: {product.matchedVariant.stockQty === 0
+              ? 'Hết hàng (0)' : `Còn ${product.matchedVariant.stockQty} sản phẩm`}
+          </span>}
         </div>
         {rawSku.length > 0 && product.isActive !== false && (
           <button
             type="button"
             className="btn-link-xs"
-            disabled={sessionExpired || conversationStatus === 'CLOSED'}
+            disabled={richActionsDisabled || (apiClient.mode === 'real' && !/^FP-\d{3}$/.test(rawSku))}
             onClick={() => {
-              void dispatchSend(`Xem chi tiết ${rawSku}`);
+              void sendRichAction(`Xem chi tiết ${rawSku}`);
             }}
           >
             Hỏi chi tiết {rawSku}
@@ -1399,10 +1422,14 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({
                       data-testid="bot-suggested-products"
                     >
                       {msg.suggestedProducts.map(renderSuggestedProductCard)}
+                      {msg.resultInfo?.hasMore && <p role="note">
+                        Đang hiển thị {msg.resultInfo.displayedCount}{msg.resultInfo.matchedCount != null
+                          ? ` trong ${msg.resultInfo.matchedCount}` : ''} sản phẩm; đây là một phần kết quả phù hợp.
+                      </p>}
                     </div>
                   )}
 
-                  {msg.quickReplies && msg.quickReplies.length > 0 && (
+                  {(msg.quickReplyActions?.length || msg.quickReplies?.length || 0) > 0 && (
                     <div
                       className="quick-replies-section"
                       data-testid="bot-quick-replies"
@@ -1413,20 +1440,20 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({
                         </div>
                       )}
                       <div className="quick-replies-wrap">
-                        {msg.quickReplies.map((qr) => (
+                        {(msg.quickReplyActions ?? (msg.quickReplies ?? []).map(message => ({ label: message, message }))).map((qr, index) => (
                           <button
-                            key={qr}
+                            key={`${qr.message}-${index}`}
                             type="button"
                             data-testid="quick-reply-btn"
                             className="quick-reply-chip"
                             disabled={
-                              sessionExpired || conversationStatus === 'CLOSED'
+                              richActionsDisabled || msg.messageId !== latestBotId
                             }
                             onClick={() => {
-                              void dispatchSend(qr);
+                              void sendRichAction(qr.message);
                             }}
                           >
-                            {qr}
+                            {qr.label}
                           </button>
                         ))}
                       </div>

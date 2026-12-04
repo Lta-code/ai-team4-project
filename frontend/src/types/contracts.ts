@@ -158,6 +158,7 @@ export interface CatalogProductDto {
 }
 
 export interface SuggestedProductDto {
+  matchedVariant?: { color: string; size: string; stockQty: number } | null;
   id?: string;
   sku?: string;
   code?: string;
@@ -311,8 +312,12 @@ export interface MessageDto {
   content: string;
   createdAt: string;
   prediction: IntentPredictionDto | null;
-  suggestedProducts: ProductDto[];
+  suggestedProducts: SuggestedProductDto[];
   quickReplies: string[];
+  quickReplyActions?: QuickReplyActionDto[];
+  replyKind?: BotReplyKind;
+  metadataVersion?: number;
+  resultInfo?: ReplyResultInfo;
 }
 
 export interface ConversationSummaryDto {
@@ -437,6 +442,9 @@ export type ChatDeliveryStatus = 'pending' | 'acked' | 'failed';
 
 export type BotReplyKind = 'PRODUCT' | 'FAQ' | 'CLARIFY' | 'FALLBACK' | 'GENERAL';
 
+export interface QuickReplyActionDto { label: string; message: string }
+export interface ReplyResultInfo { displayedCount: number; matchedCount: number | null; hasMore: boolean }
+
 export interface RestGuestSessionResponse {
   sessionId?: string;
   sessionToken: string;
@@ -446,6 +454,9 @@ export interface RestGuestSessionResponse {
 }
 
 export interface RestMessageDto {
+  metadataVersion?: number;
+  quickReplyActions?: QuickReplyActionDto[];
+  resultInfo?: ReplyResultInfo;
   messageId: string;
   conversationId: string;
   sequenceNo: number;

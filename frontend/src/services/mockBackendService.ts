@@ -177,7 +177,7 @@ function cloneMessage(m: MessageDto): MessageDto {
           extractedSlots: Object.assign({}, m.prediction.extractedSlots)
         })
       : null,
-    suggestedProducts: m.suggestedProducts.map(cloneProduct),
+    suggestedProducts: structuredClone(m.suggestedProducts),
     quickReplies: m.quickReplies.slice()
   });
 }

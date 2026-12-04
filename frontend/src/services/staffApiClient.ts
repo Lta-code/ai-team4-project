@@ -1,3 +1,4 @@
+import { normalizeMessageMetadata } from './structuredMessage';
 import type {
   ConversationState,
   ConversationSummaryDto,
@@ -240,6 +241,7 @@ function staffSequence(value: unknown): number {
 }
 
 function restMessageToStaffMessage(msg: RestMessageDto): MessageDto {
+  msg = normalizeMessageMetadata(msg);
   return {
     id: msg.messageId,
     conversationId: msg.conversationId,
@@ -250,8 +252,10 @@ function restMessageToStaffMessage(msg: RestMessageDto): MessageDto {
     content: msg.content,
     createdAt: msg.createdAt,
     prediction: null,
-    suggestedProducts: [],
-    quickReplies: msg.quickReplies || []
+    suggestedProducts: msg.suggestedProducts ?? [],
+    quickReplies: msg.quickReplies ?? [],
+    quickReplyActions: msg.quickReplyActions,
+    replyKind: msg.replyKind, metadataVersion: msg.metadataVersion, resultInfo: msg.resultInfo
   };
 }
 
