@@ -36,6 +36,33 @@ public class FaqMatchingService {
         reads.setTimeout(5);
     }
 
+    /** Additional exact FAQ keys; absent policy never inherits a different topic's answer. */
+    public enum BusinessTopic {
+        COD(IntentCode.OTHER, "COD"), PAYMENT_METHODS(IntentCode.OTHER, "PAYMENT_METHODS"),
+        CONTACT_SUPPORT(IntentCode.OTHER, "CONTACT_SUPPORT"),
+        INSPECTION_PERMISSION(IntentCode.RETURN_POLICY, "INSPECTION_PERMISSION"),
+        FREE_SHIPPING(IntentCode.SHIPPING_POLICY, "FREE_SHIPPING");
+        final IntentCode intent; final String key;
+        BusinessTopic(IntentCode intent, String key) { this.intent=intent; this.key=key; }
+    }
+    public record BusinessPolicy(Outcome outcome, String answer) {
+        @Override public String toString() { return "BusinessPolicy[outcome=" + outcome + "]"; }
+    }
+    public BusinessPolicy businessPolicy(BusinessTopic topic) {
+        try {
+            var rows = reads.execute(status -> faqs.findTop2ByIntentCodeAndSubtopicAndActiveTrue(topic.intent, topic.key));
+            if (rows.isEmpty()) return new BusinessPolicy(Outcome.FAQ_NOT_AVAILABLE,null);
+            if (rows.size()!=1 || rows.getFirst().id()==null || rows.getFirst().intentCode()!=topic.intent
+                    || !topic.key.equals(rows.getFirst().subtopic())) return new BusinessPolicy(Outcome.CATALOG_INCONSISTENCY,null);
+            String answer=rows.getFirst().answerTemplate();
+            return Evidence.isUsableTemplate(answer) ? new BusinessPolicy(Outcome.MATCHED,answer)
+                    : new BusinessPolicy(Outcome.UNUSABLE_TEMPLATE,null);
+        } catch (DataAccessException | TransactionException failure) {
+            LOG.warn("Business FAQ lookup failed outcome=DATABASE_FAILURE");
+            return new BusinessPolicy(Outcome.DATABASE_FAILURE,null);
+        }
+    }
+
     public FaqMatchResult match(String customerText, Intent intent) {
         if (intent == null || !CustomerText.valid(customerText)) {
             return new FaqMatchResult(intent, null, List.of(), Outcome.INVALID_INPUT, null);

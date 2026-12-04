@@ -114,6 +114,32 @@ class ProductAdvisoryTest {
         assertThat(advice.explicit("FP-175 giá 70000đ còn 175 sản phẩm",raw)).isEmpty();
         assertThat(BodyMeasurements.read("cao 175 70kg hoặc 80kg").invalid()).isTrue();
     }
+    @Test void alternativeRankingCapsThreeAndIsStableUnderCandidateReordering() {
+        var base=data.getFirst();var candidates=new ArrayList<ProductFacts>();
+        for(int i=4;i>=1;i--) candidates.add(new ProductFacts(new UUID(1,i),"FP-10"+i,base.name(),base.category(),new BigDecimal("169000"),null,base.attributes(),base.fashion(),base.catalogSource()));
+        doReturn(new ProductLookupResult(ProductLookupResult.Outcome.RECOMMENDATION_RESULTS,candidates,false,List.of(),List.of(),List.of())).when(catalog).lookup(any(),any());
+        var one=new BotReplyRenderer().render(alt("Tìm áo thun dưới 150k").orElseThrow());
+        assertThat(one.metadata().suggestedProducts()).extracting(p->p.sku()).containsExactly("FP-101","FP-102","FP-103");
+        Collections.reverse(candidates);
+        doReturn(new ProductLookupResult(ProductLookupResult.Outcome.RECOMMENDATION_RESULTS,candidates,false,List.of(),List.of(),List.of())).when(catalog).lookup(any(),any());
+        assertThat(new BotReplyRenderer().render(alt("Tìm áo thun dưới 150k").orElseThrow()).metadata()).isEqualTo(one.metadata());
+    }
+    @Test void alternativeRejectsUnknownAndZeroRequestedSizeDespitePositiveTotal() {
+        var p=data.getFirst();var candidates=new ArrayList<ProductFacts>();
+        for(boolean unknown:List.of(false,true)) {
+            var source=p.catalogSource().deepCopy();
+            for(var v:source.path("fashion").path("variants")) {
+                var node=(com.fasterxml.jackson.databind.node.ObjectNode)v;
+                if(unknown) node.putNull("stock_qty");else if(node.path("size").asText().equals("L")) node.put("stock_qty",0);
+            }
+            var f=FashionProductFacts.read(source.get("fashion"));
+            candidates.add(new ProductFacts(p.id(),p.sku(),p.name(),p.category(),new BigDecimal("169000"),null,p.attributes(),new FashionProductFacts.Match(f,null,"L",false),source));
+        }
+        assertThat(candidates.getFirst().stockQty()).isPositive();
+        assertThat(candidates.getLast().stockQty()).isNull();
+        doReturn(new ProductLookupResult(ProductLookupResult.Outcome.RECOMMENDATION_RESULTS,candidates,false,List.of(),List.of(),List.of())).when(catalog).lookup(any(),any());
+        assertThat(alt("Tìm áo thun size L dưới 150k")).isEmpty();
+    }
     @Test void safetyAndMlFailureRemainFirstAtProvider() {
         var p=new BusinessAiDecisionProvider(new DecisionEngine(new DecisionThreshold(new BigDecimal("0.8"))),catalog,mock(io.github.ltacode.aichatbot.faq.FaqMatchingService.class),true);
         assertThat(p.decide("Tôi muốn gặp nhân viên so sánh FP-001 FP-002",raw).decision()).isEqualTo(HANDOFF);

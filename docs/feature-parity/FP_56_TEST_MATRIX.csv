@@ -1,0 +1,49 @@
+group,case,oracle,status,evidence
+FP5,SIZE-01..05,Explicit height forms and decimal kg normalized; no SKU/price inference,TEST_PASS,ProductAdvisoryTest35 (33+2 targeted); StructuredReplyTest15; SemanticResolutionTest37
+FP5,SIZE-06,175cm/70kg matches per-product synthetic chart XL with disclaimer,TEST_PASS,ProductAdvisoryTest35 (33+2 targeted); StructuredReplyTest15; SemanticResolutionTest37
+FP5,SIZE-07..08,Missing dimensions/category asks without assumption,TEST_PASS,ProductAdvisoryTest35 (33+2 targeted); StructuredReplyTest15; SemanticResolutionTest37
+FP5,SIZE-09..11,Invalid numbers rejected; inclusive boundary allows L/XL; outside chart no extrapolation,TEST_PASS,ProductAdvisoryTest35 (33+2 targeted); StructuredReplyTest15; SemanticResolutionTest37
+FP5,SIZE-12,Exact pair0 distinct from unknown; never claim availability from total,TEST_PASS,ProductAdvisoryTest35 (33+2 targeted); StructuredReplyTest15; SemanticResolutionTest37
+FP5,CMP-01..04,Two verified identities; missing/unknown/duplicate/three clarify,TEST_PASS,ProductAdvisoryTest35 (33+2 targeted); StructuredReplyTest15; SemanticResolutionTest37
+FP5,CMP-05..08,Price difference80000; equal-price fixture; colors/size/material; no subjective winner,TEST_PASS,ProductAdvisoryTest35 (33+2 targeted); StructuredReplyTest15; SemanticResolutionTest37
+FP5,REC-01..02,Exact first; color relaxation keeps category/gender/size/budget,TEST_PASS,ProductAdvisoryTest35 (33+2 targeted); StructuredReplyTest15; SemanticResolutionTest37
+FP5,REC-03..05,169k alternative over150k explicitly19k; hard/far budget rejected,TEST_PASS,ProductAdvisoryTest35 (33+2 targeted); StructuredReplyTest15; SemanticResolutionTest37
+FP5,REC-06..14,Query preserves hard constraints; availability guards; stable SKU/price limit3; safe no-result,TEST_PASS,ProductAdvisoryTest35 (33+2 targeted); StructuredReplyTest15; SemanticResolutionTest37
+FP5,SAFETY,Explicit handoff and ML failure win; original inference preserved,TEST_PASS,ProductAdvisoryTest35 (33+2 targeted); StructuredReplyTest15; SemanticResolutionTest37
+FP6,FAQ-01..04,Exact active shipping answer; missing fee safe; verified/missing COD fixtures,TEST_PASS,BusinessSupportTest18 + BusinessPolicyTest2; FaqMatchingServiceTest73
+FP6,FAQ-05..07,General exchange policy; permission inspection not electronics checklist; personal case separate,TEST_PASS,BusinessSupportTest18 + BusinessPolicyTest2; FaqMatchingServiceTest73
+FP6,FAQ-08..10,Explicit human wins; refusal not handoff; personal order not leaked,TEST_PASS,BusinessSupportTest18 + BusinessPolicyTest2; FaqMatchingServiceTest73
+FP6,FAQ-11..12,Capabilities truthful; categories from active DB; empty safe,TEST_PASS,BusinessSupportTest18 + BusinessPolicyTest2; FaqMatchingServiceTest73
+FP6,FAQ-13..16,Thanks/farewell no cards/lifecycle; missing garment asks,TEST_PASS,BusinessSupportTest18 + BusinessPolicyTest2; FaqMatchingServiceTest73
+FP6,FAQ-17..18,No constraint-dropping actions; SKU facts not overridden by FAQ,TEST_PASS,BusinessSupportTest18 + BusinessPolicyTest2; FaqMatchingServiceTest73
+FP6,POLICY-KEY,Unique correct active key/template only; duplicate/missing/invalid rejected,TEST_PASS,BusinessSupportTest18 + BusinessPolicyTest2; FaqMatchingServiceTest73
+HTTP,HTTP-01,175cm70kg XL reference disclaimer,RUNTIME_PASS,target/fp56/http.local.json; actual worker/model/PG; gender final WebView corroborated
+HTTP,HTTP-02,Missing garment clarify,RUNTIME_PASS,target/fp56/http.local.json; actual worker/model/PG; gender final WebView corroborated
+HTTP,HTTP-03,5m invalid no-size,RUNTIME_PASS,target/fp56/http.local.json; actual worker/model/PG; gender final WebView corroborated
+HTTP,HTTP-04,Two verified cards price/gender comparison,RUNTIME_PASS,target/fp56/http.local.json; actual worker/model/PG; gender final WebView corroborated
+HTTP,HTTP-05,Cheaper difference80000,RUNTIME_PASS,target/fp56/http.local.json; actual worker/model/PG; gender final WebView corroborated
+HTTP,HTTP-06,Missing second product asks,RUNTIME_PASS,target/fp56/http.local.json; actual worker/model/PG; gender final WebView corroborated
+HTTP,HTTP-07,Exact FP001 blackL17 total80; idempotent ACK/history,RUNTIME_PASS,target/fp56/http.local.json; actual worker/model/PG; gender final WebView corroborated
+HTTP,HTTP-08,Labeled169k alternative over150k by19k,RUNTIME_PASS,target/fp56/http.local.json; actual worker/model/PG; gender final WebView corroborated
+HTTP,HTTP-09,Hard150k no violation,RUNTIME_PASS,target/fp56/http.local.json; actual worker/model/PG; gender final WebView corroborated
+HTTP,HTTP-10,Below1k no random cards,RUNTIME_PASS,target/fp56/http.local.json; actual worker/model/PG; gender final WebView corroborated
+HTTP,HTTP-11,FP030 knownzero,RUNTIME_PASS,target/fp56/http.local.json; actual worker/model/PG; gender final WebView corroborated
+HTTP,HTTP-12,Unknown FP999 no fabricated cards,RUNTIME_PASS,target/fp56/http.local.json; actual worker/model/PG; gender final WebView corroborated
+HTTP,HTTP-13,Only real pants categories,RUNTIME_PASS,target/fp56/http.local.json; actual worker/model/PG; gender final WebView corroborated
+HTTP,HTTP-14,Approved7day exchange without orderID,RUNTIME_PASS,target/fp56/http.local.json; actual worker/model/PG; gender final WebView corroborated
+HTTP,HTTP-15,Inspection permission unknown safe,RUNTIME_PASS,target/fp56/http.local.json; actual worker/model/PG; gender final WebView corroborated
+HTTP,HTTP-16,Thanks no handoff,RUNTIME_PASS,target/fp56/http.local.json; actual worker/model/PG; gender final WebView corroborated
+HTTP,HTTP-17,Negated human staysBOT,RUNTIME_PASS,target/fp56/http.local.json; actual worker/model/PG; gender final WebView corroborated
+HTTP,HTTP-18,Handoff+Queue+ADMIN403+StaffClaim+two-way+noBOT+STOMPnotifications,RUNTIME_PASS,target/fp56/http.local.json; actual worker/model/PG; gender final WebView corroborated
+Browser,BROWSER-01,Welcome/capability3actions,BROWSER_WEBVIEW_PASS,Observed localhost UI tab28; not manualChrome
+Browser,BROWSER-02,175cm70kg XL31/57 versus totals80/121,BROWSER_WEBVIEW_PASS,Observed localhost UI tab28; not manualChrome
+Browser,BROWSER-03,Two cards Nam/Nu and80000 difference,BROWSER_WEBVIEW_PASS,Observed localhost UI tab28; not manualChrome
+Browser,BROWSER-04,Alternative169k explicitly19k overbudget,BROWSER_WEBVIEW_PASS,Observed localhost UI tab28; not manualChrome
+Browser,BROWSER-05,Hard150k no new invalid cards,BROWSER_WEBVIEW_PASS,Observed localhost UI tab28; not manualChrome
+Browser,BROWSER-06,Canonical QuickReply one message seq9,BROWSER_WEBVIEW_PASS,Observed localhost UI tab28; not manualChrome
+Browser,BROWSER-07,Reload keeps seq1..12 text/cards/actions,BROWSER_WEBVIEW_PASS,Observed localhost UI tab28; not manualChrome
+Browser,BROWSER-08,Storefront AskAI FP004140 then WAITING_AGENT/disabledactions,BROWSER_WEBVIEW_PASS,Observed localhost UI tab28; not manualChrome
+Final,Backend full,1096 passed before one-key gender fix; affected48 final plus2 new coverage tests,TEST_PASS,backend-full.local.log + fp5-fix2.local.log
+Final,Frontend full,233/240 initial;7 env failures;3 affected files9/9 after Mock env; no full rerun,TEST_PASS,240 distinct validated by full plus affected run; not single full240/240
+Final,Package/typecheck/Real build,Success; JAR lock resolved by controlled restart/skipTests package,TEST_PASS,package-final.local.log; frontend fp56-typecheck/build.local.log
+Owner,Chrome14 checks,Owner manual acceptance required,NOT_RUN,FP_56_ACCEPTANCE_REPORT.md

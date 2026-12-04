@@ -36,6 +36,8 @@ final class BusinessAiDecisionProvider implements AiDecisionProvider {
                 DecisionResult.ReasonCode.UNSUPPORTED_INTENT, DecisionResult.ReasonCode.APPROVED_GREETING,
                 DecisionResult.ReasonCode.LOW_CONFIDENCE, DecisionResult.ReasonCode.MODEL_FALLBACK).contains(terminal.get().reasonCode()))) {
             try {
+                var support = new BusinessSupport(products,faqs).decide(customerText,analysis);
+                if (support.isPresent()) return support.get();
                 var advice = new ProductAdvisory(products).explicit(customerText, analysis);
                 if (advice.isPresent()) return advice.get();
             } catch (DataAccessException | TransactionException failure) {

@@ -40,6 +40,10 @@ public class ProductLookupService {
         return readTransaction.execute(status -> catalog.fashionReferences());
     }
 
+    public List<String> fashionCategories() {
+        return readTransaction.execute(status -> catalog.fashionCategories());
+    }
+
     public java.util.Map<String, List<String>> verifiedLegacySkus(List<String> legacy) {
         return readTransaction.execute(status -> {
             var result = new java.util.HashMap<String, List<String>>();

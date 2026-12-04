@@ -15,3 +15,5 @@ Targeted: đầu81/82 (fixture Mockito restub gọi answer với null); fix1 s�
 Final correction: comparison đọc `source.product.gender_target` thay vì `gender`. Không sửa dữ liệu. Fix2 affected48/48 PASS (33 advisory+15 structured); HTTP gửi thành công, assertion QA phụ ban đầu so sánh sai hoa/thường (DB dùng Nam/Nữ), SELECT đúng reply và WebView seq6 xác nhận Nam/Nữ +chênh80000 +2cards. Không thêm vòng sửa production. Full1096/1096 trước đúng một thay đổi key này; affected48 sau key fix.
 
 Source chính: BodyMeasurements.java:10; ProductAdvisory.java:23/33/77/129; BusinessAiDecisionProvider.java:35; BotReplyRenderer.java:72/89. Nội dung/ảnh/UI giữ baseline; label alternative nằm trong text cùng snapshot. Test policy/renderer không hạ threshold0.80, không sửa raw intent/confidence; nhánh grammar rõ chỉ chạy sau precheck safety và valid inference, không global confidence bypass.
+
+Final coverage: bổ sung2 ca mới kiểm tra >3 candidates/tie stable khi đảo thứ tự và unknown/size0 dù total còn dương. Chỉ chạy2 ca mới,2/2 PASS; tổng35 ca FP.5 đã được thực thi. Không sửa production hoặc lặp class/full suite cho thay đổi test-only này.
