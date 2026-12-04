@@ -49,7 +49,7 @@ public class Message {
 
     @JsonIgnore
     @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "response_metadata", columnDefinition = "jsonb")
+    @Column(name = "response_metadata", columnDefinition = "jsonb", updatable = false)
     private com.fasterxml.jackson.databind.JsonNode responseMetadata;
 
     public com.fasterxml.jackson.databind.JsonNode getResponseMetadata() { return responseMetadata; }
