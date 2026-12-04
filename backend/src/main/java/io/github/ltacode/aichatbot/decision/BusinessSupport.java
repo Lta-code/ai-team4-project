@@ -19,16 +19,21 @@ final class BusinessSupport {
         String t=SafetyOverrideRules.unquotedText(input);
         if(t.matches("(?:cảm ơn(?: (?:bạn|shop))?(?: nhé| nha| ạ)?|thanks|thank you)[.! ]*"))
             return answer(raw,"Dạ, rất vui được hỗ trợ bạn ạ!");
-        if(t.matches("(?:tạm biệt|bye|hẹn gặp lại)(?: (?:shop|bạn))?[.! ]*"))
+        if(t.matches("(?:tạm biệt(?: và hẹn gặp lại)?|bye|hẹn gặp lại)(?: (?:shop|bạn))?[.! ]*"))
             return answer(raw,"Dạ, hẹn gặp lại bạn tại ATELIER 4 nhé!");
         if(t.matches("(?:bạn làm được gì|bạn có thể giúp tôi những gì|bạn có thể giúp gì|shop hỗ trợ gì)[?!. ]*")) {
             return Optional.of(actions(raw,"ATELIER 4 có thể tìm sản phẩm theo loại/giá/màu/size, tra thông tin và tồn kho, tư vấn size tham khảo cho áo thun/polo/sơ mi, so sánh hai sản phẩm, gợi ý thay thế có điều kiện, trả lời FAQ đã xác nhận và kết nối nhân viên. Shop chưa tự xử lý thanh toán, đổi trả hay theo dõi đơn cá nhân.",
                 List.of(new QuickReply("Tìm áo thun","Tìm áo thun"),new QuickReply("So sánh hai mẫu","So sánh FP-001 và FP-002"),new QuickReply("Tư vấn size","Tôi cao 1m75 nặng 70kg mặc áo thun size gì?"))));
         }
-        if(t.matches("(?:shop|cửa hàng)(?: có)? (?:bán|có)(?: những)? (?:gì|danh mục nào|loại áo nào|loại quần nào|loại sản phẩm nào)[?!. ]*")) {
+        var discovery=Pattern.compile("(?:shop|cửa hàng)(?: có)? (?:bán|có)(?: những)? "
+                + "(?:gì|danh mục nào|loại (?<clothes>áo và quần|quần và áo|quần áo|áo quần|áo|quần) nào|loại sản phẩm nào)[?!. ]*").matcher(t);
+        if(discovery.matches()) {
+            String group=discovery.group("clothes");
+            boolean shirts=group!=null && group.contains("áo");
+            boolean pants=group!=null && group.contains("quần");
             var categories=products.fashionCategories().stream()
-                .filter(c->!t.contains("loại quần")||c.startsWith("quan_"))
-                .filter(c->!t.contains("loại áo")||c.startsWith("ao_")||c.equals("hoodie")).toList();
+                .filter(c->!shirts && !pants || shirts && (c.startsWith("ao_") || c.equals("hoodie"))
+                        || pants && c.startsWith("quan_")).distinct().toList();
             return answer(raw,categories.isEmpty()?"Dạ, shop chưa xác minh được danh mục phù hợp trong catalog đang hoạt động."
                 :"Các danh mục đang có trong catalog: "+String.join(", ",categories.stream().map(BusinessSupport::categoryLabel).toList())+".");
         }

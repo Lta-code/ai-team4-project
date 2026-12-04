@@ -69,3 +69,17 @@ Backend đang load source final, không cần restart lại để nghiệm thu. 
 14. Click action canonical đúng một message; F5 giữ snapshot; Ask AI còn hoạt động, Handoff sang CHỜ NHÂN VIÊN và khóa action AI cũ.
 
 Dừng FP.5/FP.6. Không merge, không push.
+
+## FP.6 final micro hotfix — FEATURE FREEZE (2026-12-04)
+
+Owner đã nghiệm thu FP.5/FP.6. Baseline hotfix dd792ea, stable checkpoint/tag v0.4.0-rich-chat-demo giữ067f30d; branch feature/ai-product-intelligence. Commit mới có message `fix(ai): correct category discovery and farewell routing` (SHA xem Git log/bàn giao).
+
+- BUG-01: BusinessSupport discovery grammar chỉ nhận riêng `loại áo`/`loại quần`; chưa nhận nhóm kép. Hai predicate lọc cũ là giao các điều kiện, không thể biểu diễn hợp. Fix tại BusinessSupport.java:28: nhận đúng cụm quần áo/áo quần/áo và quần/quần và áo trong câu discovery hoàn chỉnh; lấy hợp nhóm được hỏi, distinct. `shop bán gì` giữ toàn bộ danh mục active. Không hardcode danh mục tồn tại; giữ query active canonical catalog hiện hữu, giữ Product Search riêng.
+- BUG-02: farewell regex chỉ nhận một cụm đơn nên `tạm biệt và hẹn gặp lại` rơi về greeting. Fix tại BusinessSupport.java:22: thêm cụm farewell kết hợp trong exact grammar; không consume business request nối sau, không thay lifecycle/safety/handoff.
+- Files: BusinessSupport.java; BusinessSupportFreezeTest.java (mới); chính acceptance report này. Không sửa Frontend/CSS/Auth/DB/migration/WS/persistence/model/threshold. Không dịch vụ/kiến trúc mới.
+- TEST_PASS: đúng12 targeted scenarios (CATEGORY01–06, TALK01–05, SAFETY01). Trước sửa7/12 PASS,5 FAIL; sau đúng một vòng sửa/rerun12/12 PASS, không bỏ/nới assertions. Fixtures kiểm tra tập danh mục đầy đủ/không thừa/không duplicate, category mở rộng từ catalog, strict Product Search, farewell/greeting/thanks và explicit human ưu tiên.
+- RUNTIME_PASS: đúng4 HTTP scenarios qua Backend/PhoBERT/PostgreSQL. Nhóm áo+quần khớp catalog hiện tại, không váy/đồ thể thao; farewell giữ BOT_ACTIVE, không greeting/cards; search dưới300k trả đúng FP001/FP002; human request chuyển WAITING_AGENT/SYSTEM, không card. Raw evidence ignored tại backend/target/fp6-freeze/{before,after,package,http-progress}.local.log và http.local.json.
+- Package skipTests BUILD SUCCESS; diff --check PASS. Backend PID14852 được xác minh rồi thay bằng9544, profile local,phobert; giữ DB/runtime role, origins localhost/127.0.0.1:5173. PostgreSQL7728/5432, PhoBERT10476/8000, Vite19800/5173 không restart. JAR SHA256 c4df5a3be265fb8ac52fdad95e1958cbca9c24956b98d373654d08b1457d7a2c.
+- NOT_RUN có chủ đích: full Backend/Frontend, Browser/WebView, historical matrices; không Maven clean, không migration hoặc thay dữ liệu catalog. QA chỉ tạo một hội thoại thử, không cleanup/reset dữ liệu. Các giới hạn cũ đã nêu giữ nguyên (chart demo/phạm vi3 nhóm, policy thiếu safe fallback, Staff reload); không có blocker mới trong4 gate này.
+
+FEATURE FREEZE. Không thêm chức năng AI, không FP.7, không tạo tag/merge/push.
